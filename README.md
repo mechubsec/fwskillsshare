@@ -34,6 +34,10 @@ These skills exist to close that gap. They pin the agent to vendor syntax that's
 > **Unofficial / community project.** Not affiliated with, endorsed by, or supported by Cisco, Fortinet, Palo Alto Networks, Juniper Networks, or HPE. See [License and Provenance](#license-and-provenance) for the full notice and the trademark disclaimer.
 <!-- brand:disclaimer:end -->
 
+<a id="compliance-notice"></a>
+> [!WARNING]
+> **Compliance skills are review aids, NOT audits.** The seven compliance skills (PCI DSS, HIPAA, CMMC / NIST SP 800-171, CIS Controls, ISO/IEC 27001, SOC 2, DISA STIG) help you map firewall configuration to controls, spot gaps and organize evidence. They are **not** a compliance audit, assessment, certification or attestation, and **not legal advice**. Their output does not show that any system is compliant. Only a qualified assessor (QSA, C3PAO, CPA firm, certification body, Authorizing Official) or your legal/compliance counsel can decide that, and they assess the whole environment, not one firewall. Have a qualified person review the output before you rely on it or give it to an auditor, customer or regulator.
+
 **Guides:** [Before you install](./guides/before-you-install.md) · [Why these skills exist](./guides/why-these-skills-exist.md) · [Installation and usage](./guides/installation-and-usage.md)
 
 ## Contents
@@ -132,7 +136,7 @@ Vendor-neutral, driven off the parsed schema.
 
 ### NGFW compliance playbooks
 
-Map firewall capability to control evidence — assessor/auditor output templates, description/tag markers, honest scoping.
+Map firewall configuration to framework controls, evidence and gaps to help you *prepare* for an assessment. **Review aids only: not an audit, certification or legal advice. See the [compliance notice](#compliance-notice).**
 
 - **[pci-ngfw-compliance](./skills/pci-ngfw-compliance/SKILL.md)** — *(v1.0.0)* PCI DSS v4.0.1: CDE segmentation, Requirement 1 network security controls, six-month rule review, QSA/ROC/SAQ evidence.
 - **[hipaa-ngfw-compliance](./skills/hipaa-ngfw-compliance/SKILL.md)** — *(v1.0.0)* HIPAA Security Rule (45 CFR 164.312): ePHI segmentation, access/audit controls, transmission security, BAA considerations.

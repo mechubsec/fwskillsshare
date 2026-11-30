@@ -9,6 +9,9 @@ or not, documents itself in its own `SKILL.md`. For the review record, see
 
 ## Compliance Skills (detail)
 
+> [!WARNING]
+> These skills are review aids, **not** a compliance audit, assessment, certification or attestation, and **not legal advice**. Their output does not show that any system is compliant; only a qualified assessor or your legal/compliance counsel can decide that. See the [compliance notice](./README.md#compliance-notice).
+
 ### pci-ngfw-compliance
 
 `pci-ngfw-compliance` is a PCI DSS v4.0.1 NGFW/firewall assessment playbook. It explains that an NGFW can support PCI DSS network security control evidence, but the device is not independently "PCI compliant."
