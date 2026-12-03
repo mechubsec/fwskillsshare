@@ -11,35 +11,6 @@ metadata:
   hermes:
     tags: [srx, vsrx, junos, mnha, chassis-cluster, migration, reth, redundancy-group, srg, icl, vip, high-availability, conversion]
     related_skills: [srx-mnha, srx-mnha-builder, parsing-srx-configs, srx-chassis-cluster-proxmox, firewall-config-conversion]
-  sources:
-    - title: Multinode High Availability
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/high-availability/topics/concept/mnha-overview.html
-      retrieved: "2026-10-07"
-    - title: Two-Node Multinode High Availability
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/high-availability/topics/topic-map/mnha-introduction.html
-      retrieved: "2026-10-07"
-    - title: "Example: Configure Multinode High Availability on SRX Series Firewalls in a Layer 3 Network"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/high-availability/topics/example/mnha-configuration-example.html
-      retrieved: "2026-10-07"
-    - title: Multinode High Availability in AWS Deployments
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/high-availability/topics/topic-map/mnha-support-for-vsrx.html
-      retrieved: "2026-10-07"
-    - title: Multinode High Availability Monitoring Overview
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/high-availability/topics/topic-map/mnha-monitoring-options.html
-      retrieved: "2026-10-07"
-    - title: Disable a Chassis Cluster
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/chassis-cluster-security-devices/topics/task/chassis-cluster-disabling.html
-      retrieved: "2026-10-07"
-    - title: "SRX clustering: from Chassis Cluster to MultiNode High Availability"
-      author: Laurent Paumelle
-      url: https://community.juniper.net/blogs/laurentp/2026/02/15/srx-from-chassis-cluster-to-mnha
-      retrieved: "2026-05-14"
 ---
 
 # SRX Chassis Cluster to MNHA
@@ -109,3 +80,5 @@ reboot, delete, or failover actions.
 An end-to-end run is in [references/worked-example.md](references/worked-example.md), against the synthetic fixture [references/cluster-sample.set](references/cluster-sample.set).
 
 Cited Juniper facts and the list of uncertain items live in [references/vendor-evidence.md](references/vendor-evidence.md). Anything not listed there as a fact is uncertain and must be labeled so in output.
+
+Sources: see [references/source-index.md](references/source-index.md).

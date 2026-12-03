@@ -11,15 +11,6 @@ metadata:
   hermes:
     tags: [srx, junos, mpls, l3vpn, flow-mode, vrf, vrf-to-zone, bgp, ldp, nat, appid, powermode]
     related_skills: [parsing-srx-configs, srx-policy, srx-nat]
-  sources:
-    - title: SRX MPLS in Flow
-      author: Karel Hendrych
-      url: https://community.juniper.net/blogs/karel-hendrych/2025/08/01/srx-mpls-in-flow
-      retrieved: "2026-05-14"
-    - title: SRX MPLS in Flow - Part 2
-      author: Karel Hendrych
-      url: https://community.juniper.net/blogs/karel-hendrych/2026/04/22/srx-mpls-in-flow-part-2
-      retrieved: "2026-05-14"
 ---
 
 # SRX MPLS in Flow

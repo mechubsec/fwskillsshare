@@ -11,19 +11,6 @@ metadata:
   hermes:
     tags: [srx, vsrx, junos, chassis-cluster, proxmox, kvm, linux-bridge, reth, fabric-link, control-link, mtu, high-availability, virtualization]
     related_skills: [srx-mnha, srx-policy, srx-nat, parsing-srx-configs, sd-onprem-proxmox-deploy]
-  sources:
-    - title: "Reference implementation: two-node vSRX chassis cluster on Proxmox VE"
-      author: fastrevmd-lab
-      note: "Original lab work. Hypervisor and Junos values measured on a healthy two-node vSRX cluster (cluster-id 2, Junos 24.4R1.9) running as Proxmox guests."
-      retrieved: "2026-08-11"
-    - title: "Proving build: second cluster stood up by following this skill"
-      author: fastrevmd-lab
-      note: "Independent build on a different host from a factory template (cluster-id 9, Junos 26.2R1.7). Confirmed the NIC mapping and reth MAC formula, and corrected the fabric-MTU claim and fxp0 addressing requirement."
-      retrieved: "2026-08-11"
-    - title: "Third build: remote-lab cluster following this skill"
-      author: fastrevmd-lab
-      note: "Remote lab build on a separate host (VMs 340/341 legacy-dc-n0/n1, cluster-id 3, Junos 26.2R1.7, single VLAN-aware bridge vmbr6 MTU 9000). Confirmed tap MTU inheritance from bridge, documented RG1 hold state post-commit, and validated the skill's NIC mapping and fxp0-under-groups warnings as exact and essential."
-      retrieved: "2026-08-12"
 ---
 
 # SRX Chassis Cluster on Proxmox VE
@@ -251,3 +238,5 @@ The second build changed three things:
 The third build validated the skill's predictions with no corrections needed: NIC mapping was exact, the fxp0-under-groups warning prevented a lockout, and tap interfaces inherited MTU 9000 from the bridge with no per-NIC `mtu=` parameter set. It surfaced one undocumented post-commit behaviour: RG1 sits in status `hold` after the redundancy-group config is committed, during which reths report `Down` while member legs are `Up` and monitor-failures is empty — expected timer behaviour, not a fault. It had cleared on its own within 180 seconds; the duration itself was not timed.
 
 Values that were measured are stated as measurements. Where behaviour is inferred from a mechanism rather than directly observed — notably the consequence of an undersized fabric under sustained load — the text says so rather than implying it was tested.
+
+Sources: see [references/source-index.md](references/source-index.md).

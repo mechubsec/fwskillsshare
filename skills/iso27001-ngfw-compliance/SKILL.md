@@ -11,15 +11,6 @@ metadata:
   hermes:
     tags: [iso27001, iso-27001-2022, compliance, firewall, ngfw, isms, annex-a, audit, evidence, access-control, network-security, logging]
     related_skills: [srx-policy, srx-nat, parsing-srx-configs, parsing-palo-configs, parsing-fortinet-configs, parsing-cisco-configs, firewall-best-practices-audit, pci-ngfw-compliance, hipaa-ngfw-compliance, cmmc-nist-800-171-ngfw-compliance, cis-controls-ngfw-compliance, soc2-ngfw-compliance]
-  sources:
-    - title: "ISO/IEC 27001:2022 Information security management systems"
-      author: International Organization for Standardization
-      url: https://www.iso.org/standard/27001
-      retrieved: "2026-06-27"
-    - title: "ISO/IEC 27002:2022 Information security controls"
-      author: International Organization for Standardization
-      url: https://www.iso.org/standard/75652.html
-      retrieved: "2026-06-27"
 ---
 
 # ISO 27001 NGFW Compliance Research
@@ -182,3 +173,5 @@ Before finalizing an ISO 27001 NGFW answer:
 - [ ] Verify logging, monitoring, NTP, retention, alert triage, incident response, and evidence samples.
 - [ ] Verify supplier/provider access governance and shared responsibility evidence.
 - [ ] Label assumptions and separate design adequacy from operating effectiveness.
+
+Sources: see [references/source-index.md](references/source-index.md).
