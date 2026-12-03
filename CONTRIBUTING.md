@@ -50,13 +50,10 @@ metadata:
   hermes:
     tags: [srx, junos, nat, ...]
     related_skills: [parsing-srx-configs, srx-policy, ...]
-  sources:
-    - title: ...
-      author: ...
-      url: ...
-      retrieved: "YYYY-MM-DD"
 ---
 ```
+
+Do not put `sources:` (or any nested list) in frontmatter. List the sources that informed the skill in `references/source-index.md` as `- [Title](url) — Author, retrieved YYYY-MM-DD`, and link to it from `SKILL.md`.
 
 Rules enforced by `scripts/check-skill-packages.py`:
 

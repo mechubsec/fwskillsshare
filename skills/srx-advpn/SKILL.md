@@ -11,19 +11,6 @@ metadata:
   hermes:
     tags: [srx, junos, advpn, auto-discovery-vpn, ipsec, vpn, spoke-to-spoke, shortcut, dynamic-mesh, suggester, partner, multipoint, st0, ospf, p2mp, dynamic-neighbors, pki, certificates, ikev2]
     related_skills: [srx-autovpn-full-tunnel, srx-ipsec-hub-spoke, srx-nat, srx-mnha, srx-policy, parsing-srx-configs]
-  sources:
-    - title: Auto Discovery VPNs | Junos OS
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/topics/topic-map/security-auto-discovery-vpns.html
-      retrieved: "2026-07-02"
-    - title: IPsec VPN User Guide | Junos OS
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/index.html
-      retrieved: "2026-07-02"
-    - title: "Field report: 12-branch vSRX3 lab (6 AutoVPN + 6 ADVPN), Junos 24.4R1.9 / 25.4R1.12"
-      author: community field report (upstream fwskillsshare issue #4)
-      url: https://github.com/mechubsec/fwskillsshare/issues/4
-      retrieved: "2026-07-02"
 ---
 
 # SRX Auto Discovery VPN (ADVPN)
@@ -386,3 +373,5 @@ blocker are field data from a 12-branch vSRX3 lab build (Junos 24.4R1.9 /
 25.4R1.12) contributed via
 [upstream fwskillsshare issue #4](https://github.com/mechubsec/fwskillsshare/issues/4).
 See `references/field-notes-vsrx-advpn-lab.md`.
+
+Sources: see [references/source-index.md](references/source-index.md).

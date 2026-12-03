@@ -11,15 +11,6 @@ metadata:
   hermes:
     tags: [cis-controls, cis-v8, compliance, firewall, ngfw, safeguards, audit, evidence, network-infrastructure, logging, access-control, incident-response]
     related_skills: [srx-policy, srx-nat, parsing-srx-configs, parsing-palo-configs, parsing-fortinet-configs, parsing-cisco-configs, firewall-best-practices-audit, pci-ngfw-compliance, hipaa-ngfw-compliance, cmmc-nist-800-171-ngfw-compliance, iso27001-ngfw-compliance, soc2-ngfw-compliance]
-  sources:
-    - title: "CIS Critical Security Controls v8"
-      author: Center for Internet Security
-      url: https://www.cisecurity.org/controls/v8
-      retrieved: "2026-06-27"
-    - title: "CIS Critical Security Controls List"
-      author: Center for Internet Security
-      url: https://www.cisecurity.org/controls/cis-controls-list
-      retrieved: "2026-06-27"
 ---
 
 # CIS Controls NGFW Compliance Research
@@ -213,3 +204,5 @@ Before finalizing a CIS Controls NGFW answer:
 - [ ] Verify IDS/IPS/threat monitoring placement, update status, and alert response where claimed.
 - [ ] Verify vulnerability scan, penetration test, and segmentation test evidence where applicable.
 - [ ] Label assumptions and prioritize remediation by risk and Implementation Group.
+
+Sources: see [references/source-index.md](references/source-index.md).

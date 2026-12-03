@@ -11,15 +11,6 @@ metadata:
   hermes:
     tags: [pci-dss, compliance, firewall, ngfw, network-security-controls, cde, segmentation, audit, evidence, ids, ips, waf, logging]
     related_skills: [srx-policy, srx-nat, parsing-srx-configs, parsing-palo-configs, parsing-fortinet-configs, parsing-cisco-configs, firewall-best-practices-audit, hipaa-ngfw-compliance, cmmc-nist-800-171-ngfw-compliance, cis-controls-ngfw-compliance, iso27001-ngfw-compliance, soc2-ngfw-compliance]
-  sources:
-    - title: "Payment Card Industry Data Security Standard: Requirements and Testing Procedures, v4.0.1"
-      author: PCI Security Standards Council
-      url: https://docs-prv.pcisecuritystandards.org/PCI%20DSS/Standard/PCI-DSS-v4_0_1.pdf
-      retrieved: "2026-06-27"
-    - title: PCI Security Standards Council Document Library metadata
-      author: PCI Security Standards Council
-      url: https://docs-pub.pcisecuritystandards.org/doc_library.json
-      retrieved: "2026-06-27"
 ---
 
 # PCI NGFW Compliance Research
@@ -222,3 +213,5 @@ Before finalizing a PCI/NGFW answer:
 - [ ] Verify WAF/WAAP or equivalent controls for public-facing web applications where applicable.
 - [ ] Verify segmentation testing evidence if scope reduction is claimed.
 - [ ] Label assumptions and defer final determination to QSA/ISA/acquirer/payment brand when appropriate.
+
+Sources: see [references/source-index.md](references/source-index.md).

@@ -11,25 +11,6 @@ metadata:
   hermes:
     tags: [security-director, sd-on-prem, juniper, proxmox, kvm, qcow2, vm-deploy, virtio, ntp, log-collector, device-onboarding]
     related_skills: [srx-policy, srx-mnha, parsing-srx-configs]
-  sources:
-    - title: "SDC-KVM-Proxmox-support (Juniper Proxmox deployment how-to)"
-      author: Juniper Networks
-      note: "Vendor PDF; authoritative Proxmox import steps (25.2.2-era; uses --no-launch, renamed --no-run in 26.2.1)."
-      retrieved: "2026-07-21"
-    - title: "Deploy Juniper Security Director Using KVM | SD On-Prem 25.2.2"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/sd-on-prem25.2.2/sd-on-prem-install-upgrade/install-guide/topics/task/install-kvm-tool.html
-      retrieved: "2026-07-21"
-    - title: "Deploy Juniper Security Director Using VMware vSphere | SD On-Prem 25.4.1"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/sd-on-prem25.4.1/sd-on-prem-install-upgrade/install-guide/topics/task/install.html
-      note: "Documents the cliadmin SSH user and predeployment VM-network reachability requirements."
-      retrieved: "2026-07-24"
-    - title: "set ipaddress change | SD On-Prem 25.4.1"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/sd-on-prem25.4.1/sd-on-prem-user-guide/user-guide/topics/reference/set-ipaddress.html
-      note: "The documented management-IP workflow prompts for netmask and gateway; it does not document a gateway-only command."
-      retrieved: "2026-07-24"
   verified_on:
     - release: "26.2.1-5348"
       host: "Proxmox VE 9.2 (dell-r6515-2)"
@@ -394,3 +375,5 @@ copy until the replacement passes the same connectivity matrix. `qm stop <vmid>
 VMID; never destroy a protected guest). Stop the bundle server; remove its
 temporary host-firewall rule, bundle-only webroot, and test certificates. No
 libvirt state remains.
+
+Sources: see [references/source-index.md](references/source-index.md).

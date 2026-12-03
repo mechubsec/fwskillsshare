@@ -28,3 +28,16 @@ informed the skill but do not bundle, reproduce, or relicense the upstream pages
 Use current Juniper documentation and Feature Explorer as the authority for syntax,
 release support, scale, and platform behavior. Community and support material is
 operational context, not a portable product specification.
+
+## Frontmatter sources
+
+- [DNS64 and NAT64 on SRX Series](https://community.juniper.net/blogs/steven-jacques/2025/02/12/dns64-and-nat64-on-srx-series) — Steven Jacques, retrieved 2026-05-15
+- [SRX4600 CGN Configuration Breakdown](https://community.juniper.net/blogs/karel-hendrych/2024/11/15/srx4600-cgn-configuration-breakdown) — Karel Hendrych, retrieved 2026-05-15
+- [SRX EVPN/VXLAN T5 oIPSEC](https://community.juniper.net/blogs/karel-hendrych/2024/05/27/srx-evpnvxlan-t5-oipsec) — Karel Hendrych, retrieved 2026-05-15
+- [Source NAT Part 1 - Configuration, Design and Lab Demo using Juniper SRX](https://community.juniper.net/discussion/source-nat-part-1-configuration-design-and-lab-demo-using-juniper-srx) — Maxim Tveritnev, retrieved 2026-05-15
+- [Source NAT Part 3 - Large Scale Configuration, Design and Lab Demo using Juniper SRX](https://community.juniper.net/discussion/source-nat-part-3-large-scale-configuration-design-and-lab-demo-using-juniper-srx) — Maxim Tveritnev, retrieved 2026-05-15
+- [SRX340 NAT hairpinning](https://community.juniper.net/discussion/srx340-nat-hairpinning) — retrieved 2026-05-15
+- [NAT Overview](https://www.juniper.net/documentation/us/en/software/junos/nat/topics/topic-map/security-nat-overview.html) — Juniper Networks, retrieved 2026-05-15
+- [\[SRX\] Understanding and Using address-persistent in Source NAT on Juniper SRX](https://supportportal.juniper.net/s/article/SRX-Understanding-and-Using-address-persistent-in-Source-NAT-on-Juniper-SRX) — Juniper Networks Support, retrieved 2026-05-15
+- [Resolution Guide - SRX - Troubleshoot Destination NAT](https://supportportal.juniper.net/s/article/Resolution-Guide-SRX-Troubleshoot-Destination-NAT) — Juniper Networks Support, retrieved 2026-05-15
+- [Resolution Guide - SRX - Troubleshoot Source NAT](https://supportportal.juniper.net/s/article/Resolution-Guide-SRX-Troubleshoot-Source-NAT) — Juniper Networks Support, retrieved 2026-05-15

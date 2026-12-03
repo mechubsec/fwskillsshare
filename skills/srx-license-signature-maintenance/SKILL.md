@@ -11,32 +11,6 @@ metadata:
   hermes:
     tags: [srx, vsrx, junos, licensing, entitlement, appid, application-identification, idp, ips, security-package, offline-signatures, chassis-cluster, secret-handling, approval-gate, fleet-maintenance]
     related_skills: [srx-policy, parsing-srx-configs, srx-mnha]
-  sources:
-    - title: "Monitor Junos Licenses"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/license/juniper-licensing-user-guide/topics/topic-map/monitor-junos-licenses.html
-      retrieved: "2026-07-31"
-    - title: "Legacy licenses for SRX (chassis-cluster requirements)"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/license/juniper-licensing-user-guide/topics/concept/legacy-licenses-for-srx.html
-      note: "Each cluster node is licensed independently."
-      retrieved: "2026-07-31"
-    - title: "request security idp security-package offline-download"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/request-security-idp-security-package-offline-download.html
-      retrieved: "2026-07-31"
-    - title: "request security idp security-package install"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/request-security-idp-security-package-install.html
-      retrieved: "2026-07-31"
-    - title: "request services application-identification offline-download package-path"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/request-services-application-identification-offline-download.html
-      retrieved: "2026-07-31"
-    - title: "Install Application Signatures Package"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/application-identification/topics/topic-map/security-application-identification-predefined-signatures.html
-      retrieved: "2026-07-31"
 ---
 
 # SRX License and Signature Maintenance
@@ -282,3 +256,5 @@ addresses, or local secret paths.
 - [ ] Post-change versions equal the target on every logical device and node
 - [ ] Temporary device and staging artifacts removed and their absence verified
 - [ ] No-active-policy and disabled-node conditions reported without overclaiming
+
+Sources: see [references/source-index.md](references/source-index.md).

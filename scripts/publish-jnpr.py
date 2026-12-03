@@ -84,11 +84,12 @@ PROVENANCE_OK = re.compile(
     "(?:" + re.escape(UPSTREAM_SLUG) + "|" + re.escape("mechubsec/rustjunosmcp") + ")"
 )
 
-# Nested metadata.sources[].author entries are left as the upstream author on
-# purpose -- they credit whoever did the underlying lab work, and rewriting them
-# would attribute that evidence to the downstream org. They are provenance, not
-# branding, so the gate must not treat them as a leak.
-SOURCE_ATTRIBUTION_LINE = re.compile(r"^\s+author:\s*fastrevmd-lab\s*$")
+# Source credits in references/source-index.md ("- [Title](url) — fastrevmd-lab,
+# retrieved YYYY-MM-DD") are left as the upstream author on purpose -- they credit
+# whoever did the underlying lab work, and rewriting them would attribute that
+# evidence to the downstream org. They are provenance, not branding, so the gate
+# must not treat them as a leak.
+SOURCE_ATTRIBUTION_LINE = re.compile(r"^- .* — fastrevmd-lab, retrieved \d{4}-\d{2}-\d{2}\s*$")
 
 # Lab-specific values that are fine upstream but must not ship downstream.
 SANITIZE = (
@@ -358,10 +359,10 @@ def transform_install(dest: Path, repo_slug: str) -> None:
 def transform_skill_frontmatter(dest: Path, author: str) -> None:
     """Rewrite only the top-level author list in every published SKILL.md.
 
-    Scoped deliberately. `metadata.sources[].author` credits the person who did
-    the underlying lab work, and rewriting those would attribute upstream field
-    evidence to the downstream org -- a false provenance claim, and the exact
-    thing these skills exist to prevent. Only the package's own author list,
+    Scoped deliberately. Source credits in references/source-index.md name the
+    person who did the underlying lab work, and rewriting those would attribute
+    upstream field evidence to the downstream org -- a false provenance claim,
+    and the exact thing these skills exist to prevent. Only the package's own author list,
     which is a top-level key with two-space list items, is rewritten.
     """
     for skill in sorted((dest / "skills").rglob("SKILL.md")):
@@ -444,39 +445,16 @@ def write_provenance(dest: Path, sha: str, dirty: bool, skills: list[str]) -> No
 
 
 def scrub_source_attribution(rel: Path, text: str) -> str:
-    """Blank out author lines that sit under metadata.sources in SKILL.md frontmatter.
+    """Blank out upstream-author credit lines in a skill's references/source-index.md.
 
-    Scoped rather than global: an indented `author: fastrevmd-lab` anywhere else
-    is branding that must still trip the gate, so only entries proven to be
-    inside the sources block are exempt.
+    Scoped rather than global: a `fastrevmd-lab` credit anywhere else is branding
+    that must still trip the gate, so only source-index credit lines are exempt.
     """
-    if rel.name != "SKILL.md":
+    if rel.name != "source-index.md":
         return text
-    lines = text.split("\n")
-    if not lines or lines[0].strip() != "---":
-        return text
-    try:
-        end = lines.index("---", 1)
-    except ValueError:
-        return text
-
-    in_metadata = False
-    in_sources = False
-    for index in range(1, end):
-        line = lines[index]
-        indent = len(line) - len(line.lstrip())
-        if line.strip() and indent == 0:
-            in_metadata = line.rstrip() == "metadata:"
-            in_sources = False
-            continue
-        if in_metadata and indent == 2 and line.strip() == "sources:":
-            in_sources = True
-            continue
-        if in_metadata and in_sources and indent <= 2 and line.strip():
-            in_sources = False
-        if in_sources and SOURCE_ATTRIBUTION_LINE.match(line):
-            lines[index] = ""
-    return "\n".join(lines)
+    return "\n".join(
+        "" if SOURCE_ATTRIBUTION_LINE.match(line) else line for line in text.split("\n")
+    )
 
 
 def _check_gitleaks_extend(config_path: Path, staged_root: Path) -> list[str]:

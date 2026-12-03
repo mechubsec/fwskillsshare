@@ -11,15 +11,6 @@ metadata:
   hermes:
     tags: [hipaa, compliance, firewall, ngfw, ephi, security-rule, audit, evidence, segmentation, access-control, transmission-security, logging]
     related_skills: [srx-policy, srx-nat, parsing-srx-configs, parsing-palo-configs, parsing-fortinet-configs, parsing-cisco-configs, firewall-best-practices-audit, pci-ngfw-compliance, cmmc-nist-800-171-ngfw-compliance, cis-controls-ngfw-compliance, iso27001-ngfw-compliance, soc2-ngfw-compliance]
-  sources:
-    - title: "45 CFR Part 164 Subpart C: Security Standards for the Protection of Electronic Protected Health Information"
-      author: U.S. Department of Health and Human Services / eCFR
-      url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C
-      retrieved: "2026-06-27"
-    - title: "NIST SP 800-66 Rev. 2: Implementing the Health Insurance Portability and Accountability Act (HIPAA) Security Rule: A Cybersecurity Resource Guide"
-      author: National Institute of Standards and Technology
-      url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-66r2.pdf
-      retrieved: "2026-06-27"
 ---
 
 # HIPAA NGFW Compliance Research
@@ -223,3 +214,5 @@ Before finalizing a HIPAA NGFW answer:
 - [ ] Firewall changes are approved, traceable, backed up, and periodically reviewed.
 - [ ] Risks, exceptions, and alternative measures are documented and assigned owners/dates.
 - [ ] Final output avoids product-compliance claims and frames the NGFW as a supporting safeguard.
+
+Sources: see [references/source-index.md](references/source-index.md).

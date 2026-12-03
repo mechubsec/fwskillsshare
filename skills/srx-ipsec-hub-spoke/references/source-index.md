@@ -31,3 +31,10 @@ The public lab carries no explicit license file. It inspired the topology and
 test questions, but the repository is not bundled or relicensed here. The skill
 and `source-design-summary.md` are independently written; consult the upstream
 repository under its own terms for the original lab.
+
+## Frontmatter sources
+
+- [SRX Static Point-to-Point Hub-and-Spoke — Full-Tunnel Backhaul (lab)](https://github.com/anderson-jason573/srx-p2p-ipsec-public) — Jason Anderson, retrieved 2026-06-29
+- [Route-Based IPsec VPNs | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/topics/topic-map/security-route-based-ipsec-vpns.html) — Juniper Networks, retrieved 2026-06-29
+- [IPsec VPN Overview, Understanding Hub-and-Spoke VPNs | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/topics/topic-map/security-ipsecvpn-overview.html#id-understanding-hub-and-spoke-vpns) — Juniper Networks, retrieved 2026-06-29
+- [IPsec VPN User Guide | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/index.html) — Juniper Networks, retrieved 2026-06-29
