@@ -7,6 +7,10 @@
 - [Installation](#installation) — installer, manual install, managing context
 - [Installing with Claude Code or Codex](#installing-with-claude-code-or-codex)
 - [Usage](#usage)
+- [Tips](#tips)
+- [Conversion Caveats](#conversion-caveats)
+- [Intermediate Schema](#intermediate-schema)
+- [Uninstall](#uninstall)
 
 ## Installation
 
@@ -172,3 +176,67 @@ exact command before you run it.
 Each skill's own `SKILL.md` carries worked examples for its own topic.
 
 Skills at v0.x.x are drafts. If you verified one, see [Skill versions and drafts](../CONTRIBUTING.md#skill-versions-and-drafts) and open an issue.
+
+## Tips
+
+- Paste the **full config** — partial configs may produce unresolved reference warnings
+- Use the appropriate show command output for each vendor:
+  - **Cisco ASA**: `show running-config`
+  - **FortiGate**: `show full-configuration`
+  - **PAN-OS**: XML config export or `show config flat` (set-format)
+  - **SRX**: `show configuration | display set` or `show configuration`
+  - **SRX dynamic feeds**: `show security dynamic-address summary`, `show security dynamic-address`, `show log messages | match ipfd`
+  - **SRX MPLS in Flow**: `show security flow status`, `show route table bgp.l3vpn.0`, `show route table <vrf>.inet.0`, `show ldp neighbor`, `show mpls interface`, `show security flow session extensive`, `show security policies hit-count`
+  - **SRX MNHA**: `show chassis high-availability information`, `show chassis high-availability services-redundancy-group <id>`, `show security flow session`, `show bgp summary`, `show bfd session`
+  - **SRX NAT**: `show security nat source/destination/static rule all`, `show security nat source pool all`, `show security nat proxy-arp`, `show security flow session ... extensive`
+  - **SRX security policy**: `show configuration security policies global | display set`, `show security policies hit-count`, `show security application-firewall rule-set <name>`, `show security utm web-filtering status/statistics`
+  - **Compliance reviews**: collect the firewall policy/NAT/zone/VPN/object exports plus the framework-specific evidence (CDE/ePHI/CUI/ISMS-scope diagrams, rule-review records, logging/SIEM evidence, change tickets, segmentation/pen-test results) — each compliance skill lists exactly what it needs
+- For large configs, save to a file and point Claude at the file path
+- Each `parsing-*` skill includes `references/fixture-minimal-input.md` and `references/fixture-expected-output.json` as a smoke-test fixture for parser behavior and schema shape
+
+## Conversion Caveats
+
+- Application-level rules (Palo Alto apps, FortiGate app control) don't map 1:1 to port-based platforms (ASA)
+- User-ID / FSSO source-user rules have no equivalent on most platforms
+- Dynamic address groups (PAN-OS) have no static equivalent
+- Geography/GeoIP objects have limited cross-platform support
+
+## Intermediate Schema
+
+The `parsing-*` skills normalize every vendor into one JSON document, which is what
+lets audit, conversion, and diff operate by meaning rather than text. It covers zones and
+interfaces; address, service, and application objects and their groups; security policies
+with resolved apps, services, and profiles; NAT rules; routing (static routes, virtual
+routers/VRFs, OSPF, BGP); HA, route-based IPsec tunnels, DHCP, admin users, and system
+settings — plus `residual_raw` for anything left unparsed and `metadata` for source vendor,
+version, and warnings.
+
+The field-by-field definition is
+[`skills/parsing-srx-configs/references/intermediate-schema.md`](../skills/parsing-srx-configs/references/intermediate-schema.md).
+
+### Shared schema maintenance
+
+That file is intentionally duplicated in each `parsing-*` skill so every skill stays
+self-contained when copied alone. Treat the `parsing-srx-configs` copy as the canonical
+editing copy, sync the same content to the other parser skills, then run:
+
+```bash
+python3 scripts/check-shared-schema.py
+```
+
+See [`skills/SHARED-SCHEMA.md`](../skills/SHARED-SCHEMA.md) for the full policy.
+
+## Uninstall
+
+```bash
+# Remove everything the installer put down from Claude Code and Hermes
+./install.sh --uninstall --all --target both
+
+# Remove everything from Claude Code, Codex, and Hermes
+./install.sh --uninstall --all --target all
+
+# Or remove a single skill
+./install.sh --uninstall --skill srx-mnha --target codex
+```
+
+Manual equivalent — the skills are just directories, so remove the selected skill directory under `~/.claude/skills/`, `~/.agents/skills/`, or `~/.hermes/skills/devops/` for the corresponding agent.
