@@ -1,7 +1,7 @@
 ---
 name: srx-nat
 description: Design, configure, audit, and troubleshoot Juniper SRX NAT. Use when handling source, destination, static, NAT64, DNS64, CGN, PBA, persistent or address-persistent NAT, hairpinning, proxy ARP, rule order, pool exhaustion, security nat configuration, show security nat output, sessions, or RT_NAT logs.
-version: 1.1.4
+version: 1.1.5
 author:
   - fastrevmd-lab
   - Claude
@@ -14,7 +14,7 @@ metadata:
   sources:
     - title: DNS64 and NAT64 on SRX Series
       author: Steven Jacques
-      url: https://community.juniper.net/blogs/steven-jacques/2025/02/12/dns64-and-nat64-on-srx-series?CommunityKey=44efd17a-81a6-4306-b5f3-e5f82402d8d3
+      url: https://community.juniper.net/blogs/steven-jacques/2025/02/12/dns64-and-nat64-on-srx-series
       retrieved: "2026-05-15"
     - title: SRX4600 CGN Configuration Breakdown
       author: Karel Hendrych

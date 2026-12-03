@@ -1,7 +1,7 @@
 ---
 name: srx-mpls-in-flow
 description: Design, configure, audit, and troubleshoot Juniper SRX MPLS L3VPN in flow mode. Use when handling Junos 24.2R1+ family mpls with inet or inet6 flow, secure PE or CPE, VRFs, LDP, MP-BGP, l3vpn vrf-group policy, VRF-to-zone mapping, VRF-aware NAT or AppID, PowerMode or RFP, MTU, labels, or policy matching.
-version: 1.0.5
+version: 1.0.6
 author:
   - fastrevmd-lab
   - Claude
@@ -18,7 +18,7 @@ metadata:
       retrieved: "2026-05-14"
     - title: SRX MPLS in Flow - Part 2
       author: Karel Hendrych
-      url: https://community.juniper.net/blogs/karel-hendrych/2026/04/22/srx-mpls-in-flow-part-2?CommunityKey=44efd17a-81a6-4306-b5f3-e5f82402d8d3
+      url: https://community.juniper.net/blogs/karel-hendrych/2026/04/22/srx-mpls-in-flow-part-2
       retrieved: "2026-05-14"
 ---
 

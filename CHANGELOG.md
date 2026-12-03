@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **srx-mnha-ipsec-builder** (0.1.3, draft): dropped the frontmatter source "MNHA, IPSec and Multiple Routing Instances"; its link no longer resolved (#120).
+- **srx-mnha** (1.3.9), **srx-mpls-in-flow** (1.0.6), **srx-nat** (1.1.5): removed the `?CommunityKey=` tracking query from Juniper community source URLs. It matched gitleaks' `generic-api-key` rule and blocked pushes in repos that vendor these skills (#120).
+
 ## 1.13.0 — SRX MNHA IPsec hub builder (draft)
 
 One new draft skill, dynamic-address feeds that survive Security Director, a warning that a commit check confirms a pending commit, and three syntax gaps found by the nightly reposbot commit check (#113–#117).
