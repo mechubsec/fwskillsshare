@@ -23,6 +23,21 @@ CONTRIBUTING_AUTHORS = {
     "srx-mnha-builder": ["jgrizzuti"],
     "srx-mnha-ipsec-builder": ["jgrizzuti"],
 }
+# Top-level frontmatter keys allowed by the agentskills.io specification
+# (https://agentskills.io/specification); the reference validator, skills-ref,
+# rejects any other top-level key as "Unexpected fields in frontmatter".
+# Anything else (version, author, ...) must live under `metadata`.
+ALLOWED_FIELDS = frozenset(
+    {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
+)
+COMPATIBILITY_MAX_CHARS = 500
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
+# The spec says metadata is a string->string map, so every metadata value must
+# be a quoted string except these nested keys. Hermes Agent reads
+# metadata.hermes.tags / related_skills (it ignores top-level version/author),
+# which is also agentskills.io's own Hermes compatibility; skills-ref coerces
+# non-string metadata values rather than rejecting them.
+NESTED_METADATA_KEYS = frozenset({"hermes"})
 RAW_REFERENCE_MAX_LINES = 200
 RAW_DUMP_MARKERS = (
     "Skip main navigation",
@@ -136,15 +151,23 @@ def quoted_yaml_field(text: str, key: str) -> str | None:
         return None
 
 
-def list_field(frontmatter: str, key: str) -> list[str] | None:
-    match = re.search(
-        rf"^{re.escape(key)}:\s*\n((?:  - .+(?:\n|$))+)",
-        frontmatter,
-        re.MULTILINE,
-    )
-    if not match:
-        return None
-    return [parse_scalar(line.removeprefix("  - ")) for line in match.group(1).splitlines()]
+def metadata_entries(frontmatter: str) -> dict[str, str]:
+    """Return the direct children of the `metadata:` block as key -> raw value.
+
+    Only two-space-indented `key: value` lines are direct children; deeper
+    lines belong to a nested value and are ignored. An empty raw value means
+    the key opens a nested block.
+    """
+    entries: dict[str, str] = {}
+    in_metadata = False
+    for line in frontmatter.splitlines():
+        if not line.startswith((" ", "\t")):
+            in_metadata = line.rstrip() == "metadata:"
+            continue
+        match = re.match(r"^  ([A-Za-z0-9_-]+):(.*)$", line)
+        if in_metadata and match:
+            entries[match.group(1)] = match.group(2).strip()
+    return entries
 
 
 def raw_reference_errors(path: Path, text: str) -> list[str]:
@@ -193,7 +216,9 @@ def main() -> int:
 
         frontmatter_text = match.group(1)
         fields = top_level_frontmatter(frontmatter_text)
-        authors = list_field(frontmatter_text, "author")
+        metadata = metadata_entries(frontmatter_text)
+        version = quoted_yaml_field(frontmatter_text, "version")
+        author = quoted_yaml_field(frontmatter_text, "author")
         name = fields.get("name", "")
         description = fields.get("description", "")
 
@@ -206,8 +231,30 @@ def main() -> int:
 
         if name != skill_dir.name:
             errors.append(f"{skill_file}: name {name!r} does not match directory {skill_dir.name!r}")
-        if not NAME_RE.fullmatch(name) or len(name) > 64:
-            errors.append(f"{skill_file}: name must be hyphen-case and at most 64 characters")
+        if not NAME_RE.fullmatch(name) or len(name) > 64 or "--" in name:
+            errors.append(
+                f"{skill_file}: name must be hyphen-case, at most 64 characters, "
+                "with no leading, trailing, or consecutive hyphens"
+            )
+        unexpected_fields = sorted(set(fields) - ALLOWED_FIELDS)
+        if unexpected_fields:
+            errors.append(
+                f"{skill_file}: unexpected top-level frontmatter fields "
+                f"{unexpected_fields}; agentskills.io allows only {sorted(ALLOWED_FIELDS)} "
+                "(put version/author under metadata)"
+            )
+        if len(fields.get("compatibility", "")) > COMPATIBILITY_MAX_CHARS:
+            errors.append(
+                f"{skill_file}: compatibility exceeds {COMPATIBILITY_MAX_CHARS} characters"
+            )
+        for key, raw_value in metadata.items():
+            if key in NESTED_METADATA_KEYS:
+                continue
+            if quoted_yaml_field(frontmatter_text, key) is None:
+                errors.append(
+                    f"{skill_file}: metadata.{key} must be a quoted string "
+                    "(agentskills.io metadata is a string-to-string map)"
+                )
         if not description:
             errors.append(f"{skill_file}: description is required")
         # Codex enforces this per skill. Verified against codex-cli 0.147.0, whose
@@ -221,14 +268,18 @@ def main() -> int:
             )
         if "<" in description or ">" in description:
             errors.append(f"{skill_file}: description contains angle brackets")
-        if not fields.get("version"):
-            errors.append(f"{skill_file}: version is required for Hermes package metadata")
+        if version is None or not SEMVER_RE.fullmatch(version):
+            errors.append(
+                f'{skill_file}: metadata.version is required and must be a quoted X.Y.Z string, e.g. "1.0.0"'
+            )
         if fields.get("license") != "MIT":
             errors.append(f"{skill_file}: license must be MIT")
-        expected_authors = EXPECTED_AUTHORS + CONTRIBUTING_AUTHORS.get(skill_dir.name, [])
-        if authors != expected_authors:
+        expected_author = ", ".join(
+            EXPECTED_AUTHORS + CONTRIBUTING_AUTHORS.get(skill_dir.name, [])
+        )
+        if author != expected_author:
             errors.append(
-                f"{skill_file}: author must be exactly {expected_authors!r}; found {authors!r}"
+                f"{skill_file}: metadata.author must be exactly {expected_author!r}; found {author!r}"
             )
         if "metadata" not in fields:
             errors.append(f"{skill_file}: metadata is required for Hermes compatibility")

@@ -1,13 +1,10 @@
 ---
 name: hipaa-ngfw-compliance
 description: Map firewall controls, evidence, and gaps to HIPAA Security Rule safeguards for ePHI. Use when assessing segmentation, access and audit controls, transmission security, risk management, BAA or vendor access, OCR evidence, 45 CFR 164.312, or “HIPPA.” Parse raw configs first.
-version: 1.0.0
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.0.1"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [hipaa, compliance, firewall, ngfw, ephi, security-rule, audit, evidence, segmentation, access-control, transmission-security, logging]
     related_skills: [srx-policy, srx-nat, parsing-srx-configs, parsing-palo-configs, parsing-fortinet-configs, parsing-cisco-configs, firewall-best-practices-audit, pci-ngfw-compliance, cmmc-nist-800-171-ngfw-compliance, cis-controls-ngfw-compliance, iso27001-ngfw-compliance, soc2-ngfw-compliance]

@@ -1,13 +1,10 @@
 ---
 name: firewall-best-practices-audit
 description: Audit normalized Cisco, Fortinet, Palo Alto, and Juniper firewall rulebases for security hygiene. Use when finding any-any, shadowed, redundant, or orphaned rules, missing deny or logging, exposed management, weak VPN crypto, hardening gaps, or unused objects. Parse raw configs first.
-version: 1.3.1
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.3.2"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, audit, best-practices, hardening, rulebase-review, security-hygiene, shadowed-rules, least-privilege, logging, vpn-crypto, object-cleanup, vendor-neutral, ssh-hardening, host-inbound, screens, device-hardening, ipv6-posture]
     related_skills: [parsing-cisco-configs, parsing-fortinet-configs, parsing-palo-configs, parsing-srx-configs, firewall-config-conversion, firewall-config-diff]

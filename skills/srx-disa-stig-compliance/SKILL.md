@@ -1,13 +1,10 @@
 ---
 name: srx-disa-stig-compliance
 description: Assess Juniper SRX evidence against the source-pinned DISA STIG and produce conservative rule-level findings. Use when reviewing NDM, ALG, IDPS, or VPN profiles, CAT I/II/III results, CKL preparation, evidence gaps, Junos compatibility, remediation plans, or assessor-ready SRX STIG reports. Parse raw configs first.
-version: 1.0.1
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.0.2"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, disa, stig, y25m01, ndm, alg, idps, vpn, compliance, assessment, evidence, cat-i, cat-ii, cat-iii, ckl]
     related_skills: [parsing-srx-configs, firewall-best-practices-audit, srx-policy, srx-nat, srx-ipsec-hub-spoke]

@@ -1,21 +1,14 @@
 ---
 name: csrx-proxmox-deploy
 description: Deploy a Juniper cSRX container firewall as a Docker workload on a Proxmox VE KVM guest, in both secure-wire (L2 bump-in-the-wire) and routing (L3) forwarding modes, drawn from an end-to-end build rather than vendor documentation. Use when sizing the Docker host guest, setting the mandatory host CPU model, wiring cSRX data-plane interfaces through Docker macvlan networks, diagnosing a container that reports healthy with no forwarding plane at all, TCP that hangs or corrupts while ICMP passes cleanly, a deny policy that blocks traffic but logs nothing, a routing-mode rebuild with no addressable interface, rediscovering the CSRX_* environment-variable surface for a different image release, judging a throughput number against a known baseline, or verifying isolation and enforcement with a test that can actually fail.
-version: 0.1.1
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "0.1.2"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [csrx, juniper, container-firewall, docker, macvlan, proxmox, kvm, dpdk, vsrx, crpd, secure-wire]
     related_skills: [srx-chassis-cluster-proxmox, srx-policy, parsing-srx-configs]
-  verified_on:
-    - release: "26.2R1.7 (cSRX)"
-      host: "Proxmox VE 9.2.20, Docker CE on a KVM guest"
-      date: "2026-09-22"
-      note: "Verified in both CSRX_FORWARD_MODE=wire (secure-wire) and CSRX_FORWARD_MODE=routing. Not validated on any other cSRX release, nor on a second Proxmox estate."
+  verified_on: "26.2R1.7 (cSRX); on Proxmox VE 9.2.20, Docker CE on a KVM guest; 2026-09-22; Verified in both CSRX_FORWARD_MODE=wire (secure-wire) and CSRX_FORWARD_MODE=routing. Not validated on any other cSRX release, nor on a second Proxmox estate."
 ---
 
 # Deploying a Juniper cSRX Container Firewall on Proxmox VE
