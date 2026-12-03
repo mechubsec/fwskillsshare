@@ -357,13 +357,14 @@ def transform_install(dest: Path, repo_slug: str) -> None:
 
 
 def transform_skill_frontmatter(dest: Path, author: str) -> None:
-    """Rewrite only the top-level author list in every published SKILL.md.
+    """Rewrite only the metadata.author line in every published SKILL.md.
 
     Scoped deliberately. Source credits in references/source-index.md name the
     person who did the underlying lab work, and rewriting those would attribute
     upstream field evidence to the downstream org -- a false provenance claim,
-    and the exact thing these skills exist to prevent. Only the package's own author list,
-    which is a top-level key with two-space list items, is rewritten.
+    and the exact thing these skills exist to prevent. Only the package's own
+    `  author: "..."` line directly under `metadata:` is touched, and only its
+    `fastrevmd-lab` token; other credited names stay.
     """
     for skill in sorted((dest / "skills").rglob("SKILL.md")):
         lines = skill.read_text(encoding="utf-8").split("\n")
@@ -374,14 +375,17 @@ def transform_skill_frontmatter(dest: Path, author: str) -> None:
         except ValueError:
             continue
 
-        in_author_block = False
-        for index in range(1, end):
-            line = lines[index]
-            if not line.startswith((" ", "\t")) and line.rstrip().endswith(":"):
-                in_author_block = line.rstrip() == "author:"
+        for index in range(1, end - 1):
+            if lines[index].rstrip() != "metadata:":
                 continue
-            if in_author_block and line == "  - fastrevmd-lab":
-                lines[index] = f"  - {author}"
+            for author_index in range(index + 1, end):
+                line = lines[author_index]
+                if not line.startswith("  "):
+                    break
+                if line.startswith("  author:"):
+                    lines[author_index] = line.replace("fastrevmd-lab", author)
+                    break
+            break
         skill.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -739,7 +743,7 @@ def main() -> int:
     parser.add_argument("--repo-slug", default="JNPRAutomate/fw-skills-share",
                         help="downstream org/repo (default: %(default)s)")
     parser.add_argument("--author", default="JNPRAutomate",
-                        help="value for the authors: frontmatter field")
+                        help="replaces fastrevmd-lab in each SKILL.md metadata.author")
     parser.add_argument("--out", type=Path, help="keep the staged tree at this path")
     parser.add_argument("--target", type=Path, help="local clone of the downstream repo")
     parser.add_argument("--commit", action="store_true", help="commit in the target clone")

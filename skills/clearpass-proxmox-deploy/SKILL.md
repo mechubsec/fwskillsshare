@@ -1,20 +1,14 @@
 ---
 name: clearpass-proxmox-deploy
 description: Deploy, license, and validate HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE KVM. Use when sizing the appliance, driving the VGA-only first-boot wizard, fixing a GRUB menu that never boots, importing an HTTPS certificate, or using the REST API.
-version: 0.2.1
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "0.2.2"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [clearpass, cppm, aruba, hpe, nac, radius, proxmox, kvm, uefi, ovmf, vm-deploy, raw-image, console-automation]
     related_skills: [sd-onprem-proxmox-deploy, srx-chassis-cluster-proxmox]
-  verified_on:
-    - release: "6.14.0.371380 (C1000V)"
-      host: "Proxmox VE 9.2 (pve2), QEMU 11.0.3"
-      date: "2026-08-13"
+  verified_on: "6.14.0.371380 (C1000V); on Proxmox VE 9.2 (pve2), QEMU 11.0.3; 2026-08-13"
 ---
 
 # Deploying ClearPass Policy Manager on Proxmox VE

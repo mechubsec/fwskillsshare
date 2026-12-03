@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **All 34 skills** (patch bump each): frontmatter now follows the agentskills.io spec. `version` and `author` moved under `metadata` (author is a single comma-joined string) and `metadata.verified_on` is one quoted string, matching the rules of the `skills-ref` reference validator (checked offline against its rules, not the tool itself); `metadata.hermes` stays nested because Hermes reads it. `scripts/check-skill-packages.py` enforces the spec (allowed top-level keys, name rules, compatibility length, string-valued metadata) and `scripts/publish-jnpr.py` rewrites the new `metadata.author` line (#122).
 - **srx-mnha-ipsec-builder** (0.1.3, draft): dropped the frontmatter source "MNHA, IPSec and Multiple Routing Instances"; its link no longer resolved (#120).
 - **srx-mnha** (1.3.9), **srx-mpls-in-flow** (1.0.6), **srx-nat** (1.1.5): removed the `?CommunityKey=` tracking query from Juniper community source URLs. It matched gitleaks' `generic-api-key` rule and blocked pushes in repos that vendor these skills (#120).
 

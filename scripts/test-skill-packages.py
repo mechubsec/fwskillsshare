@@ -23,24 +23,26 @@ assert _spec.loader is not None
 _spec.loader.exec_module(checker)
 
 
-def _author_list() -> str:
-    """Build YAML author list from checker's EXPECTED_AUTHORS.
+def _author_string() -> str:
+    """Join the checker's EXPECTED_AUTHORS into the metadata.author string.
 
     This ensures test fixtures match the checker's expectation both upstream
     and after the downstream transform rewrites the checker's author list.
     """
-    return "\n".join(f"  - {author}" for author in checker.EXPECTED_AUTHORS)
+    return ", ".join(checker.EXPECTED_AUTHORS)
+
+
+# metadata.version and metadata.author lines shared by every valid fixture.
+_META_IDENTITY = f'  version: "1.0.0"\n  author: "{_author_string()}"'
 
 
 # Minimal valid skill for testing
 MINIMAL_VALID_SKILL = f"""---
 name: test-skill
 description: A minimal test skill for validation. Use when testing the checker.
-version: 1.0.0
-author:
-{_author_list()}
 license: MIT
 metadata:
+{_META_IDENTITY}
   hermes:
     tags: [test]
 ---
@@ -137,11 +139,9 @@ class YAMLValidationTests(unittest.TestCase):
         frontmatter = f"""---
 name: test-skill
 description: Build from nodes over a server: routing mode and more. Use when testing.
-version: 1.0.0
-author:
-{_author_list()}
 license: MIT
 metadata:
+{_META_IDENTITY}
   hermes:
     tags: [test]
 ---
@@ -165,11 +165,9 @@ metadata:
         frontmatter = f"""---
 name: test-skill
 description: A test skill with a #hashtag in it. Use when testing.
-version: 1.0.0
-author:
-{_author_list()}
 license: MIT
 metadata:
+{_META_IDENTITY}
   hermes:
     tags: [test]
 ---
@@ -193,11 +191,9 @@ metadata:
         frontmatter = f"""---
 name: test-skill
 description: - x is invalid. Use when testing.
-version: 1.0.0
-author:
-{_author_list()}
 license: MIT
 metadata:
+{_META_IDENTITY}
   hermes:
     tags: [test]
 ---
@@ -221,11 +217,9 @@ metadata:
         frontmatter = f"""---
 name: test-skill
 description: @mention is invalid. Use when testing.
-version: 1.0.0
-author:
-{_author_list()}
 license: MIT
 metadata:
+{_META_IDENTITY}
   hermes:
     tags: [test]
 ---
@@ -249,11 +243,9 @@ metadata:
         frontmatter = f"""---
 name: test-skill
 description: Valid skill description. Use when testing.
-version: 1.0.0
-author:
-{_author_list()}
 license: MIT
 metadata:
+{_META_IDENTITY}
   hermes:
     tags: [test, validation, flow-sequence]
 ---
@@ -276,11 +268,9 @@ metadata:
         frontmatter = f"""---
 name: test-skill
 description: Valid skill description. Use when testing.
-version: 1.0.0
-author:
-{_author_list()}
 license: MIT
 metadata:
+{_META_IDENTITY}
   hermes: {{tags: [test], priority: high}}
 ---
 
@@ -304,11 +294,9 @@ name: test-skill
 description: |
   This is a literal block scalar that spans multiple lines.
   Use when testing block scalars.
-version: 1.0.0
-author:
-{_author_list()}
 license: MIT
 metadata:
+{_META_IDENTITY}
   hermes:
     tags: [test]
 ---
@@ -332,11 +320,9 @@ metadata:
         frontmatter = f"""---
 name: test-skill
 description: -Start here with a valid plain scalar. Use when testing.
-version: 1.0.0
-author:
-{_author_list()}
 license: MIT
 metadata:
+{_META_IDENTITY}
   hermes:
     tags: [test]
 ---
@@ -359,11 +345,9 @@ metadata:
         frontmatter = f"""---
 name: test-skill
 description: ]x is invalid. Use when testing.
-version: 1.0.0
-author:
-{_author_list()}
 license: MIT
 metadata:
+{_META_IDENTITY}
   hermes:
     tags: [test]
 ---
@@ -387,11 +371,9 @@ metadata:
         frontmatter = f"""---
 name: test-skill
 description: }}x is invalid. Use when testing.
-version: 1.0.0
-author:
-{_author_list()}
 license: MIT
 metadata:
+{_META_IDENTITY}
   hermes:
     tags: [test]
 ---
@@ -409,6 +391,95 @@ metadata:
             self.assertNotEqual(status, 0, "Should fail validation")
             yaml_errors = [e for e in errors if "starts with '}'" in e]
             self.assertTrue(len(yaml_errors) > 0, f"Should have }} error. Errors: {errors}")
+
+
+class AgentSkillsSpecTests(unittest.TestCase):
+    """Frontmatter must satisfy the agentskills.io spec (skills-ref rules)."""
+
+    def check_skill(self, name: str, frontmatter: str) -> tuple[int, list[str]]:
+        """Run the checker on a one-skill tree whose SKILL.md is `frontmatter`."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            create_test_skill(
+                Path(tmpdir),
+                name,
+                frontmatter,
+                [{"name": name, "family": "test", "reviewed": True}],
+            )
+            return run_checker(Path(tmpdir))
+
+    def skill_md_errors(self, errors: list[str]) -> list[str]:
+        """Keep only SKILL.md errors; the one-skill tree always trips unrelated ones."""
+        return [error for error in errors if "SKILL.md" in error]
+
+    def skill_text(self, metadata_lines: str, top_extra: str = "", name: str = "test-skill") -> str:
+        """Build a SKILL.md with the given metadata block body and extra top-level lines."""
+        return (
+            f"---\nname: {name}\n"
+            "description: A minimal test skill for validation. Use when testing the checker.\n"
+            f"license: MIT\n{top_extra}metadata:\n{metadata_lines}\n---\n\n# Test Skill\n"
+        )
+
+    def test_valid_skill_has_no_errors(self) -> None:
+        """The spec-shaped fixture passes cleanly (hermes stays nested)."""
+        _, errors = self.check_skill("test-skill", MINIMAL_VALID_SKILL)
+        self.assertEqual(self.skill_md_errors(errors), [])
+
+    def test_top_level_version_is_rejected(self) -> None:
+        """A top-level version key is outside the spec's allowed fields."""
+        text = self.skill_text(_META_IDENTITY, top_extra="version: 1.0.0\n")
+        status, errors = self.check_skill("test-skill", text)
+        self.assertNotEqual(status, 0)
+        self.assertTrue(any("unexpected top-level" in e for e in errors), errors)
+
+    def test_missing_metadata_version_is_rejected(self) -> None:
+        """metadata.version is required."""
+        author_only = f'  author: "{_author_string()}"'
+        status, errors = self.check_skill("test-skill", self.skill_text(author_only))
+        self.assertNotEqual(status, 0)
+        self.assertTrue(any("metadata.version" in e for e in errors), errors)
+
+    def test_unquoted_version_is_rejected(self) -> None:
+        """An unquoted version parses as a number in some YAML loaders."""
+        meta = f'  version: 1.0.0\n  author: "{_author_string()}"'
+        status, errors = self.check_skill("test-skill", self.skill_text(meta))
+        self.assertNotEqual(status, 0)
+        self.assertTrue(any("metadata.version" in e for e in errors), errors)
+
+    def test_non_semver_version_is_rejected(self) -> None:
+        """Quoted but non X.Y.Z versions are rejected."""
+        meta = f'  version: "1.0"\n  author: "{_author_string()}"'
+        status, errors = self.check_skill("test-skill", self.skill_text(meta))
+        self.assertNotEqual(status, 0)
+        self.assertTrue(any("metadata.version" in e for e in errors), errors)
+
+    def test_non_string_metadata_value_is_rejected(self) -> None:
+        """Metadata values must be quoted strings, except nested hermes."""
+        status, errors = self.check_skill(
+            "test-skill", self.skill_text(_META_IDENTITY + "\n  reviewed: true")
+        )
+        self.assertNotEqual(status, 0)
+        self.assertTrue(any("metadata.reviewed" in e for e in errors), errors)
+
+    def test_nested_hermes_metadata_is_accepted(self) -> None:
+        """metadata.hermes is the documented nested exception."""
+        meta = _META_IDENTITY + "\n  hermes:\n    tags: [test]"
+        _, errors = self.check_skill("test-skill", self.skill_text(meta))
+        self.assertEqual(self.skill_md_errors(errors), [])
+
+    def test_double_hyphen_name_is_rejected(self) -> None:
+        """Names with consecutive hyphens fail the spec."""
+        status, errors = self.check_skill(
+            "test--skill", self.skill_text(_META_IDENTITY, name="test--skill")
+        )
+        self.assertNotEqual(status, 0)
+        self.assertTrue(any("name must be" in e for e in errors), errors)
+
+    def test_overlong_compatibility_is_rejected(self) -> None:
+        """compatibility is capped at 500 characters."""
+        text = self.skill_text(_META_IDENTITY, top_extra=f"compatibility: {'x' * 501}\n")
+        status, errors = self.check_skill("test-skill", text)
+        self.assertNotEqual(status, 0)
+        self.assertTrue(any("compatibility" in e for e in errors), errors)
 
 
 if __name__ == "__main__":
