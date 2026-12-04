@@ -1,37 +1,13 @@
 ---
 name: srx-mnha
 description: Design, configure, audit, and troubleshoot Juniper SRX Multi-Node High Availability. Use when handling routed, default-gateway, or hybrid modes, chassis-cluster migration, SRGs, ICL or ICD, session sync, BGP or BFD failover, VIPs, IPsec, NAT, proxy ARP, routing instances, or DHCP. Use focused SRX skills for non-MNHA behavior.
-version: 1.3.9
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.3.10"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, mnha, high-availability, chassis-cluster, srg, icl, icd, bgp, bfd, ipsec, ike, nat, routing-instance, dhcp]
     related_skills: [srx-mnha-builder, srx-cluster-to-mnha, parsing-srx-configs, srx-nat, srx-policy, srx-autovpn-full-tunnel, srx-ipsec-hub-spoke]
-  sources:
-    - title: "DHCP on MNHA: Back to Basics"
-      author: James Rathbun
-      url: https://community.juniper.net/blogs/james-rathbun/2026/04/22/dhcp-on-mnha-back-to-basics
-      retrieved: "2026-05-14"
-    - title: Multi-Node High Availability Basics
-      author: Steven Jacques
-      url: https://community.juniper.net/blogs/steven-jacques/2024/12/20/multi-node-high-availability-basics
-      retrieved: "2026-05-14"
-    - title: Hybrid MNHA with eBGP
-      author: James Rathbun
-      url: https://community.juniper.net/blogs/james-rathbun/2025/06/12/hybrid-mnha-with-ebgp
-      retrieved: "2026-05-14"
-    - title: "SRX clustering: from Chassis Cluster to MultiNode High Availability"
-      author: Laurent Paumelle
-      url: https://community.juniper.net/blogs/laurentp/2026/02/15/srx-from-chassis-cluster-to-mnha
-      retrieved: "2026-05-14"
-    - title: "MNHA, IPSec and Multiple Routing Instances"
-      author: James Rathbun
-      url: https://community.juniper.net/blogs/james-rathbun/2026/03/30/mnha-ipsec-and-multiple-routing-instances
-      retrieved: "2026-05-14"
 ---
 
 # SRX Multi-Node High Availability (MNHA)
@@ -462,3 +438,5 @@ the articles.
 Sections on chassis-cluster interface migration, SRG monitor-object syntax, and pitfalls 16-23 are field/QA additions beyond the five source articles; live-verified items are called out in Field-Confirmed Behaviors. The "Config model" notes, the routed-mode single-gateway caveat, and the vSRX-26.2 behaviors come from a 2026-07 deployment of two routed MNHA pairs on vSRX 26.2R1.7 (SRG1 deployment-type routing, eBGP + signal-route MED steering), corrected by a 2026-10-08 two-node lab on vSRX 26.2R1.7 showing the flat form works; verify against the target release.
 
 Per user instruction, ambiguous or conflicting article details were not encoded as hard guidance. Where support depends on platform or Junos release, this skill points operators to current Juniper documentation instead of freezing a source-specific matrix.
+
+Sources: see [references/source-index.md](references/source-index.md).

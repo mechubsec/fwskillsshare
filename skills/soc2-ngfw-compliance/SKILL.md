@@ -1,25 +1,13 @@
 ---
 name: soc2-ngfw-compliance
 description: Map firewall controls, evidence, and gaps to SOC 2 Trust Services Criteria. Use when assessing Type I or II, logical access, operations, change management, logging, vendor access, incident response, operating-effectiveness samples, or CC6.1, CC6.6, CC7.2, and CC8.1. Parse raw configs first.
-version: 1.0.0
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.0.1"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [soc2, trust-services-criteria, compliance, firewall, ngfw, audit, evidence, logical-access, system-operations, change-management, availability, confidentiality]
     related_skills: [srx-policy, srx-nat, parsing-srx-configs, parsing-palo-configs, parsing-fortinet-configs, parsing-cisco-configs, firewall-best-practices-audit, pci-ngfw-compliance, hipaa-ngfw-compliance, cmmc-nist-800-171-ngfw-compliance, cis-controls-ngfw-compliance, iso27001-ngfw-compliance]
-  sources:
-    - title: "SOC Suite of Services"
-      author: AICPA & CIMA
-      url: https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services
-      retrieved: "2026-06-27"
-    - title: "Trust Services Criteria"
-      author: AICPA & CIMA
-      url: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
-      retrieved: "2026-06-27"
 ---
 
 # SOC 2 NGFW Compliance Research
@@ -181,3 +169,5 @@ Before finalizing a SOC 2 NGFW answer:
 - [ ] Verify log forwarding, alerting, triage, incident response, retention, and review evidence.
 - [ ] Verify availability/confidentiality/privacy evidence where those categories are in scope.
 - [ ] Label assumptions and distinguish design adequacy from Type II operating effectiveness.
+
+Sources: see [references/source-index.md](references/source-index.md).

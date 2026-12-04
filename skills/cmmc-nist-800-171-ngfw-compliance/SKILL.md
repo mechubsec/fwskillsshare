@@ -1,29 +1,13 @@
 ---
 name: cmmc-nist-800-171-ngfw-compliance
 description: Map firewall controls, evidence, and gaps to CMMC Level 2 and NIST SP 800-171. Use when assessing CUI boundaries, least privilege, remote access, SSP or POA&M evidence, C3PAO readiness, DFARS 252.204-7012, or requirements such as 3.1.1 and 3.13.1. Parse raw configs first.
-version: 1.0.0
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.0.1"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [cmmc, nist-800-171, cui, compliance, firewall, ngfw, boundary-protection, audit, evidence, segmentation, access-control, remote-access, logging]
     related_skills: [srx-policy, srx-nat, parsing-srx-configs, parsing-palo-configs, parsing-fortinet-configs, parsing-cisco-configs, firewall-best-practices-audit, pci-ngfw-compliance, hipaa-ngfw-compliance, cis-controls-ngfw-compliance, iso27001-ngfw-compliance, soc2-ngfw-compliance]
-  sources:
-    - title: "NIST SP 800-171 Rev. 2: Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations"
-      author: National Institute of Standards and Technology
-      url: https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final
-      retrieved: "2026-06-27"
-    - title: "NIST SP 800-171 Rev. 3: Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations"
-      author: National Institute of Standards and Technology
-      url: https://csrc.nist.gov/pubs/sp/800/171/r3/final
-      retrieved: "2026-06-27"
-    - title: "Cybersecurity Maturity Model Certification (CMMC) Program and Documentation"
-      author: U.S. Department of Defense Chief Information Officer
-      url: https://dodcio.defense.gov/CMMC/
-      retrieved: "2026-06-27"
 ---
 
 # CMMC / NIST 800-171 NGFW Compliance Research
@@ -244,3 +228,5 @@ Before finalizing a CMMC/NIST 800-171 NGFW answer:
 - [ ] Verify external connection approvals and third-party/vendor access restrictions where applicable.
 - [ ] Verify gaps are recorded with owner, due date, risk, compensating control, and remediation status.
 - [ ] Label assumptions and defer final determination to the authorized assessor/customer/compliance authority when appropriate.
+
+Sources: see [references/source-index.md](references/source-index.md).

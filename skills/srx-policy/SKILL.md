@@ -1,75 +1,13 @@
 ---
 name: srx-policy
 description: Design, migrate, configure, audit, and troubleshoot Juniper SRX security policy on Junos 23.x+, including Branch SRX300/SRX400 platforms. Use when handling global or zone policy, address and application objects, AppID, AppFW, NGWF, EWF, SecIntel, ATP, logging, rule order, hit counts, default deny, or cross-VLAN mDNS and SSDP boundaries.
-version: 1.3.3
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.3.4"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, security-policy, global-policy, zone-policy, appid, appfw, application-firewall, web-filtering, ngwf, next-gen-web-filtering, enhanced-web-filtering, utm, secintel, atp, migration, mdns, ssdp, multicast, cross-vlan-discovery]
     related_skills: [parsing-srx-configs, srx-nat, srx-dynamic-ip-feed, srx-mnha, srx-mpls-in-flow]
-  sources:
-    - title: "Platform scope and service licensing (Branch validated 2026-09-12)"
-      local: references/platform-and-licensing.md
-    - title: Configuring Security Policies | Junos OS
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/topic-map/security-policy-configuration.html
-      retrieved: "2026-07-22"
-    - title: Global Policy Overview | Junos OS
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/topic-map/security-global-policies.html
-      retrieved: "2026-07-22"
-    - title: Security Policy Applications and Application Sets | Junos OS
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/topic-map/policy-application-sets-configuration.html
-      retrieved: "2026-05-15"
-    - title: Configure Application Firewalling On A Juniper SRX
-      author: Willem Redelijkheid
-      url: https://www.redelijkheid.com/blog/2013/5/10/configure-application-firewalling-on-a-juniper-srx
-      retrieved: "2026-05-15"
-    - title: Juniper SRX Policy Configuration
-      url: https://rayka-co.com/lesson/juniper-srx-policy-configuration/
-      retrieved: "2026-05-15"
-    - title: Juniper SRX Enhanced Web Filtering Configuration
-      url: https://rayka-co.com/lesson/juniper-srx-enhanced-web-filtering-configuration/
-      retrieved: "2026-05-15"
-    - title: JNCIP-SEC – Configuring Juniper Enhanced Web Filtering
-      url: https://blog.netpro.be/jncip-sec-configuring-juniper-enhanced-web-filtering/
-      retrieved: "2026-05-15"
-    - title: SecIntel Feeds Overview and Benefits
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/atp-cloud/atp-cloud-user-guide/topics/concept/secintel-feeds-overview-and-benefits.html
-      retrieved: "2026-05-15"
-    - title: Juniper SecIntel Datasheet
-      author: Juniper Networks
-      url: https://www.juniper.net/us/en/products/security/secintel-datasheet.html
-      retrieved: "2026-05-15"
-    - title: Getting Started with ATP Appliance and the SRX Series
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/atp-appliance/atp-appliance-srx-integration/topics/concept/atp-appliance-srx-integration-overview.html
-      retrieved: "2026-05-15"
-    - title: Juniper Advanced Threat Prevention datasheet
-      url: https://www.networkscreen.com.au/datasheets/ds-advanced-threat-prevention.pdf
-      retrieved: "2026-05-15"
-    - title: Juniper NextGen Web Filtering Overview | Junos OS
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/utm/topics/concept/next-gen-juniper-url-filtering-overview.html
-      retrieved: "2026-05-15"
-    - title: request security utm web-filtering category migrate-to-ng-juniper | Junos OS
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/request-security-utm-web-filtering-category-migrate-to-ng-juniper.html
-      retrieved: "2026-05-15"
-    - title: Web Filtering Overview | Junos OS
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/utm/topics/concept/utm-web-filtering-overview.html
-      retrieved: "2026-05-15"
-    - title: "[SRX] Configuring Next-Generation Web Filtering on SRX Devices"
-      author: Juniper Networks Support Portal
-      url: https://supportportal.juniper.net/s/article/SRX-Configuring-Next-Generation-Web-Filtering-on-SRX-Devices
-      retrieved: "2026-05-15"
 ---
 
 # SRX Security Policy

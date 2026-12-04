@@ -1,56 +1,13 @@
 ---
 name: srx-nat
 description: Design, configure, audit, and troubleshoot Juniper SRX NAT. Use when handling source, destination, static, NAT64, DNS64, CGN, PBA, persistent or address-persistent NAT, hairpinning, proxy ARP, rule order, pool exhaustion, security nat configuration, show security nat output, sessions, or RT_NAT logs.
-version: 1.1.5
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.1.6"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, nat, source-nat, destination-nat, static-nat, nat64, dns64, cgn, pba, persistent-nat, hairpin, proxy-arp]
     related_skills: [parsing-srx-configs, srx-policy, srx-mnha, srx-mpls-in-flow, srx-autovpn-full-tunnel, srx-ipsec-hub-spoke]
-  sources:
-    - title: DNS64 and NAT64 on SRX Series
-      author: Steven Jacques
-      url: https://community.juniper.net/blogs/steven-jacques/2025/02/12/dns64-and-nat64-on-srx-series
-      retrieved: "2026-05-15"
-    - title: SRX4600 CGN Configuration Breakdown
-      author: Karel Hendrych
-      url: https://community.juniper.net/blogs/karel-hendrych/2024/11/15/srx4600-cgn-configuration-breakdown
-      retrieved: "2026-05-15"
-    - title: SRX EVPN/VXLAN T5 oIPSEC
-      author: Karel Hendrych
-      url: https://community.juniper.net/blogs/karel-hendrych/2024/05/27/srx-evpnvxlan-t5-oipsec
-      retrieved: "2026-05-15"
-    - title: Source NAT Part 1 - Configuration, Design and Lab Demo using Juniper SRX
-      author: Maxim Tveritnev
-      url: https://community.juniper.net/discussion/source-nat-part-1-configuration-design-and-lab-demo-using-juniper-srx
-      retrieved: "2026-05-15"
-    - title: Source NAT Part 3 - Large Scale Configuration, Design and Lab Demo using Juniper SRX
-      author: Maxim Tveritnev
-      url: https://community.juniper.net/discussion/source-nat-part-3-large-scale-configuration-design-and-lab-demo-using-juniper-srx
-      retrieved: "2026-05-15"
-    - title: SRX340 NAT hairpinning
-      url: https://community.juniper.net/discussion/srx340-nat-hairpinning
-      retrieved: "2026-05-15"
-    - title: NAT Overview
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/nat/topics/topic-map/security-nat-overview.html
-      retrieved: "2026-05-15"
-    - title: "[SRX] Understanding and Using address-persistent in Source NAT on Juniper SRX"
-      author: Juniper Networks Support
-      url: https://supportportal.juniper.net/s/article/SRX-Understanding-and-Using-address-persistent-in-Source-NAT-on-Juniper-SRX
-      retrieved: "2026-05-15"
-    - title: Resolution Guide - SRX - Troubleshoot Destination NAT
-      author: Juniper Networks Support
-      url: https://supportportal.juniper.net/s/article/Resolution-Guide-SRX-Troubleshoot-Destination-NAT
-      retrieved: "2026-05-15"
-    - title: Resolution Guide - SRX - Troubleshoot Source NAT
-      author: Juniper Networks Support
-      url: https://supportportal.juniper.net/s/article/Resolution-Guide-SRX-Troubleshoot-Source-NAT
-      retrieved: "2026-05-15"
 ---
 
 # SRX NAT

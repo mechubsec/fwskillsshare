@@ -40,31 +40,28 @@ skills/<name>/
 ---
 name: srx-nat
 description: Design, configure, audit, and troubleshoot Juniper SRX NAT. Use when handling source, destination, static, NAT64, ...
-version: 1.1.2
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.1.6"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, nat, ...]
     related_skills: [parsing-srx-configs, srx-policy, ...]
-  sources:
-    - title: ...
-      author: ...
-      url: ...
-      retrieved: "YYYY-MM-DD"
 ---
 ```
+
+Frontmatter follows the [agentskills.io specification](https://agentskills.io/specification): the only top-level keys are `name`, `description`, `license`, `allowed-tools`, `metadata`, and `compatibility`. `version` and `author` live under `metadata` as quoted strings. `metadata.hermes` stays a nested map (Hermes reads `metadata.hermes.tags` and `related_skills`); every other metadata value is a quoted string.
+
+Do not put `sources:` (or any nested list) in frontmatter. List the sources that informed the skill in `references/source-index.md` as `- [Title](url) — Author, retrieved YYYY-MM-DD`, and link to it from `SKILL.md`.
 
 Rules enforced by `scripts/check-skill-packages.py`:
 
 - `name` is hyphen-case (`[a-z0-9]+(-[a-z0-9]+)*`), at most 64 characters, and matches the directory name.
 - `description` is required, at most **1,024 characters** (Codex's hard per-skill limit — see `AGENTS.md` for the version this was verified against), contains no angle brackets, and must include the literal phrase `. Use when ` followed by the trigger conditions. Discovery is largely lexical, so the `Use when ...` clause is what gets matched on — don't trim it to save space.
-- `version` and `metadata` are required (Hermes package metadata).
+- No top-level keys outside the agentskills.io set above; `compatibility`, if present, is at most 500 characters; `name` has no `--`.
+- `metadata.version` is required and must be a quoted `X.Y.Z` string.
 - `license` must be `MIT`.
-- `author` must be exactly `[fastrevmd-lab, Claude, GPT]`, unless the skill has an entry in `CONTRIBUTING_AUTHORS` in `scripts/check-skill-packages.py` crediting an outside contributor by name — see the `srx-ips` entry for the pattern if you're adding a named credit. Contributors are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md); add yourself there in your pull request.
+- `metadata.author` must be exactly `"fastrevmd-lab, Claude, GPT"`, unless the skill has an entry in `CONTRIBUTING_AUTHORS` in `scripts/check-skill-packages.py` crediting an outside contributor by name — see the `srx-ips` entry for the pattern if you're adding a named credit. Contributors are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md); add yourself there in your pull request.
 - Every `references/...` path mentioned in the body must exist.
 - The file must stay under 600 lines total; push longer material into `references/` and link to it (progressive disclosure) rather than inlining it.
 
@@ -99,7 +96,7 @@ python3 scripts/sync-installer-inventory.py            # regenerate the installe
 
 ## Skill versions and drafts
 
-Every change to a skill bumps its `SKILL.md` `version` (patch for fixes, minor for new capability) and its `*(vX.Y.Z)*` marker in the README catalog.
+Every change to a skill bumps its `SKILL.md` `metadata.version` (patch for fixes, minor for new capability) and its `*(vX.Y.Z)*` marker in the README catalog.
 
 - **v0.x.x = draft.** Not yet validated.
 - **v1.0.0 and later = validated at least once:** a lab run on real or virtual devices, or, for skills with no device to test, a completed two-stage review.

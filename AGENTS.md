@@ -60,6 +60,14 @@ over shortening descriptions. The `Use when ...` clauses are ~71% of the surface
 and are exactly what lexical discovery matches on; trimming them makes skills
 harder to find, which fails silently.
 
+## SKILL.md frontmatter
+
+Frontmatter follows the agentskills.io specification (validated like `skills-ref`):
+only `name`, `description`, `license`, `allowed-tools`, `metadata`, `compatibility`
+at the top level. `version` and `author` live under `metadata` as quoted strings.
+`metadata.hermes` stays nested, the one documented
+exception: Hermes reads `metadata.hermes.tags` and `related_skills`.
+
 ## Generated files and dependencies
 
 - Keep skill frontmatter, references, bundled assets, and UI metadata valid.

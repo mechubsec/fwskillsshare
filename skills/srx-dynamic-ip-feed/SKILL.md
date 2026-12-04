@@ -1,22 +1,13 @@
 ---
 name: srx-dynamic-ip-feed
 description: Configure, audit, and troubleshoot Juniper SRX dynamic IP objects from HTTPS feeds. Use when handling feed archives, dynamic-address mapping, certificate validation, basic auth, mTLS, session scanning, routing-instance reachability, Recovery Mode after reboot, show security dynamic-address, ipfd logs, feed and TLS failures, or keeping feeds when Security Director manages policy. Use srx-policy for SecIntel feeds.
-version: 1.1.0
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.1.1"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, dynamic-address, feed-server, ipfd, feed-name, session-scan, mutual-tls, basic-auth, recovery-mode, reboot-safety, firewall, security-policy, pki, tls, nginx]
     related_skills: [parsing-srx-configs, srx-policy]
-  sources:
-    - title: SRX Dynamic IP Objects aka Feed-server
-      author: Karel Hendrych
-      url: https://community.juniper.net/blogs/karel-hendrych/2025/11/30/srx-dynamic-ip-objects-aka-feed-server
-      retrieved: "2026-05-14"
-      inspired_note: references/source-extract.md
 ---
 
 # SRX Dynamic IP Feed Servers
@@ -404,3 +395,5 @@ https://community.juniper.net/blogs/karel-hendrych/2025/11/30/srx-dynamic-ip-obj
 An independently written `Inspired by` note is stored at
 `references/source-extract.md`; it preserves attribution and verification
 implications without reproducing the TechPost.
+
+Sources: see [references/source-index.md](references/source-index.md).

@@ -1,29 +1,13 @@
 ---
 name: srx-disa-stig-compliance
 description: Assess Juniper SRX evidence against the source-pinned DISA STIG and produce conservative rule-level findings. Use when reviewing NDM, ALG, IDPS, or VPN profiles, CAT I/II/III results, CKL preparation, evidence gaps, Junos compatibility, remediation plans, or assessor-ready SRX STIG reports. Parse raw configs first.
-version: 1.0.1
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.0.2"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, disa, stig, y25m01, ndm, alg, idps, vpn, compliance, assessment, evidence, cat-i, cat-ii, cat-iii, ckl]
     related_skills: [parsing-srx-configs, firewall-best-practices-audit, srx-policy, srx-nat, srx-ipsec-hub-spoke]
-  sources:
-    - title: "NIST National Checklist Program: Juniper SRX Services Gateway Security Technical Implementation Guide"
-      author: National Institute of Standards and Technology
-      url: https://ncp.nist.gov/checklist/657
-      retrieved: "2026-07-22"
-    - title: "Juniper SRX Services Gateway Y25M01 STIG Package"
-      author: Defense Information Systems Agency
-      url: https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Juniper_SRX_SG_Y25M01_STIG.zip
-      retrieved: "2026-07-22"
-    - title: "STIG Viewer 3.x User Guide"
-      author: Defense Information Systems Agency
-      url: https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R7.pdf
-      retrieved: "2026-07-22"
 ---
 
 # SRX DISA STIG Compliance
@@ -235,3 +219,5 @@ assessment must include:
 - [ ] No legacy remediation syntax is presented as current without verification.
 - [ ] No secrets or sensitive raw evidence appear in the output.
 - [ ] The report does not claim device, environment, authorization, or product compliance.
+
+Sources: see [references/source-index.md](references/source-index.md).

@@ -1,28 +1,13 @@
 ---
 name: srx-syslog-logging
 description: Configure and troubleshoot Juniper SRX/vSRX logging to an external collector or SIEM. Use when system syslog or security logs are not arriving, when choosing between fxp0 and a revenue interface as the log source, when working with mgmt_junos, or when onboarding to Security Director Cloud. Covers the RE vs PFE logging split and why a non-default syslog port can silently fail.
-version: 1.1.1
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.1.2"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, syslog, logging, siem, fxp0, mgmt_junos, management-vrf, security-log, stream-mode, security-director-cloud, troubleshooting]
     related_skills: [parsing-srx-configs, srx-policy, srx-chassis-cluster-proxmox]
-  sources:
-    - title: "fxp0, management VRF, and syslog — background notes"
-      local: references/fxp0-and-management-vrf.md
-    - title: "Junos CLI: security log mode (event / stream / stream-event)"
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/security-edit-mode-security-logging.html
-    - title: "Junos CLI: security log stream transport"
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/security-edit-stream-security-log.html
-    - title: "Junos CLI: show security log"
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/show-security-log.html
-    - title: "Field notes: system syslog silently dropped on a non-default port"
-      local: references/field-notes-non-default-port.md
-      note: "Empirical, observed on vSRX 25.4R1.12; verify against your platform and release"
 ---
 
 # SRX / vSRX logging to an external collector
@@ -435,3 +420,5 @@ Do not call it fixed until all four hold:
 A device with no transit traffic produces no `RT_FLOW`/`RT_SCREEN` at all. Absence
 there is expected rather than a fault — generate traffic before concluding the
 security log path is broken.
+
+Sources: see [references/source-index.md](references/source-index.md).

@@ -35,3 +35,22 @@ pages. Current Juniper documentation is authoritative for syntax and support.
 
 Unavailable or historical sources are labeled inside their notes and are never used
 as sole authority. NGWF/EWF-specific research remains in `ngwf-vs-ewf-research.md`.
+
+## Frontmatter sources
+
+- Platform scope and service licensing (Branch validated 2026-09-12)
+- [Configuring Security Policies | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/topic-map/security-policy-configuration.html) — Juniper Networks, retrieved 2026-07-22
+- [Global Policy Overview | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/topic-map/security-global-policies.html) — Juniper Networks, retrieved 2026-07-22
+- [Security Policy Applications and Application Sets | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/topic-map/policy-application-sets-configuration.html) — Juniper Networks, retrieved 2026-05-15
+- [Configure Application Firewalling On A Juniper SRX](https://www.redelijkheid.com/blog/2013/5/10/configure-application-firewalling-on-a-juniper-srx) — Willem Redelijkheid, retrieved 2026-05-15
+- [Juniper SRX Policy Configuration](https://rayka-co.com/lesson/juniper-srx-policy-configuration/) — retrieved 2026-05-15
+- [Juniper SRX Enhanced Web Filtering Configuration](https://rayka-co.com/lesson/juniper-srx-enhanced-web-filtering-configuration/) — retrieved 2026-05-15
+- [JNCIP-SEC – Configuring Juniper Enhanced Web Filtering](https://blog.netpro.be/jncip-sec-configuring-juniper-enhanced-web-filtering/) — retrieved 2026-05-15
+- [SecIntel Feeds Overview and Benefits](https://www.juniper.net/documentation/us/en/software/atp-cloud/atp-cloud-user-guide/topics/concept/secintel-feeds-overview-and-benefits.html) — Juniper Networks, retrieved 2026-05-15
+- [Juniper SecIntel Datasheet](https://www.juniper.net/us/en/products/security/secintel-datasheet.html) — Juniper Networks, retrieved 2026-05-15
+- [Getting Started with ATP Appliance and the SRX Series](https://www.juniper.net/documentation/us/en/software/atp-appliance/atp-appliance-srx-integration/topics/concept/atp-appliance-srx-integration-overview.html) — Juniper Networks, retrieved 2026-05-15
+- [Juniper Advanced Threat Prevention datasheet](https://www.networkscreen.com.au/datasheets/ds-advanced-threat-prevention.pdf) — retrieved 2026-05-15
+- [Juniper NextGen Web Filtering Overview | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/utm/topics/concept/next-gen-juniper-url-filtering-overview.html) — Juniper Networks, retrieved 2026-05-15
+- [request security utm web-filtering category migrate-to-ng-juniper | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/request-security-utm-web-filtering-category-migrate-to-ng-juniper.html) — Juniper Networks, retrieved 2026-05-15
+- [Web Filtering Overview | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/utm/topics/concept/utm-web-filtering-overview.html) — Juniper Networks, retrieved 2026-05-15
+- [\[SRX\] Configuring Next-Generation Web Filtering on SRX Devices](https://supportportal.juniper.net/s/article/SRX-Configuring-Next-Generation-Web-Filtering-on-SRX-Devices) — Juniper Networks Support Portal, retrieved 2026-05-15

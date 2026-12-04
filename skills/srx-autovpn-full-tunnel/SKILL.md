@@ -1,41 +1,13 @@
 ---
 name: srx-autovpn-full-tunnel
 description: Design, configure, audit, and troubleshoot Juniper SRX AutoVPN full-tunnel hub backhaul. Use when handling group-ike-id gateways, traffic selectors, ARI, shared st0, anti-recursion routes, source NAT, VPN hairpinning, NAT-T, or Junos 24.4R1+ PSK and 0.0.0.0/0 commit errors. Use ADVPN for direct spoke shortcuts.
-version: 1.1.5
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.1.6"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, autovpn, ipsec, vpn, hub-and-spoke, full-tunnel, backhaul, traffic-selectors, ari, auto-route-insertion, ikev2, group-ike-id, source-nat, anti-recursion, centralized-egress, st0]
     related_skills: [srx-advpn, srx-ipsec-hub-spoke, srx-nat, srx-mnha, srx-policy, parsing-srx-configs]
-  sources:
-    - title: "SRX AutoVPN — Full-Tunnel Backhaul (lab)"
-      author: Jason Anderson
-      url: https://github.com/anderson-jason573/srx-autovpn-backhaul-public
-      retrieved: "2026-06-29"
-    - title: AutoVPN on Hub-and-Spoke Devices | Junos OS
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/topics/topic-map/security-autovpn-on-hub-and-spoke-devices.html
-      retrieved: "2026-06-29"
-    - title: Understanding Traffic Selectors in Route-Based VPNs | Junos OS
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/topics/topic-map/security-traffic-selectors-in-route-based-vpns.html
-      retrieved: "2026-06-29"
-    - title: "Example: Configuring AutoVPN with Pre-Shared Key | Junos OS"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/interfaces-next-gen-services/topics/example/configuring-auto-vpn-pre-shared-key.html
-      retrieved: "2026-06-29"
-    - title: IPsec VPN User Guide | Junos OS
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/index.html
-      retrieved: "2026-06-29"
-    - title: "Field report: 12-branch vSRX3 lab, Junos 24.4R1.9 / 25.4R1.12 (commit blockers + NAT-T findings)"
-      author: community field report (upstream fwskillsshare issues #5, #6)
-      url: https://github.com/mechubsec/fwskillsshare/issues/5
-      retrieved: "2026-07-02"
 ---
 
 # SRX AutoVPN Full-Tunnel Backhaul

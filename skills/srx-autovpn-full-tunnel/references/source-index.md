@@ -44,3 +44,12 @@ The public lab carries no explicit license file. It inspired the topology and
 test questions, but the repository is not bundled or relicensed here. The skill
 and `source-design-summary.md` are independently written; consult the upstream
 repository under its own terms for the original lab.
+
+## Frontmatter sources
+
+- [SRX AutoVPN — Full-Tunnel Backhaul (lab)](https://github.com/anderson-jason573/srx-autovpn-backhaul-public) — Jason Anderson, retrieved 2026-06-29
+- [AutoVPN on Hub-and-Spoke Devices | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/topics/topic-map/security-autovpn-on-hub-and-spoke-devices.html) — Juniper Networks, retrieved 2026-06-29
+- [Understanding Traffic Selectors in Route-Based VPNs | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/topics/topic-map/security-traffic-selectors-in-route-based-vpns.html) — Juniper Networks, retrieved 2026-06-29
+- [Example: Configuring AutoVPN with Pre-Shared Key | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/interfaces-next-gen-services/topics/example/configuring-auto-vpn-pre-shared-key.html) — Juniper Networks, retrieved 2026-06-29
+- [IPsec VPN User Guide | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/index.html) — Juniper Networks, retrieved 2026-06-29
+- [Field report: 12-branch vSRX3 lab, Junos 24.4R1.9 / 25.4R1.12 (commit blockers + NAT-T findings)](https://github.com/mechubsec/fwskillsshare/issues/5) — community field report (upstream fwskillsshare issues #5, #6), retrieved 2026-07-02

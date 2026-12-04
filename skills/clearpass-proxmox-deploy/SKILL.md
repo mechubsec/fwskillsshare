@@ -1,29 +1,14 @@
 ---
 name: clearpass-proxmox-deploy
 description: Deploy, license, and validate HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE KVM. Use when sizing the appliance, driving the VGA-only first-boot wizard, fixing a GRUB menu that never boots, importing an HTTPS certificate, or using the REST API.
-version: 0.2.1
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "0.2.2"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [clearpass, cppm, aruba, hpe, nac, radius, proxmox, kvm, uefi, ovmf, vm-deploy, raw-image, console-automation]
     related_skills: [sd-onprem-proxmox-deploy, srx-chassis-cluster-proxmox]
-  sources:
-    - title: "HPE ClearPass 6.14 Installation Guide (HPE_sd00007984en_us)"
-      author: Hewlett Packard Enterprise
-      note: "247-page vendor PDF, dated 2026-08-07. Authoritative for the wizard's question set and the appliance flavor table. Contradicts itself on disk bus and is silent on firmware — see Gotchas."
-      retrieved: "2026-08-13"
-    - title: "Virtual Appliance Installation: KVM — create-kvm-cp.sh"
-      author: Hewlett Packard Enterprise
-      note: "The guide's own virt-install script. Uses bus=scsi for BOTH disks and os-variant=rhel8.4; the image actually ships a Rocky 9 kernel (5.14.0-570 el9_6)."
-      retrieved: "2026-08-13"
-  verified_on:
-    - release: "6.14.0.371380 (C1000V)"
-      host: "Proxmox VE 9.2 (pve2), QEMU 11.0.3"
-      date: "2026-08-13"
+  verified_on: "6.14.0.371380 (C1000V); on Proxmox VE 9.2 (pve2), QEMU 11.0.3; 2026-08-13"
 ---
 
 # Deploying ClearPass Policy Manager on Proxmox VE
@@ -432,3 +417,5 @@ second disk, not an in-place fix. Take a Proxmox snapshot immediately after
 `Initial configuration is complete.` and before any licensing or cluster join,
 so the next iteration starts from a configured appliance rather than the flavor
 prompt.
+
+Sources: see [references/source-index.md](references/source-index.md).

@@ -1,14 +1,10 @@
 ---
 name: srx-ips
 description: Manage SRX IPS (Junos IDP) lifecycle through a Junos MCP server - triage detections, propose monitor-to-enforce changes, design and validate custom signatures for findings the predefined database does not cover. Reads IDP policy and logs, reports what fired and each rule's action, stages changes behind approval gates, checks coverage read-only, chooses context/direction/pattern, validates syntax without activating. Use when reviewing IDP logs, investigating suspicious traffic, deciding which no-action rules to enforce, when a scanner finding needs IDP detection, or when extending IDP coverage. Not for attack database updates or IDP license maintenance.
-version: 0.1.5
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
-  - jgrizzuti
 license: MIT
 metadata:
+  version: "0.1.6"
+  author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, idp, ips, idp-policy, rulebase-ips, attack-log, idp-attack-log-event, monitor-mode, enforcement, triage, custom-attack, signature, attack-object, context, pattern, dfa, false-positive, commit-check, approval-gate, mcp]
     related_skills: [srx-license-signature-maintenance, srx-policy, srx-syslog-logging]
@@ -18,42 +14,6 @@ metadata:
         host: infra-vsrx
         attack_db: 3929
         note: Partial validation - commit check behavior, predefined-attack browsing, signature syntax requirements
-  sources:
-    - title: "Junos CLI: action (Security IDP rulebase-ips then)"
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/security-edit-action.html
-    - title: "Junos CLI: show security idp policy-commit-status"
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/show-security-idp-policy-commit-status.html
-    - title: "Junos CLI: show security idp status"
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/show-security-idp-status.html
-    - title: "Junos CLI: custom-attack"
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/security-edit-custom-attack.html
-    - title: "Junos CLI: attack-type (signature)"
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/security-edit-attack-type-signature.html
-    - title: "Junos CLI: tcp (protocol binding, custom attack)"
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/security-edit-tcp-protocol-binding-custom-attack.html
-    - title: "Junos CLI: show security idp attack detail"
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/show-security-idp-attack-detail.html
-    - title: "Junos CLI: show security idp predefined-attacks"
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/show-security-idp-predefined-attacks.html
-    - title: "IDP policies overview (background compile, IDP_COMMIT_COMPLETED)"
-      url: https://www.juniper.net/documentation/us/en/software/junos/idp-policy/topics/topic-map/security-idp-policies-overview.html
-    - title: "IDP event logging and log suppression"
-      url: https://www.juniper.net/documentation/us/en/software/junos/idp-policy/topics/topic-map/security-idp-event-logging.html
-    - title: "IDP attack objects and object groups (mandatory fields, contexts, examples)"
-      url: https://www.juniper.net/documentation/us/en/software/junos/idp-policy/topics/topic-map/security-idp-attack-objects-groups.html
-    - title: "Custom attack objects for web protocols (HTTP contexts)"
-      url: https://www.juniper.net/documentation/us/en/software/junos/idp-policy/topics/topic-map/security-custom-attack-web-protocols.html
-    - title: "IDP custom attack DFA pattern syntax"
-      url: https://www.juniper.net/documentation/en_US/junos/topics/reference/general/security-idp-custom-attack-object-dfa-pattern.html
-    - title: "HPE Threat Labs IPS signature database"
-      url: https://www.hpe.com/h41379/threatlabs/ips-signatures
-      note: "Verified by the maintainer in a browser 2026-10-09; the site blocks automated fetches (connection resets), so link checkers may report it as unreachable."
-    - title: "MCP server capabilities reference"
-      local: references/mcp-server-notes.md
-      note: "Capability mapping for Junos MCP servers; verify against your server and version"
-    - title: "Lab signature notes"
-      local: references/lab-signature-notes.md
-      note: "One lab's results against one test application; not production guidance"
 ---
 
 # SRX IPS Management
@@ -493,3 +453,5 @@ Only after monitor-mode matches are proven and false positives reviewed:
 The contributor's lab signatures and what they matched are in
 [`references/lab-signature-notes.md`](references/lab-signature-notes.md) —
 a record of one lab, not a library to deploy.
+
+Sources: see [references/source-index.md](references/source-index.md).

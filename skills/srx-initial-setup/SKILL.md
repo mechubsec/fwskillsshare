@@ -1,54 +1,13 @@
 ---
 name: srx-initial-setup
 description: Bring a new or factory-reset Juniper SRX from its shipped state to a reachable, zoned, screened, and minimally policied device. Use when performing first-time setup or Day-0 and Day-1 bring-up on SRX300 or SRX400 Branch, SRX1600 or SRX4120 campus, or SRX4300, SRX4700, or SRX5000 datacenter platforms, when removing or adopting factory-default configuration, when establishing management access, NTP, DNS, and system services, when creating interfaces, zones, and host-inbound-traffic, when applying starter screens, or when reading which licensed feature sets are entitled, configured, and active. Not for chassis-cluster formation, ZTP-based provisioning, Junos upgrades, or full policy design.
-version: 1.4.2
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
 license: MIT
 metadata:
+  version: "1.4.3"
+  author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, initial-setup, day-zero, day-one, bring-up, factory-default, zeroize, management-plane, zones, host-inbound-traffic, screens, ids-option, commit-confirmed, rollback, entitlement, branch-srx]
     related_skills: [srx-policy, srx-nat, srx-syslog-logging, srx-license-signature-maintenance, srx-chassis-cluster-proxmox, srx-mnha, parsing-srx-configs]
-  sources:
-    - title: "show version (Junos OS)"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/junos-overview/topics/ref/command/show-version.html
-      retrieved: "2026-08-20"
-    - title: "show chassis hardware"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/show-chassis-hardware.html
-      retrieved: "2026-08-20"
-    - title: "show security zones"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/ref/command/show-security-zones.html
-      retrieved: "2026-08-20"
-    - title: "show security policies"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/show-security-policies.html
-      retrieved: "2026-08-20"
-    - title: "show security screen ids-option"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/flow-packet-processing/topics/ref/command/show-security-screen-ids-option.html
-      retrieved: "2026-08-20"
-    - title: "request system zeroize (Junos OS)"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/request-system-zeroize.html
-      retrieved: "2026-08-20"
-    - title: "Verify Default Branch Connectivity"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/guided-setup/branch-srx-gs/step-1-p1-verify_defaults.html
-      retrieved: "2026-08-20"
-    - title: "Step 1: Verify and Secure Local Branch Connectivity"
-      author: Juniper Networks
-      url: https://www.juniper.net/documentation/us/en/software/guided-setup/branch-srx-gs/topics/topic-map/step-1-verify_secure_local.html
-      retrieved: "2026-08-20"
-    - title: "Configuring Junos OS on the SRX1500"
-      author: Juniper Networks
-      url: https://juniper.net/documentation/en_US/release-independent/junos/topics/topic-map/srx1500-configuring-junos.html
-      retrieved: "2026-08-20"
-      note: "SRX1500 is end-of-sale and not a validation target; cited to establish fxp0 behavior pattern"
 ---
 
 # SRX first-time setup
@@ -395,3 +354,5 @@ Stage references (each defines gaps, lockout risk, verification commands, and su
 - [ ] All factory-default gaps depend on management-plane stage completion, except `factory.auto-image-upgrade`, which closes first and carries no lockout risk
 - [ ] All entitlement assessments check entitled/configured/active independently; license counter alone never treated as proof of enforcement
 - [ ] All routing boundaries respected: chassis cluster → route away, licensing mutation → route to srx-license-signature-maintenance, policy design → route to srx-policy
+
+Sources: see [references/source-index.md](references/source-index.md).

@@ -1,14 +1,10 @@
 ---
 name: srx-mnha-builder
 description: Build a new two-node SRX/vSRX Multi-Node High Availability pair from standalone nodes over a Junos MCP server, covering routing, switching or hybrid mode, dedicated or shared ICL, pair sheet, staged configs with pre-push checks and approval gates, HA-activation reboot, formation checks and failover test. Use when standing up an MNHA pair or turning two SRXs into HA. For design or troubleshooting a running pair, use srx-mnha.
-version: 0.2.7
-author:
-  - fastrevmd-lab
-  - Claude
-  - GPT
-  - jgrizzuti
 license: MIT
 metadata:
+  version: "0.2.8"
+  author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, mnha, high-availability, srg, icl, bfd, bgp, signal-route, vip, ha-link-encryption, mcp, approval-gate, failover-test]
     related_skills: [srx-mnha, srx-cluster-to-mnha, srx-policy, srx-nat, parsing-srx-configs]
