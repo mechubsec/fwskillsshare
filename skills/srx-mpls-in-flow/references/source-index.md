@@ -12,5 +12,5 @@ note for a production design.
 
 ## Frontmatter sources
 
-- [SRX MPLS in Flow](https://community.juniper.net/blogs/karel-hendrych/2025/08/01/srx-mpls-in-flow) — Karel Hendrych, retrieved 2026-05-14
-- [SRX MPLS in Flow - Part 2](https://community.juniper.net/blogs/karel-hendrych/2026/04/22/srx-mpls-in-flow-part-2) — Karel Hendrych, retrieved 2026-05-14
+- [SRX MPLS in Flow](https://community.networking.hpe.com/blogs/karel-hendrych/2025/08/01/srx-mpls-in-flow) — Karel Hendrych, retrieved 2026-05-14
+- [SRX MPLS in Flow - Part 2](https://community.networking.hpe.com/blogs/karel-hendrych/2026/04/22/srx-mpls-in-flow-part-2) — Karel Hendrych, retrieved 2026-05-14

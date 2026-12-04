@@ -2,7 +2,7 @@
 
 - **Author:** Steven Jacques
 - **Publisher:** Juniper Community TechPost
-- **Source:** https://community.juniper.net/blogs/steven-jacques/2024/12/20/multi-node-high-availability-basics
+- **Source:** https://community.networking.hpe.com/blogs/steven-jacques/2024/12/20/multi-node-high-availability-basics
 - **Retrieved:** 2026-05-14
 - **Use in this skill:** Informs the MNHA mental model, ICL/ICD roles, SRGs,
   deployment modes, runtime state, and validation approach.

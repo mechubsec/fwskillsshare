@@ -10,4 +10,4 @@ Sources that informed this skill; they are not bundled or relicensed.
 - [Multinode High Availability in AWS Deployments](https://www.juniper.net/documentation/us/en/software/junos/high-availability/topics/topic-map/mnha-support-for-vsrx.html) — Juniper Networks, retrieved 2026-10-07
 - [Multinode High Availability Monitoring Overview](https://www.juniper.net/documentation/us/en/software/junos/high-availability/topics/topic-map/mnha-monitoring-options.html) — Juniper Networks, retrieved 2026-10-07
 - [Disable a Chassis Cluster](https://www.juniper.net/documentation/us/en/software/junos/chassis-cluster-security-devices/topics/task/chassis-cluster-disabling.html) — Juniper Networks, retrieved 2026-10-07
-- [SRX clustering: from Chassis Cluster to MultiNode High Availability](https://community.juniper.net/blogs/laurentp/2026/02/15/srx-from-chassis-cluster-to-mnha) — Laurent Paumelle, retrieved 2026-05-14
+- [SRX clustering: from Chassis Cluster to MultiNode High Availability](https://community.networking.hpe.com/blogs/laurentp/2026/02/15/srx-from-chassis-cluster-to-mnha) — Laurent Paumelle, retrieved 2026-05-14

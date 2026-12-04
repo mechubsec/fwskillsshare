@@ -1,7 +1,7 @@
 # Inspired by: SRX340 NAT Hairpinning
 
 Source: Juniper Community discussion
-URL: https://community.juniper.net/discussion/srx340-nat-hairpinning
+URL: https://community.networking.hpe.com/discussion/srx340-nat-hairpinning
 Retrieved: 2026-05-15
 
 This independently written troubleshooting note is inspired by the discussion. It

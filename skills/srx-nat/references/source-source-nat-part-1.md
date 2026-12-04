@@ -1,7 +1,7 @@
 # Inspired by: Source NAT Part 1
 
 Source: Maxim Tveritnev, Juniper Community discussion
-URL: https://community.juniper.net/discussion/source-nat-part-1-configuration-design-and-lab-demo-using-juniper-srx
+URL: https://community.networking.hpe.com/discussion/source-nat-part-1-configuration-design-and-lab-demo-using-juniper-srx
 Retrieved: 2026-05-15
 
 This original design note is inspired by the attributed lab and does not copy its

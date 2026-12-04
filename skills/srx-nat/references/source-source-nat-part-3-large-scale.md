@@ -1,7 +1,7 @@
 # Inspired by: Large-scale Source NAT
 
 Source: Maxim Tveritnev, Juniper Community discussion
-URL: https://community.juniper.net/discussion/source-nat-part-3-large-scale-configuration-design-and-lab-demo-using-juniper-srx
+URL: https://community.networking.hpe.com/discussion/source-nat-part-3-large-scale-configuration-design-and-lab-demo-using-juniper-srx
 Retrieved: 2026-05-15
 
 This independently authored note captures scale questions raised by the lab. It

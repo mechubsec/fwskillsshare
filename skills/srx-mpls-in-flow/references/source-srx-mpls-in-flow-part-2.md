@@ -2,7 +2,7 @@
 
 - **Author:** Karel Hendrych
 - **Publisher:** Juniper Community TechPost
-- **Source:** https://community.juniper.net/blogs/karel-hendrych/2026/04/22/srx-mpls-in-flow-part-2
+- **Source:** https://community.networking.hpe.com/blogs/karel-hendrych/2026/04/22/srx-mpls-in-flow-part-2
 - **Retrieved:** 2026-05-14
 - **Use in this skill:** Informs the Junos 25.4R1 SRX4600/SRX4700 additions,
   VRF-to-zone policy model, and hardware-platform verification cautions.

@@ -2,7 +2,7 @@
 
 - **Author:** Karel Hendrych
 - **Publisher:** Juniper Community TechPost
-- **Source:** https://community.juniper.net/blogs/karel-hendrych/2025/11/30/srx-dynamic-ip-objects-aka-feed-server
+- **Source:** https://community.networking.hpe.com/blogs/karel-hendrych/2025/11/30/srx-dynamic-ip-objects-aka-feed-server
 - **Retrieved:** 2026-05-14
 - **Use in this skill:** Informs the archive layout, HTTPS client options,
   dynamic-address mapping, update behavior, and troubleshooting workflow.

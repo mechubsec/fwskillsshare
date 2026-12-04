@@ -1,7 +1,7 @@
 # Inspired by: SRX EVPN/VXLAN Type 5 over IPsec
 
 Source: Karel Hendrych, Juniper Community TechPost
-URL: https://community.juniper.net/blogs/karel-hendrych/2024/05/27/srx-evpnvxlan-t5-oipsec
+URL: https://community.networking.hpe.com/blogs/karel-hendrych/2024/05/27/srx-evpnvxlan-t5-oipsec
 Retrieved: 2026-05-15
 
 This is an original interoperability note inspired by the attributed lab. The

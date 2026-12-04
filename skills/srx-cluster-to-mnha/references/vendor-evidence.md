@@ -50,7 +50,7 @@ Cited facts for the chassis-cluster to MNHA conversion skill. Other references c
 
 ### E12 — Cluster vs MNHA architecture (community, not TechLibrary)
 - **Claim:** Chassis cluster is one logical chassis with one active RE, global configuration, and control/fabric links on L2; MNHA runs two independent active REs with independent configuration and routing, linked by any routed path.
-- **Source:** SRX clustering: from Chassis Cluster to MultiNode High Availability (Laurent Paumelle, Juniper Community), https://community.juniper.net/blogs/laurentp/2026/02/15/srx-from-chassis-cluster-to-mnha, retrieved 2026-05-14 (in-repo: skills/srx-mnha/references/source-srx-from-chassis-cluster-to-mnha.md); appearance in 2026-10-07 search results confirmed.
+- **Source:** SRX clustering: from Chassis Cluster to MultiNode High Availability (Laurent Paumelle, Juniper Community), https://community.networking.hpe.com/blogs/laurentp/2026/02/15/srx-from-chassis-cluster-to-mnha, retrieved 2026-05-14 (in-repo: skills/srx-mnha/references/source-srx-from-chassis-cluster-to-mnha.md); appearance in 2026-10-07 search results confirmed.
 
 ### E13 — MNHA monitoring options
 - **Claim:** MNHA documents three monitoring types: BFD ("Monitors reachability to the next hop by examining the link layer along with the actual link"), IP ("Monitors the connectivity to hosts or services located beyond directly connected interfaces or next-hops") and interface ("Examines whether the link layer is operational or not"). From Junos 23.4R1, monitoring is extended to SRG0 as well as SRG1+ and grouped (flexible path monitoring) with weights per monitoring function.
