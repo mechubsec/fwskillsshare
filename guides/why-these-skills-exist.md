@@ -26,7 +26,7 @@ Reach for [`srx-policy`](../skills/srx-policy/), [`srx-nat`](../skills/srx-nat/)
 
 **The Fix** is a shared language. The [`parsing-*`](../skills/) skills normalize every vendor into **one vendor-neutral intermediate JSON schema** — zones, objects, policies, NAT, routing, VPN, HA, the lot — with a 240+ entry canonical L7 application map and confidence scores. Once a config is in the schema, cross-vendor [audit](../skills/firewall-best-practices-audit/), [conversion](../skills/firewall-config-conversion/), and [diff](../skills/firewall-config-diff/) all operate by *meaning*, not text. Features with no equivalent are flagged, never silently dropped.
 
-This is the piece that makes the rest composable. See the [Intermediate Schema](../README.md#intermediate-schema) below.
+This is the piece that makes the rest composable. See [Intermediate Schema](./installation-and-usage.md#intermediate-schema).
 
 ### #3: "Is It Compliant?" Gets A Confident, Unfounded Yes
 
