@@ -2,7 +2,7 @@
 
 - **Author:** James Rathbun
 - **Publisher:** Juniper Community TechPost
-- **Source:** https://community.juniper.net/blogs/james-rathbun/2026/03/30/mnha-ipsec-and-multiple-routing-instances
+- **Source:** https://community.networking.hpe.com/blogs/james-rathbun/2026/03/30/mnha-ipsec-and-multiple-routing-instances
 - **Retrieved:** 2026-05-14
 - **Use in this skill:** Informs synchronized IPsec design when IKE, underlay,
   tunnel, ICL, and protected routes span multiple routing instances.

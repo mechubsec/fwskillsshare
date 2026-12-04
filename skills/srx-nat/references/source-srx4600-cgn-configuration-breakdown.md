@@ -1,7 +1,7 @@
 # Inspired by: SRX4600 CGN Configuration Breakdown
 
 Source: Karel Hendrych, Juniper Community TechPost
-URL: https://community.juniper.net/blogs/karel-hendrych/2024/11/15/srx4600-cgn-configuration-breakdown
+URL: https://community.networking.hpe.com/blogs/karel-hendrych/2024/11/15/srx4600-cgn-configuration-breakdown
 Retrieved: 2026-05-15
 
 This original checklist is inspired by the attributed lab. Its figures and

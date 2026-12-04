@@ -2,7 +2,7 @@
 
 - **Author:** Karel Hendrych
 - **Publisher:** Juniper Community TechPost
-- **Source:** https://community.juniper.net/blogs/karel-hendrych/2025/08/01/srx-mpls-in-flow
+- **Source:** https://community.networking.hpe.com/blogs/karel-hendrych/2025/08/01/srx-mpls-in-flow
 - **Retrieved:** 2026-05-14
 - **Use in this skill:** Informs the Junos 24.2R1 decoupled forwarding-family
   model and the secure MPLS L3VPN PE/CPE workflow.

@@ -2,7 +2,7 @@
 
 - **Author:** James Rathbun
 - **Publisher:** Juniper Community TechPost
-- **Source:** https://community.juniper.net/blogs/james-rathbun/2026/04/22/dhcp-on-mnha-back-to-basics
+- **Source:** https://community.networking.hpe.com/blogs/james-rathbun/2026/04/22/dhcp-on-mnha-back-to-basics
 - **Retrieved:** 2026-05-14
 - **Use in this skill:** Informs the DHCP relay preference and the safeguards
   for node-local DHCP in default-gateway or hybrid MNHA designs.

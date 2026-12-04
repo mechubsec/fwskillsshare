@@ -2,7 +2,7 @@
 
 - **Author:** James Rathbun
 - **Publisher:** Juniper Community TechPost
-- **Source:** https://community.juniper.net/blogs/james-rathbun/2025/06/12/hybrid-mnha-with-ebgp
+- **Source:** https://community.networking.hpe.com/blogs/james-rathbun/2025/06/12/hybrid-mnha-with-ebgp
 - **Retrieved:** 2026-05-14
 - **Use in this skill:** Informs hybrid-mode route steering with eBGP, BFD,
   monitored objects, and security redundancy group state.

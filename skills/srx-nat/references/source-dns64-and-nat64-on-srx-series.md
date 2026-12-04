@@ -1,7 +1,7 @@
 # Inspired by: DNS64 and NAT64 on SRX Series
 
 Source: Steven Jacques, Juniper Community TechPost
-URL: https://community.juniper.net/blogs/steven-jacques/2025/02/12/dns64-and-nat64-on-srx-series
+URL: https://community.networking.hpe.com/blogs/steven-jacques/2025/02/12/dns64-and-nat64-on-srx-series
 Retrieved: 2026-05-15
 
 This original note distills design questions prompted by the attributed lab. It

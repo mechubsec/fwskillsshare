@@ -6,6 +6,7 @@ Session-derived research for `srx-policy` web-filtering guidance. Use this as pr
 
 - Juniper NextGen Web Filtering Overview | Junos OS
   - URL: https://www.juniper.net/documentation/us/en/software/junos/utm/topics/concept/next-gen-juniper-url-filtering-overview.html
+  - Status: removed from Juniper's docs (404 on 2026-12-03); see Feature Explorer feature 8341 and the migrate-to-ng-juniper command page below
   - Observed date on page: 03-Feb-26
 - request security utm web-filtering category migrate-to-ng-juniper | Junos OS
   - URL: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/command/request-security-utm-web-filtering-category-migrate-to-ng-juniper.html

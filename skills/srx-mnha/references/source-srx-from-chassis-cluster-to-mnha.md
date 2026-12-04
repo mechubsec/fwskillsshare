@@ -2,7 +2,7 @@
 
 - **Author:** Laurent Paumelle
 - **Publisher:** Juniper Community TechPost
-- **Source:** https://community.juniper.net/blogs/laurentp/2026/02/15/srx-from-chassis-cluster-to-mnha
+- **Source:** https://community.networking.hpe.com/blogs/laurentp/2026/02/15/srx-from-chassis-cluster-to-mnha
 - **Retrieved:** 2026-05-14
 - **Use in this skill:** Informs the architectural comparison and staged
   migration from shared chassis-cluster constructs to independent MNHA nodes.
