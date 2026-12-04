@@ -1,7 +1,7 @@
 ---
 name: srx-mnha
 description: Design, configure, audit, and troubleshoot Juniper SRX Multi-Node High Availability. Use when handling routed, default-gateway, or hybrid modes, chassis-cluster migration, SRGs, ICL or ICD, session sync, BGP or BFD failover, VIPs, IPsec, NAT, proxy ARP, routing instances, or DHCP. Use focused SRX skills for non-MNHA behavior.
-version: 1.3.8
+version: 1.3.9
 author:
   - fastrevmd-lab
   - Claude
@@ -14,15 +14,15 @@ metadata:
   sources:
     - title: "DHCP on MNHA: Back to Basics"
       author: James Rathbun
-      url: https://community.juniper.net/blogs/james-rathbun/2026/04/22/dhcp-on-mnha-back-to-basics?CommunityKey=44efd17a-81a6-4306-b5f3-e5f82402d8d3
+      url: https://community.juniper.net/blogs/james-rathbun/2026/04/22/dhcp-on-mnha-back-to-basics
       retrieved: "2026-05-14"
     - title: Multi-Node High Availability Basics
       author: Steven Jacques
-      url: https://community.juniper.net/blogs/steven-jacques/2024/12/20/multi-node-high-availability-basics?CommunityKey=44efd17a-81a6-4306-b5f3-e5f82402d8d3
+      url: https://community.juniper.net/blogs/steven-jacques/2024/12/20/multi-node-high-availability-basics
       retrieved: "2026-05-14"
     - title: Hybrid MNHA with eBGP
       author: James Rathbun
-      url: https://community.juniper.net/blogs/james-rathbun/2025/06/12/hybrid-mnha-with-ebgp?CommunityKey=44efd17a-81a6-4306-b5f3-e5f82402d8d3
+      url: https://community.juniper.net/blogs/james-rathbun/2025/06/12/hybrid-mnha-with-ebgp
       retrieved: "2026-05-14"
     - title: "SRX clustering: from Chassis Cluster to MultiNode High Availability"
       author: Laurent Paumelle
@@ -30,7 +30,7 @@ metadata:
       retrieved: "2026-05-14"
     - title: "MNHA, IPSec and Multiple Routing Instances"
       author: James Rathbun
-      url: https://community.juniper.net/blogs/james-rathbun/2026/03/30/mnha-ipsec-and-multiple-routing-instances?CommunityKey=44efd17a-81a6-4306-b5f3-e5f82402d8d3
+      url: https://community.juniper.net/blogs/james-rathbun/2026/03/30/mnha-ipsec-and-multiple-routing-instances
       retrieved: "2026-05-14"
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: srx-mnha-ipsec-builder
 description: Build a route-based IPsec VPN from an SRX MNHA hub, anchored on a floating loopback, to a spoke SRX over a Junos MCP server, with checked configs, commit-confirmed pushes, cutover and failover tests. Use when building, tuning or testing IPsec to an MNHA hub, or asking about process-packet-on-backup, managed-services ipsec, RT_IPSEC_REPLAY after failover, or IPsec convergence on MNHA. To build the pair use srx-mnha-builder; for design or troubleshooting use srx-mnha.
-version: 0.1.2
+version: 0.1.3
 author:
   - fastrevmd-lab
   - Claude
@@ -12,11 +12,6 @@ metadata:
   hermes:
     tags: [srx, vsrx, junos, mnha, ipsec, ike, hub-and-spoke, floating-loopback, managed-services-ipsec, process-packet-on-backup, anti-replay, ebgp, bfd, floating-static, commit-confirmed, mcp, approval-gate, failover-test, iperf3]
     related_skills: [srx-mnha, srx-mnha-builder, srx-ipsec-hub-spoke, srx-policy]
-  sources:
-    - title: "MNHA, IPSec and Multiple Routing Instances"
-      author: James Rathbun
-      url: https://community.juniper.net/blogs/james-rathbun/2026/03/30/mnha-ipsec-and-multiple-routing-instances?CommunityKey=44efd17a-81a6-4306-b5f3-e5f82402d8d3
-      retrieved: "2026-10-09"
 ---
 
 # SRX MNHA IPsec Hub Builder
