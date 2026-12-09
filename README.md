@@ -46,6 +46,16 @@ cd fwskillsshare
 
 The installer checks every file against `skills/CHECKSUMS.sha256` and only runs from a release tag. Pick your skills and a target — Claude Code, Codex, Hermes, or all three — then paste a config or name a vendor and the right skill loads itself. Flags, manual install, tips and uninstall: [Installation and usage](./guides/installation-and-usage.md).
 
+### Install with your agent
+
+Paste this into Claude Code, Codex or Hermes:
+
+```text
+Install the firewall skills from https://github.com/mechubsec/fwskillsshare by following guides/agent-install.md in its latest release tag. Run the security checks before installing, ask me which skills and which agent to install for, and show me the command before you run it.
+```
+
+The agent follows [Agent-guided install](./guides/agent-install.md).
+
 ## Reference
 
 **34 skills** across five families, all model-invoked. Call one explicitly with `/srx-nat` (Claude Code, Hermes) or `$srx-nat` (Codex). Versions: v0.x is a draft; v1.0.0 and later has been validated at least once ([details](./CONTRIBUTING.md#skill-versions-and-drafts)). Longer notes on the compliance and SRX playbooks are in [SKILLS.md](./SKILLS.md).
