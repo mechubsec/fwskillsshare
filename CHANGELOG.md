@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.1 — Agent-guided install prompt
+
+Documentation only. No skill, device syntax or safety gate changed.
+
+- **README**: new *Install with your agent* section with a two-sentence prompt to paste into Claude Code, Codex or Hermes. The agent follows the new [Agent-guided install](guides/agent-install.md) guide: clone the latest release tag, review the installer, checksums, bundled scripts and SKILL.md files before installing, ask which skills and target, show the command, then install and verify (#129).
+
 ## 1.14.0 — agentskills.io frontmatter, Juniper Community link fixes
 
 Skill frontmatter now follows the agentskills.io specification, dead and moved source links are fixed, and the README is a short landing page (#120, #122). No device syntax or safety gate changed.

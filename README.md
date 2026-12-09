@@ -39,7 +39,7 @@ Agent skills for real firewall work: parsing, auditing, converting, running Juni
 Read [Before you install](./guides/before-you-install.md) first: skills are instructions your agent follows, and pasted configs are untrusted input.
 
 ```bash
-git clone --branch v1.14.0 --depth 1 https://github.com/mechubsec/fwskillsshare.git
+git clone --branch v1.14.1 --depth 1 https://github.com/mechubsec/fwskillsshare.git
 cd fwskillsshare
 ./install.sh
 ```
