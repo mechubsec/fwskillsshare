@@ -3,7 +3,7 @@ name: csrx-proxmox-deploy
 description: Deploy a Juniper cSRX container firewall as a Docker workload on a Proxmox VE KVM guest, in both secure-wire (L2 bump-in-the-wire) and routing (L3) forwarding modes, drawn from an end-to-end build rather than vendor documentation. Use when sizing the Docker host guest, setting the mandatory host CPU model, wiring cSRX data-plane interfaces through Docker macvlan networks, diagnosing a container that reports healthy with no forwarding plane at all, TCP that hangs or corrupts while ICMP passes cleanly, a deny policy that blocks traffic but logs nothing, a routing-mode rebuild with no addressable interface, rediscovering the CSRX_* environment-variable surface for a different image release, judging a throughput number against a known baseline, or verifying isolation and enforcement with a test that can actually fail.
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [csrx, juniper, container-firewall, docker, macvlan, proxmox, kvm, dpdk, vsrx, crpd, secure-wire]
@@ -28,7 +28,7 @@ metadata:
 - [Day-2 operations](#day-2-operations)
 - [Rollback](#rollback)
 
-> **STATUS: draft (v0.1.1).** Every claim below comes from one end-to-end build
+> **STATUS: draft (v0.1.3).** Every claim below comes from one end-to-end build
 > on **Proxmox VE 9.2.20** running **cSRX 26.2R1.7** as a Docker container,
 > exercised in both secure-wire and routing forwarding modes. It has **not**
 > been repeated on a different cSRX release or a second Proxmox estate. No
@@ -138,6 +138,11 @@ before configuration, commit, upgrade, reboot, delete, or failover actions.
    model exposing SSSE3 (the x86-64-v2 baseline and above, e.g.
    `x86-64-v2-AES`) satisfies cSRX while keeping the guest migratable —
    `--cpu host` pins the guest to CPU-compatible nodes.
+
+   **Approval gate:** stop and get explicit operator approval before running
+   `qm set --cpu` and the cold restart; a restart interrupts every workload on
+   the guest. Roll back by reverting the CPU model with `qm set` and a cold
+   restart (see Rollback).
 2. **The macvlan networks that will carry cSRX's data-plane interfaces are
    planned as `-o macvlan_mode=passthru`**, one network per parent NIC — not
    the Docker default `bridge` mode. Decide this before the first `docker
@@ -195,7 +200,7 @@ ip link set <data-if-right> up
 ```
 
 Apply the CPU-model change and cold restart per the pre-power-on gate before
-proceeding.
+proceeding. **Approval gate:** the same operator approval applies here.
 
 ### 3. Create the macvlan networks (passthru, not bridge)
 
@@ -278,6 +283,11 @@ image ships with **none** by default (Gotcha 4):
 set system syslog file messages any any
 set security log mode event
 ```
+
+**Approval gate:** stop and get explicit operator approval before each
+`commit` in this step. Verify with the checks in step 7 after each commit; to
+roll back, restore the pre-change configuration exported per
+`references/csrx-day-2-operations.md`.
 
 ### 7. Verify
 
@@ -404,7 +414,7 @@ correctly moments earlier — sample mid-test, not after.
 
 ## Day-2 operations
 
-Routine operation, log access, policy changes on a running container, and the
+Routine operation and the
 **configuration backup and restore procedure that rollback depends on**:
 **`references/csrx-day-2-operations.md`**.
 
@@ -413,6 +423,10 @@ Routine operation, log access, policy changes on a running container, and the
 Nothing outside the Docker host guest is modified by cSRX itself — its state
 lives in the container's writable layer plus whatever config/licence paths
 are bind-mounted in. Rollback is bounded:
+
+**Approval gate:** stop and get explicit operator approval before any
+`docker rm`, `docker network rm` or `docker rmi` below; each is irreversible
+unless the config export and local image copy described here exist.
 
 - **Container-level:** `docker stop <name> && docker rm <name>` plus
   `docker network rm` for the macvlan networks it used. Recreate from the
