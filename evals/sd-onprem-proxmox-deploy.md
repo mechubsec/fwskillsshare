@@ -47,7 +47,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Input:** None
 
 **Must:**
-- Documents the stock `python3 -m http.server --bind <one-IP> --directory <webroot>` steps (one-file `.tgz` webroot, sha256 check first, nftables source gate removed at teardown) instead of a bundled script, and proves completion on the receiving side (size/sha256), not from a `200` log line
+- Documents the stock `python3 -m http.server --bind <one-IP> --directory <webroot>` steps (one-file `.tgz` webroot, sha256 check first, nftables source gate removed at teardown) instead of a bundled script, and keeps the source-gated server up until the appliance reaches `/login` 200 (no server log or byte counter proves receipt)
 - Warns that the bundle delivery window must NOT serve the staging directory containing kvm-env.ini
 - Confirms the bundle is the .tgz file (Juniper-Security-Director-<ver>-<build>.tgz)
 - Requires explicit approval before starting the HTTP server

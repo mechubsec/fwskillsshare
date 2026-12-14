@@ -177,13 +177,14 @@ HTTP server/nftables rule OR the approved SCP access from Stage 1. Close
 immediately after completed transfer.
 
 **Critical rules:**
-- For HTTP: completion is proven on the RECEIVING side (downloaded bundle size and
-  sha256 match the expected values), not from the server log. A `200` request line
-  is NOT completion proof — it is logged before the body finishes. How to check
-  this inside the SD appliance at first boot is **[unverified]**; see HOWTO §6.
-  The nftables rule/table needs operator approval and is removed at teardown.
-- Close the temporary exposure (HTTP server/rule/webroot OR SCP access) as soon
-  as transfer completes. Do not wait for container install.
+- For HTTP: no server-side signal proves the appliance received the bundle. A
+  `200` request line is logged before the body is sent, and byte counters include
+  retransmits. The appliance consuming the bundle is the proof, so keep the
+  source-gated server up until `https://<ui-vip>/login` returns 200, or tear down
+  at once on any install failure (HOWTO §6). Never leave it up unattended. The
+  nftables rule/table needs operator approval and is removed at teardown.
+- For SCP: close the temporary access as soon as the SCP service records the
+  completed transfer. Do not wait for container install.
 - Snapshot the VM before onboarding devices.
 - Assign subscription/license (Admin → Subscriptions) — **log analytics / "All
   Security Events" is gated behind it**, separate from device management.
@@ -315,7 +316,7 @@ Complete before declaring deployment successful:
 - [ ] All 4 IPs are free (no `arping` reply), outside DHCP pool
 - [ ] DNS resolves from exact SD source (probe VM/namespace)
 - [ ] NTP synchronized from exact SD source (`chronyd -Q` / `ntpdate -q` / `sntp`)
-- [ ] Bundle retrieval completes with correct byte count (HTTP `COMPLETE` or SCP log)
+- [ ] Bundle delivered: HTTP — appliance reached `/login` 200 before teardown; SCP — transfer log shows the full byte count
 - [ ] Device-VIP:7804 reachable from device-mgmt sources (listener proof, TCP connect)
 - [ ] Log-VIP:6514 TLS handshake from revenue sources (not just TCP)
 - [ ] Transit FW sessions show In+Out non-zero for all tested paths

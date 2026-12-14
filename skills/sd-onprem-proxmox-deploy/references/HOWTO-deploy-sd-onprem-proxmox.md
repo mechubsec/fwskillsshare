@@ -553,33 +553,38 @@ SD_EXPECTED_BYTES=$(stat -c %s "$SD_BUNDLE_SOURCE")
 qm start <vmid>
 ```
 
-A normal
-`200` request line is not completion evidence because it may
-be logged before the body finishes, and `http.server` logs nothing about bytes
-actually delivered. Prove completion on the receiving side: the SD VM's
-downloaded bundle must have the expected size and sha256. **[unverified]** The
-skill does not document a way to read the downloaded bundle's size or checksum
-inside the appliance during first boot; use the console or appliance logs if they
-show it, and record what was actually observed. If neither is available, the
-remaining evidence is: the §3.3 preflight download from the identical source
-passed the size/sha256 check; the allowed nftables counter bytes reach at least
-`$SD_EXPECTED_BYTES`; no established connection to the port remains
-(`ss -tn state established "sport = :$SD_BUNDLE_PORT"`); and the appliance
-advances to the container install (progress signals below). Report this as
-indirect evidence, not a verified receive. Then tear down immediately—do not wait
-for the container install and do not let a later trap replace this HTTP cleanup
-trap:
+No server-side signal proves the appliance received the bundle intact. A `200`
+request line is logged before the body is sent, `http.server` logs nothing about
+bytes delivered, and the nftables allow counter includes headers and
+retransmits, so it can exceed `$SD_EXPECTED_BYTES` on a failed transfer. Watch it
+for progress only. The appliance has no shell for a receive-side checksum. The
+proof is the appliance consuming the bundle: **keep the server up until
+`https://<ui-vip>/login` returns 200** (the last signal in the list below), while
+the nftables gate limits it to the SD source address. Stay with it: tear down at
+once if the install fails, stalls, or the session must end, and never leave the
+server up unattended. Do not let a later trap replace this HTTP cleanup trap.
 
 ```bash
-# Capture first-boot HTTP evidence before teardown.
+# Progress only, not completion proof.
 nft list counter inet "$SD_BUNDLE_NFT_TABLE" "$SD_BUNDLE_ALLOW_COUNTER"
 ss -tn state established "sport = :$SD_BUNDLE_PORT"
+```
+
+When `/login` returns 200, or on failure, capture evidence and tear down:
+
+```bash
 {
   nft list table inet "$SD_BUNDLE_NFT_TABLE"
 } >>"$SD_APPROVED_EVIDENCE"
 cleanup_sd_bundle
 trap - EXIT INT TERM
 ```
+
+If the download needs diagnosis (it hangs, or the appliance retries), a server
+that logs completion helps: nginx records `$request_completion` and
+`$body_bytes_sent` per request and can enforce `allow <SD-IP>; deny all;` and an
+exact `location`. Installing it on the Proxmox host is a host change that needs
+operator approval. **[unverified]**: not used in a run of this skill.
 
 ### SCP first-boot delivery
 
@@ -589,7 +594,8 @@ SCP service records the completed appliance transfer, retain redacted transfer
 and session evidence and immediately revoke any temporary account, credential,
 rule, or path access. Never retain a plaintext credential as evidence.
 
-For either method, continue verification after the delivery window is closed:
+Progress signals (HTTP: the delivery window closes at the last one; SCP: it is
+already closed):
 
 - mgmt IP answers ping within ~1–2 min (network seeded);
 - container-stack install runs (**tens of minutes** — OpenSearch, Kafka, etc.);
