@@ -3,7 +3,7 @@ name: sd-onprem-proxmox-deploy
 description: Deploy and validate Juniper Security Director On-Prem 25/26 as a Proxmox VE KVM guest. Use when planning, installing, rebuilding, validating network connectivity or first-boot seed data, and onboarding SRX/Junos devices. Not for Junos Space Security Director or Security Director Cloud.
 license: MIT
 metadata:
-  version: "1.2.2"
+  version: "1.2.3"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [security-director, sd-on-prem, juniper, proxmox, kvm, qcow2, vm-deploy, virtio, ntp, log-collector, device-onboarding]
@@ -138,8 +138,9 @@ evidence before proceeding to Stage 3.
   must pass cracklib — systematic strings like `Test1234!` are rejected.
 - For bundle delivery, use the Stage 1 approved restricted HTTP pattern or exact
   SCP endpoint. **Never serve `<base>` or extraction directories** — they contain
-  `kvm-env.ini` (credentials), qcow2, XML, ISO. Use bundled
-  `scripts/serve_bundle.py` with `.tgz`-only webroot.
+  `kvm-env.ini` (credentials), qcow2, XML, ISO. Serve only a
+  `.tgz`-only webroot (`python3 -m http.server --bind <one-IP> --directory <webroot>`,
+  checksum verified first, nftables source gate; see HOWTO §3.3).
 
 **Output:** `<base>/<version>/Security-Director-OnPrem-disk-{0,1,2}.qcow2`,
 `Security-Director-OnPrem-kvm.iso`, `kvm-env.ini`, `sd-onprem.xml`.
@@ -176,9 +177,11 @@ HTTP server/nftables rule OR the approved SCP access from Stage 1. Close
 immediately after completed transfer.
 
 **Critical rules:**
-- For HTTP: wait for `COMPLETE source=<SD-mgmt-IP> ... bytes=<expected>` from
-  `scripts/serve_bundle.py` log before tearing down. A `200` request line is NOT
-  completion proof — may be logged before body finishes.
+- For HTTP: completion is proven on the RECEIVING side (downloaded bundle size and
+  sha256 match the expected values), not from the server log. A `200` request line
+  is NOT completion proof — it is logged before the body finishes. How to check
+  this inside the SD appliance at first boot is **[unverified]**; see HOWTO §6.
+  The nftables rule/table needs operator approval and is removed at teardown.
 - Close the temporary exposure (HTTP server/rule/webroot OR SCP access) as soon
   as transfer completes. Do not wait for container install.
 - Snapshot the VM before onboarding devices.
@@ -187,7 +190,7 @@ immediately after completed transfer.
 
 **Progress signals:**
 - Mgmt IP answers ping within ~1–2 min (network seeded)
-- Bundle server/SCP logs completed transfer with correct byte count
+- Completed transfer evidenced on the receiving side (size/sha256) or the SCP audit record
 - UI VIP (`https://<ui-vip>`) serves Juniper self-signed cert (may 404)
 - `https://<ui-vip>/login` returns 200 (app pods finished)
 

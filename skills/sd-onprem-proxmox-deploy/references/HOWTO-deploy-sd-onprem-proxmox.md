@@ -158,15 +158,18 @@ For HTTP, **never serve `<base>` or `<base>/<version>`**. Those directories cont
 and ISO artifacts. Mode `0600` does not protect a file from a Python process
 running as its owner. Run the following blocks in one approved privileged shell
 so cleanup-trap state persists. Create a dedicated webroot containing only the
-`.tgz`:
+`.tgz`. The server is the stock `python3 -m http.server` (no bundled script):
+the one-file webroot, the single-IP bind, the source restriction and the
+checksum gate are all enforced by the steps below, so do not skip any of them:
 
 ```bash
 set -euo pipefail
 SD_BUNDLE_SOURCE=/var/lib/vz/sd-onprem/Juniper-Security-Director-<ver>-<build>.tgz
 SD_BUNDLE_ROOT=$(mktemp -d /var/lib/vz/sd-bundle-only.XXXXXX)
 SD_BUNDLE_NAME=$(basename -- "$SD_BUNDLE_SOURCE")
-SD_BUNDLE_SERVER=/path/to/sd-onprem-proxmox-deploy/scripts/serve_bundle.py
-SD_BUNDLE_HOST_IP=<approved-host-IP>
+SD_BUNDLE_HOST_IP=<approved-host-IP>   # one IPv4 host address; never 0.0.0.0 or ::
+SD_BUNDLE_SHA256=<approved-sha256>      # vendor/approved value, not computed from the file
+SD_PREFLIGHT_DL=
 SD_BUNDLE_PORT=8085
 SD_SOURCE_IP=<SD-mgmt-IP>
 SD_BUNDLE_LOG=$(mktemp /var/tmp/sd-bundle-http.XXXXXX.log)
@@ -191,8 +194,10 @@ fi
 find "$SD_BUNDLE_ROOT" -mindepth 1 -maxdepth 1 -printf '%f %s bytes\n'
 stat -c '%n %s bytes inode=%i' \
   "$SD_BUNDLE_SOURCE" "$SD_BUNDLE_ROOT/$SD_BUNDLE_NAME"
-SD_BUNDLE_SHA256=$(sha256sum "$SD_BUNDLE_SOURCE" | awk '{print $1}')
-printf 'bundle_sha256=%s\n' "$SD_BUNDLE_SHA256"
+# Refuse to serve unless the file matches the approved checksum.
+case "$SD_BUNDLE_HOST_IP" in 0.0.0.0|::|'') exit 1 ;; esac
+printf '%s  %s\n' "$SD_BUNDLE_SHA256" "$SD_BUNDLE_NAME" |
+  (cd "$SD_BUNDLE_ROOT" && sha256sum -c -)
 ```
 
 If hard links are unavailable across filesystems, use a dedicated read-only copy
@@ -237,6 +242,9 @@ cleanup_sd_bundle() {
   if test -f "$SD_BUNDLE_LOG"; then
     rm -f -- "$SD_BUNDLE_LOG"
   fi
+  if test -n "$SD_PREFLIGHT_DL" && test -f "$SD_PREFLIGHT_DL"; then
+    rm -f -- "$SD_PREFLIGHT_DL"
+  fi
 }
 trap cleanup_sd_bundle EXIT INT TERM
 
@@ -257,54 +265,61 @@ nft add rule inet "$SD_BUNDLE_NFT_TABLE" input ip daddr "$SD_BUNDLE_HOST_IP" \
   counter name "$SD_BUNDLE_DROP_COUNTER" drop
 nft list table inet "$SD_BUNDLE_NFT_TABLE"
 
-python3 "$SD_BUNDLE_SERVER" \
-  --root "$SD_BUNDLE_ROOT" --file "$SD_BUNDLE_NAME" \
-  --bind "$SD_BUNDLE_HOST_IP" --port "$SD_BUNDLE_PORT" \
-  --allow-source "$SD_SOURCE_IP" --expected-sha256 "$SD_BUNDLE_SHA256" \
-  >"$SD_BUNDLE_LOG" 2>&1 &
+python3 -m http.server "$SD_BUNDLE_PORT" --bind "$SD_BUNDLE_HOST_IP" \
+  --directory "$SD_BUNDLE_ROOT" >"$SD_BUNDLE_LOG" 2>&1 &
 SD_BUNDLE_PID=$!
-until grep -q '^READY ' "$SD_BUNDLE_LOG"; do
+until ss -ltn "sport = :$SD_BUNDLE_PORT" | grep -q "$SD_BUNDLE_HOST_IP:$SD_BUNDLE_PORT"; do
   if ! kill -0 "$SD_BUNDLE_PID" 2>/dev/null; then
     wait "$SD_BUNDLE_PID"
     exit 1
   fi
   sleep 1
 done
-grep -m1 '^READY ' "$SD_BUNDLE_LOG"
+# Exactly one listener, on the approved IP only.
 ss -ltnp "sport = :$SD_BUNDLE_PORT"
 ```
 
 `set -euo pipefail` and the preinstalled cleanup trap make this fail closed: any
-table, chain, rule, server validation, or listener failure exits before an
-unguarded bundle socket can remain available. `serve_bundle.py` independently
-enforces the one-file webroot and exact client IP.
+checksum, table, chain, rule, server start, or listener failure exits before an
+unguarded bundle socket can remain available. `http.server` does not filter
+clients, so the nftables gate is the **only** source restriction: it must be
+installed and listed before the server starts, and the nftables changes need
+explicit operator approval. `http.server` also serves a directory index, which is
+why the webroot must hold exactly the one `.tgz`. Its request log is not
+completion evidence (see below).
 
-From `sd-preflight`, download the whole object, confirm the received byte count,
-and keep the connection open long enough to capture live flow evidence:
+From `sd-preflight` (the receiving side), download the whole object to a
+scratch file (confirm free space first), then prove completion from the **received
+file**: its size and sha256 must equal the expected values. Keep the connection
+open long enough to capture live flow evidence:
 
 ```bash
 SD_EXPECTED_BYTES=$(stat -c %s "$SD_BUNDLE_SOURCE")
-SD_DOWNLOADED_BYTES=$(ip netns exec sd-preflight \
-  curl --fail --silent --show-error --location --output /dev/null \
+SD_PREFLIGHT_DL=$(mktemp /var/lib/vz/sd-preflight-dl.XXXXXX)
+ip netns exec sd-preflight \
+  curl --fail --silent --show-error --location --output "$SD_PREFLIGHT_DL" \
   --noproxy '*' \
-  --write-out '%{size_download}' \
-  "http://$SD_BUNDLE_HOST_IP:$SD_BUNDLE_PORT/$SD_BUNDLE_NAME")
-test "${SD_DOWNLOADED_BYTES%.*}" -eq "$SD_EXPECTED_BYTES"
-grep -F "COMPLETE source=$SD_SOURCE_IP " "$SD_BUNDLE_LOG" |
-  grep -F "bytes=$SD_EXPECTED_BYTES"
+  "http://$SD_BUNDLE_HOST_IP:$SD_BUNDLE_PORT/$SD_BUNDLE_NAME"
+test "$(stat -c %s "$SD_PREFLIGHT_DL")" -eq "$SD_EXPECTED_BYTES"
+printf '%s  %s\n' "$SD_BUNDLE_SHA256" "$SD_PREFLIGHT_DL" | sha256sum -c -
 SD_ALLOW_AFTER=$(sd_nft_counter_packets "$SD_BUNDLE_ALLOW_COUNTER")
 test "$SD_ALLOW_AFTER" -gt 0
 SD_DROP_BEFORE=$(sd_nft_counter_packets "$SD_BUNDLE_DROP_COUNTER")
 ```
+
+A `200` request line in the server log is **not** completion proof; it is written
+when the response starts, before the body finishes. Never use the server log as
+the completion check.
 
 From one separately approved non-SD test source, the same URL must fail while the
 gate is installed. Because nftables drops that probe before it reaches the
 application, do not expect an application `DENY` log. The block below requires
 the named nftables drop counter to increase.
 
-Immediately after the allowed and denied probes, capture the completion record
-and final allowed/dropped counters, then stop the server and remove
-the temporary exposure. Use explicit targets—never recursively delete `<base>`.
+Immediately after the allowed and denied probes, capture the receiving-side
+size/sha256 result and final allowed/dropped counters, then stop the server and
+remove the temporary exposure (stop server, delete the nftables table, remove the
+webroot hard link and directory, log and scratch download). Use explicit targets—never recursively delete `<base>`.
 Do not enter the SCP branch or §3.4, which installs another trap, until this
 block succeeds:
 
@@ -313,10 +328,10 @@ block succeeds:
 SD_DROP_AFTER=$(sd_nft_counter_packets "$SD_BUNDLE_DROP_COUNTER")
 test "$SD_DROP_AFTER" -gt "$SD_DROP_BEFORE"
 {
-  grep -E '^(READY|COMPLETE) ' "$SD_BUNDLE_LOG"
+  printf 'preflight_bytes=%s expected_bytes=%s sha256=%s\n' \
+    "$(stat -c %s "$SD_PREFLIGHT_DL")" "$SD_EXPECTED_BYTES" "$SD_BUNDLE_SHA256"
   nft list table inet "$SD_BUNDLE_NFT_TABLE"
 } >>"$SD_APPROVED_EVIDENCE"
-grep -F "COMPLETE source=$SD_SOURCE_IP " "$SD_BUNDLE_LOG"
 cleanup_sd_bundle
 trap - EXIT INT TERM
 ```
@@ -494,7 +509,7 @@ extractor. It is interactive; the **26.2.1 prompt order is 22 prompts**:
 For bundle delivery, prefer the §3.3 restricted HTTP window over SCP credentials
 stored in `kvm-env.ini`. The extractor only format-checks the URL; it does not
 prove retrieval. **Never point `http.server --directory` at `<base>` or the
-extraction output; use the bundled completion-aware `scripts/serve_bundle.py`.**
+extraction output; serve only the one-file webroot from §3.3.**
 Confirm management IP/prefix, gateway, bridge, DNS, NTP, exact bundle URL, and
 all VIPs in `kvm-env.ini` match the passed §3 evidence before booting.
 
@@ -540,19 +555,28 @@ qm start <vmid>
 
 A normal
 `200` request line is not completion evidence because it may
-be logged before the body finishes. Wait for the bundled server's exact
-`COMPLETE source=<SD-mgmt-IP> ... bytes=<expected>` record. Capture the record
-and counters, then tear down immediately—do not wait for the container install
-and do not let a later trap replace this HTTP cleanup trap:
+be logged before the body finishes, and `http.server` logs nothing about bytes
+actually delivered. Prove completion on the receiving side: the SD VM's
+downloaded bundle must have the expected size and sha256. **[unverified]** The
+skill does not document a way to read the downloaded bundle's size or checksum
+inside the appliance during first boot; use the console or appliance logs if they
+show it, and record what was actually observed. If neither is available, the
+remaining evidence is: the §3.3 preflight download from the identical source
+passed the size/sha256 check; the allowed nftables counter bytes reach at least
+`$SD_EXPECTED_BYTES`; no established connection to the port remains
+(`ss -tn state established "sport = :$SD_BUNDLE_PORT"`); and the appliance
+advances to the container install (progress signals below). Report this as
+indirect evidence, not a verified receive. Then tear down immediately—do not wait
+for the container install and do not let a later trap replace this HTTP cleanup
+trap:
 
 ```bash
 # Capture first-boot HTTP evidence before teardown.
+nft list counter inet "$SD_BUNDLE_NFT_TABLE" "$SD_BUNDLE_ALLOW_COUNTER"
+ss -tn state established "sport = :$SD_BUNDLE_PORT"
 {
-  grep -E '^(READY|COMPLETE) ' "$SD_BUNDLE_LOG"
   nft list table inet "$SD_BUNDLE_NFT_TABLE"
 } >>"$SD_APPROVED_EVIDENCE"
-grep -F "COMPLETE source=$SD_SOURCE_IP " "$SD_BUNDLE_LOG" |
-  grep -F "bytes=$SD_EXPECTED_BYTES"
 cleanup_sd_bundle
 trap - EXIT INT TERM
 ```
