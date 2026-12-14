@@ -67,7 +67,7 @@ Normalize a vendor config into the shared schema that everything else builds on.
 | Skill | Version | What it does |
 |---|---|---|
 | [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.7 | Cisco ASA and FTD `show running-config` |
-| [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.3 draft | Cisco Secure Firewall FMC/FDM JSON exports |
+| [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.4 draft | Cisco Secure Firewall FMC/FDM JSON exports |
 | [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.6 | FortiGate / FortiOS `show full-configuration` |
 | [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) | 1.1.6 | PAN-OS and Panorama, XML or set format |
 | [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md) | 1.4.2 | Juniper SRX / Junos, `display set` or hierarchical |
