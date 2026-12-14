@@ -126,7 +126,7 @@ Install with `--family deployment`.
 | Skill | Version | What it does |
 |---|---|---|
 | [sd-onprem-proxmox-deploy](./skills/sd-onprem-proxmox-deploy/SKILL.md) | 1.2.2 | Juniper Security Director On-Prem on Proxmox VE |
-| [clearpass-proxmox-deploy](./skills/clearpass-proxmox-deploy/SKILL.md) | 0.2.2 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
+| [clearpass-proxmox-deploy](./skills/clearpass-proxmox-deploy/SKILL.md) | 0.2.3 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
 | [csrx-proxmox-deploy](./skills/csrx-proxmox-deploy/SKILL.md) | 0.1.2 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
 
 ## Quality and Review
