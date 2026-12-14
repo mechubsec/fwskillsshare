@@ -22,8 +22,9 @@ false positives on real traffic.
   HTTP test traffic; `drop-packet` and `drop-connection` did not reliably do
   better. That is a result for one traffic shape, not a default.
 - **Commit is not load.** The policy compiled in the background after commit,
-  and detection lagged the commit message. Poll
-  `show security idp policy-commit-status`.
+  and detection lagged the commit message. Poll for the `IDP_COMMIT_COMPLETED`
+  syslog event; `show security idp policy-commit-status` never reported
+  completion on the lab vSRX.
 - **Stored state produces false passes.** A persisted-XSS test matched an
   earlier run's stored payload and reported success for an attempt that had
   actually been blocked. Use run-unique markers.
