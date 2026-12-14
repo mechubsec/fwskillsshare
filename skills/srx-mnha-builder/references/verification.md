@@ -11,8 +11,8 @@
 - [Failover test (approval gate)](#failover-test-approval-gate)
 
 Run each check on both nodes. Use the batch-command tool from `references/mcp-server-notes.md`:
-- rust-junosmcp: `execute_junos_command_batch` (parallel server-side)
-- Juniper junos-mcp-server: run `execute_junos_command` twice (sequential or parallel client-side)
+- `execute_junos_command_batch` (parallel server-side) where the server has it
+- otherwise run `execute_junos_command` twice (sequential or parallel client-side)
 
 Compare the results side by side.
 
@@ -42,8 +42,10 @@ Compare the results side by side.
   the reboot. Note that a node can need two reboot cycles.
 
 `show chassis high-availability services-redundancy-group 1`:
-- Exactly one node is ACTIVE, and it is the one with the higher `activeness-priority`
-  (Node0 by default). The other node is BACKUP.
+- Exactly one node is ACTIVE; the other is BACKUP. Which one depends on the reboot
+  order and preemption: after the SKILL.md Step 9 order (Node1 first) with preemption
+  off, Node1 stays ACTIVE although Node0 has the higher `activeness-priority`. With
+  preemption on, Node0 (the higher priority) takes ACTIVE back.
 - `Process Packet In Backup State: NO` on the backup is expected, not a fault.
 
 `show bfd session extensive`:
@@ -84,8 +86,9 @@ following before BFD: the same PSK on both nodes, `system-services ike` on the I
 ## After Stage 3 (routing)
 - `show bgp summary` → the session to each neighbor is Established on both nodes.
 - `show bfd session` → Up for the BGP neighbor when BFD is configured.
-- `show route 169.254.200.1 exact`: present only on the ACTIVE node.
-  `show route 169.254.200.2 exact`: present only on the BACKUP node.
+- `show route <ACTIVE_SIGNAL_ROUTE> exact`: present only on the ACTIVE node.
+  `show route <BACKUP_SIGNAL_ROUTE> exact`: present only on the BACKUP node.
+  (The pair-sheet defaults are 169.254.200.1 and 169.254.200.2.)
 - `show route advertising-protocol bgp <peer>` → protected prefixes and transit subnets
   with MED = active_metric on the ACTIVE node and backup_metric on the BACKUP node.
 - The upstream router prefers the ACTIVE node. Ask the user to confirm this if the

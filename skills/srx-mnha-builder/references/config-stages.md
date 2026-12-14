@@ -375,7 +375,7 @@ set protocols bgp group <BGP_GROUP> export <EXPORT_POLICY>
 
 Undo files delete only what their corresponding stage **adds** relative to the baseline. Pre-existing configuration that a stage merely re-states (reused interfaces, zones, BGP groups) is never removed by an undo.
 
-Write undo files in **reverse stage order** (undo-stage3, undo-stage2, undo-stage1) when rolling back.
+Apply undo files in **reverse stage order** (undo-stage3, undo-stage2, undo-stage1) when rolling back.
 
 ### Undo Algorithm
 
@@ -406,10 +406,13 @@ The undo-stage1 would be:
 
 ```junos
 delete security zones security-zone ICL
-delete interfaces ge-0/0/2 unit 0
+delete interfaces ge-0/0/2
 ```
 
-Note: `ge-0/0/1.0` is not deleted because it pre-existed in the baseline.
+Note: `ge-0/0/1.0` is not deleted because it pre-existed in the baseline. `ge-0/0/2`
+has no line in this baseline, so its shortest absent prefix is the whole interface. If
+the baseline had another line under `ge-0/0/2` (a description, say), the delete would
+stop at `interfaces ge-0/0/2 unit 0`.
 
 ## Pre-Push Checklist
 
@@ -422,7 +425,7 @@ Walk this checklist after writing all stage files. Any **Blocking** item means s
 - [ ] All required fields are filled (no `<FILL>` remains in the pair sheet)
 - [ ] `config_model` is `flat` unless the user explicitly asked for the four-node-style syntax; the flat form is valid on 26.x (a 26.x `mode not configured` before reboot is the missing HA-activation reboot, not a wrong model)
 - [ ] If `grid_id` is set, it is 1-15 and unique per MNHA pair sharing an L2 domain (Juniper)
-- [ ] Junos release string parses correctly (format: `NN.NxRN.N`)
+- [ ] Junos release string parses correctly (format: `NN.NxRN.N`, optionally with a service-release suffix such as `21.2R3-S6.11`)
 
 #### ICL Configuration
 - [ ] ICL IPs are not identical on both nodes

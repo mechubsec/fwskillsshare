@@ -3,7 +3,7 @@ name: srx-mnha-builder
 description: Build a new two-node SRX/vSRX Multi-Node High Availability pair from standalone nodes over a Junos MCP server, covering routing, switching or hybrid mode, dedicated or shared ICL, pair sheet, staged configs with pre-push checks and approval gates, HA-activation reboot, formation checks and failover test. Use when standing up an MNHA pair or turning two SRXs into HA. For design or troubleshooting a running pair, use srx-mnha.
 license: MIT
 metadata:
-  version: "0.2.9"
+  version: "0.2.10"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, mnha, high-availability, srg, icl, bfd, bgp, signal-route, vip, ha-link-encryption, mcp, approval-gate, failover-test]
@@ -62,7 +62,8 @@ Before starting the workflow, inspect the request, supplied artifacts, and avail
 
 **MCP server requirement:** Every tool named in this skill (`get_router_list`,
 `gather_device_facts`, `execute_junos_command`, `commit_check_config`, ...) belongs to the
-connected Junos MCP server (rust-junosmcp or Juniper junos-mcp-server). Call it under that
+connected Junos MCP server (rust-junosmcp, Juniper junos-mcp-server, or junos-mcp-server
+with commit confirmed). Call it under that
 server's qualified name in your client (for example `<server-name>:gather_device_facts`,
 or `mcp__<server-name>__gather_device_facts` in Claude Code). If no Junos MCP server is
 available, fall back to manual CLI commands (`show chassis cluster status`,
@@ -224,7 +225,8 @@ an undo would remove.
      → `apply_junos_change_set` with `confirm_timeout_mins: 10` → verify →
      `confirm_junos_change_set`. Direct-commit tools (`load_and_commit_config`) are refused
      unless the operator enabled `--allow-direct-commit`; if so, use `load_and_commit_config`
-     with `confirm_timeout_mins: 10`, then a plain follow-up commit. The user's chat
+     with `confirm_timeout_mins: 10`, then confirm by re-sending the **same** stage without
+     `confirm_timeout_mins` (see `references/mcp-server-notes.md`). The user's chat
      approval at each gate is required; server-side approval (or lab-mode auto-approval) is
      not user approval.
    - **junos-mcp-server with commit confirmed:** `render_and_apply_j2_template` with
@@ -273,11 +275,13 @@ This skill never reboots a device; the user performs the reboot.
 ## Step 10 - Verify formation
 
 Run the "After Stage 2 + reboot" checks on both nodes with the batch execution tool
-(`execute_junos_command_batch` on rust-junosmcp, or individual `execute_junos_command`
-calls on Juniper junos-mcp-server). For switching and hybrid modes, also run the VIP checks.
+(`execute_junos_command_batch` where the server has it, or individual
+`execute_junos_command` calls). For switching and hybrid modes, also run the VIP checks.
 
-- **Pass:** both ONLINE, Conn State UP, Cold Sync COMPLETE, and exactly one SRG1 ACTIVE,
-  the higher-priority node.
+- **Pass:** both ONLINE, Conn State UP, Cold Sync COMPLETE, and exactly one SRG1 ACTIVE.
+  After the Step 9 reboot order with preemption off, that is **Node1**, not the
+  higher-priority Node0; Node0 is ACTIVE only with preemption on or after a manual
+  failover. Two ACTIVE nodes, or none, is a failure.
 - **Fail:** follow the diagnostic tree. The BFD permit comes first.
 
 ## Step 11 - Stage 3: eBGP (routing and hybrid; approval gate #3)

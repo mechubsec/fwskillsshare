@@ -51,14 +51,14 @@ itself (see its section below); the other servers are not verified to, so the sk
 | **Gather facts** | `gather_device_facts` | `gather_device_facts` | `gather_device_facts` |
 | **Read config baseline** | `get_junos_config` (set format) | `get_junos_config` (set format) | `get_junos_config` with `format: "set"` (v0.26.0+; on older versions use `execute_junos_command` with `show configuration \| display set` or upgrade) |
 | **Op commands (single router)** | `execute_junos_command` | `execute_junos_command` | `execute_junos_command` |
-| **Op commands (batch, both nodes)** | run twice (sequential or parallel client-side) | `execute_junos_command_batch` (parallel server-side) | `execute_junos_command_batch` (parallel server-side) |
+| **Op commands (batch, both nodes)** | `execute_junos_command_batch` (parallel server-side), or run `execute_junos_command` twice | `execute_junos_command_batch` (parallel server-side) | `execute_junos_command_batch` (parallel server-side) |
 | **Diff vs rollback N** | `junos_config_diff` with `version: <N>` | `junos_config_diff` with `version: <N>` | `junos_config_diff` with `version: <N>` |
 | **Commit check / dry run** | `render_and_apply_j2_template` with `apply_config: true, dry_run: true` (loads, checks, diffs, rolls back) | `load_and_commit_config` with `dry_run: true`, or `render_and_apply_j2_template` with `apply_config: true, dry_run: true` | `commit_check_config` (never commits) or `render_and_apply_j2_template` with `apply_config: true, dry_run: true` |
 | **Push (direct commit)** | `load_and_commit_config` (**skips commit check**, no commit confirmed) or `render_and_apply_j2_template` with `apply_config: true, dry_run: false` (runs commit check before committing) | `load_and_commit_config` or `render_and_apply_j2_template` with `apply_config: true, dry_run: false` (both run a commit check before committing) | `load_and_commit_config` with optional `confirm_timeout_mins` (commit confirmed N) |
 | **Push with commit confirmed** | **Not available** | `load_and_commit_config` or `render_and_apply_j2_template` with `confirm_timeout_mins` | `load_and_commit_config` with `confirm_timeout_mins` |
 | **Confirm commit** | **Not available** (no confirmed-commit support) | `confirm_commit` (a repeated `load_and_commit_config` does **not** confirm: with no diff it commits nothing) | `load_and_commit_config` (another commit without confirm_timeout_mins) |
 | **Change-set flow** | **Not available** | **Not available** | `create_junos_change_set` → `approve_junos_change_set` → `apply_junos_change_set` (accepts `confirm_timeout_mins`) → `confirm_junos_change_set` |
-| **Rollback** | **Not available** (no `rollback_config` tool; push the pre-rendered `undo-stageN.set` file with `load_and_commit_config` for a dry-run-first rollback, or hand off to the operator for `rollback <N>` + `commit` at the CLI/console) | Let a pending confirmed commit expire, or push the `undo-stageN.set` file with `load_and_commit_config` (`dry_run: true` first); no `rollback_config` tool | `rollback_config` with `commit: true` (if `--allow-direct-commit`) or change-set with `rollback_source: <N>` |
+| **Rollback** | **Not available** (no `rollback_config` tool; dry-run the pre-rendered `undo-stageN.set` with `render_and_apply_j2_template` (`apply_config: true, dry_run: true`), then push it, or hand off to the operator for `rollback <N>` + `commit` at the CLI/console) | Let a pending confirmed commit expire, or push the `undo-stageN.set` file with `load_and_commit_config` (`dry_run: true` first); no `rollback_config` tool | `rollback_config` with `commit: true` (if `--allow-direct-commit`) or change-set with `rollback_source: <N>` |
 
 ## Juniper junos-mcp-server
 
@@ -73,7 +73,7 @@ server version changes.
 | `gather_device_facts` | PyEZ facts: hostname, model, version, serial. Use for Step 0. |
 | `get_junos_config` | Runs `show configuration \| display inheritance no-comments \| display set \| no-more`. This is the baseline format the skill expects. |
 | `execute_junos_command` | Op-mode CLI only (PyEZ `dev.cli`). Config-mode commands such as `commit confirmed` or `rollback` cannot be run through it. |
-| `execute_junos_command_batch` | **Not available.** Run the tool twice (sequential or in parallel client-side). |
+| `execute_junos_command_batch` | Available in v1.1.1 (N routers × M commands). Running `execute_junos_command` twice also works. |
 | `junos_config_diff` | Diff vs. rollback N (1-49). Use it after each commit as evidence. |
 | `render_and_apply_j2_template` | Exclusive config lock. `apply_config=true, dry_run=true` = load + commit check + diff + automatic rollback. `dry_run=false` still runs commit check before committing. **Preferred push tool when a check is wanted.** |
 | `load_and_commit_config` | Loads and commits **immediately**. **No commit check**, no commit confirmed. Use it only for undo files, where speed matters more than the check. |
@@ -92,8 +92,9 @@ server version changes.
 - **Observed 2026-09-24 (a node after an upgrade reboot):** the first `gather_device_facts`
   hung for the full 4-minute client wait; an immediate retry with `timeout: 60` answered
   in about 1 s. Always pass a short `timeout` on the retry.
-- **Idle pool timeout: 300 s by default** (`JMCP_POOL_IDLE_TIMEOUT`). After a reboot or
-  any pause longer than ~5 min, the first call may fail. Retry once. If it fails again,
+- **Idle pool timeout: 300 s by default** (`JMCP_POOL_IDLE_TIMEOUT`) on upstream `main`;
+  the v1.1.1 tag predates the connection pool (Juniper/junos-mcp-server#27). After a
+  reboot or any pause longer than ~5 min, the first call may fail. Retry once. If it fails again,
   ask the user to restart or re-engage the MCP server, then confirm with one
   `gather_device_facts` call before resuming.
 - **Output handling:** `| display set` works (the server uses it itself). `| match`,
@@ -137,7 +138,8 @@ above still applies, except:
   already confirmed (a lost reply, another session, or a `commit check`). Check the diff
   against the baseline to tell which before going on.
 - A confirmed commit's result ends with `⏳ Commit is pending confirmation: …`.
-- `execute_junos_command_batch` and `execute_junos_pfe_command` are available.
+- `add_device` and `reload_devices` (present in v1.1.1) were removed from `main`; the
+  batch and PFE tools remain.
 
 **Verified on vSRX 24.4R2.21, 2026-10-02:** a `dry_run` left no commit; a 2-minute
 confirmed commit that was not confirmed rolled back at +2:45 (`show system commit` shows
@@ -154,7 +156,8 @@ Version checked: **rust-junosmcp v0.26.0**. Re-check after an upgrade.
 
 ### Core tool surface
 
-The 17-tool Junos-only surface (same names as Juniper's server):
+The Junos tools with the same names as Juniper's server (identify the full set from the
+server's own tool list; the v0.26.0 README gives two different tool counts):
 - `get_router_list`, `gather_device_facts`, `get_junos_config`, `execute_junos_command`,
   `junos_config_diff`, `load_and_commit_config`, `render_and_apply_j2_template`
 
@@ -190,8 +193,10 @@ is not user approval.
 
 `load_and_commit_config` supports `confirm_timeout_mins` → Junos `commit confirmed N`.
 The router auto-rolls back after N minutes unless a follow-up commit confirms the change.
-To confirm (prevent rollback), send another `load_and_commit_config` with the same config
-(or any valid config) without `confirm_timeout_mins`.
+To confirm (prevent rollback), send another `load_and_commit_config` with the **same**
+config and no `confirm_timeout_mins`. v0.26.0 commits even when the diff is empty, so the
+re-send confirms without changing anything. Never confirm with different config: that
+would commit new, unchecked changes in the same step.
 
 **Caution:** a pending confirmed commit rolls back across a reboot. Stage 2's HA-activation
 commit must be confirmed **before** the user reboots; otherwise the pair forms in the wrong
@@ -228,5 +233,6 @@ blocklist to get around this; the user performs the reboot.
   server-side after fetching the full output from the device (the modifiers bound the
   *response*, not the device transfer). `max_lines` and `max_bytes` caps are also
   supported and applied after pipe modifiers.
-- **Idle pool timeout: 300 s by default** (`JMCP_POOL_IDLE_TIMEOUT`, same as Juniper's).
+- **Idle pool timeout: 300 s**, fixed in v0.26.0 (`POOL_IDLE_TIMEOUT` in
+  `device_manager.rs`; `JMCP_POOL_IDLE_TIMEOUT` is Juniper's setting and is not read).
   After a reboot or any pause longer than ~5 min, the first call may fail. Retry once.
