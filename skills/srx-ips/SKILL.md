@@ -3,17 +3,12 @@ name: srx-ips
 description: Manage SRX IPS (Junos IDP) lifecycle through a Junos MCP server - triage detections, propose monitor-to-enforce changes, design and validate custom signatures for findings the predefined database does not cover. Reads IDP policy and logs, reports what fired and each rule's action, stages changes behind approval gates, checks coverage read-only, chooses context/direction/pattern, validates syntax without activating. Use when reviewing IDP logs, investigating suspicious traffic, deciding which no-action rules to enforce, when a scanner finding needs IDP detection, or when extending IDP coverage. Not for attack database updates or IDP license maintenance.
 license: MIT
 metadata:
-  version: "0.1.6"
+  version: "0.1.7"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, idp, ips, idp-policy, rulebase-ips, attack-log, idp-attack-log-event, monitor-mode, enforcement, triage, custom-attack, signature, attack-object, context, pattern, dfa, false-positive, commit-check, approval-gate, mcp]
     related_skills: [srx-license-signature-maintenance, srx-policy, srx-syslog-logging]
-    verified_on:
-      - platform: vSRX 26.2R1.7
-        date: 2026-09-23
-        host: infra-vsrx
-        attack_db: 3929
-        note: Partial validation - commit check behavior, predefined-attack browsing, signature syntax requirements
+  verified_on: "vSRX 26.2R1.7 (attack database 3929); lab vSRX; 2026-09-23; partial: commit check, real commits incl. commit confirmed auto-rollback, compile without licence, predefined-attack browsing, signature syntax. Re-confirmed on a second lab vSRX (26.2R1.7, no attack database installed) 2026-12-14, commit check only: mandatory direction, optional protocol-binding ports, no flow-type, unknown predefined attack name accepted. Not re-run: attack-database items, write/commit/traffic items."
 ---
 
 # SRX IPS Management
@@ -42,15 +37,18 @@ metadata:
 - [Commit and verification requirements](#commit-and-verification-requirements)
 - [Hand-offs](#hand-offs)
 
-> **STATUS: draft (v0.1.2).** Contributed by Javier Grizzuti
+> **STATUS: draft (v0.1.7).** Contributed by Javier Grizzuti
 > ([@jgrizzuti](https://github.com/jgrizzuti)) from lab work through a Junos MCP
 > server, then revised against Juniper documentation. Items marked **[unverified]**
 > have not yet been checked on a vSRX and must not be relied on until they are.
 > Values in `<angle brackets>` are site-specific.
 >
-> Partial validation performed on vSRX 26.2R1.7 (attack database 3929) on
-> 2026-09-23: commit check behavior, predefined-attack browsing, and signature
-> syntax requirements were verified on hardware.
+> Partial validation on a lab vSRX 26.2R1.7 (attack database 3929), 2026-09-23:
+> commit check, real commits (including `commit confirmed` auto-rollback and
+> policy compile without an IDP licence), predefined-attack browsing, and
+> signature syntax. Commit-check items re-confirmed 2026-12-14 on a second lab
+> vSRX with no attack database. Traffic-match and enforcement steps are not
+> validated on a device.
 
 ## Overview
 
@@ -145,7 +143,9 @@ MCP server's pipe-modifier support** (`| match`, `| last`, `| count`) in the MCP
 notes before relying on them to shrink output. In order of preference:
 
 1. Read the same detections from the collector or SIEM.
-2. **Archive, then read the copy.** Nothing is lost:
+2. **Archive, then read the copy.** Nothing is lost. `file copy` writes to the
+   device filesystem, so **get explicit approval** (naming the source and the
+   `/var/tmp` destination) before running it:
    ```
    file copy /var/log/<logfile> /var/tmp/<logfile>-<timestamp>
    ```
@@ -206,7 +206,7 @@ explicitly approves the push.
 
 ## Step 6 — After approval: commit with rollback, then verify the data plane
 
-Follow the commit and verification procedures in [`references/commit-and-verification.md`](references/commit-and-verification.md). This includes showing the candidate with `show | compare`, committing with a rollback window where supported (or getting approval for a manual rollback plan), and verifying policy load by polling `show security idp policy-commit-status` and waiting for the `IDP_COMMIT_COMPLETED` syslog event.
+Follow the commit and verification procedures in [`references/commit-and-verification.md`](references/commit-and-verification.md). This includes showing the candidate with `show | compare`, committing with a rollback window where supported (or getting approval for a manual rollback plan), and verifying policy load by waiting for the `IDP_COMMIT_COMPLETED` syslog event (`policy-commit-status` does not reliably report completion).
 
 ## Step 7 — Prove the change with traffic
 
@@ -264,7 +264,8 @@ the predefined database.
   changes the device. **Verified on vSRX 26.2R1.7, 2026-09-23:** `commit check`
   does NOT reject an unknown predefined attack name. A rule matching
   `predefined-attacks BOGUS:NOT:A:REAL:ATTACK` passed commit check with
-  `outcome: valid` and no error. The attack name is only resolved when the
+  `outcome: valid` and no error (re-confirmed on a second lab vSRX 2026-12-14,
+even with no attack database installed, so commit check does not consult it). The attack name is only resolved when the
   policy is compiled/loaded, not at commit-check time. To verify a predefined
   attack name exists, use `show security idp attack detail <name>` read-only
   BEFORE putting it in a rule.
@@ -302,7 +303,8 @@ consider two signatures:
 Juniper documents **context** and **direction** as mandatory for signature
 attacks. **Verified on vSRX 26.2R1.7, 2026-09-23:** `direction` IS mandatory on
 a signature attack. Omitting it produces `## Warning: missing mandatory
-statement(s): 'direction'` and the commit check fails. A wrong context or
+statement(s): 'direction'` and the commit check fails (re-confirmed on a second
+lab vSRX 2026-12-14: `Missing mandatory statement: 'direction'`). A wrong context or
 direction does not fail loudly; the signature simply never matches.
 
 - **HTTP contexts.** Method-specific contexts exist: `http-get-url-parsed`,
@@ -337,7 +339,7 @@ set security idp custom-attack <name> attack-type signature protocol-binding tcp
 **Verified on vSRX 26.2R1.7, 2026-09-23:** `minimum-port` is NOT required on
 `protocol-binding tcp`. BOTH forms pass commit check with `outcome: valid` —
 bare `protocol-binding tcp`, and `protocol-binding tcp minimum-port 80
-maximum-port 80`. The port range is optional and narrows the binding when
+maximum-port 80` (both re-confirmed on a second lab vSRX 2026-12-14). The port range is optional and narrows the binding when
 specified.
 
 ## Step 3 — Write the pattern defensively
@@ -395,8 +397,10 @@ Then:
    [`references/commit-and-verification.md`](references/commit-and-verification.md)
    for the complete procedure, including MCP server capability checks and the
    **[unverified]** Branch SRX confirmed-commit restriction.
-4. **Verify the policy loaded** with `show security idp policy-commit-status`,
-   polling rather than waiting a fixed time.
+4. **Verify the policy loaded** by polling for the `IDP_COMMIT_COMPLETED`
+   syslog event rather than waiting a fixed time; `show security idp
+   policy-commit-status` does not reliably report completion (see the
+   reference).
 
 ## Step 5 — Prove it matches, with real evidence
 
@@ -435,7 +439,7 @@ Only after monitor-mode matches are proven and false positives reviewed:
 
 - **Explicit approval** for the exact configuration lines to be pushed
 - **Rollback protection**: use `commit confirmed` where supported, or get approval for a manual rollback plan before pushing
-- **Policy load verification**: poll `show security idp policy-commit-status` after commit; wait for `IDP_COMMIT_COMPLETED` syslog event (verify per-node on clusters)
+- **Policy load verification**: poll for the `IDP_COMMIT_COMPLETED` syslog event after commit (verify per-node on clusters)
 - **Transport capability check**: confirm your MCP server supports confirmed commits or change sets with confirm windows before relying on them
 
 **Full procedures** (commit workflow, MCP server variations, verified timing, Branch SRX restriction): [`references/commit-and-verification.md`](references/commit-and-verification.md)

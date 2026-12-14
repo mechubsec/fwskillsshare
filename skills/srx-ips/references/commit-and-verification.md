@@ -67,7 +67,7 @@ each node.
 - [ ] Explicit approval received for the push
 - [ ] Commit used a rollback window, or the lack of one was approved
 - [ ] No dry run, commit check, or other push on the device while its commit was pending
-- [ ] `policy-commit-status` shows the new policy loaded, per node
+- [ ] `IDP_COMMIT_COMPLETED` syslog event seen for the new policy, per node
 - [ ] Before-and-after log evidence shows the new action
 
 ### Custom signature workflow

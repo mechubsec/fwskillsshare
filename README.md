@@ -81,7 +81,7 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.3 | First-time bring-up of a new or factory-reset SRX |
 | [srx-policy](./skills/srx-policy/SKILL.md) | 1.3.5 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
 | [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.7 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
-| [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.6 draft | IDP detection triage and custom signatures via a Junos MCP server |
+| [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.7 draft | IDP detection triage and custom signatures via a Junos MCP server |
 | [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.3.11 | Multi-Node High Availability design and troubleshooting |
 | [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.9 draft | Build a new MNHA pair end to end via a Junos MCP server |
 | [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.3 | Convert a chassis-cluster config to MNHA (offline) |
