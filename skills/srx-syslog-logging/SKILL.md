@@ -3,7 +3,7 @@ name: srx-syslog-logging
 description: Configure and troubleshoot Juniper SRX/vSRX logging to an external collector or SIEM. Use when system syslog or security logs are not arriving, when choosing between fxp0 and a revenue interface as the log source, when working with mgmt_junos, or when onboarding to Security Director Cloud. Covers the RE vs PFE logging split and why a non-default syslog port can silently fail.
 license: MIT
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, syslog, logging, siem, fxp0, mgmt_junos, management-vrf, security-log, stream-mode, security-director-cloud, troubleshooting]
@@ -216,9 +216,15 @@ onward**. The version gate is real and was measured:
 | vSRX | 26.2R1.7 | accepted |
 | SRX345 | 26.2R1.7 | accepted |
 
-Measured 2026-09-12. The full record, including the mode and transport
-`commit check` results, is in
-`docs/skill-tests/2026-09-12-srx-syslog-logging-mode-and-transport.md`.
+Measured 2026-09-12 with read-only commands and non-activating `commit check`.
+The `commit check` results: `mode event` alone was valid; `mode event` with
+`source-interface fxp0.0` was rejected (revenue port only) on SRX345 and vSRX;
+`mode stream-event` with a revenue `source-interface` was valid; `transport
+protocol udp` and `tcp` were valid; `transport protocol tls` with an undefined
+`tls-profile` was rejected with `SSL profile must be defined under [services ssl
+initiation profile]`. The full record is in the repository at
+`docs/skill-tests/2026-09-12-srx-syslog-logging-mode-and-transport.md`
+(not shipped with the skill).
 
 **Accepted is not the same as populated.** On every device in the validation
 set the command returned *empty*, including its `statistics` and `status`
