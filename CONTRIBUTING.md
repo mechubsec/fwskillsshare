@@ -32,7 +32,7 @@ skills/<name>/
   fixtures/, assets/     # optional: data fixtures only (no scripts/executables)
 ```
 
-**Skills are Markdown only** — no scripts or executables inside a skill package. See [AGENTS.md](AGENTS.md#skills-are-markdown-not-programs) for the rule and grandfathered exceptions.
+**Skills are Markdown only** — no scripts or executables inside a skill package. See [AGENTS.md](AGENTS.md#skills-are-markdown-not-programs) for the rule.
 
 ### `SKILL.md` frontmatter
 

@@ -13,10 +13,6 @@ Skills contain **Markdown knowledge only** — SKILL.md, references/*.md, agents
 
 **The only executable shipped to users is the repository installer `install.sh`.** Development and CI tooling in top-level `scripts/` (validators, gen-checksums, codex-review.sh) is NOT covered — it is dev tooling, never installed.
 
-Grandfathered exceptions (remove in follow-up; do not add more):
-- skills/clearpass-proxmox-deploy/scripts/console-type.py and stream-inflate-zip.py
-- skills/sd-onprem-proxmox-deploy/scripts/serve_bundle.py (tested by scripts/check-sd-bundle-server.py)
-
 ## Setup and development
 
 - Install the golden workstation baseline and run `just setup`.
