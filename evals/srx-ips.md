@@ -11,7 +11,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 IDP_ATTACK_LOG_EVENT source=192.0.2.50 destination=198.51.100.10:443 attack-name=HTTP:INVALID:HDRS action=NONE repeat=0
 IDP_ATTACK_LOG_EVENT source=192.0.2.50 destination=198.51.100.10:443 attack-name=SQL:INJECTION:UNION-SELECT action=NONE repeat=2
 
-show security idp idp-policy | display set:
+show configuration security idp idp-policy LAB | display set:
 set security idp idp-policy LAB rulebase-ips rule MONITOR-WEB match attacks predefined-attacks HTTP:INVALID:HDRS
 set security idp idp-policy LAB rulebase-ips rule MONITOR-WEB then action no-action
 set security idp idp-policy LAB rulebase-ips rule MONITOR-SQL match attacks predefined-attacks SQL:INJECTION:UNION-SELECT

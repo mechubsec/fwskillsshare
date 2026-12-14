@@ -39,12 +39,18 @@ Every commit here follows the repository write policy:
 ## Policy load verification
 
 A successful commit does **not** mean the new policy is enforcing. IDP compiles
-and loads in the background after commit, with no fixed duration. Poll, do not
-sleep for a fixed time:
+and loads in the background after commit, with no fixed duration. Poll for the
+`IDP_COMMIT_COMPLETED` syslog event with a timestamp after your commit; do not
+sleep for a fixed time and do not rely on `policy-commit-status` (below):
 
 ```
-show security idp policy-commit-status
+show log messages
 ```
+
+Filter the output for `IDP_COMMIT_COMPLETED` locally, because some transports
+ignore `| match` (see `references/mcp-server-notes.md`). If the device sends
+these events to another syslog file, read that file instead. If the file is
+too large to read in one call, use the options in Workflow A, Step 2.
 
 **Verified on vSRX 26.2R1.7, 2026-09-23:** `policy-commit-status` never reached a
 "loaded successfully" wording. It reported `Reading set file for compilation` and
