@@ -3,12 +3,12 @@ name: clearpass-proxmox-deploy
 description: Deploy, license, and validate HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE KVM. Use when sizing the appliance, driving the VGA-only first-boot wizard, fixing a GRUB menu that never boots, importing an HTTPS certificate, or using the REST API.
 license: MIT
 metadata:
-  version: "0.2.4"
+  version: "0.2.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [clearpass, cppm, aruba, hpe, nac, radius, proxmox, kvm, uefi, ovmf, vm-deploy, raw-image, console-automation]
     related_skills: [sd-onprem-proxmox-deploy, srx-chassis-cluster-proxmox]
-  verified_on: "6.14.0.371380 (C1000V); on Proxmox VE 9.2 (pve2), QEMU 11.0.3; 2026-08-13"
+  verified_on: "6.14.0.371380 (C1000V); on a Proxmox VE 9.2 node, QEMU 11.0.3; 2026-08-13"
 ---
 
 # Deploying ClearPass Policy Manager on Proxmox VE
@@ -25,7 +25,7 @@ metadata:
 - [Day-2 operations](#day-2-operations)
 - [Rollback](#rollback)
 
-> **STATUS: draft (v0.2.4).** The procedure below was executed end-to-end once,
+> **STATUS: draft (v0.2.5).** The procedure below was executed end-to-end once,
 > on **CPPM 6.14.0.371380** as a **C1000V**, on Proxmox VE 9.2. Every claim in
 > Gotchas was observed in that build unless explicitly marked
 > **[unverified]**. It needs a repeat run — and ideally one non-C1000V flavor —
@@ -108,7 +108,7 @@ before configuration, commit, upgrade, reboot, delete, or failover actions.
 
 ## Mandatory pre-power-on gate
 
-> **STOP — verify all five before the first `qm start`.** Items 1–3 cannot be
+> **STOP — verify all six before the first `qm start`.** Items 1–3 cannot be
 > corrected after first boot without a rebuild; item 4 is permanent.
 
 1. `bios: ovmf` **and** an `efidisk0` are set. (SeaBIOS = silent GRUB loop.)
@@ -153,13 +153,17 @@ qm create <vmid> \
   --boot order=scsi0
 ```
 
+**Approval gate:** stop and get explicit operator approval before running
+`qm create` (it changes the PVE host). Rollback is the pre-first-boot destroy in
+[Rollback](#rollback); verify with `qm config <vmid>`.
+
 Size `scsi0` from step 1's `file_size`, not from this build's number.
 `pre-enrolled-keys=0` keeps Secure Boot out of the picture. Adding
 `--serial0 socket` is useful for kernel messages but **will not show you the
 setup wizard** (§5).
 
 **Leave autostart off until §6 passes.** Set `--onboot 1` after verification, so
-a node reboot between landing the image and the approved first boot cannot power
+a node reboot between landing the image and the operator-approved first boot cannot power
 this guest through the pre-power-on gate unattended.
 
 ### 3. Write the image without a 45 GiB temp file
@@ -186,9 +190,14 @@ helper. On file-backed storage the volume must be **raw**.
 The 1 MB BIOS boot partition is **vestigial**. Its presence is the single most
 misleading artifact in the image; do not read it as BIOS support.
 
+**Approval gate:** stop and get explicit operator approval before the raw
+write — it overwrites the target volume. Verify with the size + CRC32 check
+above; on a mismatch, do not boot and rebuild from step 2.
+
 ### 4. First boot and flavor selection
 
-Start the VM. The appliance boots to a flavor prompt on the VGA console:
+**Approval gate:** stop and get explicit operator approval before the first
+`qm start`, after the pre-power-on gate passes. Start the VM. The appliance boots to a flavor prompt on the VGA console:
 
 ```
 VM appliance types
@@ -368,7 +377,9 @@ import, and the REST API are covered in
 
 Nothing outside the guest is modified, so rollback is bounded. Before first
 boot, the VM is disposable: `qm stop <vmid> && qm destroy <vmid> --purge`
-(verify the VMID and confirm the guest is not protected). After the wizard has
+(verify the VMID and confirm the guest is not protected).
+**Approval gate:** stop and get explicit operator approval before the destroy;
+verify afterwards that the VMID is gone with `qm list`. After the wizard has
 run, the flavor choice, the encryption decision, and the partitioning of the
 second disk are all baked in — recovery is a rebuild from step 2 with a fresh
 second disk, not an in-place fix. Take a Proxmox snapshot immediately after
