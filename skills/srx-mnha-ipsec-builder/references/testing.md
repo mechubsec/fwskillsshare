@@ -14,8 +14,11 @@ Absolute convergence times depend on platform, timers, hypervisor, upstream and 
 2. The spoke file already adds the filtered `tunnel-ev` syslog (see `config-blocks.md`).
    If it is missing, add it with approval and an undo line (`mcp-server-notes.md`).
    Check device clocks.
-3. After changing `no-anti-replay`, run `clear security ipsec security-associations` on the peer and confirm a FRESH
-   SA (remaining lifetime near the full lifetime): replay settings apply to new SAs only.
+3. After changing `no-anti-replay`, clear the IPsec SAs on the peer so a FRESH SA forms (remaining lifetime near the
+   full lifetime): replay settings apply to new SAs only.
+   **Approval gate:** `clear security ipsec security-associations` tears down the tunnel. Stop and get explicit operator
+   approval before running it, and have a rollback ready (the tunnel re-establishes on its own; verify with
+   `show security ipsec security-associations` that BGP and BFD return to Established/Up before testing).
 
 ## Run
 - One 150 s bidirectional UDP stream per variant (see `traffic-generation.md`, section 1 or 2).
