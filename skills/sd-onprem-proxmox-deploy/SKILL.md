@@ -3,7 +3,7 @@ name: sd-onprem-proxmox-deploy
 description: Deploy and validate Juniper Security Director On-Prem 25/26 as a Proxmox VE KVM guest. Use when planning, installing, rebuilding, validating network connectivity or first-boot seed data, and onboarding SRX/Junos devices. Not for Junos Space Security Director or Security Director Cloud.
 license: MIT
 metadata:
-  version: "1.2.2"
+  version: "1.2.3"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [security-director, sd-on-prem, juniper, proxmox, kvm, qcow2, vm-deploy, virtio, ntp, log-collector, device-onboarding]
@@ -138,8 +138,9 @@ evidence before proceeding to Stage 3.
   must pass cracklib — systematic strings like `Test1234!` are rejected.
 - For bundle delivery, use the Stage 1 approved restricted HTTP pattern or exact
   SCP endpoint. **Never serve `<base>` or extraction directories** — they contain
-  `kvm-env.ini` (credentials), qcow2, XML, ISO. Use bundled
-  `scripts/serve_bundle.py` with `.tgz`-only webroot.
+  `kvm-env.ini` (credentials), qcow2, XML, ISO. Serve only a
+  `.tgz`-only webroot (`python3 -m http.server --bind <one-IP> --directory <webroot>`,
+  checksum verified first, nftables source gate; see HOWTO §3.3).
 
 **Output:** `<base>/<version>/Security-Director-OnPrem-disk-{0,1,2}.qcow2`,
 `Security-Director-OnPrem-kvm.iso`, `kvm-env.ini`, `sd-onprem.xml`.
@@ -176,18 +177,21 @@ HTTP server/nftables rule OR the approved SCP access from Stage 1. Close
 immediately after completed transfer.
 
 **Critical rules:**
-- For HTTP: wait for `COMPLETE source=<SD-mgmt-IP> ... bytes=<expected>` from
-  `scripts/serve_bundle.py` log before tearing down. A `200` request line is NOT
-  completion proof — may be logged before body finishes.
-- Close the temporary exposure (HTTP server/rule/webroot OR SCP access) as soon
-  as transfer completes. Do not wait for container install.
+- For HTTP: no server-side signal proves the appliance received the bundle. A
+  `200` request line is logged before the body is sent, and byte counters include
+  retransmits. The appliance consuming the bundle is the proof, so keep the
+  source-gated server up until `https://<ui-vip>/login` returns 200, or tear down
+  at once on any install failure (HOWTO §6). Never leave it up unattended. The
+  nftables rule/table needs operator approval and is removed at teardown.
+- For SCP: close the temporary access as soon as the SCP service records the
+  completed transfer. Do not wait for container install.
 - Snapshot the VM before onboarding devices.
 - Assign subscription/license (Admin → Subscriptions) — **log analytics / "All
   Security Events" is gated behind it**, separate from device management.
 
 **Progress signals:**
 - Mgmt IP answers ping within ~1–2 min (network seeded)
-- Bundle server/SCP logs completed transfer with correct byte count
+- Completed transfer evidenced on the receiving side (size/sha256) or the SCP audit record
 - UI VIP (`https://<ui-vip>`) serves Juniper self-signed cert (may 404)
 - `https://<ui-vip>/login` returns 200 (app pods finished)
 
@@ -312,7 +316,7 @@ Complete before declaring deployment successful:
 - [ ] All 4 IPs are free (no `arping` reply), outside DHCP pool
 - [ ] DNS resolves from exact SD source (probe VM/namespace)
 - [ ] NTP synchronized from exact SD source (`chronyd -Q` / `ntpdate -q` / `sntp`)
-- [ ] Bundle retrieval completes with correct byte count (HTTP `COMPLETE` or SCP log)
+- [ ] Bundle delivered: HTTP — appliance reached `/login` 200 before teardown; SCP — transfer log shows the full byte count
 - [ ] Device-VIP:7804 reachable from device-mgmt sources (listener proof, TCP connect)
 - [ ] Log-VIP:6514 TLS handshake from revenue sources (not just TCP)
 - [ ] Transit FW sessions show In+Out non-zero for all tested paths
