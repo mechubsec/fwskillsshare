@@ -3,7 +3,7 @@ name: srx-mnha-builder
 description: Build a new two-node SRX/vSRX Multi-Node High Availability pair from standalone nodes over a Junos MCP server, covering routing, switching or hybrid mode, dedicated or shared ICL, pair sheet, staged configs with pre-push checks and approval gates, HA-activation reboot, formation checks and failover test. Use when standing up an MNHA pair or turning two SRXs into HA. For design or troubleshooting a running pair, use srx-mnha.
 license: MIT
 metadata:
-  version: "0.2.8"
+  version: "0.2.9"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, mnha, high-availability, srg, icl, bfd, bgp, signal-route, vip, ha-link-encryption, mcp, approval-gate, failover-test]
@@ -45,7 +45,7 @@ building the pair in a safe order**.
 - The ICL in the default routing instance, either on a dedicated link or as loopbacks
   over a shared data segment, encrypted or not.
 - **Out of scope:** ICD, multiple SRG1+ groups, OSPF, security policies
-  and NAT, and MNHA IPsec. MNHA IPsec will be its own skill.
+  and NAT, and MNHA IPsec. For MNHA IPsec, hand off to `srx-mnha-ipsec-builder`.
 - An existing IPsec setup on a node is left untouched. It stays tied to that node and
   will **not** fail over. Tell the user so, and never add `managed-services ipsec`.
 
@@ -84,7 +84,10 @@ Tool mappings and server-specific behavior are in `references/mcp-server-notes.m
 ## Step 1 - Baseline and safety net
 
 1. Run `get_junos_config` on both nodes and save the output as `<router>.set`.
-2. Run `request system configuration rescue save` on both nodes.
+2. Run `show system configuration rescue` on both nodes. If none exists, run
+   `request system configuration rescue save`. If one already exists, **Approval gate:**
+   stop and get explicit operator approval before replacing it (`request system
+   configuration rescue save` overwrites the known-good rescue).
 3. From the baselines, note:
    - free interfaces, and the interfaces that already exist with their addresses and
      zones
@@ -125,7 +128,7 @@ and failover-visibility caveats: without `use-virtual-mac` the VIP answers with 
 | **Dedicated** (recommended) | Its own back-to-back link, e.g. `ge-0/0/2` ↔ `ge-0/0/2`, /30 | Link addresses in a dedicated ICL zone |
 | **Shared** | Loopback /32s reached over a data segment, used when no spare port or path exists | `lo0.<unit>` in the ICL zone, a static /32 route to the peer loopback, and HA/BFD (+IKE) host-inbound opened on the transport segment's zone |
 
-**2. Encrypted or not?** (Not available on a vSRX in default non-FIPS mode: commit check rejects `ha-link-encryption`; lab-verified 2026-10-08. If encryption was requested, stop and ask the user to explicitly accept an unencrypted ICL (fine when local) or pick a FIPS-mode or different platform; never downgrade silently.) ICL encryption is **optional**: an unencrypted ICL is fine when the ICL is local (direct link or same site); it is recommended when the ICL traverses other networks, and always for shared transport. Juniper's overview says "You must encrypt the ICL using IPsec VPN", so record the choice; an unencrypted ICL formed and synced in the lab on 24.4R1.9 and 26.2R1.7. Stage 2 emits the crypto objects only when encryption is chosen. See `srx-mnha` → ICL for conceptual guidance. Two
+**2. Encrypted or not?** (Not available on a vSRX in default non-FIPS mode: commit check rejects `ha-link-encryption`; lab-verified 2026-10-08; a 24.4R2.21 flat-model pair reported encrypted ICL working on 2026-09-25, see below [unverified]: the two reports conflict and the difference (FIPS mode, release or package state) is not recorded, so the device commit check is the authority. If encryption was requested, stop and ask the user to explicitly accept an unencrypted ICL (fine when local) or pick a FIPS-mode or different platform; never downgrade silently.) ICL encryption is **optional**: an unencrypted ICL is fine when the ICL is local (direct link or same site); it is recommended when the ICL traverses other networks, and always for shared transport. Juniper's overview says "You must encrypt the ICL using IPsec VPN", so record the choice; an unencrypted ICL formed and synced in the lab on 24.4R1.9 and 26.2R1.7. Stage 2 emits the crypto objects only when encryption is chosen. See `srx-mnha` → ICL for conceptual guidance. Two
 prerequisites the skill checks but cannot set:
 - **`junos-ike` package on both nodes.** Check the `show version` output for
   "JUNOS ike". If it's missing, the user installs it
@@ -137,7 +140,7 @@ prerequisites the skill checks but cannot set:
   blocks until the line appears in both baselines. The skill then adds everything else:
   proposals, gateway, VPN, `vpn-profile`, and IKE host-inbound.
 
-Field-confirmed 2026-09-25: the encrypted-ICL stanza (`ha-link-encryption` + `peer-id …
+Field-confirmed 2026-09-25 [unverified: conflicts with the non-FIPS vSRX commit-check rejection above]: the encrypted-ICL stanza (`ha-link-encryption` + `peer-id …
 vpn-profile`) commit-checks on vSRX 24.4R2.21 (flat model). The flat form is the default on every release, including 26.2R1.7 (lab-verified 2026-10-08). The
 four-node-style `peer-domain-id` syntax is optional and its `vpn-profile` placement is not confirmed, so treat
 the device dry run as the authority there. `grid-id` (1-15) is optional VMAC/VIP-scale tuning that coexists with the flat form.
@@ -235,7 +238,8 @@ an undo would remove.
    - each segment's neighbor answers ping
 3. If verification fails: with a confirmed commit still pending, do not confirm, let it
    roll back, wait past the window with margin and check the diff against the baseline;
-   otherwise run `undo-stage1`. Diagnose before going on.
+   otherwise **Approval gate:** stop and get explicit operator approval before running
+   `undo-stage1`, then verify against the baseline after it. Diagnose before going on.
 
 While a stage is pending on a node, run only read-only checks there: no dry run or other
 push, because a commit check confirms the pending commit (see
@@ -280,7 +284,9 @@ calls on Juniper junos-mcp-server). For switching and hybrid modes, also run the
 
 1. Get approval, then push `stage3.set` on both nodes using the same change-set or
    direct-commit flow as Step 7.
-2. The upstream router must have both nodes configured as neighbors. If the upstream is
+2. **Approval gate:** stop and get explicit operator approval before any change to the
+   upstream router, and keep a rollback path (commit confirmed or a rescue config) for it.
+   The upstream router must have both nodes configured as neighbors. If the upstream is
    MCP-managed, read its config first. It often already has a group for Node0; the smallest
    change is to add Node1 as another neighbor in that group, after a dry run. Otherwise ask the
    user to configure it.
