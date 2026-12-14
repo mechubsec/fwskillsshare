@@ -3,7 +3,7 @@ name: srx-cluster-to-mnha
 description: Convert an existing Juniper SRX or vSRX chassis-cluster configuration into two node-local Multi-Node High Availability configurations through an SRX-architect interview, with a fidelity report and a cutover runbook. Use when migrating a chassis cluster to MNHA, translating reth interfaces, redundancy groups, fab or control links, node groups, or fxp0 into SRGs, ICL, VIPs, BFD or signal routes, choosing routing, default-gateway, or hybrid mode per segment, or planning the cluster-break cutover. Offline only; to push configs use srx-mnha-builder, for MNHA design or troubleshooting use srx-mnha.
 license: MIT
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, mnha, chassis-cluster, migration, reth, redundancy-group, srg, icl, vip, high-availability, conversion]
@@ -54,7 +54,7 @@ reboot, delete, or failover actions.
 - Never infer a deployment mode silently. Routing, default-gateway, or hybrid is a per-segment decision the user confirms.
 - Vendor claims need Juniper evidence or an explicit uncertain label (see [Evidence](#evidence)). Unknown platform or release support is reported as uncertain, not assumed.
 - Treat input as sensitive: ask for redacted configuration, and write secrets as `<redacted>`.
-- Live push goes to `srx-mnha-builder`, except IPsec-in-SRG output (`managed-services ipsec`), which that skill's stages reject: hand-review and apply it as the operator. MNHA concepts and troubleshooting go to `srx-mnha`.
+- Live push goes to `srx-mnha-builder`, except IPsec-in-SRG output (`managed-services ipsec`), which that skill's stages reject: hand-review and apply it as the operator (see `srx-mnha-ipsec-builder` for the IPsec-on-MNHA build and tests). **Approval gate:** stop and get explicit operator approval before applying it. MNHA concepts and troubleshooting go to `srx-mnha`.
 
 ## Workflow
 
@@ -66,7 +66,8 @@ reboot, delete, or failover actions.
 
 ## Handoffs
 
-- `srx-mnha-builder`: staging and pushing the generated node configs through a Junos MCP server under its approval gates. It cannot push IPsec-SRG configuration (it errors on `managed-services ipsec`); that part is operator-applied.
+- `srx-mnha-builder`: staging and pushing the generated node configs through a Junos MCP server under its approval gates. It cannot push IPsec-SRG configuration (it errors on `managed-services ipsec`); that part is operator-applied. For IPsec-on-MNHA configuration and failover tests, hand off to `srx-mnha-ipsec-builder`.
+- `srx-mnha-ipsec-builder`: IPsec VPN anchored on an MNHA hub, with commit-confirmed pushes, cutover and failover tests.
 - `srx-mnha`: MNHA mode selection concepts, SRG and ICL behavior, and post-cutover troubleshooting.
 - `parsing-srx-configs`: normalizing a large configuration before inventory.
 - `firewall-config-conversion`: fidelity vocabulary, and conversions from other vendors to SRX first.
