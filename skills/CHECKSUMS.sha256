@@ -19,7 +19,7 @@ ef93c60b4d585659de5bba9147503f02eb5cb9d3c81b27dcb19773971ab062ec  cmmc-nist-800-
 a0547472d66ba28b4332b339ec757325759858bd93cde83bbeabf3acc372a1f8  cmmc-nist-800-171-ngfw-compliance/references/control-mapping.md
 c272354a6f0cee9b7858d826dabf83d9790aad500a108da23eac4ec0ec4bfeba  cmmc-nist-800-171-ngfw-compliance/references/runtime-intake.md
 6bd16d1e9e7a1518458b2e31135f83adb73f89a212be298bd2d54a71de2693c5  cmmc-nist-800-171-ngfw-compliance/references/source-index.md
-ccdebb8bfacee1bd5e564846c7f8f5d41dc5acfc809080cf27c50be5a487af0c  csrx-proxmox-deploy/SKILL.md
+5ad687d1f6be9088f2c59b741a077f8ac0f14ad8ded3807b993a26c41710438a  csrx-proxmox-deploy/SKILL.md
 3fb1fc6d0848a750baac75de1cc63e28dc0ef0bba1dce0ff6d955101c714032e  csrx-proxmox-deploy/agents/openai.yaml
 8c9b3a59f687ac1310eec8d40098e9e00ae781ef75e74cd1c7e6a405de24c94f  csrx-proxmox-deploy/references/csrx-cli-gaps.md
 efcbb5a01374e2232ccd5802616b570eb5bbee591c674f45b02ccd36ed76e5d1  csrx-proxmox-deploy/references/csrx-day-2-operations.md
