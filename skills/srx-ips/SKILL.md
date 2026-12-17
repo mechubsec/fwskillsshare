@@ -3,7 +3,7 @@ name: srx-ips
 description: Manage SRX IPS (Junos IDP) lifecycle through a Junos MCP server - triage detections, propose monitor-to-enforce changes, design and validate custom signatures for findings the predefined database does not cover. Reads IDP policy and logs, reports what fired and each rule's action, stages changes behind approval gates, checks coverage read-only, chooses context/direction/pattern, validates syntax without activating. Use when reviewing IDP logs, investigating suspicious traffic, deciding which no-action rules to enforce, when a scanner finding needs IDP detection, or when extending IDP coverage. Not for attack database updates or IDP license maintenance.
 license: MIT
 metadata:
-  version: "0.1.8"
+  version: "0.1.9"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, idp, ips, idp-policy, rulebase-ips, attack-log, idp-attack-log-event, monitor-mode, enforcement, triage, custom-attack, signature, attack-object, context, pattern, dfa, false-positive, commit-check, approval-gate, mcp]
@@ -116,6 +116,14 @@ attacks".
 ```junos
 set security policies global policy <policy> match application any
 set security policies global policy <policy> then permit application-services idp-policy <idp-policy>
+```
+
+That binding is what activates the IDP policy. If a task also asks for the
+legacy `active-policy`, it is one top-level statement, never a child of
+`idp-policy`; it commit-checks alongside the binding (vSRX 26.2):
+
+```junos
+set security idp active-policy <idp-policy>
 ```
 
 `match application default` is valid only inside an IDP rule; in the security

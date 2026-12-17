@@ -10,6 +10,8 @@ Review of the six draft skills. Documentation fixes only; no skill leaves draft.
 - **parsing-firepower-configs** (0.2.5): FMC physical-interface `mode` values are `NONE` (routed), `SWITCHPORT`, `INLINE`, `PASSIVE`, `TAP`, `ERSPAN`. Inline sets enforce the ACP and can drop traffic; passive, ERSPAN and tap interfaces only monitor. HA comes from `devicehapairs/ftddevicehapairs`, with failover and stateful links (not "fabric"). Prefilter `BLOCK` maps to `deny`. `applicationgroups` is marked `[unverified]`, and a Junos "application-set" leftover is removed.
 - **clearpass-proxmox-deploy** (0.2.6): the stream and verify commands use `pipefail`; Rollback names the `libarchive-tools` host change.
 - **csrx-proxmox-deploy** (0.1.4): `qm create` has an approval gate; the logging step says a policy also needs `then log`.
+- **srx-initial-setup** (1.4.4): Stage 5 shows global-policy `set` syntax, with the zones inside `match`. A local model given only SKILL.md wrote `global policy <name> from-zone ... to-zone ...`, which is zone-pair syntax.
+- **srx-ips** (0.1.9): the `application-services idp-policy` binding is what activates an IDP policy. The legacy `set security idp active-policy <idp-policy>` is a top-level statement, not a child of `idp-policy`, and commit-checks alongside the binding (vSRX 26.2). A local model asked to "make it the active policy" had written `idp-policy <name> active-policy`.
 
 ## 1.14.1 — Agent-guided install prompt
 
