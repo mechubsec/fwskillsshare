@@ -18,5 +18,5 @@ Sources that informed this skill; they are not bundled or relicensed.
 - [Custom attack objects for web protocols (HTTP contexts)](https://www.juniper.net/documentation/us/en/software/junos/idp-policy/topics/topic-map/security-custom-attack-web-protocols.html)
 - [IDP custom attack DFA pattern syntax](https://www.juniper.net/documentation/en_US/junos/topics/reference/general/security-idp-custom-attack-object-dfa-pattern.html)
 - [HPE Threat Labs IPS signature database](https://www.hpe.com/h41379/threatlabs/ips-signatures)
-- MCP server capabilities reference
-- Lab signature notes
+- [MCP server capabilities reference](mcp-server-notes.md)
+- [Lab signature notes](lab-signature-notes.md)

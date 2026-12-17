@@ -28,7 +28,7 @@ Decide from the tool list the server exposes, not from its name.
 | Capability | rust-junosmcp | Juniper junos-mcp-server (v1.1.1) | junos-mcp-server with commit confirmed (Juniper `main` since #34) |
 |---|---|---|---|
 | **Read baseline** | `execute_junos_command` with `show configuration \| display set` | same | same |
-| **Op commands** | `execute_junos_command`; `execute_junos_command_batch` for both hub nodes | `execute_junos_command`, once per router | `execute_junos_command`; `execute_junos_command_batch` for both hub nodes |
+| **Op commands** | `execute_junos_command`; `execute_junos_command_batch` for both hub nodes | `execute_junos_command`, once per router (v1.1.1 also has `execute_junos_command_batch`) | `execute_junos_command`; `execute_junos_command_batch` for both hub nodes |
 | **Dry run** | `commit_check_config` (never commits) | `render_and_apply_j2_template` with `apply_config: true, dry_run: true` | `load_and_commit_config` with `dry_run: true`, or `render_and_apply_j2_template` with `apply_config: true, dry_run: true` |
 | **Push with commit confirmed** | `load_and_commit_config` with `confirm_timeout_mins: N`, or a change set applied with `confirm_timeout_mins` | **Not available**: see below | `load_and_commit_config` with `confirm_timeout_mins: N` |
 | **Confirm** | another `load_and_commit_config` without `confirm_timeout_mins`, or `confirm_junos_change_set` | n/a | `confirm_commit` (`router_name`) |
@@ -112,5 +112,6 @@ Observed with junos-mcp-server (commit-confirmed fork) on vSRX 24.4:
   commands in `traffic-generation.md`.
 - **Reboots are blocked** by the server: hand them to the user. Do not edit the
   blocklist to get around this.
-- **Idle pool timeout** (300 s by default): after a reboot or a long pause the first
-  call may fail. Retry once with a short `timeout`.
+- **Idle pool timeout** (300 s; `JMCP_POOL_IDLE_TIMEOUT` on Juniper's `main`, fixed on
+  rust-junosmcp; the v1.1.1 tag has no connection pool): after a reboot or a long pause
+  the first call may fail. Retry once with a short `timeout`.

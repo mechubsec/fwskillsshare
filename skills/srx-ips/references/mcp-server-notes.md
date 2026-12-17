@@ -21,7 +21,7 @@ Verify each capability against your server and version before relying on it.
 | **Commit check (validate without committing)** | `render_and_apply_j2_template` dry\_run=true | `load_and_commit_config` dry\_run=true (or the J2 tool) | `commit_check_config` |
 | **Direct commit (no rollback window)** | `load_and_commit_config` | `load_and_commit_config` (commit check runs first) | `load_and_commit_config` (requires `--allow-direct-commit`) |
 | **Commit confirmed (auto-rollback)** | Not available | `load_and_commit_config` with `confirm_timeout_mins` | `load_and_commit_config` with `confirm_timeout_mins` |
-| **Confirm a confirmed commit** | Not available | `confirm_commit` | another `load_and_commit_config` without `confirm_timeout_mins` |
+| **Confirm a confirmed commit** | Not available | `confirm_commit` | another `load_and_commit_config` with the same config and no `confirm_timeout_mins` (v0.26.0 commits even when the diff is empty) |
 | **Change sets (two-person control)** | Not available | Not available | `create_junos_change_set`, `approve_junos_change_set`, `apply_junos_change_set` with `confirm_timeout_mins`, `confirm_junos_change_set` |
 | **Rollback to previous config** | Not available | Not available (let an unconfirmed commit expire) | `rollback_config` |
 | **Discard uncommitted changes** | Not available | Not available | `discard_candidate` |
@@ -55,10 +55,12 @@ not yet been reproduced.
 
 ### Tools
 
-v1.1.1 exposes nine tools: `get_router_list`, `gather_device_facts`,
+v1.1.1 exposes eleven tools: `get_router_list`, `gather_device_facts`,
 `execute_junos_command`, `execute_junos_command_batch`,
 `execute_junos_pfe_command`, `get_junos_config`, `junos_config_diff`,
-`render_and_apply_j2_template`, and `load_and_commit_config`.
+`render_and_apply_j2_template`, `load_and_commit_config`, `add_device` and
+`reload_devices`. Upstream `main` removed `add_device` and `reload_devices`
+after the tag (nine tools before #34 added `confirm_commit`).
 
 ### Commits have no rollback window
 
@@ -79,10 +81,12 @@ approval for a manual rollback plan before pushing.
 
 ### Idle connections are closed after about five minutes
 
-The server pools one NETCONF connection per router and closes idle ones.
-The timeout is configurable with `JMCP_POOL_IDLE_TIMEOUT` (default **300
-seconds**), and a cleanup thread runs about once a minute — which matches the
-observed log line `Pool: closed idle connection to <router> (idle 305s)`.
+This applies to upstream `main`, not to the v1.1.1 tag: the connection pool
+was merged after v1.1.1 (Juniper/junos-mcp-server#27). On `main` the server
+pools one NETCONF connection per router and closes idle ones. The timeout is
+configurable with `JMCP_POOL_IDLE_TIMEOUT` (default **300 seconds**), and a
+cleanup thread runs about once a minute — which matches the observed log line
+`Pool: closed idle connection to <router> (idle 305s)`.
 
 **[unverified]** After such a close, the contributor saw calls either hang for
 about four minutes or fail immediately, including trivial ones, and quick
@@ -103,7 +107,7 @@ reconnect rather than treating it as a new fault. Raising
 **[unverified]** Through `execute_junos_command`, `| match`, `| last N`, and
 `| count` were observed returning the same unfiltered output, so appending them
 does not keep a large log under the tool's result size limit. Filter off-box, or
-archive and read a copy (see the triage skill, Step 2).
+archive and read a copy (see Workflow A, Step 2 in `SKILL.md`).
 
 ### Binary output does not survive the transport
 
@@ -175,9 +179,10 @@ reported nothing pending.
 
 ### Tools
 
-v0.26.0 (with default `srx` feature) exposes 42 tools: 27 Junos tools plus 15
-SRX workflow tools. The Junos-only build (`--no-default-features`) exposes 27
-tools.
+The default build (with the `srx` feature) adds SRX workflow tools to the
+Junos tool set; `--no-default-features` builds the Junos-only set. Do not rely
+on a tool count: the v0.26.0 README gives two different totals. Identify the
+tools from the server's own tool list.
 
 ### Commit check without committing
 

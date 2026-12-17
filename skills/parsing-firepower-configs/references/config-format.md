@@ -143,7 +143,7 @@ Device-specific configuration requires a two-step sequence:
    - `devices/devicerecords/{deviceUUID}/subinterfaces`
    - `devices/devicerecords/{deviceUUID}/routing/ipv4staticroutes`
    - `devices/devicerecords/{deviceUUID}/routing/ipv6staticroutes`
-   - `devices/devicerecords/{deviceUUID}/redundancy` (HA/failover)
+3. **HA pairs**: `devicehapairs/ftddevicehapairs` (HA/failover), then `devicehapairs/ftddevicehapairs/{haId}/monitoredinterfaces`
 
 ### Completeness Checklist
 
@@ -163,7 +163,7 @@ Device-specific configuration requires a two-step sequence:
 | `devices/devicerecords` | `interfaces` (device metadata) | You have no device IDs to retrieve interfaces or routing (Phase 5 fails). Interface and route sections remain empty. |
 | `devices/devicerecords/{id}/physicalinterfaces`, `.../subinterfaces` | `interfaces` | Interface configuration is missing. Zone-to-interface bindings, passive/inline mode detection, and interface-based routing analysis all fail. |
 | `devices/devicerecords/{id}/routing/ipv4staticroutes`, `.../ipv6staticroutes` | `static_routes` | Static routes are missing. Next-hop and egress-interface analysis for policy evaluation is incomplete. |
-| `devices/devicerecords/{id}/redundancy` | `ha_config` | HA/failover configuration is missing. HA-specific audit checks (asymmetric state-sync issues, failover-link validation) are skipped. |
+| `devicehapairs/ftddevicehapairs` | `ha_config` | HA/failover configuration is missing. HA-specific audit checks (asymmetric state-sync issues, failover-link validation) are skipped. |
 
 ### Partial Pulls
 

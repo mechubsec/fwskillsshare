@@ -3,7 +3,7 @@ name: srx-ips
 description: Manage SRX IPS (Junos IDP) lifecycle through a Junos MCP server - triage detections, propose monitor-to-enforce changes, design and validate custom signatures for findings the predefined database does not cover. Reads IDP policy and logs, reports what fired and each rule's action, stages changes behind approval gates, checks coverage read-only, chooses context/direction/pattern, validates syntax without activating. Use when reviewing IDP logs, investigating suspicious traffic, deciding which no-action rules to enforce, when a scanner finding needs IDP detection, or when extending IDP coverage. Not for attack database updates or IDP license maintenance.
 license: MIT
 metadata:
-  version: "0.1.7"
+  version: "0.1.8"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, idp, ips, idp-policy, rulebase-ips, attack-log, idp-attack-log-event, monitor-mode, enforcement, triage, custom-attack, signature, attack-object, context, pattern, dfa, false-positive, commit-check, approval-gate, mcp]
@@ -37,7 +37,7 @@ metadata:
 - [Commit and verification requirements](#commit-and-verification-requirements)
 - [Hand-offs](#hand-offs)
 
-> **STATUS: draft (v0.1.7).** Contributed by Javier Grizzuti
+> **STATUS: draft (v0.1.8).** Contributed by Javier Grizzuti
 > ([@jgrizzuti](https://github.com/jgrizzuti)) from lab work through a Junos MCP
 > server, then revised against Juniper documentation. Items marked **[unverified]**
 > have not yet been checked on a vSRX and must not be relied on until they are.
@@ -193,9 +193,13 @@ action replaces `no-action`; no `delete` is needed:
 set security idp idp-policy <policy> rulebase-ips rule <rule> then action <action>
 ```
 
-Choose `<action>` deliberately. Valid values are `close-client`,
+Choose `<action>` deliberately. Valid values are `class-of-service` (with
+`dscp-code-point` and/or `forwarding-class`), `close-client`,
 `close-client-and-server`, `close-server`, `drop-connection`, `drop-packet`,
-`ignore-connection`, `mark-diffserv`, `no-action`, and `recommended`. Prefer an
+`ignore-connection`, `mark-diffserv <value>`, `no-action`, and `recommended`.
+`ignore-connection`, `mark-diffserv` and `class-of-service` do not block, so
+they are not monitor-to-enforce changes; `recommended` applies each attack
+object's own recommended action. Prefer an
 action already proven in **this** environment by before-and-after logs; the
 contributor's lab found `close-client-and-server` most consistent for its HTTP
 test traffic, which is a lab result, not a general rule.
@@ -265,8 +269,9 @@ the predefined database.
   does NOT reject an unknown predefined attack name. A rule matching
   `predefined-attacks BOGUS:NOT:A:REAL:ATTACK` passed commit check with
   `outcome: valid` and no error (re-confirmed on a second lab vSRX 2026-12-14,
-even with no attack database installed, so commit check does not consult it). The attack name is only resolved when the
-  policy is compiled/loaded, not at commit-check time. To verify a predefined
+  even with no attack database installed, so commit check does not consult
+  it). The attack name is only resolved when the policy is compiled/loaded,
+  not at commit-check time. To verify a predefined
   attack name exists, use `show security idp attack detail <name>` read-only
   BEFORE putting it in a rule.
 - A matching name is not proof of coverage. Prove it against the actual payload

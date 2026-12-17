@@ -3,7 +3,7 @@ name: csrx-proxmox-deploy
 description: Deploy a Juniper cSRX container firewall as a Docker workload on a Proxmox VE KVM guest, in both secure-wire (L2 bump-in-the-wire) and routing (L3) forwarding modes, drawn from an end-to-end build rather than vendor documentation. Use when sizing the Docker host guest, setting the mandatory host CPU model, wiring cSRX data-plane interfaces through Docker macvlan networks, diagnosing a container that reports healthy with no forwarding plane at all, TCP that hangs or corrupts while ICMP passes cleanly, a deny policy that blocks traffic but logs nothing, a routing-mode rebuild with no addressable interface, rediscovering the CSRX_* environment-variable surface for a different image release, judging a throughput number against a known baseline, or verifying isolation and enforcement with a test that can actually fail.
 license: MIT
 metadata:
-  version: "0.1.3"
+  version: "0.1.4"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [csrx, juniper, container-firewall, docker, macvlan, proxmox, kvm, dpdk, vsrx, crpd, secure-wire]
@@ -28,7 +28,7 @@ metadata:
 - [Day-2 operations](#day-2-operations)
 - [Rollback](#rollback)
 
-> **STATUS: draft (v0.1.3).** Every claim below comes from one end-to-end build
+> **STATUS: draft (v0.1.4).** Every claim below comes from one end-to-end build
 > on **Proxmox VE 9.2.20** running **cSRX 26.2R1.7** as a Docker container,
 > exercised in both secure-wire and routing forwarding modes. It has **not**
 > been repeated on a different cSRX release or a second Proxmox estate. No
@@ -189,6 +189,10 @@ qm create <vmid> --name <name> --ostype l26 --cpu host \
 # DEBIAN_FRONTEND=noninteractive for every package (see references/gotchas.md #13)
 ```
 
+**Approval gate:** stop and get explicit operator approval before `qm create`
+(it changes the PVE host). Roll back with `qm destroy <vmid> --purge` after a
+second approval; verify with `qm config <vmid>`.
+
 Confirm each in-guest interface name against its MAC address
 (`cat /sys/class/net/<if>/address`), not by position (see
 `references/gotchas.md` #10). Bring the data-plane parent interfaces up with
@@ -283,6 +287,10 @@ image ships with **none** by default (Gotcha 4):
 set system syslog file messages any any
 set security log mode event
 ```
+
+A policy still logs only if it asks to: add `then log session-init` (and
+`session-close` on permits) to every policy a verification step depends on
+(`references/gotchas.md` #4).
 
 **Approval gate:** stop and get explicit operator approval before each
 `commit` in this step. Verify with the checks in step 7 after each commit; to

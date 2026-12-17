@@ -13,6 +13,7 @@
 | `MONITOR` | `allow` + mandatory warning | **non-terminal — see below** |
 | Prefilter `FASTPATH` | `allow` + mandatory warning | bypasses Snort entirely |
 | Prefilter `ANALYZE` | not emitted as a policy | hands off to the ACP; record in `metadata` |
+| Prefilter `BLOCK` | `deny` | terminal; the traffic never reaches the ACP |
 
 FDM uses `ruleAction` with values `PERMIT`, `TRUST`, and `DENY`, mapping to
 `allow`, `allow`, and `deny` respectively. FDM has no `MONITOR`.
@@ -78,8 +79,7 @@ Rules reference objects as
 
 ## Interface modes
 
-Record `mode` on every interface: `ROUTED`, `SWITCHPORT`, `PASSIVE`, or
-`INLINE`. Passive and inline-set interfaces do not carry policy the way routed
-interfaces do; an audit that assumes otherwise is wrong. `ifname` is the
+Record `mode` on every interface: `NONE` (routed), `SWITCHPORT`, `INLINE`,
+`PASSIVE`, `TAP`, or `ERSPAN`. Inline-set interfaces enforce the access control and intrusion policies and can drop traffic, but they do not route, NAT, or get the regular LINA firewall protections. Passive (including ERSPAN) interfaces and inline sets in tap mode only monitor: rules evaluate and log there, but nothing is blocked. An audit that treats either kind as a routed interface is wrong. `ifname` is the
 `nameif` equivalent, and `securityZone` gives the zone binding directly — no
 inference is needed, unlike the ASA path.

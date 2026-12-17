@@ -33,7 +33,7 @@ destructive write goes to the wrong volume. **Never hardcode
 `vm-<vmid>-disk-0`**: `efidisk0` is allocated before `scsi0` and takes that name.
 
 ```bash
-ssh root@<host> 'set -eu
+ssh root@<host> 'set -eu -o pipefail
 VOL=$(qm config <vmid> | sed -n "s/^scsi0: \([^,]*\).*/\1/p")
 DEV=$(pvesm path "$VOL")
 echo "scsi0 -> $VOL -> $DEV"
@@ -44,6 +44,9 @@ else SIZE=$(stat -c %s "$DEV"); fi
 bsdtar -xOf - | dd of="$DEV" bs=4M oflag=direct conv=fsync status=progress
 ' < <zip>
 ```
+
+`pipefail` makes the remote shell exit non-zero when `bsdtar` fails, not only
+when `dd` does. The CRC32 check in step 4 is still the gate.
 
 On file-backed storage the volume must be **raw** (`qemu-img info "$DEV"`); a
 qcow2 volume is not a valid target for a raw block-level write.
@@ -59,7 +62,7 @@ First confirm the host's `cksum` supports it: `cksum --help | grep crc32b`.
 **[unverified]**. If it is missing, stop; do not substitute a weaker check.
 
 ```bash
-ssh root@<host> 'set -eu
+ssh root@<host> 'set -eu -o pipefail
 VOL=$(qm config <vmid> | sed -n "s/^scsi0: \([^,]*\).*/\1/p")
 DEV=$(pvesm path "$VOL")
 head -c <uncompressed-bytes> "$DEV" | cksum -a crc32b   # prints: <crc-decimal> <bytes>

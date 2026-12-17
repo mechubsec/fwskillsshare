@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — draft-skill review fixes
+
+Review of the six draft skills. Documentation fixes only; no skill leaves draft. MCP server claims were checked against the server source (Juniper/junos-mcp-server tag v1.1.1 and `main` at `2fb721a`; mechubsec/rustjunosmcp tag v0.26.0). No device was contacted.
+
+- **srx-ips** (0.1.8): the IDP action list now includes `class-of-service` and gives `mark-diffserv` its value (Juniper CLI reference), and says which actions do not block. The policy-load check polls the `IDP_COMMIT_COMPLETED` syslog event instead of showing `policy-commit-status` as the poll command. MCP notes: v1.1.1 has eleven tools (incl. `add_device`, `reload_devices`) and no connection pool (`JMCP_POOL_IDLE_TIMEOUT` is on `main` only); rust-junosmcp tool counts removed; stale "triage skill" link fixed. Eval scenario 1 uses a real `show configuration` command.
+- **srx-mnha-builder** (0.2.10): Step 10 and `verification.md` required the higher-priority node to be ACTIVE after formation, which contradicted Step 9 (Node1 stays ACTIVE with preemption off); the pass criterion now matches. Signal-route checks use placeholders. The release-string check accepts service releases (`-S`). The undo example matches the undo algorithm. MCP notes: `execute_junos_command_batch` exists in v1.1.1; the v1.1.1 rollback row no longer claims a dry run through `load_and_commit_config`; rust-junosmcp confirms only by re-sending the same config, and its idle timeout is fixed, not `JMCP_POOL_IDLE_TIMEOUT`.
+- **srx-mnha-ipsec-builder** (0.1.7): MCP notes correct the idle-pool and batch-tool claims for v1.1.1.
+- **parsing-firepower-configs** (0.2.5): FMC physical-interface `mode` values are `NONE` (routed), `SWITCHPORT`, `INLINE`, `PASSIVE`, `TAP`, `ERSPAN`. Inline sets enforce the ACP and can drop traffic; passive, ERSPAN and tap interfaces only monitor. HA comes from `devicehapairs/ftddevicehapairs`, with failover and stateful links (not "fabric"). Prefilter `BLOCK` maps to `deny`. `applicationgroups` is marked `[unverified]`, and a Junos "application-set" leftover is removed.
+- **clearpass-proxmox-deploy** (0.2.6): the stream and verify commands use `pipefail`; Rollback names the `libarchive-tools` host change.
+- **csrx-proxmox-deploy** (0.1.4): `qm create` has an approval gate; the logging step says a policy also needs `then log`.
+
 ## 1.14.1 — Agent-guided install prompt
 
 Documentation only. No skill, device syntax or safety gate changed.

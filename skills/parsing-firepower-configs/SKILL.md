@@ -3,7 +3,7 @@ name: parsing-firepower-configs
 description: Parse Cisco Secure Firewall (Firepower) FMC and FDM management exports into the shared firewall schema. Use when input is JSON from the FMC or FDM REST API or an FDM configexport bundle and contains accessPolicy, accessrules, securityZones, prefilterpolicies, intrusionPolicy, filePolicy, variableSet, ftdnatpolicies, applicationFilters, or urlCategories, including audit, conversion, diff, summary, and explanation tasks. For ASA-style LINA running-config text such as access-list, nameif, or object network, use parsing-cisco-configs instead.
 license: MIT
 metadata:
-  version: "0.2.4"
+  version: "0.2.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -127,11 +127,11 @@ Extract:
 - `zone` — resolve `securityZone.id` to zone name
 - `type` — `"physical"`, `"lag"`, `"tunnel"`, `"loopback"`, `"vlan"`, or null
 - `status` — `"up"` or `"down"` from `enabled` boolean
-- `mode` — FMC `mode` field: `ROUTED`, `SWITCHPORT`, `PASSIVE`, `INLINE`
+- `mode` — FMC `mode` field: `NONE` (a routed interface), `SWITCHPORT`, `INLINE`, `PASSIVE`, `TAP`, `ERSPAN`. Routed interfaces carry `NONE`, not `ROUTED`; do not confuse this field with the security zone's `interfaceMode`.
 - `is_subif` — true for sub-interfaces (name contains `.`)
 - `parent_interface` — derive from sub-interface name prefix before `.`
 
-**Critical**: Passive and inline-set interfaces do not carry policy the way routed interfaces do. An audit that assumes otherwise is wrong. `ifname` is the `nameif` equivalent, and `securityZone` gives the zone binding directly.
+**Critical**: Inline-set interfaces enforce the access control and intrusion policies and can drop traffic, but they do not route, NAT, or get the regular LINA firewall protections. Passive (including ERSPAN) interfaces and inline sets in tap mode only monitor: rules evaluate and log there, but nothing is blocked. An audit that treats either kind as a routed interface is wrong. `ifname` is the `nameif` equivalent, and `securityZone` gives the zone binding directly.
 
 ### 3. Network Objects
 
@@ -192,14 +192,14 @@ FDM and FMC use similar application names to PAN-OS (e.g., `HTTPS`, `SSH`, `DNS`
 
 ### 8. Application Groups
 
-Source: FMC `/api/fmc_config/v1/domain/{uuid}/object/applicationfilters`, `/api/fmc_config/v1/domain/{uuid}/object/applicationgroups`
+Source: FMC `/api/fmc_config/v1/domain/{uuid}/object/applicationfilters`, `/api/fmc_config/v1/domain/{uuid}/object/applicationgroups` **[unverified]** (see `references/config-format.md`)
 
 Extract:
 - `name`
 - `members` — resolve to canonical application keys
 - `description`
 
-When an application-set contains both L7 apps and port-based services, split them: L7 apps go to `application_groups`, port-based go to `service_groups`.
+Application filters and groups hold applications only. Ports in an access rule come from its `sourcePorts`/`destinationPorts` and go to `services`, never to `application_groups`.
 
 ### 9. Security Policies (Access Rules)
 
@@ -235,6 +235,7 @@ Source: FMC `/api/fmc_config/v1/domain/{uuid}/policy/prefilterpolicies/{policyId
 Extract as security policies with:
 - Action mapping: `FASTPATH` → `"allow"` + mandatory warning (bypasses Snort entirely)
 - Action mapping: `ANALYZE` → not emitted as a policy (hands off to the ACP; record in metadata)
+- Action mapping: `BLOCK` → `"deny"` (terminal; the traffic never reaches the ACP)
 
 ### 11. NAT Rules
 
@@ -287,13 +288,13 @@ Extract:
 
 ### 16. HA/Failover Config
 
-Source: FMC `/api/fmc_config/v1/domain/{uuid}/devices/devicerecords/{id}/redundancy`
+Source: FMC `/api/fmc_config/v1/domain/{uuid}/devicehapairs/ftddevicehapairs` (and per pair `.../{haId}/monitoredinterfaces`). FTD HA is an active/standby pair; clustering is a separate feature.
 
 Extract:
 - `enabled` — boolean
 - `mode` — `"active-passive"`, `"active-active"`, etc.
 - `peer_ip`
-- `ha_interfaces` — fabric and management interfaces
+- `ha_interfaces` — the failover link and the stateful failover link
 
 ### 17. VPN Tunnels
 
@@ -415,7 +416,7 @@ Do not imply you found a key you never saw.
 1. **MONITOR rules are non-terminal** — A `MONITOR` rule logs and **continues** to the next rule. It does not terminate evaluation. The shared schema has no non-terminal action, so mapping MONITOR to `allow` tells downstream consumers that the rule matches and stops — which it does not. Emit a `metadata.warnings` entry per MONITOR rule, and state that shadowing and terminal-deny conclusions are unreliable across one.
 2. **Truncated paging read as complete** — If `paging.count` exceeds the number of items in `items`, the collection is TRUNCATED. Record a warning and qualify all audit findings as incomplete. Never treat a truncated collection as a complete object set.
 3. **`.sfo` and PDF are refused** — `.sfo` policy bundles and PDF reports are out of scope and must be refused with a pointer to REST API JSON exports.
-4. **Passive/inline interfaces do not carry policy** — Passive and inline-set interfaces do not carry security policy the way routed interfaces do. An audit that assumes otherwise is wrong.
+4. **IPS-only interfaces are not routed interfaces** — Inline-set interfaces enforce the access control and intrusion policies and can drop traffic, but they do not route, NAT, or get the regular LINA firewall protections. Passive (including ERSPAN) interfaces and inline sets in tap mode only monitor: rules evaluate and log there, but nothing is blocked. An audit that treats either kind as a routed interface is wrong.
 5. **`id`-only references without name** — Some references carry only `id` and `type`, no `name`. Resolve by `id` against parsed objects; if unresolved, record a warning and preserve the `id` rather than dropping the reference.
 6. **FMC omits secrets on GET** — Distinguish between a secret being absent (FMC did not provide it) and being redacted (parser masked it). See Secret Handling above.
 
