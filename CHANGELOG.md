@@ -1,8 +1,21 @@
 # Changelog
 
-## Unreleased — draft-skill review fixes
+## 1.15.0 — No bundled scripts; draft-skill review fixes
 
-Review of the six draft skills. Documentation fixes only; no skill leaves draft. MCP server claims were checked against the server source (Juniper/junos-mcp-server tag v1.1.1 and `main` at `2fb721a`; mechubsec/rustjunosmcp tag v0.26.0). No device was contacted.
+Skills now ship Markdown only: the last bundled scripts are replaced by documented procedures. The draft skills get approval gates and a review pass; no skill leaves draft.
+
+- **clearpass-proxmox-deploy** (0.2.3–0.2.5): `console-type.py` and `stream-inflate-zip.py` removed. New references `qemu-sendkey-map.md` (the operator types passwords in noVNC) and `stream-image-to-volume.md` (`bsdtar | dd`, then a size and CRC32 check). Approval gates on `qm create`, the raw volume write, first `qm start` and `qm destroy --purge`; banner, QUALITY.md and README versions reconciled (#131, #132, #133).
+- **sd-onprem-proxmox-deploy** (1.2.3): `serve_bundle.py` and its checker removed. The HOWTO serves a one-file webroot with `python3 -m http.server --bind <ip>` after `sha256sum -c`, behind the existing nftables source gate, and checks size and sha256 on the receiving side (#134).
+- **Repository**: the grandfathered skill-script exceptions are retired from AGENTS.md, CONTRIBUTING and the install guide (#135).
+- **srx-mnha-builder** (0.2.9): hands MNHA IPsec off to srx-mnha-ipsec-builder; approval gates on rescue-save overwrite, undo-stage1, the upstream router change, the uplink disable (now commit confirmed) and failback (#138).
+- **srx-mnha-ipsec-builder** (0.1.6): clearing the peer's IPsec SAs has an approval gate and a re-establish check (#140).
+- **srx-cluster-to-mnha** (1.0.4): the IPsec-SRG block hands off to srx-mnha-ipsec-builder, with an approval gate (#139).
+- **srx-ips** (0.1.7): banner matches the version; `IDP_COMMIT_COMPLETED` is the load signal throughout; the file copy to `/var/tmp` is gated (#142).
+- **csrx-proxmox-deploy** (0.1.3): approval gates on the `qm set --cpu` cold restart, the §6 commits and the Docker rollback; the day-2 claim about log access and live policy changes is removed (#141).
+- **srx-syslog-logging** (1.1.3): commit-check findings are summarized inline instead of pointing at `docs/skill-tests/`, which does not ship (#137).
+- **parsing-firepower-configs** (0.2.4): listed with the drafts in QUALITY.md (#136).
+
+Review of the six draft skills (#143). Documentation fixes only. MCP server claims were checked against the server source (Juniper/junos-mcp-server tag v1.1.1 and `main` at `2fb721a`; mechubsec/rustjunosmcp tag v0.26.0). No device was contacted.
 
 - **srx-ips** (0.1.8): the IDP action list now includes `class-of-service` and gives `mark-diffserv` its value (Juniper CLI reference), and says which actions do not block. The policy-load check polls the `IDP_COMMIT_COMPLETED` syslog event instead of showing `policy-commit-status` as the poll command. MCP notes: v1.1.1 has eleven tools (incl. `add_device`, `reload_devices`) and no connection pool (`JMCP_POOL_IDLE_TIMEOUT` is on `main` only); rust-junosmcp tool counts removed; stale "triage skill" link fixed. Eval scenario 1 uses a real `show configuration` command.
 - **srx-mnha-builder** (0.2.10): Step 10 and `verification.md` required the higher-priority node to be ACTIVE after formation, which contradicted Step 9 (Node1 stays ACTIVE with preemption off); the pass criterion now matches. Signal-route checks use placeholders. The release-string check accepts service releases (`-S`). The undo example matches the undo algorithm. MCP notes: `execute_junos_command_batch` exists in v1.1.1; the v1.1.1 rollback row no longer claims a dry run through `load_and_commit_config`; rust-junosmcp confirms only by re-sending the same config, and its idle timeout is fixed, not `JMCP_POOL_IDLE_TIMEOUT`.
@@ -10,8 +23,8 @@ Review of the six draft skills. Documentation fixes only; no skill leaves draft.
 - **parsing-firepower-configs** (0.2.5): FMC physical-interface `mode` values are `NONE` (routed), `SWITCHPORT`, `INLINE`, `PASSIVE`, `TAP`, `ERSPAN`. Inline sets enforce the ACP and can drop traffic; passive, ERSPAN and tap interfaces only monitor. HA comes from `devicehapairs/ftddevicehapairs`, with failover and stateful links (not "fabric"). Prefilter `BLOCK` maps to `deny`. `applicationgroups` is marked `[unverified]`, and a Junos "application-set" leftover is removed.
 - **clearpass-proxmox-deploy** (0.2.6): the stream and verify commands use `pipefail`; Rollback names the `libarchive-tools` host change.
 - **csrx-proxmox-deploy** (0.1.4): `qm create` has an approval gate; the logging step says a policy also needs `then log`.
-- **srx-initial-setup** (1.4.4): Stage 5 shows global-policy `set` syntax, with the zones inside `match`. A local model given only SKILL.md wrote `global policy <name> from-zone ... to-zone ...`, which is zone-pair syntax.
-- **srx-ips** (0.1.9): the `application-services idp-policy` binding is what activates an IDP policy. The legacy `set security idp active-policy <idp-policy>` is a top-level statement, not a child of `idp-policy`, and commit-checks alongside the binding (vSRX 26.2). A local model asked to "make it the active policy" had written `idp-policy <name> active-policy`.
+- **srx-initial-setup** (1.4.4, #144): Stage 5 shows global-policy `set` syntax, with the zones inside `match`. A local model given only SKILL.md wrote `global policy <name> from-zone ... to-zone ...`, which is zone-pair syntax.
+- **srx-ips** (0.1.9, #144): the `application-services idp-policy` binding is what activates an IDP policy. The legacy `set security idp active-policy <idp-policy>` is a top-level statement, not a child of `idp-policy`, and commit-checks alongside the binding (vSRX 26.2). A local model asked to "make it the active policy" had written `idp-policy <name> active-policy`.
 
 ## 1.14.1 — Agent-guided install prompt
 
