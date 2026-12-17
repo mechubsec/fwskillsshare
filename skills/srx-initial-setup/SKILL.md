@@ -3,7 +3,7 @@ name: srx-initial-setup
 description: Bring a new or factory-reset Juniper SRX from its shipped state to a reachable, zoned, screened, and minimally policied device. Use when performing first-time setup or Day-0 and Day-1 bring-up on SRX300 or SRX400 Branch, SRX1600 or SRX4120 campus, or SRX4300, SRX4700, or SRX5000 datacenter platforms, when removing or adopting factory-default configuration, when establishing management access, NTP, DNS, and system services, when creating interfaces, zones, and host-inbound-traffic, when applying starter screens, or when reading which licensed feature sets are entitled, configured, and active. Not for chassis-cluster formation, ZTP-based provisioning, Junos upgrades, or full policy design.
 license: MIT
 metadata:
-  version: "1.4.3"
+  version: "1.4.4"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, initial-setup, day-zero, day-one, bring-up, factory-default, zeroize, management-plane, zones, host-inbound-traffic, screens, ids-option, commit-confirmed, rollback, entitlement, branch-srx]
@@ -230,6 +230,17 @@ Establishes the minimum security policy required to make the device usable: outb
 **Gaps:** `policy.outbound-dns-absent`, `policy.outbound-web-absent`, `policy.outbound-ntp-absent`, `policy.default-deny-absent`.
 
 **Lockout risk:** Baseline policies do not affect management traffic. Policy gaps carry `lockout_risk: false`.
+
+A global policy names its zones inside `match`; `from-zone`/`to-zone` directly after the policy name is zone-pair syntax and fails as a global policy:
+
+```junos
+set security policies global policy <name> match source-address any
+set security policies global policy <name> match destination-address any
+set security policies global policy <name> match application any
+set security policies global policy <name> match from-zone <zone>
+set security policies global policy <name> match to-zone <zone>
+set security policies global policy <name> then permit
+```
 
 Full stage reference, including policy ordering, logging recommendations, and verification commands: `references/stages/baseline-policy.md`.
 
