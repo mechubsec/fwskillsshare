@@ -110,6 +110,11 @@
     "reviewed": false
   },
   {
+    "name": "srx-remote-access-ikev2",
+    "family": "srx",
+    "reviewed": false
+  },
+  {
     "name": "firewall-best-practices-audit",
     "family": "tooling",
     "reviewed": true
