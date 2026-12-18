@@ -10,6 +10,7 @@ external works and are not included under this repository's license.
 - `source-srx-from-chassis-cluster-to-mnha.md` — Laurent Paumelle; architectural comparison and migration cautions.
 - `source-mnha-ipsec-and-multiple-routing-instances.md` — James Rathbun; synchronized VPN and routing-instance interactions.
 - `vrrp-over-mnha.md` — Karel Hendrych; VRRP tracking the MNHA active-signal route (provenance and checks are in the reference itself).
+- `evpn-t5-border-fabric.md` — James Rathbun; MNHA pair as Type-5 border for multivendor fabrics (provenance and checks are in the reference itself).
 
 Use each note for provenance and risk boundaries, then verify production-bound
 claims against current Juniper documentation and the target release.
@@ -22,3 +23,4 @@ claims against current Juniper documentation and the target release.
 - [SRX clustering: from Chassis Cluster to MultiNode High Availability](https://community.networking.hpe.com/blogs/laurentp/2026/02/15/srx-from-chassis-cluster-to-mnha) — Laurent Paumelle, retrieved 2026-05-14
 - [MNHA, IPSec and Multiple Routing Instances](https://community.networking.hpe.com/blogs/james-rathbun/2026/03/30/mnha-ipsec-and-multiple-routing-instances) — James Rathbun, retrieved 2026-05-14
 - [SRX Multi-Node High Availability (MNHA) with VRRP](https://techpost.hpe.com/articles/srx-mnha-vrrp/article/) — Karel Hendrych, HPE TechPost, 2026-05-27, retrieved 2026-12-18
+- [Secure Active/Active Multivendor Fabrics with MNHA](https://techpost.hpe.com/articles/secure-activeactive-multivendor-fabrics-with-mnha/article/) — James Rathbun, HPE TechPost, 2026-09-09, retrieved 2026-12-18
