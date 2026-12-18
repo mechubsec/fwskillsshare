@@ -3,11 +3,11 @@ name: srx-policy
 description: Design, migrate, configure, audit, and troubleshoot Juniper SRX security policy on Junos 23.x+, including Branch SRX300/SRX400 platforms. Use when handling global or zone policy, address and application objects, AppID, AppFW, NGWF, EWF, SecIntel, ATP, logging, rule order, hit counts, default deny, or cross-VLAN mDNS and SSDP boundaries.
 license: MIT
 metadata:
-  version: "1.3.5"
+  version: "1.4.0"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, security-policy, global-policy, zone-policy, appid, appfw, application-firewall, web-filtering, ngwf, next-gen-web-filtering, enhanced-web-filtering, utm, secintel, atp, migration, mdns, ssdp, multicast, cross-vlan-discovery]
-    related_skills: [parsing-srx-configs, srx-nat, srx-dynamic-ip-feed, srx-mnha, srx-mpls-in-flow]
+    related_skills: [clearpass-proxmox-deploy, parsing-srx-configs, srx-nat, srx-dynamic-ip-feed, srx-mnha, srx-mpls-in-flow]
 ---
 
 # SRX Security Policy
@@ -24,6 +24,7 @@ metadata:
 - [Application Firewall / AppID Pattern](#application-firewall--appid-pattern)
 - [Web Filtering / UTM Attachment: Prefer NGWF, Treat EWF as Existing-Estate](#web-filtering--utm-attachment-prefer-ngwf-treat-ewf-as-existing-estate)
 - [SecIntel and ATP Placement](#secintel-and-atp-placement)
+- [User Firewall with a ClearPass Identity Feed](#user-firewall-with-a-clearpass-identity-feed)
 - [Multicast and Service Discovery (mDNS/SSDP) Across Zones](#multicast-and-service-discovery-mdnsssdp-across-zones)
 - [Migration Workflow from Another Vendor](#migration-workflow-from-another-vendor)
 - [Pre-Return Self-Check](#pre-return-self-check)
@@ -265,6 +266,10 @@ show log messages | match "secintel|atp|utm|web-filter|threat"
 ```
 
 For ATP Appliance integration, confirm the SRX-to-ATP integration workflow in the current ATP Appliance guide and validate that SRX submits data and consumes verdicts/feeds as designed.
+
+## User Firewall with a ClearPass Identity Feed
+
+Read `references/user-firewall-clearpass.md` before writing rules that match `source-identity` against ClearPass roles. ClearPass pushes IP-to-user-to-role mappings to the SRX web API (ClearPass initiates the connection); the SRX needs a web API user, a reachable `webapi-ssl` host-inbound service and an `aruba-clearpass` authentication source with a unique priority. Verify with `show services user-identification authentication-table authentication-source aruba-clearpass` that entries exist first; a rule against an empty table never matches. ClearPass setup is in the `clearpass-proxmox-deploy` skill.
 
 ## Multicast and Service Discovery (mDNS/SSDP) Across Zones
 

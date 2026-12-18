@@ -79,7 +79,7 @@ Junos commands, design guidance, verification and troubleshooting.
 | Skill | Version | What it does |
 |---|---|---|
 | [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.3 | First-time bring-up of a new or factory-reset SRX |
-| [srx-policy](./skills/srx-policy/SKILL.md) | 1.3.5 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
+| [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.0 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
 | [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.7 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
 | [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.8 draft | IDP detection triage and custom signatures via a Junos MCP server |
 | [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.0 | Multi-Node High Availability design and troubleshooting |
