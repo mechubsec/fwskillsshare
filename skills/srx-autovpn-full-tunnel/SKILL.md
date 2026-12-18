@@ -3,7 +3,7 @@ name: srx-autovpn-full-tunnel
 description: Design, configure, audit, and troubleshoot Juniper SRX AutoVPN full-tunnel hub backhaul. Use when handling group-ike-id gateways, traffic selectors, ARI, shared st0, anti-recursion routes, source NAT, VPN hairpinning, NAT-T, or Junos 24.4R1+ PSK and 0.0.0.0/0 commit errors. Use ADVPN for direct spoke shortcuts.
 license: MIT
 metadata:
-  version: "1.1.6"
+  version: "1.2.0"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, autovpn, ipsec, vpn, hub-and-spoke, full-tunnel, backhaul, traffic-selectors, ari, auto-route-insertion, ikev2, group-ike-id, source-nat, anti-recursion, centralized-egress, st0]
@@ -23,6 +23,8 @@ metadata:
 - [Routing Changes](#routing-changes)
 - [Hub NAT and Security Policies](#hub-nat-and-security-policies)
 - [Config Skeleton (hub, `set` format)](#config-skeleton-hub-set-format)
+- [Revoking one spoke: IKE peer blocklists](#revoking-one-spoke-ike-peer-blocklists)
+- [Third-party (strongSwan) spokes](#third-party-strongswan-spokes)
 - [Verification](#verification)
 - [Troubleshooting Matrix](#troubleshooting-matrix)
 - [Caveats and Tradeoffs](#caveats-and-tradeoffs)
@@ -355,6 +357,30 @@ Two spoke prerequisites that are easy to miss (both field-verified):
   Security policies above).
 
 See `references/source-design-summary.md` for full per-device detail.
+
+## Revoking one spoke: IKE peer blocklists
+
+With a shared or seeded PSK, a lost spoke keeps working until every PSK
+changes. On Junos 23.4+ block its IKE ID at the hub instead:
+
+```
+set security ike blocklists block-1 rule 1 match id-type hostname
+set security ike blocklists block-1 rule 1 match id-pattern spoke-01.<domain>
+set security ike blocklists block-1 rule 1 then discard
+set security ike policy <hub-ike-policy> blocklist block-1
+```
+
+Evidence: `IKE_GATEWAY_PEER_BLOCKED` log, `show security ike peers blocked`.
+Re-introduce the device under a new IKE ID. Hierarchy not accepted by the vSRX
+26.2R1.7 API catalog (recorded, not worked around): read
+`references/ike-peer-blocklists.md` before use.
+
+## Third-party (strongSwan) spokes
+
+A Linux strongSwan spoke can join a PSK AutoVPN hub (seeded PSK, `group-ike-id`
+suffix match, IKED required, spoke-proposed traffic selectors narrowing the hub
+`0.0.0.0/0`). See `references/strongswan-spoke.md` for IKE-ID rules, selector
+interplay, and the seeded-PSK versus PKI trade-off.
 
 ## Verification
 

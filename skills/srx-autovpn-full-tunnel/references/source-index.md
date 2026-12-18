@@ -28,6 +28,12 @@ Retrieved: 2026-06-29
   - Topic: IKE/IPsec proposals, policies, gateways, `st0` bind-interface, and
     operational `show`/`clear` commands.
 
+- [SRX AutoVPN / PSK with Linux strongSwan](https://techpost.hpe.com/articles/srx-autovpn-psk-with-linux-strongswan/article/)
+  - Author: Karel Hendrych, HPE TechPost, 2024-07-30
+  - Topic: Seeded-PSK `group-ike-id` hub with strongSwan spokes (IKED, traffic-selector
+    narrowing, ARI) and Junos 23.4 IKE peer blocklists. Basis for
+    `ike-peer-blocklists.md` and `strongswan-spoke.md`.
+
 ## Inspiration and license boundary
 
 v1.1 additionally incorporates a community field report (upstream fwskillsshare issues #5/#6,
@@ -53,3 +59,4 @@ repository under its own terms for the original lab.
 - [Example: Configuring AutoVPN with Pre-Shared Key | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/interfaces-next-gen-services/topics/example/configuring-auto-vpn-pre-shared-key.html) — Juniper Networks, retrieved 2026-06-29
 - [IPsec VPN User Guide | Junos OS](https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/index.html) — Juniper Networks, retrieved 2026-06-29
 - [Field report: 12-branch vSRX3 lab, Junos 24.4R1.9 / 25.4R1.12 (commit blockers + NAT-T findings)](https://github.com/mechubsec/fwskillsshare/issues/5) — community field report (upstream fwskillsshare issues #5, #6), retrieved 2026-07-02
+- [SRX AutoVPN / PSK with Linux strongSwan](https://techpost.hpe.com/articles/srx-autovpn-psk-with-linux-strongswan/article/) — Karel Hendrych, HPE TechPost, 2024-07-30, retrieved 2026-12-18
