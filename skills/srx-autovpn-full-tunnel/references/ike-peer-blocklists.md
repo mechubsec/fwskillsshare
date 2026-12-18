@@ -73,10 +73,15 @@ check only, nothing committed, placeholder secrets):
 
 | Item | Result |
 |---|---|
-| `security ike blocklists block-1 rule 1 ...` and `policy ... blocklist` | Refused by the MCP before reaching the device: "configuration paths not in the junos-es 26.2 API catalog" (the catalog's nearest path was `security ike blocklists blocklist ...`). Recorded as-is, not worked around. [unverified on vSRX] |
-| Operational commands and log events above | [unverified on vSRX]; taken from the article only. |
+| `security ike blocklists block-1 rule 1 ...` and `policy ... blocklist` (article form) | Refused by the MCP before reaching the device: "configuration paths not in the junos-es 26.2 API catalog". Not worked around. |
+| `security ike blocklists blocklist block-1 rule 1 ...` (the MCP catalog's form) | Reached the device: "syntax error". |
+| `show security ike peers blocked` | "syntax error, expecting <command>". |
+| Operational commands and log events above | Taken from the article only. |
 
-Note the catalog hint `security ike blocklists blocklist` differs from the
-article's `blocklists block-1 rule 1`; confirm the hierarchy on your release
-with `show configuration security ike blocklists` or `?` completion before
-deploying.
+The lab vSRX lists no IKE package in `show version`. It appears to run without
+the `junos-ike` (iked) package, which the article's setup uses and which this
+feature needs. Both config forms failing, and the show command being missing,
+are therefore evidence about that lab box, not about the syntax. The article's
+`blocklists block-1` form (the list keyword hidden in the CLI, as with
+`from-zone ... policy`) is the source syntax. [unverified on a device with
+junos-ike]: confirm with `?` completion on your release before deploying.
