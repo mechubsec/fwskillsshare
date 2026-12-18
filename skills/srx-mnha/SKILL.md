@@ -1,9 +1,9 @@
 ---
 name: srx-mnha
-description: Design, configure, audit, and troubleshoot Juniper SRX Multi-Node High Availability. Use when handling routed, default-gateway, or hybrid modes, chassis-cluster migration, SRGs, ICL or ICD, session sync, BGP or BFD failover, VIPs, IPsec, NAT, proxy ARP, routing instances, or DHCP. Use focused SRX skills for non-MNHA behavior.
+description: Design, configure, audit, and troubleshoot Juniper SRX Multi-Node High Availability. Use when handling routed, default-gateway, or hybrid modes, chassis-cluster migration, SRGs, ICL or ICD, session sync, BGP or BFD failover, VIPs, VRRP, IPsec, NAT, proxy ARP, routing instances, or DHCP. Use focused SRX skills for non-MNHA behavior.
 license: MIT
 metadata:
-  version: "1.3.11"
+  version: "1.4.0"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, mnha, high-availability, chassis-cluster, srg, icl, icd, bgp, bfd, ipsec, ike, nat, routing-instance, dhcp]
@@ -27,6 +27,8 @@ metadata:
 - [Runtime Object and Session Synchronization](#runtime-object-and-session-synchronization)
 - [Configuration Synchronization](#configuration-synchronization)
 - [Hybrid MNHA with eBGP Pattern](#hybrid-mnha-with-ebgp-pattern)
+- [VRRP over MNHA](#vrrp-over-mnha)
+- [EVPN Type-5 Border for Multivendor Fabrics](#evpn-type-5-border-for-multivendor-fabrics)
 - [DHCP on MNHA](#dhcp-on-mnha)
 - [Verification Checklist](#verification-checklist)
 - [Troubleshooting Commands](#troubleshooting-commands)
@@ -305,6 +307,14 @@ Read the configuration synchronization section of `references/mnha-advanced-work
 ## Hybrid MNHA with eBGP Pattern
 
 Read the hybrid-routing section of `references/mnha-advanced-workflows.md` before coupling SRG state to route preference. Validate signal-route tables, route filters, metrics, BFD behavior, VIP ownership, ARP refresh, and both failover and failback convergence. Use the complete route-filtered examples in `references/mnha-config-patterns.md`.
+
+## VRRP over MNHA
+
+Read `references/vrrp-over-mnha.md` when the platform has no chassis cluster (the source cites SRX4700) or native MNHA L2 VIP limits (one IPv4 or IPv6 VIP per interface as of 25.4R1) block the design. VRRP tracks the SRG1 active-signal route with SRG1 in routing mode. Verify release constraints and test failover timing on the target hardware.
+
+## EVPN Type-5 Border for Multivendor Fabrics
+
+Read `references/evpn-t5-border-fabric.md` when an MNHA pair is the EVPN Type-5 VTEP between Juniper and Cisco NX-OS fabrics (25.4R1 in the source lab). It covers underlay ECMP and normalisation, BFD versus ICMP monitor weights, pre-25.4 versus per-tenant VRF zones, VRF-to-inet.0 leaking and conditional MED, and per-fabric primary pinning. For MPLS VRF-to-zone see `srx-mpls-in-flow`.
 
 ## DHCP on MNHA
 
