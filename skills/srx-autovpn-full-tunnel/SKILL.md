@@ -371,8 +371,8 @@ set security ike policy <hub-ike-policy> blocklist block-1
 ```
 
 Evidence: `IKE_GATEWAY_PEER_BLOCKED` log, `show security ike peers blocked`.
-Re-introduce the device under a new IKE ID. Hierarchy not accepted by the vSRX
-26.2R1.7 API catalog (recorded, not worked around): read
+Re-introduce the device under a new IKE ID. Needs the `junos-ike` (IKED)
+daemon; not yet verified on a device (the lab vSRX lacks `junos-ike`): read
 `references/ike-peer-blocklists.md` before use.
 
 ## Third-party (strongSwan) spokes
