@@ -44,8 +44,11 @@ Statements the article uses on the SRX4700 (26.2R1-S2.3):
 | `set security macsec interfaces ge-0/0/4 unit 1062 connectivity-association <ca>` (per-IFL binding) | "syntax error, expecting <identifier>" |
 | `set security macsec connectivity-association <ca> cipher-suite gcm-aes-xpn-256` | "Invalid numeric value: 'gcm-aes-xpn-256'" |
 
-Interpretation: these are platform-specific (SRX4700 inline IPsec and SRX4700
-MACsec) and absent from the vSRX schema. Do not port them to vSRX or other SRX
+Interpretation: not established. The lab vSRX lists no IKE package in
+`show version` and has no `show security ike peers blocked` command, so it
+appears to run without `junos-ike` (iked). The IPsec rejections (ESN, the 4096
+window) may come from that rather than from the platform. The MACsec ones
+(per-unit binding, XPN cipher) are more likely platform limits. Do not port them to vSRX or other SRX
 models without a commit check on the target platform. A failure on vSRX says
 nothing about whether the SRX4700 accepts them.
 

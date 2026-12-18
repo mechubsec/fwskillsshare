@@ -32,7 +32,8 @@ metadata:
 > **STATUS: draft (v0.1.0).** Built from two HPE TechPost articles by Karel
 > Hendrych (the second with Mark Barrett), credited with permission, and a
 > commit-check run on vSRX 26.2R1.7 on 2026-12-18. The articles describe
-> SRX4700 lab runs on Junos 26.2R1-S2.3; **no SRX4700 was available to this
+> SRX4700 lab runs on Junos 25.2R1.9 (single tunnel) and 26.2R1-S2.3
+> (IPsec-in-IPsec); **no SRX4700 was available to this
 > skill**, so offload, licensing, slice distribution and throughput claims are
 > the authors' results, not independently reproduced. PPK is untested. Treat
 > anything not marked "commit-checked on vSRX" as unverified on our side.
@@ -138,9 +139,11 @@ subset is:
   host-inbound on the external interface zone.
 - Routing: static or dynamic routes toward the remote prefixes via `st0.N`.
 
-ESN and `anti-replay-window-size 4096` are **rejected by vSRX 26.2R1.7**; a
-commit check there fails on them. That is expected, not a typo. They are
-SRX4700 statements; see [What vSRX can and cannot check](#what-vsrx-can-and-cannot-check).
+ESN and `anti-replay-window-size 4096` are **rejected by the lab vSRX
+26.2R1.7**; a commit check there fails on them. The cause is not established:
+they may be SRX4700-only, or that vSRX may simply lack the `junos-ike` (iked)
+package (its `show version` lists none). Do not read the failure as a typo or as
+proof either way; see [What vSRX can and cannot check](#what-vsrx-can-and-cannot-check).
 
 ## PPK quantum-safe key mixing
 
@@ -304,7 +307,11 @@ throughput.
 
 A vSRX can run **commit check** on most of this design, which is useful for
 syntax review without touching an SRX4700. It cannot prove any offload,
-licence or throughput behaviour, and it rejects some SRX4700-only statements.
+licence or throughput behaviour, and the lab vSRX rejected some of the
+article's statements. That vSRX appears to run without the `junos-ike` package,
+so for the IPsec statements the cause may be the missing package rather than
+the platform; the MACsec ones (per-unit binding, XPN) are more likely platform
+limits.
 Do not port those to vSRX or other SRX models without a commit check on the
 target platform. Details and exact error text:
 `references/vsrx-commit-check-2026-12-18.md`.
@@ -348,11 +355,11 @@ target platform. Details and exact error text:
 10. **MTU.** Three encapsulations stack. Use jumbo frames on the transport
     links and test with the largest inner packet, not only small pings.
 11. **Porting statements to vSRX.** ESN, the 4096 window, per-unit MACsec and
-    XPN fail commit check on vSRX; a commit-check failure there says nothing
-    about the SRX4700.
+    XPN failed commit check on the lab vSRX (which appears to lack
+    `junos-ike`); a commit-check failure there says nothing about the SRX4700.
 12. **Throughput numbers are lab results.** The source figures (about 100 Gbps
-    full duplex, 67 Mpps combined in the nested lab, and 200 Gbps IMIX in the
-    single-tunnel article) came from specific testers, packet mixes and one
+    full duplex, 67 Mpps combined in the nested lab, and 100 Gbps IMIX full
+    duplex through one tunnel in the single-tunnel article) came from specific testers, packet mixes and one
     release; do not quote them as sizing guarantees.
 
 ## Hand-offs
