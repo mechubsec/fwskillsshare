@@ -1,0 +1,4 @@
+interface:
+  display_name: "SRX Remote Access IKEv2"
+  short_description: "SRX native IKEv2 and Secure Connect remote access"
+  default_prompt: "Use $srx-remote-access-ikev2 to plan, review, and troubleshoot native IKEv2 clients (Android) or Juniper Secure Connect with JIMS and tenant VRFs on a Juniper SRX."
