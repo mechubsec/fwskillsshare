@@ -105,6 +105,11 @@
     "reviewed": false
   },
   {
+    "name": "srx-inline-ipsec",
+    "family": "srx",
+    "reviewed": false
+  },
+  {
     "name": "firewall-best-practices-audit",
     "family": "tooling",
     "reviewed": true

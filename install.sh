@@ -60,6 +60,7 @@ declare -a SRX=(
     "srx-mnha-builder"
     "srx-cluster-to-mnha"
     "srx-mnha-ipsec-builder"
+    "srx-inline-ipsec"
 )
 
 declare -a TOOLING=(
