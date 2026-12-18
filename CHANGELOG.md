@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **srx-inline-ipsec** (0.1.0, draft, new): hardware-offloaded inline IPsec on the SRX4700 (Junos 25.2R1+): licence tiers, the single-tunnel AES-256-GCM pattern, PPK, ESP service offload, IPsec-in-IPsec with inner and outer virtual routers, IPsec over MACsec on 26.2, and verification including the hidden PFE slice check. Built from two HPE TechPost articles by Karel Hendrych and Mark Barrett (credited with permission in CONTRIBUTORS.md) and a vSRX 26.2R1.7 commit check: ESN, `anti-replay-window-size 4096`, per-unit MACsec binding and `gcm-aes-xpn-256` are rejected on vSRX; PPK is untested. No SRX4700 hardware test.
+
 ## 1.15.0 — No bundled scripts; draft-skill review fixes
 
 Skills now ship Markdown only: the last bundled scripts are replaced by documented procedures. The draft skills get approval gates and a review pass; no skill leaves draft.

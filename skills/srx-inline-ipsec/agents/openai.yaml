@@ -1,0 +1,4 @@
+interface:
+  display_name: "SRX Inline IPsec"
+  short_description: "SRX4700 inline IPsec and IPsec-in-IPsec design"
+  default_prompt: "Use $srx-inline-ipsec to plan, review, and verify hardware-offloaded inline IPsec, IPsec-in-IPsec, or IPsec over MACsec on an SRX4700."
