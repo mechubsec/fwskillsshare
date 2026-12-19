@@ -2,8 +2,8 @@
 
 Round-by-round review history for the skills in this repository. Summary and caveat live in the [README](./README.md#quality-and-review).
 
-**26 of the 36 skills** have passed independent technical review. The exceptions
-are `parsing-firepower-configs`, `clearpass-proxmox-deploy`, `csrx-proxmox-deploy`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, and `srx-remote-access-ikev2`, which ship as drafts,
+**26 of the 37 skills** have passed independent technical review. The exceptions
+are `parsing-firepower-configs`, `clearpass-proxmox-deploy`, `csrx-proxmox-deploy`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, and `srx-sse-ipsec-link`, which ship as drafts,
 while `srx-syslog-logging` and `srx-cluster-to-mnha` have not yet been through the
 two-stage review described below. The original 21
 were first reviewed on 2026-06-30, then re-reviewed on 2026-07-02 with a
@@ -26,11 +26,11 @@ The 26th skill, `srx-initial-setup`, was validated on 2026-08-25 by execution ra
 | Family | Skills | Reviewed |
 |--------|-------:|:--------:|
 | Config parsers | 5 | 4 / 5 |
-| SRX operational playbooks | 18 | 11 / 18 |
+| SRX operational playbooks | 19 | 11 / 19 |
 | NGFW compliance and STIG playbooks | 7 | 7 / 7 |
 | Cross-vendor tooling (audit · convert · diff) | 3 | 3 / 3 |
 | Security management and NAC deployment | 3 | 1 / 3 |
-| **Total** | **36** | **26 / 36** |
+| **Total** | **37** | **26 / 37** |
 
 The later `srx-disa-stig-compliance` addition completed an independent review on
 2026-07-22. That review verified the NIST checklist 657 / DISA Y25M01 artifact,

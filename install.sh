@@ -62,6 +62,7 @@ declare -a SRX=(
     "srx-mnha-ipsec-builder"
     "srx-inline-ipsec"
     "srx-remote-access-ikev2"
+    "srx-sse-ipsec-link"
 )
 
 declare -a TOOLING=(
