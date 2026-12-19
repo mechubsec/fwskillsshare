@@ -17,14 +17,14 @@
 <em>a mechub project — sovereign network-security automation</em></p>
 
 <p align="center">
-  <img alt="skills" src="https://img.shields.io/badge/skills-35-0D9488">
-  <img alt="reviewed" src="https://img.shields.io/badge/reviewed-26%2F35-262B38">
+  <img alt="skills" src="https://img.shields.io/badge/skills-36-0D9488">
+  <img alt="reviewed" src="https://img.shields.io/badge/reviewed-26%2F36-262B38">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-262B38">
   <img alt="vendors" src="https://img.shields.io/badge/vendors-Cisco%20%C2%B7%20Fortinet%20%C2%B7%20Palo%20Alto%20%C2%B7%20Juniper%20%C2%B7%20HPE%20Aruba-262B38">
 </p>
 <!-- brand:header:end -->
 
-Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax, one shared schema across four vendors, and compliance mappings that don't overpromise. Copy the two you need or all 35.
+Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax, one shared schema across four vendors, and compliance mappings that don't overpromise. Copy the two you need or all 36.
 
 <!-- brand:disclaimer:start -->
 > **Unofficial / community project.** Not affiliated with, endorsed by, or supported by Cisco, Fortinet, Palo Alto Networks, Juniper Networks, or HPE. See [License and Provenance](#license-and-provenance) for the full notice and the trademark disclaimer.
@@ -58,7 +58,7 @@ The agent follows [Agent-guided install](./guides/agent-install.md).
 
 ## Reference
 
-**35 skills** across five families, all model-invoked. Call one explicitly with `/srx-nat` (Claude Code, Hermes) or `$srx-nat` (Codex). Versions: v0.x is a draft; v1.0.0 and later has been validated at least once ([details](./CONTRIBUTING.md#skill-versions-and-drafts)). Longer notes on the compliance and SRX playbooks are in [SKILLS.md](./SKILLS.md).
+**36 skills** across five families, all model-invoked. Call one explicitly with `/srx-nat` (Claude Code, Hermes) or `$srx-nat` (Codex). Versions: v0.x is a draft; v1.0.0 and later has been validated at least once ([details](./CONTRIBUTING.md#skill-versions-and-drafts)). Longer notes on the compliance and SRX playbooks are in [SKILLS.md](./SKILLS.md).
 
 ### Config parsers
 
@@ -87,6 +87,7 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.5 | Convert a chassis-cluster config to MNHA (offline) |
 | [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.7 draft | Route-based IPsec from an MNHA hub to a spoke |
 | [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.0 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
+| [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.0 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
 | [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.6 | ADVPN spoke-to-spoke shortcuts |
 | [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.0 | AutoVPN hub-and-spoke full-tunnel backhaul |
 | [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.6 | Static route-based IPsec hub-and-spoke |
@@ -132,7 +133,7 @@ Install with `--family deployment`.
 
 ## Quality and Review
 
-26 of the 35 packages have passed independent technical review. The exceptions are `parsing-firepower-configs`, `srx-syslog-logging`, `srx-cluster-to-mnha`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `clearpass-proxmox-deploy`, and `csrx-proxmox-deploy`. Review rounds and live-device runs are in [QUALITY.md](./QUALITY.md).
+26 of the 36 packages have passed independent technical review. The exceptions are `parsing-firepower-configs`, `srx-syslog-logging`, `srx-cluster-to-mnha`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, `clearpass-proxmox-deploy`, and `csrx-proxmox-deploy`. Review rounds and live-device runs are in [QUALITY.md](./QUALITY.md).
 
 These are research, operational and assessment-support skills, not certified products. Check their output against current vendor documentation, live device behavior and, for compliance work, a qualified assessor.
 
