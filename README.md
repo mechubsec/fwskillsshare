@@ -84,7 +84,7 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.8 draft | IDP detection triage and custom signatures via a Junos MCP server |
 | [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.0 | Multi-Node High Availability design and troubleshooting |
 | [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.10 draft | Build a new MNHA pair end to end via a Junos MCP server |
-| [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.4 | Convert a chassis-cluster config to MNHA (offline) |
+| [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.5 | Convert a chassis-cluster config to MNHA (offline) |
 | [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.7 draft | Route-based IPsec from an MNHA hub to a spoke |
 | [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.0 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
 | [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.6 | ADVPN spoke-to-spoke shortcuts |
