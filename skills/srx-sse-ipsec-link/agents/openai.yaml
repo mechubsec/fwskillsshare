@@ -1,0 +1,4 @@
+interface:
+  display_name: "SRX SSE IPsec Link"
+  short_description: "Resilient SRX IPsec to HPE SSE POPs"
+  default_prompt: "Use $srx-sse-ipsec-link to plan, review, and troubleshoot resilient IPsec from a Juniper SRX to HPE SSE POPs with DPD peer failover, VPN monitor, route preference, fail-open and revert."
