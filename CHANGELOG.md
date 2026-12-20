@@ -1,8 +1,22 @@
 # Changelog
 
-## Unreleased
+## 1.16.0 — SRX TechPost skills: inline IPsec, remote access, SSE, vSRX on KVM
 
-- **srx-inline-ipsec** (0.1.0, draft, new): hardware-offloaded inline IPsec on the SRX4700 (Junos 25.2R1+): licence tiers, the single-tunnel AES-256-GCM pattern, PPK, ESP service offload, IPsec-in-IPsec with inner and outer virtual routers, IPsec over MACsec on 26.2, and verification including the hidden PFE slice check. Built from two HPE TechPost articles by Karel Hendrych and Mark Barrett (credited with permission in CONTRIBUTORS.md) and a vSRX 26.2R1.7 commit check: ESN, `anti-replay-window-size 4096`, per-unit MACsec binding and `gcm-aes-xpn-256` are rejected on vSRX; PPK is untested. No SRX4700 hardware test.
+Four new draft skills and five skill updates, built from HPE TechPost articles and checked against a vSRX 26.2R1.7 by commit check only (nothing committed). The catalog grows from 34 to 38 skills. Article authors Karel Hendrych and Mark Barrett are credited with permission in a new *Source authors* section of CONTRIBUTORS.md. The lab vSRX appears to run without the `junos-ike` package, so IPsec statements it rejected (ESN, `anti-replay-window-size 4096`, IKE blocklists, seeded PSK) are recorded as unresolved, not as syntax errors; PPK could not be checked because the MCP server's API catalog refuses `security key-manager`.
+
+New skills (all 0.1.0 draft):
+
+- **srx-inline-ipsec**: hardware-offloaded inline IPsec on the SRX4700 (Junos 25.2R1+): licence tiers (250/500 Gbps), the single-tunnel AES-256-GCM pattern, PPK (RFC 8784), ESP service offload, IPsec-in-IPsec with inner and outer virtual routers, IPsec over MACsec on 26.2, and offload verification including the hidden PFE slice check. Source: Karel Hendrych and Mark Barrett. No SRX4700 hardware test (#148).
+- **srx-remote-access-ikev2**: native IKEv2 clients (Android; iOS and Windows caveats) with RADIUS authorization from the IKE-ID and config-payload pools, and Juniper Secure Connect with JIMS identity landing users in a tenant VRF. Source: Karel Hendrych (#151).
+- **srx-sse-ipsec-link**: resilient IPsec from an SRX to HPE SSE POPs: up to five IKE peers per gateway with DPD, dual tunnels with `vpn-monitor verify-path`, fail-open and its risk, returning to the primary POP. Source: Karel Hendrych (#152).
+- **vsrx-kvm-deploy** (deployment family): vSRX on generic Linux KVM and HPE hypervisor hosts: RE/PFE core split, pinning and isolation, bridges vs SR-IOV, a 4x100GE server build, and rugged edge recovery, with approval gates on every host change. Source: Karel Hendrych (#153).
+
+Updated skills:
+
+- **srx-mnha** (1.4.0): VRRP over MNHA for platforms without chassis cluster (SRX4700, SRX400), tracking the SRG1 active-signal route; MNHA pair as the EVPN Type-5 border for Juniper and Cisco NX-OS fabrics (ECMP, BFD vs ICMP monitor weights, pre-25.4 vs per-tenant VRF zones, VRF-to-inet.0 leaking, per-fabric primary pinning) (#147).
+- **srx-autovpn-full-tunnel** (1.2.0): IKE peer blocklists (23.4+) to revoke one spoke under a shared or seeded PSK, and a strongSwan third-party spoke reference (#146).
+- **srx-policy** (1.4.0): user firewall with a ClearPass identity feed (`source-identity`), and multi-tenant CloudATP DNS filtering with per-tenant realms and feeds (#150).
+- **srx-cluster-to-mnha** (1.0.5): checked against the side-by-side cluster-vs-MNHA article: interface source NAT now translates to each node's own address (use a VIP pool), and a dual-stack reth is split per family (#149).
 
 ## 1.15.0 — No bundled scripts; draft-skill review fixes
 
