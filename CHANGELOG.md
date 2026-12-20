@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **srx-autovpn-full-tunnel** (1.2.1): "unnumbered" `st0` means `family inet` with no address; `unnumbered-address` is a syntax error on `st0` (vSRX 26.2 commit check). A local model read the word as the statement.
+
 ## 1.16.0 — SRX TechPost skills: inline IPsec, remote access, SSE, vSRX on KVM
 
 Four new draft skills and five skill updates, built from HPE TechPost articles and checked against a vSRX 26.2R1.7 by commit check only (nothing committed). The catalog grows from 34 to 38 skills. Article authors Karel Hendrych and Mark Barrett are credited with permission in a new *Source authors* section of CONTRIBUTORS.md. The lab vSRX appears to run without the `junos-ike` package, so IPsec statements it rejected (ESN, `anti-replay-window-size 4096`, IKE blocklists, seeded PSK) are recorded as unresolved, not as syntax errors; PPK could not be checked because the MCP server's API catalog refuses `security key-manager`.
