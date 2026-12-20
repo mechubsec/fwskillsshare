@@ -3,7 +3,7 @@ name: srx-autovpn-full-tunnel
 description: Design, configure, audit, and troubleshoot Juniper SRX AutoVPN full-tunnel hub backhaul. Use when handling group-ike-id gateways, traffic selectors, ARI, shared st0, anti-recursion routes, source NAT, VPN hairpinning, NAT-T, or Junos 24.4R1+ PSK and 0.0.0.0/0 commit errors. Use ADVPN for direct spoke shortcuts.
 license: MIT
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, autovpn, ipsec, vpn, hub-and-spoke, full-tunnel, backhaul, traffic-selectors, ari, auto-route-insertion, ikev2, group-ike-id, source-nat, anti-recursion, centralized-egress, st0]
@@ -100,7 +100,9 @@ Use this design when all spoke internet and inter-spoke traffic must traverse a 
 | Underlay | Any IP transport that lets each spoke WAN reach the hub WAN |
 
 `st0` units are **unnumbered, point-to-point** (no `multipoint` keyword) —
-required for traffic selectors. Management (`fxp0`) is out-of-band and never
+required for traffic selectors. Here "unnumbered" means `family inet` with no
+address: the `unnumbered-address` statement is a syntax error on `st0`
+(commit-checked on vSRX 26.2), so do not borrow an address from another unit. Management (`fxp0`) is out-of-band and never
 carries tunnel traffic.
 
 ## AutoVPN Mechanics
@@ -293,7 +295,7 @@ PSK is a placeholder substituted at deploy time from a git-ignored secrets file 
 never commit it.
 
 ```
-# --- Tunnel interface (P2P, unnumbered) ---
+# --- Tunnel interface (P2P, no address; not unnumbered-address) ---
 set interfaces st0 unit 0 family inet
 
 # --- IKE Phase 1 ---
