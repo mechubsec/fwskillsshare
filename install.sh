@@ -85,6 +85,7 @@ declare -a DEPLOYMENT=(
     "clearpass-proxmox-deploy"
     "sd-onprem-proxmox-deploy"
     "csrx-proxmox-deploy"
+    "vsrx-kvm-deploy"
 )
 # END generated-inventory
 

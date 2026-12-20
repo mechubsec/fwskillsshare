@@ -17,14 +17,14 @@
 <em>a mechub project — sovereign network-security automation</em></p>
 
 <p align="center">
-  <img alt="skills" src="https://img.shields.io/badge/skills-37-0D9488">
-  <img alt="reviewed" src="https://img.shields.io/badge/reviewed-26%2F37-262B38">
+  <img alt="skills" src="https://img.shields.io/badge/skills-38-0D9488">
+  <img alt="reviewed" src="https://img.shields.io/badge/reviewed-26%2F38-262B38">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-262B38">
   <img alt="vendors" src="https://img.shields.io/badge/vendors-Cisco%20%C2%B7%20Fortinet%20%C2%B7%20Palo%20Alto%20%C2%B7%20Juniper%20%C2%B7%20HPE%20Aruba-262B38">
 </p>
 <!-- brand:header:end -->
 
-Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax, one shared schema across four vendors, and compliance mappings that don't overpromise. Copy the two you need or all 37.
+Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax, one shared schema across four vendors, and compliance mappings that don't overpromise. Copy the two you need or all 38.
 
 <!-- brand:disclaimer:start -->
 > **Unofficial / community project.** Not affiliated with, endorsed by, or supported by Cisco, Fortinet, Palo Alto Networks, Juniper Networks, or HPE. See [License and Provenance](#license-and-provenance) for the full notice and the trademark disclaimer.
@@ -58,7 +58,7 @@ The agent follows [Agent-guided install](./guides/agent-install.md).
 
 ## Reference
 
-**37 skills** across five families, all model-invoked. Call one explicitly with `/srx-nat` (Claude Code, Hermes) or `$srx-nat` (Codex). Versions: v0.x is a draft; v1.0.0 and later has been validated at least once ([details](./CONTRIBUTING.md#skill-versions-and-drafts)). Longer notes on the compliance and SRX playbooks are in [SKILLS.md](./SKILLS.md).
+**38 skills** across five families, all model-invoked. Call one explicitly with `/srx-nat` (Claude Code, Hermes) or `$srx-nat` (Codex). Versions: v0.x is a draft; v1.0.0 and later has been validated at least once ([details](./CONTRIBUTING.md#skill-versions-and-drafts)). Longer notes on the compliance and SRX playbooks are in [SKILLS.md](./SKILLS.md).
 
 ### Config parsers
 
@@ -131,10 +131,11 @@ Install with `--family deployment`.
 | [sd-onprem-proxmox-deploy](./skills/sd-onprem-proxmox-deploy/SKILL.md) | 1.2.3 | Juniper Security Director On-Prem on Proxmox VE |
 | [clearpass-proxmox-deploy](./skills/clearpass-proxmox-deploy/SKILL.md) | 0.2.6 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
 | [csrx-proxmox-deploy](./skills/csrx-proxmox-deploy/SKILL.md) | 0.1.4 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
+| [vsrx-kvm-deploy](./skills/vsrx-kvm-deploy/SKILL.md) | 0.1.0 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
 
 ## Quality and Review
 
-26 of the 37 packages have passed independent technical review. The exceptions are `parsing-firepower-configs`, `srx-syslog-logging`, `srx-cluster-to-mnha`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, `srx-sse-ipsec-link`, `clearpass-proxmox-deploy`, and `csrx-proxmox-deploy`. Review rounds and live-device runs are in [QUALITY.md](./QUALITY.md).
+26 of the 38 packages have passed independent technical review. The exceptions are `parsing-firepower-configs`, `srx-syslog-logging`, `srx-cluster-to-mnha`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, `srx-sse-ipsec-link`, `clearpass-proxmox-deploy`, `csrx-proxmox-deploy`, and `vsrx-kvm-deploy`. Review rounds and live-device runs are in [QUALITY.md](./QUALITY.md).
 
 These are research, operational and assessment-support skills, not certified products. Check their output against current vendor documentation, live device behavior and, for compliance work, a qualified assessor.
 

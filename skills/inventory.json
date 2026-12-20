@@ -183,5 +183,10 @@
     "name": "csrx-proxmox-deploy",
     "family": "deployment",
     "reviewed": false
+  },
+  {
+    "name": "vsrx-kvm-deploy",
+    "family": "deployment",
+    "reviewed": false
   }
 ]
