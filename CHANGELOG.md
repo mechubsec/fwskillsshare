@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.16.1 — AutoVPN unnumbered st0 clarification
 
 - **srx-autovpn-full-tunnel** (1.2.1): "unnumbered" `st0` means `family inet` with no address; `unnumbered-address` is a syntax error on `st0` (vSRX 26.2 commit check). A local model read the word as the statement.
 
