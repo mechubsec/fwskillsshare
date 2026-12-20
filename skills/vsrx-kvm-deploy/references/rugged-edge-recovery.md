@@ -1,0 +1,117 @@
+# Rugged and Edge Build: Watchdog, Redeploy, Modem, Host Firewall
+
+## Contents
+
+- [Platform](#platform)
+- [Storage resilience](#storage-resilience)
+- [Modem as a next-hop router](#modem-as-a-next-hop-router)
+- [Recovery job: what it must do](#recovery-job-what-it-must-do)
+- [Redeploy flow: what it must do](#redeploy-flow-what-it-must-do)
+- [Risks and safeguards](#risks-and-safeguards)
+- [Host firewall](#host-firewall)
+- [Junos side](#junos-side)
+
+Source: "Industrial SRX mk1 (Project Taco)", Karel Hendrych, 2025-05-22, with
+the host-firewall and bridge material from his 2024 mini-PC article. The
+sources ship shell scripts. **This skill does not**; below is what such
+scripts must do so you can write and test your own.
+
+## Platform
+
+Fanless, DIN-mountable, DC-powered industrial PC: 4-core Atom x7433RE with
+in-band ECC, 16 GB RAM, NVMe, four I210 and one I226 Ethernet ports, an M.2
+Quectel 4G/5G modem. Debian 12. Port roles: one WAN bridge, one management
+bridge (host IP and vSRX `fxp0`), one trunk bridge to a switch, one modem
+bridge. A DIN-rail PoE switch supplies the Layer 2 features the vSRX lacks.
+
+## Storage resilience
+
+Create an LVM logical volume and format it Btrfs with data and metadata in
+`dup` mode, so every block is stored twice on one drive and a checksum error is
+repaired from the copy. It halves usable space and does not replace a second
+disk or backups.
+
+## Modem as a next-hop router
+
+- Put the modem in a mode where it presents a USB Ethernet interface with its
+  own DHCP and NAT, so the vSRX treats it as a next-hop router.
+- Give the interface a stable name with a link rule matching the driver, since
+  the device name changes across reboots.
+- The startup job sets the APN (default or read from the saved rescue config),
+  switches the modem mode and resets it in a loop until the interface appears,
+  brings it up, and enslaves it to the modem bridge.
+- On the vSRX the modem-facing interface takes DHCP in a **separate routing
+  instance** with its own default route, so modem traffic never mixes with the
+  WAN instance.
+- Intended use: one IPsec tunnel over WAN and one over the modem, BGP with BFD
+  inside, failing over to the modem on WAN loss.
+- Wireless or cellular bridges expose the platform to the carrier network; the
+  vSRX should treat that zone as untrusted.
+
+## Recovery job: what it must do
+
+Run from cron every 10 minutes; each run must finish well inside 10 minutes.
+
+1. Over SSH to the vSRX `fxp0` address (up to 5 tries, 40 s apart, connect
+   timeout 20 s), fetch the rescue configuration.
+2. If the rescue config is absent on the vSRX, delete the host's non-default
+   copy so the default is used. If present and different, store it; if no host
+   copy exists, store it.
+3. Check `show chassis fpc pic-status` for an Online PIC. If not online, repeat
+   up to 5 times, 30 s apart.
+4. Trigger redeploy when SSH keeps failing or the PIC stays offline.
+5. Log every decision to the system log.
+
+## Redeploy flow: what it must do
+
+1. Raise the CPU clock to speed boot (turbo on).
+2. Destroy the VM and delete its disk and old init ISO.
+3. Choose the saved rescue config, else a default one; write it as the file the
+   vSRX reads from an attached CD image, and build that ISO.
+4. Copy a pristine Junos qcow2 (default named in a small text file, or passed
+   in to start over with a different release) over the VM disk, start the VM.
+5. Wait about four minutes, refresh the host's known-hosts entry for the vSRX,
+   create a new SSH key pair on the vSRX so it can reach the host, and update
+   the host's authorized keys.
+6. Reboot the vSRX once more, because the second RE core is not allocated on
+   first boot.
+7. After a delay, turn turbo back off.
+
+## Risks and safeguards
+
+The recovery job destroys a VM. The source relies on the host staying healthy,
+`fxp0` being reachable from the host, and a good saved rescue config. Add:
+
+- Operator approval to install it, and a documented switch to disable it
+  (for example, a flag file the job checks) before any maintenance window,
+  upgrade, `commit confirmed` rollback wait or planned reboot of the vSRX.
+- Never redeploy on a single failed check; keep the retry counts, and add a
+  cap on redeploys per day so a boot loop does not run forever.
+- Keep a copy of the replaced disk until the new VM is verified.
+- The rescue config only holds what you saved with `request system
+  configuration rescue save`; remind the operator on the login announcement.
+  Configuration committed but never rescue-saved is lost on redeploy.
+- Keep secrets out of the host copy where possible: a rescue config can hold
+  password hashes and keys, so protect the file (mode 600) and the host.
+- Test on a spare VM first, and test both failure paths (no SSH, PFE offline).
+
+## Host firewall
+
+The nftables set the sources describe, in words: flush and rebuild; accept
+established and related, drop invalid; rate-limit ICMP and ICMPv6; allow new
+SSH only from named management sets (IPv4 and IPv6) and log it; allow NTP from
+the management subnet; accept loopback; reject the rest with a rate limit;
+forward policy drop. Output is allowed, which the author calls sub-par. Check
+the file with `nft -c`, reload, and list the ruleset; keep a console while
+doing so.
+
+## Junos side
+
+Day-1 elements shown in the Taco sample (commit-checked where noted in
+`vsrx-commit-check-2026-12-19.md`): descriptions naming the adjacent bridge and
+NIC, VLAN units on a trunk interface, a management `fxp0` address, a WAN
+routing instance, a modem routing instance with a DHCP interface, source NAT
+for trust and management to WAN, a default log-and-deny global policy, SSH
+hardening (key login, a restricted cipher list, rate limit), configuration
+archival on commit to the host, and a login announcement reminding the operator
+to save the rescue configuration.

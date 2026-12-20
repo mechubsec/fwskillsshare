@@ -10,7 +10,7 @@
 
 ## Source authors
 
-- **Karel Hendrych** — HPE TechPost author whose articles the following skills are built on: `srx-inline-ipsec` (with Mark Barrett), `srx-dynamic-ip-feed`, `srx-mpls-in-flow`, `srx-policy`, `srx-remote-access-ikev2`, `srx-sse-ipsec-link`. Credited with permission.
+- **Karel Hendrych** — HPE TechPost author whose articles the following skills are built on: `srx-inline-ipsec` (with Mark Barrett), `srx-dynamic-ip-feed`, `srx-mpls-in-flow`, `srx-policy`, `srx-remote-access-ikev2`, `srx-sse-ipsec-link`, `vsrx-kvm-deploy`. Credited with permission.
 - **Mark Barrett** — co-author of "SRX IPsec-in-IPsec", source for `srx-inline-ipsec`. Credited with permission.
 
 ## How to contribute
