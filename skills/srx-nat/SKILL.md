@@ -189,12 +189,14 @@ set security nat destination rule-set DNAT_IN rule WEB_ALT then destination-nat 
 Security policy must permit the translated path:
 
 ```junos
-set security policies from-zone untrust to-zone trust policy ALLOW_WEB match source-address any
-set security policies from-zone untrust to-zone trust policy ALLOW_WEB match destination-address WEB_SERVER_ADDR
-set security policies from-zone untrust to-zone trust policy ALLOW_WEB match application junos-https
-set security policies from-zone untrust to-zone trust policy ALLOW_WEB then permit
-set security policies from-zone untrust to-zone trust policy ALLOW_WEB then log session-init
-set security policies from-zone untrust to-zone trust policy ALLOW_WEB then log session-close
+set security policies global policy ALLOW_WEB match from-zone untrust
+set security policies global policy ALLOW_WEB match to-zone trust
+set security policies global policy ALLOW_WEB match source-address any
+set security policies global policy ALLOW_WEB match destination-address WEB_SERVER_ADDR
+set security policies global policy ALLOW_WEB match application junos-https
+set security policies global policy ALLOW_WEB then permit
+set security policies global policy ALLOW_WEB then log session-init
+set security policies global policy ALLOW_WEB then log session-close
 ```
 
 Important checks:
@@ -280,11 +282,13 @@ Policy:
 ```junos
 set security address-book global address LAN_CLIENTS 192.168.1.0/24
 set security address-book global address WEB_SERVER_ADDR 192.168.10.20/32
-set security policies from-zone trust to-zone trust policy PERMIT_HAIRPIN match source-address LAN_CLIENTS
-set security policies from-zone trust to-zone trust policy PERMIT_HAIRPIN match destination-address WEB_SERVER_ADDR
-set security policies from-zone trust to-zone trust policy PERMIT_HAIRPIN match application junos-https
-set security policies from-zone trust to-zone trust policy PERMIT_HAIRPIN then permit
-set security policies from-zone trust to-zone trust policy PERMIT_HAIRPIN then log session-close
+set security policies global policy PERMIT_HAIRPIN match from-zone trust
+set security policies global policy PERMIT_HAIRPIN match to-zone trust
+set security policies global policy PERMIT_HAIRPIN match source-address LAN_CLIENTS
+set security policies global policy PERMIT_HAIRPIN match destination-address WEB_SERVER_ADDR
+set security policies global policy PERMIT_HAIRPIN match application junos-https
+set security policies global policy PERMIT_HAIRPIN then permit
+set security policies global policy PERMIT_HAIRPIN then log session-close
 ```
 
 For CGN or persistent NAT hairpin cases, use a dedicated inside-to-inside policy and inspect session-close/update logs. Avoid broad `any any permit` hairpin policy without logging and a change record.

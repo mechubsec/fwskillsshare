@@ -175,7 +175,7 @@ d9be6337478627a89bb5639cf28d9bdd58a1a6265081f502c1f8023e1865c355  srx-disa-stig-
 89d52d6ef659736de5695e9b4ef90807e8ac7ee207188d29cfbd41bbc846ebae  srx-disa-stig-compliance/references/source-index.md
 be12b95bf54f853b89ee743a5a02fcb8a91c37426fad8085047c902a71042c98  srx-disa-stig-compliance/references/source-pin.md
 f4cce88c2c29ec328277a061078ba4b2e84e331a18096fdcafbe78c05459e056  srx-disa-stig-compliance/references/status-evidence-model.md
-5c1f3e8c2a258672994a6a38afc8a59e06c0dc9c4d4b8e535cf02713add9b431  srx-dynamic-ip-feed/SKILL.md
+c4860486ef899ec07f25a2af23471d8cff5d947c77ef9fea91077fb66270bb30  srx-dynamic-ip-feed/SKILL.md
 adcd8f5aea9083b7c8064fecc89ef785fff7b83ebd5cb19f165050d780148e58  srx-dynamic-ip-feed/agents/openai.yaml
 d5ad68466732a1125924d618ed2c45dcdf6fa799ed3cc8c444956e8018f46a26  srx-dynamic-ip-feed/references/feed-update-test.md
 240325a57aa387ac363e73d329a0c5de049212e3a029adbde10e5c7fbeae8c09  srx-dynamic-ip-feed/references/runtime-intake.md
@@ -211,7 +211,7 @@ d2f52d852cca7b5cf53b9e930a9685e4b2ca1239bd9925ab2c9312af8e7e7b30  srx-ips/refere
 14c8c05bd26d91727f1374475a5d312140a02872580aea989cc5754dd09adc26  srx-ips/references/mcp-server-notes.md
 1ed8a35e814e01b556eb72ceca5d7e28e4337e2011ae3e1d56c6382b0ef57582  srx-ips/references/runtime-intake.md
 24066023d6ffc320bf66585b8e13795a70c8a692e604b78fc919f6b53a6b6086  srx-ips/references/source-index.md
-bf85596855f3c45c4be252185dfcd95c9a503234a592b45105f5b45d101b127f  srx-ipsec-hub-spoke/SKILL.md
+45cebad86daef8ede037a87ec0412395ef270a0a86cb41eb5e37ccb983a68563  srx-ipsec-hub-spoke/SKILL.md
 2d531be519f6977bd9d6cdcbb897c691ff8154bf2d089563ab0f7264c4d099fe  srx-ipsec-hub-spoke/agents/openai.yaml
 be15e3428cac913f711c71971d37c170a9b10a5541cb652af3965a8075b8fc30  srx-ipsec-hub-spoke/references/runtime-intake.md
 f0b3ab7b9bdde71b1b0216a0b0a51b535acf6c85bb140fbd0536b36d5ea31a16  srx-ipsec-hub-spoke/references/source-design-summary.md
@@ -257,13 +257,13 @@ ef7b040ff81d2bf0cffe4ae1e1e929fcd249f38fb63c78b86db73545758ff097  srx-mnha-ipsec
 17bd309b671c5deacbbd8141242cb4148566fe92449e3ffb8c59b3764612187b  srx-mnha-ipsec-builder/references/testing.md
 29e530367ca447bcabd827606da242d5f3901f76e3c702d0f73e300e5cd6b0b7  srx-mnha-ipsec-builder/references/traffic-generation.md
 3c152814a53e82e8beb32270be4c940a31a1915fc48e1b42d08e2e34e67d4e29  srx-mnha-ipsec-builder/references/vpn-sheet.example.yaml
-44a87a22d065a2de7235509b04b2e6be5820560ad95c593fc0167ac32272ff17  srx-mpls-in-flow/SKILL.md
+3b2009ecdcf8a70eb058f5298fbfce40895e01ed5b0736abf5772d4cd15c2dbf  srx-mpls-in-flow/SKILL.md
 289ed901844233dbc9682f903a09438712596ff3e0bc505144fd20d6cd9096ce  srx-mpls-in-flow/agents/openai.yaml
 e8ac103dbdf23fc9a1e48470fce934eab8d6ccb35f7a5eb579f76b02598c7c3e  srx-mpls-in-flow/references/runtime-intake.md
 cbf17f269ecf2bf0d4c68007080dfd63c8ab1657eba1a88a34f0d112fcd87f50  srx-mpls-in-flow/references/source-index.md
 c130e36d9cfb42917f89a68584e129c5bdffc3c13b71577e6e2441375ec15881  srx-mpls-in-flow/references/source-srx-mpls-in-flow-part-1.md
 d4f10e2d88d85fc781f22cfefa1f6c99d4d85a9d644389a9685d9a9b8793dada  srx-mpls-in-flow/references/source-srx-mpls-in-flow-part-2.md
-0dc268a4414d8ab074d63079b46828e9bdd3bd008c2ac9ca14e417213964f52d  srx-nat/SKILL.md
+92acb7478c85ebc0219cfef5570702f4f5e0556bb89e9fe348f1ef8c6e82393c  srx-nat/SKILL.md
 ba4da3a6cc15f57f76c680c9170acdd8dbe8a68eb9d23e75b8d23e2698e016ee  srx-nat/agents/openai.yaml
 d3cd0f74a30b3353f960559f6b464d97aa16f79b9901892cd912a9c0a5d78b4f  srx-nat/references/advanced-nat.md
 13651d4a11e201019272adfb0a93fe7b2a0bccfb2c4a127415ce29752c84c608  srx-nat/references/runtime-intake.md

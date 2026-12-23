@@ -212,6 +212,7 @@ set security l3vpn vrf-group vrf-2 vrf vrf-2
 
 Permit customer traffic from local VRF interface zone toward MPLS only when the destination VPN context matches:
 
+Zone-pair form on purpose: the policy is tied to the VRF-interface zone and `l3vpn vrf-group` match context; see srx-policy for the default global form.
 ```junos
 set security policies from-zone vrf-1 to-zone mpls policy vrf-1 match source-address any
 set security policies from-zone vrf-1 to-zone mpls policy vrf-1 match destination-address any
@@ -223,6 +224,7 @@ set security policies from-zone vrf-1 to-zone mpls policy vrf-1 then permit
 
 Permit return or remote-originated VPN traffic from MPLS toward the local VRF interface only when the source VPN context matches:
 
+Zone-pair form on purpose: the policy is tied to the VRF-interface zone and `l3vpn vrf-group` match context; see srx-policy for the default global form.
 ```junos
 set security policies from-zone mpls to-zone vrf-1 policy vrf-1 match source-address any
 set security policies from-zone mpls to-zone vrf-1 policy vrf-1 match destination-address any
@@ -255,6 +257,7 @@ set security zones security-zone vrf-2-ext vrf vrf-2
 
 Use normal zone policies between internal interface zones and external VRF-bound zones:
 
+Zone-pair form on purpose: VRF-to-zone mapping ties each policy to its VRF-bound zone pair; see srx-policy for the default global form.
 ```junos
 set security policies from-zone vrf-1-int to-zone vrf-1-ext policy vrf-1-int-ext match source-address any
 set security policies from-zone vrf-1-int to-zone vrf-1-ext policy vrf-1-int-ext match destination-address any
