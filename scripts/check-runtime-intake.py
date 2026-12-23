@@ -158,6 +158,11 @@ FALLBACK_CLAUSE = (
     "labeled choices and a free-text `Other` path in concise plain text; do not "
     "substitute a generic checklist."
 )
+UNATTENDED_CLAUSE = (
+    "If no user can answer (headless, scheduled or background run), do not ask: "
+    "take the most conservative option for each unresolved condition, and list "
+    "each choice as an assumption at the top of the output."
+)
 STANDARD_INTRO = (
     "Before starting the workflow, inspect the request, supplied artifacts, and "
     "available approved read-only evidence. If unresolved facts could materially "
@@ -186,6 +191,7 @@ STANDARD_RUNTIME_TEMPLATE = " ".join(
         INVOCATION_CLAUSE,
         ROUNDS_CLAUSE,
         FALLBACK_CLAUSE,
+        UNATTENDED_CLAUSE,
         STANDARD_SAFETY,
     )
 )
@@ -219,6 +225,7 @@ APPROVED_RUNTIME_TEMPLATES = {
             INVOCATION_CLAUSE,
             ROUNDS_CLAUSE,
             FALLBACK_CLAUSE,
+            UNATTENDED_CLAUSE,
             COMPACT_SAFETY,
         )
     )

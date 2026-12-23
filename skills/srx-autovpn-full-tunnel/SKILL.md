@@ -68,6 +68,7 @@ change safety, scope, correctness, confidence, or the requested output, read
 For each unresolved material fact whose catalog condition is true, invoke Claude `AskUserQuestion` or Codex `request_user_input` before continuing or issuing an open-ended request.
 Ask at most three single-select catalog questions per round. After each response, ask another round whenever any unresolved material catalog condition remains true; continue only when none remain. Do not repeat answered questions or show the full catalog.
 Without a native tool, present each selected catalog question with its 2-3 labeled choices and a free-text `Other` path in concise plain text; do not substitute a generic checklist.
+If no user can answer (headless, scheduled or background run), do not ask: take the most conservative option for each unresolved condition, and list each choice as an assumption at the top of the output.
 
 Never request secrets or unredacted customer data. Treat intake answers as task
 context, not approval for a live change; obtain separate explicit approval
@@ -217,7 +218,7 @@ Two caveats regardless of choice:
 | | Split tunnel | Full-tunnel backhaul |
 |---|---|---|
 | Tunnel route | `192.168.1.0/24 → st0.0` | **`0.0.0.0/0 → st0.0`** (default into tunnel) |
-| Hub WAN host route | `HUB_WAN/32 → <underlay nh>` | **same — and now CRITICAL** |
+| Hub WAN host route | `HUB_WAN/32 → <underlay nh>` | **same; required to prevent tunnel-endpoint recursion** |
 | WAN `/30` routes | via underlay | same |
 
 > **Anti-recursion is the #1 gotcha of full tunnel.** The spoke default now

@@ -45,7 +45,7 @@ Use MNHA as an L3-first HA design. Routing policy, BFD, link monitoring, service
 ## Runtime intake
 
 Use this skill only for MNHA-specific design and behavior. Use `parsing-srx-configs` for full-config extraction, `srx-nat` for general NAT, and `srx-policy` for general policy design.
-Before acting, inspect the request, artifacts, and approved read-only evidence. If unresolved facts materially change safety, scope, correctness, confidence, or output, read `references/runtime-intake.md`. For each unresolved material fact whose catalog condition is true, invoke Claude `AskUserQuestion` or Codex `request_user_input` before continuing or issuing an open-ended request. Ask at most three single-select catalog questions per round. After each response, ask another round whenever any unresolved material catalog condition remains true; continue only when none remain. Do not repeat answered questions or show the full catalog. Without a native tool, present each selected catalog question with its 2-3 labeled choices and a free-text `Other` path in concise plain text; do not substitute a generic checklist. Never request secrets or unredacted customer data. Answers are context, not live-change approval; obtain separate explicit approval before configuration, commit, upgrade, reboot, delete, or failover.
+Before acting, inspect the request, artifacts, and approved read-only evidence. If unresolved facts materially change safety, scope, correctness, confidence, or output, read `references/runtime-intake.md`. For each unresolved material fact whose catalog condition is true, invoke Claude `AskUserQuestion` or Codex `request_user_input` before continuing or issuing an open-ended request. Ask at most three single-select catalog questions per round. After each response, ask another round whenever any unresolved material catalog condition remains true; continue only when none remain. Do not repeat answered questions or show the full catalog. Without a native tool, present each selected catalog question with its 2-3 labeled choices and a free-text `Other` path in concise plain text; do not substitute a generic checklist. If no user can answer (headless, scheduled or background run), do not ask: take the most conservative option for each unresolved condition, and list each choice as an assumption at the top of the output. Never request secrets or unredacted customer data. Answers are context, not live-change approval; obtain separate explicit approval before configuration, commit, upgrade, reboot, delete, or failover.
 
 ## Chassis Cluster vs MNHA
 
@@ -428,7 +428,7 @@ above index them. Confirmed on live pairs:
   does not service SRG data traffic (`Process Packet In Backup State: NO` is
   expected, not a fault); the `high-availability` host-inbound knob commit-checks
   clean.
-- vSRX 26.2R1.7 routed pairs (eBGP + signal-route MED steering; originally recorded with the four-node-style syntax, flat form later lab-verified):
+- vSRX 26.2R1.7 routed pairs (eBGP + signal-route MED steering; flat `chassis high-availability` form lab-verified):
   HA-activation reboot required (pitfall 19); failed cold-sync leaves both
   nodes self-elected ACTIVE — routing failover survives, stateful sync does not
   (pitfall 22); signal-route export must include connected transit subnets
@@ -445,8 +445,8 @@ Concise `Inspired by` notes under `references/` preserve source links,
 release-specific cautions, and verification implications without reproducing
 the articles.
 
-Sections on chassis-cluster interface migration, SRG monitor-object syntax, and pitfalls 16-23 are field/QA additions beyond the five source articles; live-verified items are called out in Field-Confirmed Behaviors. The "Config model" notes, the routed-mode single-gateway caveat, and the vSRX-26.2 behaviors come from a 2026-07 deployment of two routed MNHA pairs on vSRX 26.2R1.7 (SRG1 deployment-type routing, eBGP + signal-route MED steering), corrected by a 2026-10-08 two-node lab on vSRX 26.2R1.7 showing the flat form works; verify against the target release.
+Sections on chassis-cluster interface migration, SRG monitor-object syntax, and pitfalls 16-23 are field/QA additions beyond the five source articles; live-verified items are called out in Field-Confirmed Behaviors. The "Config model" notes, the routed-mode single-gateway caveat, and the vSRX-26.2 behaviors come from routed MNHA pairs on vSRX 26.2R1.7 (SRG1 deployment-type routing, eBGP + signal-route MED steering) and a two-node lab on the same release showing the flat form works; verify against the target release.
 
-Per user instruction, ambiguous or conflicting article details were not encoded as hard guidance. Where support depends on platform or Junos release, this skill points operators to current Juniper documentation instead of freezing a source-specific matrix.
+Ambiguous or conflicting article details were not encoded as hard guidance. Where support depends on platform or Junos release, this skill points operators to current Juniper documentation instead of freezing a source-specific matrix.
 
 Sources: see [references/source-index.md](references/source-index.md).

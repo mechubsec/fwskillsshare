@@ -53,7 +53,7 @@ Use this skill for self-hosted dynamic-address feeds. Use `srx-policy` for Junip
 
 ## Runtime intake
 
-Use this skill only for feed-server dynamic address objects. Use `parsing-srx-configs` for full-config extraction and `srx-policy` when the policy match itself is in question. Before acting, inspect the request, artifacts, and approved read-only evidence. If unresolved facts materially change safety, scope, correctness, confidence, or output, read `references/runtime-intake.md`. For each unresolved material fact whose catalog condition is true, invoke Claude `AskUserQuestion` or Codex `request_user_input` before continuing or issuing an open-ended request. Ask at most three single-select catalog questions per round. After each response, ask another round whenever any unresolved material catalog condition remains true; continue only when none remain. Do not repeat answered questions or show the full catalog. Without a native tool, present each selected catalog question with its 2-3 labeled choices and a free-text `Other` path in concise plain text; do not substitute a generic checklist. Never request secrets or unredacted customer data. Answers are context, not live-change approval; obtain separate explicit approval before configuration, commit, upgrade, reboot, delete, or failover.
+Use this skill only for feed-server dynamic address objects. Use `parsing-srx-configs` for full-config extraction and `srx-policy` when the policy match itself is in question. Before acting, inspect the request, artifacts, and approved read-only evidence. If unresolved facts materially change safety, scope, correctness, confidence, or output, read `references/runtime-intake.md`. For each unresolved material fact whose catalog condition is true, invoke Claude `AskUserQuestion` or Codex `request_user_input` before continuing or issuing an open-ended request. Ask at most three single-select catalog questions per round. After each response, ask another round whenever any unresolved material catalog condition remains true; continue only when none remain. Do not repeat answered questions or show the full catalog. Without a native tool, present each selected catalog question with its 2-3 labeled choices and a free-text `Other` path in concise plain text; do not substitute a generic checklist. If no user can answer (headless, scheduled or background run), do not ask: take the most conservative option for each unresolved condition, and list each choice as an assumption at the top of the output. Never request secrets or unredacted customer data. Answers are context, not live-change approval; obtain separate explicit approval before configuration, commit, upgrade, reboot, delete, or failover.
 
 ## Prerequisites and Version Notes
 
@@ -174,22 +174,26 @@ Dynamic address names become policy address objects and can be used as source or
 Example blocklist policy:
 
 ```junos
-set security policies from-zone trust to-zone untrust policy block-dynamic-bad-dst match source-address any
-set security policies from-zone trust to-zone untrust policy block-dynamic-bad-dst match destination-address blacklist-1
-set security policies from-zone trust to-zone untrust policy block-dynamic-bad-dst match application any
-set security policies from-zone trust to-zone untrust policy block-dynamic-bad-dst then deny
-set security policies from-zone trust to-zone untrust policy block-dynamic-bad-dst then log session-init
+set security policies global policy block-dynamic-bad-dst match from-zone trust
+set security policies global policy block-dynamic-bad-dst match to-zone untrust
+set security policies global policy block-dynamic-bad-dst match source-address any
+set security policies global policy block-dynamic-bad-dst match destination-address blacklist-1
+set security policies global policy block-dynamic-bad-dst match application any
+set security policies global policy block-dynamic-bad-dst then deny
+set security policies global policy block-dynamic-bad-dst then log session-init
 ```
 
 Example allowlist policy:
 
 ```junos
-set security policies from-zone trust to-zone untrust policy permit-dynamic-good-dst match source-address any
-set security policies from-zone trust to-zone untrust policy permit-dynamic-good-dst match destination-address whitelist-1
-set security policies from-zone trust to-zone untrust policy permit-dynamic-good-dst match application junos-http
-set security policies from-zone trust to-zone untrust policy permit-dynamic-good-dst then permit
-set security policies from-zone trust to-zone untrust policy permit-dynamic-good-dst then log session-init
-set security policies from-zone trust to-zone untrust policy permit-dynamic-good-dst then log session-close
+set security policies global policy permit-dynamic-good-dst match from-zone trust
+set security policies global policy permit-dynamic-good-dst match to-zone untrust
+set security policies global policy permit-dynamic-good-dst match source-address any
+set security policies global policy permit-dynamic-good-dst match destination-address whitelist-1
+set security policies global policy permit-dynamic-good-dst match application junos-http
+set security policies global policy permit-dynamic-good-dst then permit
+set security policies global policy permit-dynamic-good-dst then log session-init
+set security policies global policy permit-dynamic-good-dst then log session-close
 ```
 
 Policy ordering still matters. Put deny/reject blocklist policies above broader permit policies when the blocklist must take precedence.
@@ -211,6 +215,7 @@ set apply-groups DYNAMIC
 
 2. In SD, give the policy a placeholder address so the rule is complete without the feed. Use an address that can never carry traffic, such as `192.0.2.1/32` (RFC 5737 TEST-NET-1), because the placeholder stays in the match:
 
+Zone-pair form on purpose: Security Director owns this policy and the group merges into its existing zone-pair hierarchy; see srx-policy for the default global form.
 ```junos
 set security address-book global address PLACEHOLDER 192.0.2.1/32
 set security policies from-zone trust to-zone untrust policy BLOCK-SOAR match source-address any
@@ -221,6 +226,7 @@ set security policies from-zone trust to-zone untrust policy BLOCK-SOAR then den
 
 3. Add only the dynamic-address match to that policy through a second group. Junos merges it with the SD-owned match list:
 
+Zone-pair form on purpose: Security Director owns this policy and the group merges into its existing zone-pair hierarchy; see srx-policy for the default global form.
 ```junos
 set groups POLICY security policies from-zone trust to-zone untrust policy BLOCK-SOAR match destination-address DA-SOAR-BLOCK
 set apply-groups POLICY

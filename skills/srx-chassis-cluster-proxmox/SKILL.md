@@ -46,7 +46,7 @@ round whenever any unresolved material catalog condition remains true; continue
 only when none remain. Do not repeat answered questions or show the full
 catalog. Without a native tool, present each selected catalog question with its
 2-3 labeled choices and a free-text `Other` path in concise plain text; do not
-substitute a generic checklist. Never request secrets or unredacted customer
+substitute a generic checklist. If no user can answer (headless, scheduled or background run), do not ask: take the most conservative option for each unresolved condition, and list each choice as an assumption at the top of the output. Never request secrets or unredacted customer
 data. Treat intake answers as task context, not approval for a live change;
 obtain separate explicit approval before configuration, commit, upgrade,
 reboot, delete, or failover actions.
@@ -220,19 +220,19 @@ A third deserves naming because it destroys working service: **promoting a stand
 
 This skill is original operational work, not a vendor-derived summary. Vendor documentation covers chassis cluster on physical appliances; the hypervisor-side requirements collected here are not documented by the vendor and were established empirically.
 
-It rests on three independent builds:
+It was established on three independent builds (Junos 24.4R1.9 and 26.2R1.7) and holds on both:
 
 - **Reference cluster** — cluster-id 2, Junos 24.4R1.9, five reths, control and fabric on dedicated VLANs of one portless VLAN-aware bridge. Source of the MTU measurements, port flags, and the anti-spoof forwarding-table evidence.
-- **Second build (proving build)** — cluster-id 9, **Junos 26.2R1.7**, on a different host from a factory template, following this skill as written and correcting it where it was wrong.
-- **Third build (remote-lab)** — VMs 340/341 on a separate remote host, cluster-id 3, **Junos 26.2R1.7**, single VLAN-aware bridge vmbr6 MTU 9000 carrying control VLAN 210, fabric 211, reth0 212, reth1 213. Confirmed tap MTU inheritance and documented the RG1 hold state.
+- **Proving build** — cluster-id 9, **Junos 26.2R1.7**, on a different host from a factory template, following this skill as written.
+- **Remote-lab build** — VMs 340/341 on a separate remote host, cluster-id 3, **Junos 26.2R1.7**, single VLAN-aware bridge vmbr6 MTU 9000 carrying control VLAN 210, fabric 211, reth0 212, reth1 213.
 
-The second build changed three things:
+Established facts:
 
-1. **The fabric MTU claim was too strong.** Dropping the fabric segment to 1500 did not break the cluster: link Up, probes both directions, reths Up, no failover, no alarms. The requirement stands, but the failure is latent rather than immediate, and no health check reveals it.
-2. **`fxp0` cannot use DHCP in cluster mode.** A DHCP-addressed template returns from the cluster-mode reboot with no management address and sends no request. Management must be static, per node, under `groups`.
-3. **A better mapping proof was found** — matching reth virtual MACs against tap interfaces in the hypervisor forwarding table verifies every NIC position in one command.
-
-The third build validated the skill's predictions with no corrections needed: NIC mapping was exact, the fxp0-under-groups warning prevented a lockout, and tap interfaces inherited MTU 9000 from the bridge with no per-NIC `mtu=` parameter set. It surfaced one undocumented post-commit behaviour: RG1 sits in status `hold` after the redundancy-group config is committed, during which reths report `Down` while member legs are `Up` and monitor-failures is empty — expected timer behaviour, not a fault. It had cleared on its own within 180 seconds; the duration itself was not timed.
+- **Fabric MTU:** dropping the fabric segment to 1500 did not break the cluster (link Up, probes both directions, reths Up, no failover, no alarms). The requirement stands, but the failure is latent rather than immediate, and no health check reveals it.
+- **`fxp0` cannot use DHCP in cluster mode.** A DHCP-addressed template returns from the cluster-mode reboot with no management address and sends no request. Management must be static, per node, under `groups`; following this prevented a lockout on the remote-lab build.
+- **NIC mapping proof:** matching reth virtual MACs against tap interfaces in the hypervisor forwarding table verifies every NIC position in one command; the mapping was exact on the remote-lab build.
+- **Tap MTU:** tap interfaces inherit MTU 9000 from the bridge with no per-NIC `mtu=` parameter set.
+- **RG1 `hold`:** RG1 sits in status `hold` after the redundancy-group config is committed, during which reths report `Down` while member legs are `Up` and monitor-failures is empty. This is expected timer behaviour, not a fault. It cleared on its own within 180 seconds; the duration itself was not timed.
 
 Values that were measured are stated as measurements. Where behaviour is inferred from a mechanism rather than directly observed — notably the consequence of an undersized fabric under sustained load — the text says so rather than implying it was tested.
 

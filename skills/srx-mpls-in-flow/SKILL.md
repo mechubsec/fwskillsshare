@@ -61,6 +61,7 @@ change safety, scope, correctness, confidence, or the requested output, read
 For each unresolved material fact whose catalog condition is true, invoke Claude `AskUserQuestion` or Codex `request_user_input` before continuing or issuing an open-ended request.
 Ask at most three single-select catalog questions per round. After each response, ask another round whenever any unresolved material catalog condition remains true; continue only when none remain. Do not repeat answered questions or show the full catalog.
 Without a native tool, present each selected catalog question with its 2-3 labeled choices and a free-text `Other` path in concise plain text; do not substitute a generic checklist.
+If no user can answer (headless, scheduled or background run), do not ask: take the most conservative option for each unresolved condition, and list each choice as an assumption at the top of the output.
 
 Never request secrets or unredacted customer data. Treat intake answers as task
 context, not approval for a live change; obtain separate explicit approval
@@ -211,6 +212,7 @@ set security l3vpn vrf-group vrf-2 vrf vrf-2
 
 Permit customer traffic from local VRF interface zone toward MPLS only when the destination VPN context matches:
 
+Zone-pair form on purpose: the policy is tied to the VRF-interface zone and `l3vpn vrf-group` match context; see srx-policy for the default global form.
 ```junos
 set security policies from-zone vrf-1 to-zone mpls policy vrf-1 match source-address any
 set security policies from-zone vrf-1 to-zone mpls policy vrf-1 match destination-address any
@@ -222,6 +224,7 @@ set security policies from-zone vrf-1 to-zone mpls policy vrf-1 then permit
 
 Permit return or remote-originated VPN traffic from MPLS toward the local VRF interface only when the source VPN context matches:
 
+Zone-pair form on purpose: the policy is tied to the VRF-interface zone and `l3vpn vrf-group` match context; see srx-policy for the default global form.
 ```junos
 set security policies from-zone mpls to-zone vrf-1 policy vrf-1 match source-address any
 set security policies from-zone mpls to-zone vrf-1 policy vrf-1 match destination-address any
@@ -254,6 +257,7 @@ set security zones security-zone vrf-2-ext vrf vrf-2
 
 Use normal zone policies between internal interface zones and external VRF-bound zones:
 
+Zone-pair form on purpose: VRF-to-zone mapping ties each policy to its VRF-bound zone pair; see srx-policy for the default global form.
 ```junos
 set security policies from-zone vrf-1-int to-zone vrf-1-ext policy vrf-1-int-ext match source-address any
 set security policies from-zone vrf-1-int to-zone vrf-1-ext policy vrf-1-int-ext match destination-address any

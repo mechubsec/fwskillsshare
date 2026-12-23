@@ -62,6 +62,7 @@ change safety, scope, correctness, confidence, or the requested output, read
 For each unresolved material fact whose catalog condition is true, invoke Claude `AskUserQuestion` or Codex `request_user_input` before continuing or issuing an open-ended request.
 Ask at most three single-select catalog questions per round. After each response, ask another round whenever any unresolved material catalog condition remains true; continue only when none remain. Do not repeat answered questions or show the full catalog.
 Without a native tool, present each selected catalog question with its 2-3 labeled choices and a free-text `Other` path in concise plain text; do not substitute a generic checklist.
+If no user can answer (headless, scheduled or background run), do not ask: take the most conservative option for each unresolved condition, and list each choice as an assumption at the top of the output.
 
 Never request secrets or unredacted customer data. Treat intake answers as task
 context, not approval for a live change; obtain separate explicit approval
@@ -373,7 +374,7 @@ Implicit-rule `name` values (e.g. "default-deny", "Implicit: Default Deny") are 
 
 Present results in the **intermediate schema** format documented in `references/intermediate-schema.md`.
 
-Note: schema sections not yet populated by this pipeline (e.g., `security_profile_objects`, `routing_contexts`) are emitted empty (`[]`/`{}`); any unhandled source constructs are captured in `residual_raw` rather than dropped.
+Note: schema sections this pipeline does not populate (e.g., `security_profile_objects`, `routing_contexts`) are emitted empty (`[]`/`{}`); any unhandled source constructs are captured in `residual_raw` rather than dropped.
 
 **Full intermediate-schema emission is optional for single live-device work.** The complete JSON schema exists primarily for cross-vendor conversion and multi-config diffing. When interpreting or auditing a *single* live device pulled via NETCONF/MCP for an ops/audit task, it is fine to reason directly from the hierarchical config and skip full schema emission — extract the sections relevant to the question. Emit the full schema when the parse will feed `firewall-config-conversion`, `firewall-config-diff`, or another config for comparison.
 
@@ -396,7 +397,7 @@ A high-quality parse is not just valid JSON: it must make uncertainty visible. P
 
 ## Analysis Checks
 
-After extraction, run these checks and report findings:
+Run these lightweight checks only when the user asks for analysis; for a full audit use `firewall-best-practices-audit`, which owns these checks with zone-pair partitioning and severity.
 
 1. **Unused objects** — address/service objects not referenced by any policy
 2. **Shadowed policies** — rules that can never match because an earlier rule fully covers them

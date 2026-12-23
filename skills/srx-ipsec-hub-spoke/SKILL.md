@@ -71,6 +71,7 @@ change safety, scope, correctness, confidence, or the requested output, read
 For each unresolved material fact whose catalog condition is true, invoke Claude `AskUserQuestion` or Codex `request_user_input` before continuing or issuing an open-ended request.
 Ask at most three single-select catalog questions per round. After each response, ask another round whenever any unresolved material catalog condition remains true; continue only when none remain. Do not repeat answered questions or show the full catalog.
 Without a native tool, present each selected catalog question with its 2-3 labeled choices and a free-text `Other` path in concise plain text; do not substitute a generic checklist.
+If no user can answer (headless, scheduled or background run), do not ask: take the most conservative option for each unresolved condition, and list each choice as an assumption at the top of the output.
 
 Never request secrets or unredacted customer data. Treat intake answers as task
 context, not approval for a live change; obtain separate explicit approval
@@ -262,18 +263,24 @@ set security zones security-zone VPN interfaces st0.2
 
 # --- Hub security policies (full-tunnel: add VPN->untrust egress + VPN->VPN hairpin) ---
 # (source-NAT rule-set SNAT-INTERNET, zone VPN->untrust, is shown in "Hub NAT and Security Policies")
-set security policies from-zone trust to-zone untrust policy trust-untrust match source-address any
-set security policies from-zone trust to-zone untrust policy trust-untrust match destination-address any
-set security policies from-zone trust to-zone untrust policy trust-untrust match application any
-set security policies from-zone trust to-zone untrust policy trust-untrust then permit
-set security policies from-zone VPN to-zone untrust policy vpn-internet match source-address any
-set security policies from-zone VPN to-zone untrust policy vpn-internet match destination-address any
-set security policies from-zone VPN to-zone untrust policy vpn-internet match application any
-set security policies from-zone VPN to-zone untrust policy vpn-internet then permit
-set security policies from-zone VPN to-zone VPN policy spoke-to-spoke match source-address any
-set security policies from-zone VPN to-zone VPN policy spoke-to-spoke match destination-address any
-set security policies from-zone VPN to-zone VPN policy spoke-to-spoke match application any
-set security policies from-zone VPN to-zone VPN policy spoke-to-spoke then permit
+set security policies global policy trust-untrust match from-zone trust
+set security policies global policy trust-untrust match to-zone untrust
+set security policies global policy trust-untrust match source-address any
+set security policies global policy trust-untrust match destination-address any
+set security policies global policy trust-untrust match application any
+set security policies global policy trust-untrust then permit
+set security policies global policy vpn-internet match from-zone VPN
+set security policies global policy vpn-internet match to-zone untrust
+set security policies global policy vpn-internet match source-address any
+set security policies global policy vpn-internet match destination-address any
+set security policies global policy vpn-internet match application any
+set security policies global policy vpn-internet then permit
+set security policies global policy spoke-to-spoke match from-zone VPN
+set security policies global policy spoke-to-spoke match to-zone VPN
+set security policies global policy spoke-to-spoke match source-address any
+set security policies global policy spoke-to-spoke match destination-address any
+set security policies global policy spoke-to-spoke match application any
+set security policies global policy spoke-to-spoke then permit
 
 # --- Hub routing: explicit per-spoke LAN routes (no ARI) + egress default ---
 set routing-options static route 192.168.2.0/24 next-hop st0.0
@@ -317,14 +324,18 @@ set security zones security-zone trust interfaces ge-0/0/1.0
 set security zones security-zone VPN interfaces st0.0
 
 # --- Policy: ALL LAN egress now exits via zone VPN — destination must be any ---
-set security policies from-zone trust to-zone VPN policy LAN-TO-TUNNEL match source-address any
-set security policies from-zone trust to-zone VPN policy LAN-TO-TUNNEL match destination-address any
-set security policies from-zone trust to-zone VPN policy LAN-TO-TUNNEL match application any
-set security policies from-zone trust to-zone VPN policy LAN-TO-TUNNEL then permit
-set security policies from-zone VPN to-zone trust policy TUNNEL-TO-LAN match source-address any
-set security policies from-zone VPN to-zone trust policy TUNNEL-TO-LAN match destination-address any
-set security policies from-zone VPN to-zone trust policy TUNNEL-TO-LAN match application any
-set security policies from-zone VPN to-zone trust policy TUNNEL-TO-LAN then permit
+set security policies global policy LAN-TO-TUNNEL match from-zone trust
+set security policies global policy LAN-TO-TUNNEL match to-zone VPN
+set security policies global policy LAN-TO-TUNNEL match source-address any
+set security policies global policy LAN-TO-TUNNEL match destination-address any
+set security policies global policy LAN-TO-TUNNEL match application any
+set security policies global policy LAN-TO-TUNNEL then permit
+set security policies global policy TUNNEL-TO-LAN match from-zone VPN
+set security policies global policy TUNNEL-TO-LAN match to-zone trust
+set security policies global policy TUNNEL-TO-LAN match source-address any
+set security policies global policy TUNNEL-TO-LAN match destination-address any
+set security policies global policy TUNNEL-TO-LAN match application any
+set security policies global policy TUNNEL-TO-LAN then permit
 
 # Routing: default into the tunnel + ANTI-RECURSION host route to the hub WAN
 set routing-options static route 0.0.0.0/0 next-hop st0.0
