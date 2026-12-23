@@ -381,7 +381,7 @@ A high-quality parse is not just valid JSON: it must make uncertainty visible. P
 
 ## Analysis Checks
 
-After extraction, run these checks and report findings:
+Run these lightweight checks only when the user asks for analysis; for a full audit use `firewall-best-practices-audit`, which owns these checks with zone-pair partitioning and severity.
 1. **Unused objects** — network/service objects not referenced in any ACL
 2. **Shadowed ACL entries** — rules that can never match due to earlier entries
 3. **Overly permissive** — `permit ip any any` or broad rules
