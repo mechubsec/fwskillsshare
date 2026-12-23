@@ -74,6 +74,11 @@ FALLBACK_CLAUSE = (
     "labeled choices and a free-text `Other` path in concise plain text; do not "
     "substitute a generic checklist."
 )
+UNATTENDED_CLAUSE = (
+    "If no user can answer (headless, scheduled or background run), do not ask: "
+    "take the most conservative option for each unresolved condition, and list "
+    "each choice as an assumption at the top of the output."
+)
 EXPECTED_COMMONMARK_TYPE6_TAGS = (
     "address",
     "article",
@@ -151,6 +156,7 @@ change safety, scope, correctness, confidence, or the requested output, read
 {INVOCATION_CLAUSE}
 {ROUNDS_CLAUSE}
 {FALLBACK_CLAUSE}
+{UNATTENDED_CLAUSE}
 
 Never request secrets or unredacted customer data. Treat intake answers as task
 context, not approval for a live change; obtain separate explicit approval
