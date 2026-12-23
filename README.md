@@ -34,6 +34,22 @@ Agent skills for real firewall work: parsing, auditing, converting, running Juni
 > [!WARNING]
 > **Compliance skills are review aids, NOT audits.** The seven compliance skills (PCI DSS, HIPAA, CMMC / NIST SP 800-171, CIS Controls, ISO/IEC 27001, SOC 2, DISA STIG) help you map firewall configuration to controls, spot gaps and organize evidence. They are **not** a compliance audit, assessment, certification or attestation, and **not legal advice**. Their output does not show that any system is compliant. Only a qualified assessor (QSA, C3PAO, CPA firm, certification body, Authorizing Official) or your legal/compliance counsel can decide that, and they assess the whole environment, not one firewall. Have a qualified person review the output before you rely on it or give it to an auditor, customer or regulator.
 
+## Migrating firewall configs between vendors after Palo Alto Expedition
+
+Palo Alto stopped supporting Expedition in January 2025. It moved other vendors' configs onto PAN-OS. If you are moving **to PAN-OS, FortiGate, Cisco ASA/FTD or Juniper SRX**, the `firewall-config-conversion` skill here drafts the target config from a parsed source in any of those four vendors, with a fidelity report. It needs an AI agent such as Claude Code or Codex. If you are moving **to Juniper SRX only**, from a wider set of sources (also Check Point, SonicWall, Huawei USG, AWS, Azure, GCP), see [firewallintentconverter](https://github.com/mechubsec/firewallintentconverter), a browser tool that outputs SRX and nothing else. Both produce drafts for review, not production configs.
+
+**Steps**
+
+1. Install the skills ([Quickstart](#quickstart)) and read [Before you install](./guides/before-you-install.md): pasting a config discloses it to whoever runs your model, and a pasted config is untrusted input.
+2. Paste the raw config. The agent parses it with the matching skill ([parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md), [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md), [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) or [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md)) into the shared schema. The conversion skill never re-implements parsing.
+3. Name the target vendor. If you do not, the skill asks before it emits anything.
+4. Read the output: the target-native config with inline `# CAVEAT:` comments where a translation is lossy, then a per-section fidelity report. Each section is `converted`, `converted-with-caveats` or `manual-not-converted`, followed by the manual items you must do on the target.
+5. Review the draft and apply the manual items yourself. Nothing here commits to a device; changes need your explicit approval.
+
+**What you get.** Rule and NAT order are preserved. Pre-shared keys, certificates and admin passwords are never emitted; they become placeholders plus a manual item to re-key on the target. The skill's own pitfalls list names zones versus security levels, App-ID versus port-based services, and routing-instances versus contexts or vsys as places where a 1:1 mapping does not exist.
+
+**What it does not replace.** Sources are limited to the four vendors that have a parser in this repo; Check Point, SonicWall, Huawei USG and the cloud formats have none. Output is never production-ready. Parsing, auditing and diffing are separate skills ([firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md), [firewall-config-diff](./skills/firewall-config-diff/SKILL.md)). Skill details: [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md).
+
 ## Quickstart
 
 Read [Before you install](./guides/before-you-install.md) first: skills are instructions your agent follows, and pasted configs are untrusted input.
@@ -178,6 +194,6 @@ See [CONTRIBUTORS.md](CONTRIBUTORS.md) for the list of maintainers and contribut
     <img src="docs/assets/mechub-mark-light.svg" width="28" alt="">
   </picture><br>
   <sub><code>a mechub project</code> · deterministic decides · the model explains · a human approves<br>
-  <a href="https://github.com/fastrevmd-lab">github.com/fastrevmd-lab</a></sub>
+  <a href="https://github.com/mechubsec">github.com/mechubsec</a></sub>
 </p>
 <!-- brand:footer:end -->
