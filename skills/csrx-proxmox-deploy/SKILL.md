@@ -303,7 +303,7 @@ Follow "Verification methodology" below — do not stop at "traffic passes."
 
 ## Gotchas (all hit in a real build)
 
-> **CRITICAL: Configure logging before trusting any enforcement check.**
+> **Configure logging before trusting any enforcement check.**
 > cSRX ships with **no default local logging** — `system syslog` and
 > `security log` are both empty, so a deny policy blocks traffic but produces
 > no log entry. Commit `set system syslog file messages any any` **and**

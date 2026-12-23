@@ -98,7 +98,7 @@ Status note (verified 2026-07): the HHS NPRM of January 2025 proposes eliminatin
 
 Detailed lookup material lives in `references/` to keep this skill lean; read these when you need them:
 
-- `references/control-mapping.md` — Requirement Mapping for NGFW Controls (full control-by-control matrix).
+- `references/control-mapping.md` — Requirement Mapping for NGFW Controls (first-pass matrix; verify exact wording against the source standard).
 - `references/assessment-workflow.md` — step-by-step assessment workflow, config evidence markers, and the evidence request checklist:
   1. Establish ePHI Scope and Architecture
   2. Build a Firewall-to-Safeguard Matrix

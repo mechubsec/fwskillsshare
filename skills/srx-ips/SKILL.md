@@ -37,7 +37,7 @@ metadata:
 - [Commit and verification requirements](#commit-and-verification-requirements)
 - [Hand-offs](#hand-offs)
 
-> **STATUS: draft (v0.1.8).** Contributed by Javier Grizzuti
+> **STATUS: draft.** Contributed by Javier Grizzuti
 > ([@jgrizzuti](https://github.com/jgrizzuti)) from lab work through a Junos MCP
 > server, then revised against Juniper documentation. Items marked **[unverified]**
 > have not yet been checked on a vSRX and must not be relied on until they are.

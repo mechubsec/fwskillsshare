@@ -87,7 +87,7 @@ If the user does not specify, provide a practical baseline and label it as “CI
 
 Detailed lookup material lives in `references/` to keep this skill lean; read these when you need them:
 
-- `references/control-mapping.md` — CIS Control Mapping for NGFW Controls (full control-by-control matrix).
+- `references/control-mapping.md` — CIS Control Mapping for NGFW Controls (first-pass matrix; verify exact wording against the source standard).
 - `references/assessment-workflow.md` — step-by-step assessment workflow, config evidence markers, and the evidence request checklist:
   1. Establish Scope, Inventory, and Implementation Group
   2. Build a Firewall-to-CIS Matrix

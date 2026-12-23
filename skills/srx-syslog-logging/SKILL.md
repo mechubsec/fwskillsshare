@@ -323,8 +323,8 @@ is the cause. Add back one attribute at a time.
 
 ## Red herrings
 
-Each of these was tested and eliminated during a real outage. They look
-plausible and cost hours:
+These look plausible but were each tested and ruled out as the cause of
+non-delivery:
 
 | Suspected | Why it was wrong |
 |---|---|

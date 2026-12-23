@@ -217,7 +217,7 @@ Two caveats regardless of choice:
 | | Split tunnel | Full-tunnel backhaul |
 |---|---|---|
 | Tunnel route | `192.168.1.0/24 → st0.0` | **`0.0.0.0/0 → st0.0`** (default into tunnel) |
-| Hub WAN host route | `HUB_WAN/32 → <underlay nh>` | **same — and now CRITICAL** |
+| Hub WAN host route | `HUB_WAN/32 → <underlay nh>` | **same; required to prevent tunnel-endpoint recursion** |
 | WAN `/30` routes | via underlay | same |
 
 > **Anti-recursion is the #1 gotcha of full tunnel.** The spoke default now

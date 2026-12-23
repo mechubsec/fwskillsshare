@@ -355,7 +355,7 @@ A single-policy export yields a single document. A multi-policy export without s
 
 Present results in the **intermediate schema** format documented in `references/intermediate-schema.md`.
 
-Schema sections not yet populated by this pipeline (e.g., `routing_contexts`) are emitted empty (`[]`/`{}`); unhandled source constructs are captured in `residual_raw` rather than dropped.
+Schema sections this pipeline does not populate (e.g., `routing_contexts`) are emitted empty (`[]`/`{}`); unhandled source constructs are captured in `residual_raw` rather than dropped.
 
 **Full intermediate-schema emission is optional for single live-device work.** The complete JSON schema exists primarily for cross-vendor conversion and multi-config diffing. When interpreting or auditing a single live device for an ops/audit task, it is fine to reason directly from the export and skip full schema emission — extract the sections relevant to the question. Emit the full schema when the parse will feed `firewall-config-conversion`, `firewall-config-diff`, or another config for comparison.
 

@@ -84,7 +84,7 @@ If scope and criteria are unknown, provide a typical SOC 2 firewall evidence bas
 
 Detailed lookup material lives in `references/` to keep this skill lean; read these when you need them:
 
-- `references/control-mapping.md` — SOC 2 Criteria Mapping for Firewall Work (full control-by-control matrix).
+- `references/control-mapping.md` — SOC 2 Criteria Mapping for Firewall Work (first-pass matrix; verify exact wording against the source standard).
 - `references/assessment-workflow.md` — step-by-step assessment workflow, config evidence markers, and the evidence request checklist:
   1. Establish SOC 2 Scope and Control Matrix
   2. Build a Firewall-to-SOC 2 Matrix

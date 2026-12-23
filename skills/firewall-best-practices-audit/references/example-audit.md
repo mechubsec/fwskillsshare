@@ -6,7 +6,6 @@
 - [Workflow walk-through](#workflow-walk-through)
 - [Findings](#findings)
 - [Audit Summary](#audit-summary)
-- [What changed since v1.0](#what-changed-since-v10)
 
 > Reference material for the `firewall-best-practices-audit` skill; loaded on
 > demand. A single end-to-end audit over a real parsing fixture, demonstrating
@@ -16,8 +15,7 @@
 > **Note:** this example is a **point-in-time snapshot** of `vSRX-Production`
 > (the policy-light state captured 2026-06-26). The live device is actively
 > managed and its policy set has since changed; this artifact is a stable
-> teaching example, not a live report. See
-> `docs/skill-tests/2026-06-29-vsrx-production-audit.md` for the v1.1 live re-test.
+> teaching example, not a live report.
 > This example also demonstrates the skill's **findings-only discipline**: where
 > a best-practice control is already present, no finding is emitted, and the
 > prose says so explicitly.
@@ -29,7 +27,7 @@
 
 This is the parsed intermediate schema produced by the `parsing-srx-configs`
 skill, so the audit runs directly against it (no re-parsing). It exercises the
-v1.1 device-plane checks (`system.ssh`, `system.auth`,
+device-plane checks (`system.ssh`, `system.auth`,
 `system.control_plane_protection`, `zones[].screen`, `security_services`)
 alongside the core rulebase checks.
 
@@ -207,15 +205,3 @@ Top fixes (prioritized):
   4. SEC-NO-DENY-ALL — terminate the set with an explicit logged deny-all for denied-flow visibility.
   5. SEC-IPV6-POSTURE — confirm IPv6 intent on ge-0/0/0; either police inet6 to match inet4 or remove the address.
 ```
-
-## What changed since v1.0
-
-Against this same vSRX-Production parse, the v1.0 audit produced a **single**
-finding — it only noticed the empty policy set and stayed silent on the rest.
-v1.1 adds the device-plane families and closes that regression: it now also
-fires SEC-ZONES-NAT-NO-POLICY (NAT/zones with no policy), SEC-SERVICES-UNREFERENCED
-(inert inspection stack), SEC-SSH-ROOT-LOGIN (root SSH allowed), SEC-NO-DENY-ALL,
-and SEC-IPV6-POSTURE — while correctly **suppressing** SEC-NO-SCREEN,
-SEC-AUTH-HARDENING, and OPS-LOG-COMPLETENESS because those controls are present.
-The result is six grounded findings instead of one, with no false positives on
-the controls the device already has right.

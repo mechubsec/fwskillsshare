@@ -428,7 +428,7 @@ above index them. Confirmed on live pairs:
   does not service SRG data traffic (`Process Packet In Backup State: NO` is
   expected, not a fault); the `high-availability` host-inbound knob commit-checks
   clean.
-- vSRX 26.2R1.7 routed pairs (eBGP + signal-route MED steering; originally recorded with the four-node-style syntax, flat form later lab-verified):
+- vSRX 26.2R1.7 routed pairs (eBGP + signal-route MED steering; flat `chassis high-availability` form lab-verified):
   HA-activation reboot required (pitfall 19); failed cold-sync leaves both
   nodes self-elected ACTIVE — routing failover survives, stateful sync does not
   (pitfall 22); signal-route export must include connected transit subnets
@@ -445,8 +445,8 @@ Concise `Inspired by` notes under `references/` preserve source links,
 release-specific cautions, and verification implications without reproducing
 the articles.
 
-Sections on chassis-cluster interface migration, SRG monitor-object syntax, and pitfalls 16-23 are field/QA additions beyond the five source articles; live-verified items are called out in Field-Confirmed Behaviors. The "Config model" notes, the routed-mode single-gateway caveat, and the vSRX-26.2 behaviors come from a 2026-07 deployment of two routed MNHA pairs on vSRX 26.2R1.7 (SRG1 deployment-type routing, eBGP + signal-route MED steering), corrected by a 2026-10-08 two-node lab on vSRX 26.2R1.7 showing the flat form works; verify against the target release.
+Sections on chassis-cluster interface migration, SRG monitor-object syntax, and pitfalls 16-23 are field/QA additions beyond the five source articles; live-verified items are called out in Field-Confirmed Behaviors. The "Config model" notes, the routed-mode single-gateway caveat, and the vSRX-26.2 behaviors come from routed MNHA pairs on vSRX 26.2R1.7 (SRG1 deployment-type routing, eBGP + signal-route MED steering) and a two-node lab on the same release showing the flat form works; verify against the target release.
 
-Per user instruction, ambiguous or conflicting article details were not encoded as hard guidance. Where support depends on platform or Junos release, this skill points operators to current Juniper documentation instead of freezing a source-specific matrix.
+Ambiguous or conflicting article details were not encoded as hard guidance. Where support depends on platform or Junos release, this skill points operators to current Juniper documentation instead of freezing a source-specific matrix.
 
 Sources: see [references/source-index.md](references/source-index.md).
