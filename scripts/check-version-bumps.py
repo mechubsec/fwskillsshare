@@ -35,10 +35,13 @@ def parse_version(skill_md_text: str) -> tuple[int, int, int] | None:
 
 def changed_skills(root: Path, tag: str) -> set[str]:
     """Names of skills with any file changed, added or removed since tag."""
-    tracked = git(root, "diff", "--name-only", tag, "--", "skills").stdout
-    untracked = git(root, "ls-files", "--others", "--exclude-standard", "--", "skills").stdout
+    tracked = git(root, "diff", "--name-only", tag, "--", "skills")
+    untracked = git(root, "ls-files", "--others", "--exclude-standard", "--", "skills")
+    # A failed git call prints nothing, which would read as "nothing changed".
+    tracked.check_returncode()
+    untracked.check_returncode()
     names = set()
-    for line in (tracked + untracked).splitlines():
+    for line in (tracked.stdout + untracked.stdout).splitlines():
         parts = line.split("/")
         if len(parts) >= 3:  # skip skills/inventory.json and other top-level files
             names.add(parts[1])
