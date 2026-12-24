@@ -26,6 +26,9 @@ lint:
 
 test:
     python3 scripts/test-inventory.py
+    python3 scripts/test-catalog-counts.py
+    python3 scripts/test-version-bumps.py
+    python3 scripts/test-installer.py
     python3 scripts/test-skill-packages.py
     python3 scripts/test-markdown-links.py
     python3 scripts/check-shared-schema.py
@@ -79,4 +82,8 @@ shell:
 security:
     trivy fs --scanners vuln,misconfig,secret --exit-code 1 .
 
+# Each step is one line naming its script, so publish-jnpr.py's justfile
+# transform drops it downstream (these are upstream-only).
 release-check: lint test guard security
+    python3 scripts/check-version-bumps.py
+    out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT; python3 scripts/publish-jnpr.py --out "$out/publish"
