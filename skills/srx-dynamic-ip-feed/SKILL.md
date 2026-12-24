@@ -196,7 +196,7 @@ set security policies global policy permit-dynamic-good-dst then log session-ini
 set security policies global policy permit-dynamic-good-dst then log session-close
 ```
 
-Policy ordering still matters. Put deny/reject blocklist policies above broader permit policies when the blocklist must take precedence.
+Policy ordering still matters, but only within one table. Put deny/reject blocklist policies above broader global permits. Zone-pair policies are evaluated before global policies (see `srx-policy`), so on a device that still has a matching `from-zone trust to-zone untrust` permit, this global deny is never reached. Check for that zone pair first, then migrate it to global policy or place the deny at the top of the zone-pair table.
 
 ## Coexisting with Security Director
 
