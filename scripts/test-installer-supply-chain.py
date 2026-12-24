@@ -313,6 +313,30 @@ class InstallerSafetyTests(FakeRepoCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(self._snapshot(dest), before)
 
+    def test_failed_swap_and_restore_keeps_the_backup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            repo = self._repo(tmp_path)
+            dest = tmp_path / "dest"
+            old = dest / SKILL_NAME
+            old.mkdir(parents=True)
+            (old / "SKILL.md").write_text("old skill\n")
+            stubs = tmp_path / "stubs"
+            stubs.mkdir()
+            # Moving aside works; every move onto the destination fails.
+            (stubs / "mv").write_text(
+                f'#!/bin/sh\n[ "$2" = "{old}" ] && exit 1\nexec {shutil.which("mv")} "$@"\n')
+            (stubs / "mv").chmod(0o755)
+            result = subprocess.run(
+                ["./install.sh", "--skill", SKILL_NAME, "--dir", str(dest), "-y", "--force"],
+                cwd=repo, capture_output=True, text=True, timeout=60,
+                env={**os.environ, "PATH": f"{stubs}:{os.environ['PATH']}"},
+            )
+            self.assertNotEqual(result.returncode, 0)
+            kept = [path.read_text() for path in dest.glob(".fwskills-old.*/*/SKILL.md")]
+            self.assertEqual(kept, ["old skill\n"])
+            self.assertIn("previous version kept in", result.stdout)
+
     def test_force_reinstall_replaces_symlink_not_its_target(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

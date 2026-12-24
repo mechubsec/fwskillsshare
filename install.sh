@@ -754,11 +754,16 @@ install_skill() {
         fi
     fi
     if ! mv "$staging/$skill_name" "$skill_dest"; then
-        if [[ -n "$backup" ]]; then
-            mv "$backup/$skill_name" "$skill_dest" || true
+        rm -rf "$staging"
+        if [[ -z "$backup" ]]; then
+            echo -e "  ${C_RED}✗${C_RESET} $skill_name (install failed)"
+        elif mv "$backup/$skill_name" "$skill_dest"; then
+            rm -rf "$backup"
+            echo -e "  ${C_RED}✗${C_RESET} $skill_name (install failed; previous version restored)"
+        else
+            # The backup is now the only copy: never delete it.
+            echo -e "  ${C_RED}✗${C_RESET} $skill_name (install failed; previous version kept in $backup)"
         fi
-        rm -rf "$staging" ${backup:+"$backup"}
-        echo -e "  ${C_RED}✗${C_RESET} $skill_name (install failed; previous version restored)"
         return 1
     fi
     rm -rf "$staging" ${backup:+"$backup"}
