@@ -72,6 +72,8 @@ EXCLUDE_PATHS = (
     "scripts/check-runtime-intake-safety.py",
     "scripts/test-runtime-intake-safety.py",  # imports the checker above
     "scripts/publish-jnpr.py",                # upstream tooling; not part of the distribution
+    "scripts/check-version-bumps.py",         # compares against upstream release tags
+    "scripts/test-version-bumps.py",
 )
 
 FORBIDDEN = re.compile(r"mechub|fastrevmd|violet", re.IGNORECASE)
