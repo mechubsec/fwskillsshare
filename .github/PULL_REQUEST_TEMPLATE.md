@@ -28,6 +28,14 @@
 - [ ] Vendor syntax or standards/compliance claims are backed by a cited source or verified evidence (commit-check output, live-device run, current vendor doc), not assumed
 - [ ] No new telemetry, analytics, or outbound network call added
 
+## Review evidence
+
+<!-- Reviewer or tool (human, Codex gate, etc.), the commit SHA reviewed, and the verdict. Re-record after new commits. -->
+
+- Reviewer / tool:
+- Commit reviewed:
+- Verdict:
+
 ## Anything you're unsure about
 
 <!-- Flag it here rather than hoping review catches it -->

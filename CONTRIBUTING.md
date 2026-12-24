@@ -96,7 +96,7 @@ python3 scripts/sync-installer-inventory.py            # regenerate the installe
 
 ## Skill versions and drafts
 
-Every change to a skill bumps its `SKILL.md` `metadata.version` (patch for fixes, minor for new capability) and its `*(vX.Y.Z)*` marker in the README catalog.
+Every change to a skill bumps its `SKILL.md` `metadata.version` (patch for fixes, minor for new capability) and the version column of its row in the README catalog (a ` draft` suffix while the major version is 0). CI enforces both: `scripts/check-version-bumps.py` fails any skill that differs from the latest release tag without a strictly higher version, and `scripts/check-catalog-counts.py` fails a README row that disagrees with `SKILL.md`.
 
 - **v0.x.x = draft.** Not yet validated.
 - **v1.0.0 and later = validated at least once:** a lab run on real or virtual devices, or, for skills with no device to test, a completed two-stage review.
@@ -135,7 +135,7 @@ If you're updating an existing skill's operational claims (a new Junos release, 
 
 ## Review process
 
-Every pull request — from a first-time contributor or a maintainer — goes through a security review and a code review, then an independent test run, before a maintainer merges it. Only a maintainer merges; contributors, including anyone with write access, should not merge their own PR. The repository's own validators (`just guard`) must be green first, and the change should carry the same kind of vendor/standards evidence described above.
+Changes land by pull request against `main`; the required status checks must be green before merge (the repository's own validators, `just guard`, plus the release gates in CI). The change should carry the vendor/standards evidence described above. GitHub does not require an approving review, so the PR itself records its review evidence: the reviewer or tool, the commit reviewed, and the verdict (see the "Review evidence" section of the pull request template).
 
 All contributions land as a pull request against `main` — there is no direct-push path to the default branch.
 
