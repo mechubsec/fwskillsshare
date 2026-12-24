@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -116,11 +117,20 @@ def main() -> int:
         )
 
     inventory = run("--list").stdout
-    listed = {
-        line.removeprefix("  - ")
-        for line in inventory.splitlines()
-        if line.startswith("  - ")
-    }
+    listed = set()
+    for line in inventory.splitlines():
+        if not line.startswith("  - "):
+            continue
+        name, *rest = line.removeprefix("  - ").split("  ")
+        listed.add(name)
+        frontmatter = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+        match = re.search(r'(?m)^  version: "([^"]+)"', frontmatter)
+        if match is None:
+            raise SystemExit(f"{name}: SKILL.md has no metadata.version")
+        version = match.group(1)
+        expected = version + (" draft" if version.startswith("0.") else "")
+        if rest != [expected]:
+            raise SystemExit(f"--list shows {rest} for {name}; expected {expected!r}")
     if listed != EXPECTED_ALL:
         raise SystemExit(f"inventory mismatch: {sorted(listed ^ EXPECTED_ALL)}")
     if listed != package_names:

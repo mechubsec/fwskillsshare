@@ -207,37 +207,48 @@ Examples:
 EOF
 }
 
+# Prints metadata.version from a local skills/<name>/SKILL.md frontmatter, or nothing.
+skill_version() {
+    local skill_file="$1/skills/$2/SKILL.md"
+    [[ -f "$skill_file" ]] || return 0
+    awk -F'"' '/^---$/ { fence++; next } fence == 1 && /^  version: *"/ { print $2; exit }' "$skill_file"
+}
+
+# print_family HEADING DESCRIPTION SKILL...
+print_family() {
+    local heading="$1" description="$2"
+    shift 2
+    local script_dir version suffix
+    script_dir=$(detect_script_dir)
+    echo -e "${C_BLUE}${heading} ($#): ${description}${C_RESET}"
+    for skill in "$@"; do
+        version=""
+        suffix=""
+        if [[ -n "$script_dir" ]]; then
+            version=$(skill_version "$script_dir" "$skill")
+        fi
+        if [[ -z "$version" ]]; then
+            echo "  - $skill"
+            continue
+        fi
+        if [[ "$version" == 0.* ]]; then
+            suffix=" draft"
+        fi
+        echo "  - $skill  $version$suffix"
+    done
+}
+
 print_inventory() {
     echo -e "${C_BOLD}Skill Inventory (${TOTAL_SKILLS} total):${C_RESET}\n"
-
-    echo -e "${C_BLUE}Parsers (${#PARSERS[@]}):${C_RESET}"
-    for skill in "${PARSERS[@]}"; do
-        echo "  - $skill"
-    done
+    print_family "Parsers" "normalize vendor configs into the shared schema" "${PARSERS[@]}"
     echo ""
-
-    echo -e "${C_BLUE}SRX (${#SRX[@]}):${C_RESET}"
-    for skill in "${SRX[@]}"; do
-        echo "  - $skill"
-    done
+    print_family "SRX" "Junos design, configuration and troubleshooting playbooks" "${SRX[@]}"
     echo ""
-
-    echo -e "${C_BLUE}Tooling (${#TOOLING[@]}):${C_RESET}"
-    for skill in "${TOOLING[@]}"; do
-        echo "  - $skill"
-    done
+    print_family "Tooling" "audit, convert and diff parsed configs (needs parsers)" "${TOOLING[@]}"
     echo ""
-
-    echo -e "${C_BLUE}Compliance (${#COMPLIANCE[@]}):${C_RESET}"
-    for skill in "${COMPLIANCE[@]}"; do
-        echo "  - $skill"
-    done
+    print_family "Compliance" "map firewall evidence to control frameworks (needs parsers)" "${COMPLIANCE[@]}"
     echo ""
-
-    echo -e "${C_BLUE}Deployment (${#DEPLOYMENT[@]}):${C_RESET}"
-    for skill in "${DEPLOYMENT[@]}"; do
-        echo "  - $skill"
-    done
+    print_family "Deployment" "install firewalls and managers on hypervisors" "${DEPLOYMENT[@]}"
 }
 
 get_all_skills() {
