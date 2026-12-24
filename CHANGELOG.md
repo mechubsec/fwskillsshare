@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **All 38 skills**: patch version bump. The unattended runtime-intake clause (#157) and the feed-precedence note in `srx-dynamic-ip-feed` (#159) had landed without one, so two different contents shared each version number.
+- **srx-advpn** (1.1.7): the IKE policy used `certificate trusted-ca LAB-CA`, which Junos reads as a CA index and rejects (`Invalid numeric value`). It is now `trusted-ca ca-profile LAB-CA`, parsed by a commit check on vSRX 26.2R1.7 (nothing committed).
+- **Agent-guided install** (#160): the README prompt links straight to the guide, and the guide gives exact commands for the latest tag and the checksum check, says how to find draft skills, and explains when existing skills are skipped.
+- **Before you install**: removed the claim that two skills ship Python helpers. None do since 1.15.0.
+- **Publishing**: the downstream gate accepts the README link to `mechubsec/firewallintentconverter`.
+
 ## 1.16.1 — AutoVPN unnumbered st0 clarification
 
 - **srx-autovpn-full-tunnel** (1.2.1): "unnumbered" `st0` means `family inet` with no address; `unnumbered-address` is a syntax error on `st0` (vSRX 26.2 commit check). A local model read the word as the statement.

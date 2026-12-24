@@ -3,7 +3,7 @@ name: srx-advpn
 description: Design, configure, audit, and troubleshoot Juniper SRX ADVPN spoke-to-spoke IPsec shortcuts. Use when handling suggester or partner roles, multipoint st0, OSPF p2mp, certificates, PKI, shortcut lifecycle, or “No public key found” IKE_AUTH failures. Use AutoVPN for hub backhaul and static IPsec for small fixed estates.
 license: MIT
 metadata:
-  version: "1.1.6"
+  version: "1.1.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, advpn, auto-discovery-vpn, ipsec, vpn, spoke-to-spoke, shortcut, dynamic-mesh, suggester, partner, multipoint, st0, ospf, p2mp, dynamic-neighbors, pki, certificates, ikev2]
@@ -191,7 +191,7 @@ set security ike proposal ADVPN-IKE-PROP authentication-algorithm sha-256
 set security ike proposal ADVPN-IKE-PROP encryption-algorithm aes-256-cbc
 set security ike policy ADVPN-IKE-POL proposals ADVPN-IKE-PROP
 set security ike policy ADVPN-IKE-POL certificate local-certificate ADVPN-CERT
-set security ike policy ADVPN-IKE-POL certificate trusted-ca LAB-CA
+set security ike policy ADVPN-IKE-POL certificate trusted-ca ca-profile LAB-CA
 
 # Hub gateway: dynamic, accepts any cert under the domain, suggester role
 set security ike gateway ADVPN-HUB-GW ike-policy ADVPN-IKE-POL

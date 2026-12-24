@@ -3,7 +3,7 @@ name: parsing-palo-configs
 description: Parse PAN-OS and Panorama XML or set-format exports into the shared firewall schema. Use when input contains vsys, device-group, security rulebase, address-group, application-default, security-profile-group, set deviceconfig, or XML entry/member elements, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.1.6"
+  version: "1.1.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
