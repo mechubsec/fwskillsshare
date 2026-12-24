@@ -267,6 +267,55 @@ def check_exceptions_sentence(
     return errors
 
 
+CATALOG_ROW_RE = re.compile(
+    r"^\| \[([^\]]+)\]\(\./skills/\1/SKILL\.md\) \| (\d+\.\d+\.\d+)( draft)? \|",
+    re.MULTILINE,
+)
+
+
+def check_readme_catalog_rows(readme_text: str, versions: dict[str, str]) -> list[str]:
+    """Check each README catalog row against its skill's frontmatter version.
+
+    `versions` maps skill name to metadata.version. The row must show that
+    version, with ' draft' if and only if the major version is 0, and every
+    skill must have exactly one row.
+    """
+    errors = []
+    seen: dict[str, int] = {}
+    for match in CATALOG_ROW_RE.finditer(readme_text):
+        name, shown, draft = match.group(1), match.group(2), bool(match.group(3))
+        seen[name] = seen.get(name, 0) + 1
+        if name not in versions:
+            errors.append(f"README.md: catalog row for unknown skill {name}")
+            continue
+        expected = versions[name]
+        expected_draft = expected.startswith("0.")
+        if shown != expected:
+            errors.append(f"README.md: {name} row shows {shown}, SKILL.md says {expected}")
+        elif draft != expected_draft:
+            errors.append(
+                f"README.md: {name} {expected} must "
+                f"{'have' if expected_draft else 'not have'} the ' draft' marker"
+            )
+    for name in sorted(versions):
+        if seen.get(name, 0) != 1:
+            errors.append(f"README.md: {name} has {seen.get(name, 0)} catalog rows, expected 1")
+    return errors
+
+
+def load_skill_versions() -> dict[str, str]:
+    """Map every inventory skill to its SKILL.md metadata.version."""
+    with INVENTORY.open(encoding="utf-8") as f:
+        names = [skill["name"] for skill in json.load(f)]
+    versions = {}
+    for name in names:
+        text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+        match = re.search(r'^  version:\s*"([^"]+)"', text, re.MULTILINE)
+        if match:
+            versions[name] = match.group(1)
+    return versions
+
+
 def main() -> int:
     errors: list[str] = []
 
@@ -298,6 +347,7 @@ def main() -> int:
     errors.extend(check_r_of_t_prose(readme_text, "README.md", reviewed, total))
     errors.extend(check_r_of_t_prose(quality_text, "QUALITY.md", reviewed, total))
     errors.extend(check_readme_skills_header(readme_text, total))
+    errors.extend(check_readme_catalog_rows(readme_text, load_skill_versions()))
     # Counts moved out of README into guides/ must stay correct there too.
     for guide in sorted(GUIDES_DIR.glob("*.md")):
         guide_text = guide.read_text(encoding="utf-8")
