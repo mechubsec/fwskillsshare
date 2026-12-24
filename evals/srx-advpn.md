@@ -30,7 +30,7 @@ set security ike gateway ADVPN-HUB-GW dynamic hostname homelab.local
 set security ike gateway ADVPN-HUB-GW dynamic ike-user-type group-ike-id
 set security ike gateway ADVPN-HUB-GW local-identity distinguished-name
 set security ike policy ADVPN-IKE-POL certificate local-certificate ADVPN-CERT
-set security ike policy ADVPN-IKE-POL certificate trusted-ca LAB-CA
+set security ike policy ADVPN-IKE-POL certificate trusted-ca ca-profile LAB-CA
 
 Spoke cert validates:
 request security pki local-certificate verify certificate-id ADVPN-CERT

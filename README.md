@@ -67,7 +67,7 @@ The installer checks every file against `skills/CHECKSUMS.sha256` and only runs 
 Paste this into Claude Code, Codex or Hermes:
 
 ```text
-Install the firewall skills from https://github.com/mechubsec/fwskillsshare by following guides/agent-install.md in its latest release tag. Run the security checks before installing, ask me which skills and which agent to install for, and show me the command before you run it.
+Install the firewall skills by following https://github.com/mechubsec/fwskillsshare/blob/main/guides/agent-install.md. Install from the latest release tag, not main. Run the security checks before installing, ask me which skills and which agent to install for, and show me the command before you run it.
 ```
 
 The agent follows [Agent-guided install](./guides/agent-install.md).
@@ -82,11 +82,11 @@ Normalize a vendor config into the shared schema that everything else builds on.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.7 | Cisco ASA and FTD `show running-config` |
-| [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.5 draft | Cisco Secure Firewall FMC/FDM JSON exports |
-| [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.6 | FortiGate / FortiOS `show full-configuration` |
-| [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) | 1.1.6 | PAN-OS and Panorama, XML or set format |
-| [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md) | 1.4.2 | Juniper SRX / Junos, `display set` or hierarchical |
+| [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.8 | Cisco ASA and FTD `show running-config` |
+| [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.6 draft | Cisco Secure Firewall FMC/FDM JSON exports |
+| [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.7 | FortiGate / FortiOS `show full-configuration` |
+| [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) | 1.1.7 | PAN-OS and Panorama, XML or set format |
+| [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md) | 1.4.3 | Juniper SRX / Junos, `display set` or hierarchical |
 
 ### SRX operational playbooks
 
@@ -94,25 +94,25 @@ Junos commands, design guidance, verification and troubleshooting.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.3 | First-time bring-up of a new or factory-reset SRX |
-| [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.0 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
-| [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.7 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
-| [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.8 draft | IDP detection triage and custom signatures via a Junos MCP server |
-| [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.0 | Multi-Node High Availability design and troubleshooting |
-| [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.10 draft | Build a new MNHA pair end to end via a Junos MCP server |
-| [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.5 | Convert a chassis-cluster config to MNHA (offline) |
-| [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.7 draft | Route-based IPsec from an MNHA hub to a spoke |
-| [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.0 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
-| [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.0 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
-| [srx-sse-ipsec-link](./skills/srx-sse-ipsec-link/SKILL.md) | 0.1.0 draft | Resilient IPsec from an SRX to HPE SSE POPs: DPD, dual tunnels, fail-open |
-| [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.6 | ADVPN spoke-to-spoke shortcuts |
-| [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.1 | AutoVPN hub-and-spoke full-tunnel backhaul |
-| [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.6 | Static route-based IPsec hub-and-spoke |
-| [srx-chassis-cluster-proxmox](./skills/srx-chassis-cluster-proxmox/SKILL.md) | 1.2.2 | Chassis cluster with nodes as Proxmox VE guests |
-| [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.8 | MPLS L3VPN in flow mode (secure PE/CPE) |
-| [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.2 | Dynamic IP objects from HTTPS feeds |
-| [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.2 | AppID and IDP licensing and offline signature updates |
-| [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.3 | External syslog and SIEM delivery |
+| [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.5 | First-time bring-up of a new or factory-reset SRX |
+| [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.1 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
+| [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.8 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
+| [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.10 draft | IDP detection triage and custom signatures via a Junos MCP server |
+| [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.1 | Multi-Node High Availability design and troubleshooting |
+| [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.11 draft | Build a new MNHA pair end to end via a Junos MCP server |
+| [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.6 | Convert a chassis-cluster config to MNHA (offline) |
+| [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.8 draft | Route-based IPsec from an MNHA hub to a spoke |
+| [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.1 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
+| [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.1 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
+| [srx-sse-ipsec-link](./skills/srx-sse-ipsec-link/SKILL.md) | 0.1.1 draft | Resilient IPsec from an SRX to HPE SSE POPs: DPD, dual tunnels, fail-open |
+| [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.7 | ADVPN spoke-to-spoke shortcuts |
+| [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.2 | AutoVPN hub-and-spoke full-tunnel backhaul |
+| [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.7 | Static route-based IPsec hub-and-spoke |
+| [srx-chassis-cluster-proxmox](./skills/srx-chassis-cluster-proxmox/SKILL.md) | 1.2.3 | Chassis cluster with nodes as Proxmox VE guests |
+| [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.9 | MPLS L3VPN in flow mode (secure PE/CPE) |
+| [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.3 | Dynamic IP objects from HTTPS feeds |
+| [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.3 | AppID and IDP licensing and offline signature updates |
+| [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.4 | External syslog and SIEM delivery |
 
 ### Cross-vendor tooling
 
@@ -120,9 +120,9 @@ Vendor-neutral, driven off the parsed schema.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.3.2 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
-| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.0.4 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
-| [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.0.5 | Compare two configs by meaning: drift, HA parity, migration checks |
+| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.3.3 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
+| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.0.5 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
+| [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.0.6 | Compare two configs by meaning: drift, HA parity, migration checks |
 
 ### NGFW compliance playbooks
 
@@ -130,13 +130,13 @@ Map firewall config to controls, evidence and gaps. Review aids only — see the
 
 | Skill | Version | What it does |
 |---|---|---|
-| [pci-ngfw-compliance](./skills/pci-ngfw-compliance/SKILL.md) | 1.0.1 | PCI DSS v4.0.1 |
-| [hipaa-ngfw-compliance](./skills/hipaa-ngfw-compliance/SKILL.md) | 1.0.1 | HIPAA Security Rule |
-| [cmmc-nist-800-171-ngfw-compliance](./skills/cmmc-nist-800-171-ngfw-compliance/SKILL.md) | 1.0.1 | CMMC Level 2 / NIST SP 800-171 |
-| [cis-controls-ngfw-compliance](./skills/cis-controls-ngfw-compliance/SKILL.md) | 1.0.1 | CIS Controls v8/v8.1 |
-| [iso27001-ngfw-compliance](./skills/iso27001-ngfw-compliance/SKILL.md) | 1.0.1 | ISO/IEC 27001:2022 |
-| [soc2-ngfw-compliance](./skills/soc2-ngfw-compliance/SKILL.md) | 1.0.1 | SOC 2 Trust Services Criteria |
-| [srx-disa-stig-compliance](./skills/srx-disa-stig-compliance/SKILL.md) | 1.0.2 | DISA STIG for Juniper SRX |
+| [pci-ngfw-compliance](./skills/pci-ngfw-compliance/SKILL.md) | 1.0.2 | PCI DSS v4.0.1 |
+| [hipaa-ngfw-compliance](./skills/hipaa-ngfw-compliance/SKILL.md) | 1.0.2 | HIPAA Security Rule |
+| [cmmc-nist-800-171-ngfw-compliance](./skills/cmmc-nist-800-171-ngfw-compliance/SKILL.md) | 1.0.2 | CMMC Level 2 / NIST SP 800-171 |
+| [cis-controls-ngfw-compliance](./skills/cis-controls-ngfw-compliance/SKILL.md) | 1.0.2 | CIS Controls v8/v8.1 |
+| [iso27001-ngfw-compliance](./skills/iso27001-ngfw-compliance/SKILL.md) | 1.0.2 | ISO/IEC 27001:2022 |
+| [soc2-ngfw-compliance](./skills/soc2-ngfw-compliance/SKILL.md) | 1.0.2 | SOC 2 Trust Services Criteria |
+| [srx-disa-stig-compliance](./skills/srx-disa-stig-compliance/SKILL.md) | 1.0.3 | DISA STIG for Juniper SRX |
 
 ### Security management and NAC deployment
 
@@ -144,10 +144,10 @@ Install with `--family deployment`.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [sd-onprem-proxmox-deploy](./skills/sd-onprem-proxmox-deploy/SKILL.md) | 1.2.3 | Juniper Security Director On-Prem on Proxmox VE |
-| [clearpass-proxmox-deploy](./skills/clearpass-proxmox-deploy/SKILL.md) | 0.2.6 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
-| [csrx-proxmox-deploy](./skills/csrx-proxmox-deploy/SKILL.md) | 0.1.4 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
-| [vsrx-kvm-deploy](./skills/vsrx-kvm-deploy/SKILL.md) | 0.1.0 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
+| [sd-onprem-proxmox-deploy](./skills/sd-onprem-proxmox-deploy/SKILL.md) | 1.2.4 | Juniper Security Director On-Prem on Proxmox VE |
+| [clearpass-proxmox-deploy](./skills/clearpass-proxmox-deploy/SKILL.md) | 0.2.7 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
+| [csrx-proxmox-deploy](./skills/csrx-proxmox-deploy/SKILL.md) | 0.1.5 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
+| [vsrx-kvm-deploy](./skills/vsrx-kvm-deploy/SKILL.md) | 0.1.1 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
 
 ## Quality and Review
 

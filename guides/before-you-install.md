@@ -8,11 +8,10 @@ These skills change how your agent behaves. Read this before you install.
 markdown that gets loaded into your agent's context and acted on. Installing one —
 from this repo or any other — means letting someone else's text steer a tool that
 can read your configs and, if you permit it, reach your devices. **Read the whole skill
-directory before you install it — not just `SKILL.md`.** Most of a skill is markdown
-you can read straight through, but the two Proxmox deployment skills also ship Python
-helpers under `scripts/` that the instructions tell the agent to run, and every skill
-carries an `agents/openai.yaml`. Nothing is obfuscated or generated at runtime, but
-"read the skill" has to mean the directory, not one file. Some skills also direct the
+directory before you install it — not just `SKILL.md`.** A skill ships no scripts or
+executables, only markdown, sample data and an `agents/openai.yaml`. The markdown
+still contains commands your agent may run, and much of it sits under `references/`,
+so "read the skill" has to mean the directory, not one file. Some skills also direct the
 agent at your own equipment — the deployment and operational ones run commands
 against your devices, which is the point of them, and the reason to know what you
 installed.

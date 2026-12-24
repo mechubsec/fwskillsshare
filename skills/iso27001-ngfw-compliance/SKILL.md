@@ -3,7 +3,7 @@ name: iso27001-ngfw-compliance
 description: Map firewall controls, evidence, and gaps to ISO/IEC 27001:2022 and ISO 27002. Use when assessing ISMS scope, Annex A.8.20-A.8.23, secure configuration, logging, supplier access, change or incident evidence, the Statement of Applicability, audits, or corrective actions. Parse raw configs first.
 license: MIT
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [iso27001, iso-27001-2022, compliance, firewall, ngfw, isms, annex-a, audit, evidence, access-control, network-security, logging]

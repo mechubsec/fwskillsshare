@@ -3,7 +3,7 @@ name: soc2-ngfw-compliance
 description: Map firewall controls, evidence, and gaps to SOC 2 Trust Services Criteria. Use when assessing Type I or II, logical access, operations, change management, logging, vendor access, incident response, operating-effectiveness samples, or CC6.1, CC6.6, CC7.2, and CC8.1. Parse raw configs first.
 license: MIT
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [soc2, trust-services-criteria, compliance, firewall, ngfw, audit, evidence, logical-access, system-operations, change-management, availability, confidentiality]

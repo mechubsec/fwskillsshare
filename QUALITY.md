@@ -98,9 +98,9 @@ survive comparison, and that a package install with no active IDP policy is
 never reported as active enforcement. Each of those assertions was
 mutation-checked.
 
-`clearpass-proxmox-deploy` was added on **2026-08-13** and is one of the eight skills
+`clearpass-proxmox-deploy` was added on **2026-08-13** and is one of the skills
 here that have **not** been through any independent review round. It ships at
-**v0.2.6 (draft)**: the deploy procedure was executed end-to-end once, on
+**v0.2.7 (draft)**: the deploy procedure was executed end-to-end once, on
 ClearPass **6.14.0.371380** as a C1000V on Proxmox VE 9.2, and the day-2
 reference (licensing, HTTPS certificate import, REST API) was confirmed against
 that same appliance on 2026-08-15/16. Every claim in its Gotchas is either from

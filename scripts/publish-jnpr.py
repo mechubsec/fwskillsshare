@@ -79,9 +79,16 @@ FORBIDDEN = re.compile(r"mechub|fastrevmd|violet", re.IGNORECASE)
 # Citations of real field evidence, kept deliberately: stripping the URL turns a
 # sourced claim into a bare assertion, which is the failure mode these skills exist
 # to prevent. Attribution in the footer is an MIT courtesy, not branding.
-# The rust-junosmcp slug is the source of a cited tool dependency.
+# The rust-junosmcp slug is the source of a cited tool dependency; the
+# firewallintentconverter slug is the sibling tool the README points SRX-only
+# migrations at.
 PROVENANCE_OK = re.compile(
-    "(?:" + re.escape(UPSTREAM_SLUG) + "|" + re.escape("mechubsec/rustjunosmcp") + ")"
+    "(?:"
+    + "|".join(
+        re.escape(slug)
+        for slug in (UPSTREAM_SLUG, "mechubsec/rustjunosmcp", "mechubsec/firewallintentconverter")
+    )
+    + ")"
 )
 
 # Source credits in references/source-index.md ("- [Title](url) — fastrevmd-lab,
