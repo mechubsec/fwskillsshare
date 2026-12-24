@@ -195,7 +195,7 @@ Options:
 Examples:
   ./install.sh --all --target claude
   ./install.sh --all --target codex
-  ./install.sh --family srx --target both --force
+  ./install.sh --family srx --target all --force
   ./install.sh --family parsers --target all
   ./install.sh --family deployment --target codex
   ./install.sh --skill srx-nat --skill srx-policy
@@ -207,37 +207,48 @@ Examples:
 EOF
 }
 
+# Prints metadata.version from a local skills/<name>/SKILL.md frontmatter, or nothing.
+skill_version() {
+    local skill_file="$1/skills/$2/SKILL.md"
+    [[ -f "$skill_file" ]] || return 0
+    awk -F'"' '/^---$/ { fence++; next } fence == 1 && /^  version: *"/ { print $2; exit }' "$skill_file"
+}
+
+# print_family HEADING DESCRIPTION SKILL...
+print_family() {
+    local heading="$1" description="$2"
+    shift 2
+    local script_dir version suffix
+    script_dir=$(detect_script_dir)
+    echo -e "${C_BLUE}${heading} ($#): ${description}${C_RESET}"
+    for skill in "$@"; do
+        version=""
+        suffix=""
+        if [[ -n "$script_dir" ]]; then
+            version=$(skill_version "$script_dir" "$skill")
+        fi
+        if [[ -z "$version" ]]; then
+            echo "  - $skill"
+            continue
+        fi
+        if [[ "$version" == 0.* ]]; then
+            suffix=" draft"
+        fi
+        echo "  - $skill  $version$suffix"
+    done
+}
+
 print_inventory() {
     echo -e "${C_BOLD}Skill Inventory (${TOTAL_SKILLS} total):${C_RESET}\n"
-
-    echo -e "${C_BLUE}Parsers (${#PARSERS[@]}):${C_RESET}"
-    for skill in "${PARSERS[@]}"; do
-        echo "  - $skill"
-    done
+    print_family "Parsers" "normalize vendor configs into the shared schema" "${PARSERS[@]}"
     echo ""
-
-    echo -e "${C_BLUE}SRX (${#SRX[@]}):${C_RESET}"
-    for skill in "${SRX[@]}"; do
-        echo "  - $skill"
-    done
+    print_family "SRX" "Junos design, configuration and troubleshooting playbooks" "${SRX[@]}"
     echo ""
-
-    echo -e "${C_BLUE}Tooling (${#TOOLING[@]}):${C_RESET}"
-    for skill in "${TOOLING[@]}"; do
-        echo "  - $skill"
-    done
+    print_family "Tooling" "audit, convert and diff parsed configs (needs parsers)" "${TOOLING[@]}"
     echo ""
-
-    echo -e "${C_BLUE}Compliance (${#COMPLIANCE[@]}):${C_RESET}"
-    for skill in "${COMPLIANCE[@]}"; do
-        echo "  - $skill"
-    done
+    print_family "Compliance" "map firewall evidence to control frameworks (needs parsers)" "${COMPLIANCE[@]}"
     echo ""
-
-    echo -e "${C_BLUE}Deployment (${#DEPLOYMENT[@]}):${C_RESET}"
-    for skill in "${DEPLOYMENT[@]}"; do
-        echo "  - $skill"
-    done
+    print_family "Deployment" "install firewalls and managers on hypervisors" "${DEPLOYMENT[@]}"
 }
 
 get_all_skills() {
@@ -462,7 +473,8 @@ detect_script_dir() {
 }
 
 find_skills_source() {
-    # Returns the path to the skills/ directory
+    # Sets SKILLS_SOURCE to the skills/ directory (not a $(...) call: TEMP_DIR
+    # must be set in the parent shell so the EXIT trap can remove it).
     # Either local (if exists next to script) or downloaded to temp dir
 
     local script_dir
@@ -473,7 +485,7 @@ find_skills_source() {
         if [[ "$REF_EXPLICIT" == true ]]; then
             echo -e "${C_YELLOW}Warning: local skills/ directory found; ignoring explicit --ref ${GITHUB_REF}${C_RESET}" >&2
         fi
-        echo "$script_dir/skills"
+        SKILLS_SOURCE="$script_dir/skills"
         return 0
     fi
 
@@ -487,7 +499,7 @@ find_skills_source() {
         # GitHub's tarball strips a leading 'v' from a vX.Y.Z tag when naming
         # the extracted directory (verified against codeload.github.com).
         if curl -fsSL "$tarball_url" | tar -xz -C "$TEMP_DIR" 2>/dev/null; then
-            echo "$TEMP_DIR/fwskillsshare-${GITHUB_REF#v}/skills"
+            SKILLS_SOURCE="$TEMP_DIR/fwskillsshare-${GITHUB_REF#v}/skills"
             return 0
         else
             echo -e "${C_RED}Error: Failed to download tarball for tag ${GITHUB_REF}${C_RESET}" >&2
@@ -498,7 +510,7 @@ find_skills_source() {
     if command -v git &>/dev/null; then
         local clone_url="https://github.com/${GITHUB_REPO}.git"
         if git clone --depth 1 --branch "$GITHUB_REF" "$clone_url" "$TEMP_DIR/repo" &>/dev/null; then
-            echo "$TEMP_DIR/repo/skills"
+            SKILLS_SOURCE="$TEMP_DIR/repo/skills"
             return 0
         else
             echo -e "${C_RED}Error: Failed to clone repository at tag ${GITHUB_REF}${C_RESET}" >&2
@@ -509,7 +521,24 @@ find_skills_source() {
     exit 1
 }
 
+# True only if /dev/tty can actually be opened. `-r` is not enough: the file
+# is world-readable even in a session with no controlling terminal.
+have_tty() {
+    { : < /dev/tty; } 2>/dev/null
+}
+
+# Refuse to guess a selection: never fall back to installing everything.
+selection_required() {
+    echo -e "${C_RED}Error: $1${C_RESET}" >&2
+    echo "Choose skills explicitly, for example:" >&2
+    echo "  ./install.sh --family NAME   (parsers | srx | tooling | compliance | deployment)" >&2
+    echo "  ./install.sh --skill NAME" >&2
+    echo "  ./install.sh --all" >&2
+    exit 1
+}
+
 interactive_skill_selection() {
+    have_tty || selection_required "no usable terminal for the interactive menu."
     # Print numbered inventory
     echo -e "${C_BOLD}Select skills to install:${C_RESET}\n"
 
@@ -562,13 +591,7 @@ interactive_skill_selection() {
     local input
     local retries=0
     while [[ $retries -lt 3 ]]; do
-        if [[ -r /dev/tty ]]; then
-            read -r input < /dev/tty || true
-        else
-            echo -e "${C_YELLOW}Note: /dev/tty not available, installing all skills${C_RESET}" >&2
-            read -r -a SELECTED_SKILLS <<< "$(get_all_skills)"
-            return 0
-        fi
+        read -r input < /dev/tty || selection_required "could not read a selection from the terminal."
 
         # Parse input
         if [[ "$input" =~ ^(a|all)$ ]]; then
@@ -619,12 +642,10 @@ interactive_skill_selection() {
         fi
 
         echo -e "${C_RED}Invalid selection. Please try again.${C_RESET}"
-        ((retries++))
+        retries=$((retries + 1))
     done
 
-    # Max retries exceeded, install all
-    echo -e "${C_YELLOW}Max retries exceeded, installing all skills${C_RESET}"
-    SELECTED_SKILLS=("${all_skills[@]}")
+    selection_required "no valid selection after 3 attempts."
 }
 
 interactive_target_selection() {
@@ -681,13 +702,11 @@ install_skill() {
         return 1
     fi
 
-    # Check if destination exists
-    if [[ -d "$skill_dest" ]]; then
+    # Existing destination (a symlink counts, and is replaced, never followed)
+    local replacing=false
+    if [[ -e "$skill_dest" || -L "$skill_dest" ]]; then
         if [[ "$FORCE" == true ]]; then
-            if ! rm -rf "$skill_dest"; then
-                echo -e "  ${C_RED}✗${C_RESET} $skill_name (could not remove existing destination)"
-                return 1
-            fi
+            replacing=true
         elif [[ "$NON_INTERACTIVE" == true ]]; then
             echo -e "  ${C_YELLOW}•${C_RESET} $skill_name (skipped, already exists)"
             return 2
@@ -695,17 +714,14 @@ install_skill() {
             # Ask user
             echo -n "  $skill_name already exists. Overwrite? [y/N]: "
             local answer
-            if [[ -r /dev/tty ]]; then
+            if have_tty; then
                 read -r answer < /dev/tty || answer="n"
             else
                 answer="n"
             fi
 
             if [[ "$answer" =~ ^[Yy]$ ]]; then
-                if ! rm -rf "$skill_dest"; then
-                    echo -e "  ${C_RED}✗${C_RESET} $skill_name (could not remove existing destination)"
-                    return 1
-                fi
+                replacing=true
             else
                 echo -e "  ${C_YELLOW}•${C_RESET} $skill_name (skipped)"
                 return 2
@@ -713,15 +729,44 @@ install_skill() {
         fi
     fi
 
-    # Copy skill
+    # Copy into a sibling staging dir first, then swap: a failed copy must
+    # never cost the user the skill that is already installed.
     if ! mkdir -p "$target_dir"; then
         echo -e "  ${C_RED}✗${C_RESET} $skill_name (could not create target directory)"
         return 1
     fi
-    if ! cp -r "$skill_source" "$skill_dest"; then
+    local staging backup=""
+    if ! staging=$(mktemp -d "$target_dir/.fwskills-new.XXXXXX"); then
+        echo -e "  ${C_RED}✗${C_RESET} $skill_name (could not create staging directory)"
+        return 1
+    fi
+    if ! cp -r "$skill_source" "$staging/$skill_name"; then
+        rm -rf "$staging"
         echo -e "  ${C_RED}✗${C_RESET} $skill_name (copy failed)"
         return 1
     fi
+    if [[ "$replacing" == true ]]; then
+        if ! backup=$(mktemp -d "$target_dir/.fwskills-old.XXXXXX") \
+            || ! mv "$skill_dest" "$backup/$skill_name"; then
+            rm -rf "$staging" ${backup:+"$backup"}
+            echo -e "  ${C_RED}✗${C_RESET} $skill_name (could not move existing destination aside)"
+            return 1
+        fi
+    fi
+    if ! mv "$staging/$skill_name" "$skill_dest"; then
+        rm -rf "$staging"
+        if [[ -z "$backup" ]]; then
+            echo -e "  ${C_RED}✗${C_RESET} $skill_name (install failed)"
+        elif mv "$backup/$skill_name" "$skill_dest"; then
+            rm -rf "$backup"
+            echo -e "  ${C_RED}✗${C_RESET} $skill_name (install failed; previous version restored)"
+        else
+            # The backup is now the only copy: never delete it.
+            echo -e "  ${C_RED}✗${C_RESET} $skill_name (install failed; previous version kept in $backup)"
+        fi
+        return 1
+    fi
+    rm -rf "$staging" ${backup:+"$backup"}
     echo -e "  ${C_GREEN}✓${C_RESET} $skill_name"
     return 0
 }
@@ -920,7 +965,7 @@ echo ""
 # Find skills source (only needed for install)
 SKILLS_SOURCE=""
 if [[ "$MODE" == "install" ]]; then
-    SKILLS_SOURCE=$(find_skills_source)
+    find_skills_source
     echo ""
     verify_checksums "$SKILLS_SOURCE"
     verify_signature "$SKILLS_SOURCE/CHECKSUMS.sha256"
