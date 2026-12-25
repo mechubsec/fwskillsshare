@@ -75,11 +75,6 @@
     "reviewed": true
   },
   {
-    "name": "srx-chassis-cluster-proxmox",
-    "family": "srx",
-    "reviewed": true
-  },
-  {
     "name": "srx-syslog-logging",
     "family": "srx",
     "reviewed": false
@@ -188,5 +183,10 @@
     "name": "vsrx-kvm-deploy",
     "family": "deployment",
     "reviewed": false
+  },
+  {
+    "name": "srx-chassis-cluster-proxmox",
+    "family": "deployment",
+    "reviewed": true
   }
 ]

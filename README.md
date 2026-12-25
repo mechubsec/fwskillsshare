@@ -108,7 +108,6 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.7 | ADVPN spoke-to-spoke shortcuts |
 | [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.3 | AutoVPN hub-and-spoke full-tunnel backhaul |
 | [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.7 | Static route-based IPsec hub-and-spoke |
-| [srx-chassis-cluster-proxmox](./skills/srx-chassis-cluster-proxmox/SKILL.md) | 1.2.3 | Chassis cluster with nodes as Proxmox VE guests |
 | [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.9 | MPLS L3VPN in flow mode (secure PE/CPE) |
 | [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.3 | Dynamic IP objects from HTTPS feeds |
 | [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.3 | AppID and IDP licensing and offline signature updates |
@@ -138,7 +137,7 @@ Map firewall config to controls, evidence and gaps. Review aids only — see the
 | [soc2-ngfw-compliance](./skills/soc2-ngfw-compliance/SKILL.md) | 1.0.2 | SOC 2 Trust Services Criteria |
 | [srx-disa-stig-compliance](./skills/srx-disa-stig-compliance/SKILL.md) | 1.0.3 | DISA STIG for Juniper SRX |
 
-### Security management and NAC deployment
+### Deployment on hypervisors
 
 Install with `--family deployment`.
 
@@ -148,6 +147,7 @@ Install with `--family deployment`.
 | [clearpass-proxmox-deploy](./skills/clearpass-proxmox-deploy/SKILL.md) | 0.2.7 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
 | [csrx-proxmox-deploy](./skills/csrx-proxmox-deploy/SKILL.md) | 0.1.5 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
 | [vsrx-kvm-deploy](./skills/vsrx-kvm-deploy/SKILL.md) | 0.1.1 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
+| [srx-chassis-cluster-proxmox](./skills/srx-chassis-cluster-proxmox/SKILL.md) | 1.2.3 | Chassis cluster with nodes as Proxmox VE guests |
 
 ## Quality and Review
 

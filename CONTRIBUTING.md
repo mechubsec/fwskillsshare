@@ -94,6 +94,8 @@ python3 scripts/sync-installer-inventory.py --check   # verify install.sh matche
 python3 scripts/sync-installer-inventory.py            # regenerate the installer arrays from inventory.json
 ```
 
+**`srx` or `deployment`?** A skill goes in `deployment` when its main job is building a firewall or manager as a guest on a hypervisor or container host. Skills that configure or operate an SRX wherever it runs go in `srx`.
+
 ## Skill versions and drafts
 
 Every change to a skill bumps its `SKILL.md` `metadata.version` (patch for fixes, minor for new capability) and the version column of its row in the README catalog (a ` draft` suffix while the major version is 0). CI enforces both: `scripts/check-version-bumps.py` fails any skill that differs from the latest release tag without a strictly higher version, and `scripts/check-catalog-counts.py` fails a README row that disagrees with `SKILL.md`.

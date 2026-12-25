@@ -54,7 +54,6 @@ declare -a SRX=(
     "srx-ipsec-hub-spoke"
     "srx-license-signature-maintenance"
     "srx-advpn"
-    "srx-chassis-cluster-proxmox"
     "srx-syslog-logging"
     "srx-ips"
     "srx-mnha-builder"
@@ -86,6 +85,7 @@ declare -a DEPLOYMENT=(
     "sd-onprem-proxmox-deploy"
     "csrx-proxmox-deploy"
     "vsrx-kvm-deploy"
+    "srx-chassis-cluster-proxmox"
 )
 # END generated-inventory
 

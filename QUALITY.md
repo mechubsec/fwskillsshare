@@ -26,10 +26,10 @@ The 26th skill, `srx-initial-setup`, was validated on 2026-08-25 by execution ra
 | Family | Skills | Reviewed |
 |--------|-------:|:--------:|
 | Config parsers | 5 | 4 / 5 |
-| SRX operational playbooks | 19 | 11 / 19 |
+| SRX operational playbooks | 18 | 10 / 18 |
 | NGFW compliance and STIG playbooks | 7 | 7 / 7 |
 | Cross-vendor tooling (audit · convert · diff) | 3 | 3 / 3 |
-| Security management and NAC deployment | 4 | 1 / 4 |
+| Deployment on hypervisors | 5 | 2 / 5 |
 | **Total** | **38** | **26 / 38** |
 
 The later `srx-disa-stig-compliance` addition completed an independent review on
