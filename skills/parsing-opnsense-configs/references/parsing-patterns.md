@@ -130,8 +130,9 @@ Types in `Alias.xml`; loading behaviour in `firewall.rst`, `aliases.rst` and
 
 Names are case-sensitive. `enabled` `0`: the table loads empty, so emit
 `dynamic`, kind `unresolved`, `value: "unresolved:disabled-alias"`, add
-`alias-disabled: <name>` to the rules that use it and warn that they match
-nothing. Built-in names (`bogons`, `bogonsv6`, `virusprot`, `sshlockout`,
+`alias-disabled: <name>` to the rules that use it. Warn that a rule matches
+nothing if the alias is the field's sole value; beside other values it only adds
+no addresses. Built-in names (`bogons`, `bogonsv6`, `virusprot`, `sshlockout`,
 `__<if>_network`) need no definition in the backup, but still get an object.
 
 A disabled or empty **port** alias is loaded as `0 <> 65535`, which matches no

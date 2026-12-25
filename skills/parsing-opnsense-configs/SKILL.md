@@ -140,7 +140,7 @@ whose addresses the backup does not hold (ASN, MAC, dynamic IPv6, OpenVPN
 group, external, internal, built-ins, `(self)`, DHCP interface networks, host or
 network aliases with a `!` exclusion) is `dynamic` with kind `unresolved`. A
 dynamic object counts as **defined**. A disabled alias loads as an empty table:
-it matches nothing.
+it adds no addresses, so a rule matches nothing only if it was the field's sole value.
 
 ### 4. Services
 
@@ -210,7 +210,9 @@ order. `tags` keeps the origin, `quick` state and original position.
   failing value or family and warn; set `disabled: true` with a
   `not-loaded: <reason>` condition only when nothing survives (keep the
   configured values then, with `unresolved` objects). In a partial input the
-  name may simply be missing: keep it and the rule's state.
+  name may simply be missing: keep it and the rule's state. The priority group
+  (floating, group, interface) follows the configured interface list, so a rule
+  on `lan,opt2` stays floating after `opt2` is dropped.
 - `log` sets `log_start` (pf logs the matching packet); `log_end` stays false.
 - `pass` is `allow`, `block` is `deny`, `reject` is `reset-both`.
 - `sched` goes to `schedule`. Gateway, reply-to, shaper, state options and tags
