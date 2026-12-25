@@ -2,8 +2,8 @@
 
 Round-by-round review history for the skills in this repository. Summary and caveat live in the [README](./README.md#quality-and-review).
 
-**21 of the 35 skills** have passed independent technical review. The exceptions
-are `parsing-sonicwall-configs`, `parsing-checkpoint-configs`, `parsing-firepower-configs`, `clearpass-proxmox-deploy`, `csrx-proxmox-deploy`, `vsrx-kvm-deploy`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, and `srx-sse-ipsec-link`, which ship as drafts,
+**21 of the 36 skills** have passed independent technical review. The exceptions
+are `parsing-opnsense-configs`, `parsing-sonicwall-configs`, `parsing-checkpoint-configs`, `parsing-firepower-configs`, `clearpass-proxmox-deploy`, `csrx-proxmox-deploy`, `vsrx-kvm-deploy`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, and `srx-sse-ipsec-link`, which ship as drafts,
 while `srx-syslog-logging` and `srx-cluster-to-mnha` have not yet been through the
 two-stage review described below. The original 21
 were first reviewed on 2026-06-30, then re-reviewed on 2026-07-02 with a
@@ -25,12 +25,12 @@ The 26th skill, `srx-initial-setup`, was validated on 2026-08-25 by execution ra
 
 | Family | Skills | Reviewed |
 |--------|-------:|:--------:|
-| Config parsers | 7 | 4 / 7 |
+| Config parsers | 8 | 4 / 8 |
 | SRX operational playbooks | 18 | 10 / 18 |
 | NGFW compliance and STIG playbooks | 2 | 2 / 2 |
 | Cross-vendor tooling (audit · convert · diff) | 3 | 3 / 3 |
 | Deployment on hypervisors | 5 | 2 / 5 |
-| **Total** | **35** | **21 / 35** |
+| **Total** | **36** | **21 / 36** |
 
 `ngfw-compliance` merges the six per-framework compliance skills that had each passed this review. It completed its own two-stage review on 2026-12-24: an independent content comparison against the six old skills (by a fresh Claude session, not Codex), then 26 application tests in isolated sessions. Graded blind, it passed 15 of 18 inherited scenarios where the old skills passed 10. Method, open miss and limits: [the merge record](./docs/skill-tests/2026-12-24-ngfw-compliance-merge.md).
 
