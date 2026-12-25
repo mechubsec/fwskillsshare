@@ -84,11 +84,11 @@ Normalize a vendor config into the shared schema that everything else builds on.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.8 | Cisco ASA and FTD `show running-config` |
-| [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.6 draft | Cisco Secure Firewall FMC/FDM JSON exports |
-| [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.7 | FortiGate / FortiOS `show full-configuration` |
-| [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) | 1.1.7 | PAN-OS and Panorama, XML or set format |
-| [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md) | 1.4.3 | Juniper SRX / Junos, `display set` or hierarchical |
+| [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.9 | Cisco ASA and FTD `show running-config` |
+| [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.7 draft | Cisco Secure Firewall FMC/FDM JSON exports |
+| [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.8 | FortiGate / FortiOS `show full-configuration` |
+| [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) | 1.1.8 | PAN-OS and Panorama, XML or set format |
+| [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md) | 1.4.4 | Juniper SRX / Junos, `display set` or hierarchical |
 
 ### SRX operational playbooks
 
@@ -121,9 +121,9 @@ Vendor-neutral, driven off the parsed schema.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.3.4 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
-| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.0.5 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
-| [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.0.6 | Compare two configs by meaning: drift, HA parity, migration checks |
+| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.3.5 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
+| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.0.6 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
+| [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.0.7 | Compare two configs by meaning: drift, HA parity, migration checks |
 
 ### NGFW compliance playbooks
 

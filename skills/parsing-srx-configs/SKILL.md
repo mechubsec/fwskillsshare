@@ -3,7 +3,7 @@ name: parsing-srx-configs
 description: Parse Juniper SRX and Junos display-set or hierarchical configurations into the shared firewall schema. Use when input contains set security, zones, policies, address-book, from-zone, to-zone, NAT rule-set, chassis cluster, logical-systems, or routing-instances, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.4.3"
+  version: "1.4.4"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -261,6 +261,7 @@ For each policy extract:
 - **disabled** — true if `deactivate` prefix on the policy path
 - **schedule** — from `scheduler-name`
 - **source_users** — from `match source-identity`
+- **unexpressed_conditions** — other match criteria, with the visible field widened when it would show the wrong traffic (see `references/intermediate-schema.md`, Unexpressed Conditions): `source-end-user-profile`, L3VPN VRF groups, and `then permit tunnel ipsec-vpn` (policy-based VPN)
 - Handle `then count` and `then permit firewall-authentication` as no-ops (do not misinterpret as action modifiers)
 
 ### 7. NAT Rules
@@ -270,14 +271,15 @@ Paths:
 - `security.nat.static.rule-set.<name>.rule.<name>` — static NAT
 
 Extract: type, src/dst zones (from rule-set `from`/`to`), match addresses,
-translated source/destination/port.
+translated source/destination/port. Put `match destination-port`, `protocol` and
+`application` in `services`; a rule under `deactivate` gets `disabled: true`.
 
 **Source NAT specifics:**
 - `then source-nat interface` → translate to egress interface
 - `then source-nat pool <poolname>` → translate to named pool (emit as `pool:<name>`)
 
 **Destination NAT specifics:**
-- `destination-port <port>` → original service match
+- `destination-port <port>` → original service match, in `services`
 - `then destination-nat pool <poolname>` → translated destination from pool
 - Port translation lives on the **pool object**, not the rule: `security.nat.destination.pool.<name>` carries `address <ip/prefix>` and optional `port <port>` — resolve translated address AND port from the referenced pool definition (`... pool <name> port <port>` on the rule is not valid Junos)
 - Handle hierarchical `ip addr <ip>` form for inline destination translation

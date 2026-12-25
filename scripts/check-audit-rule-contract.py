@@ -134,6 +134,7 @@ def _is_catchall_match(policy: Policy) -> bool:
         and _unrestricted(policy.get("url_categories"))
         and _unrestricted(policy.get("app_groups"))
         and _unrestricted(policy.get("dynamic_applications"))
+        and not policy.get("unexpressed_conditions")
     )
 
 
@@ -169,6 +170,7 @@ def rule_identity(policy: Policy) -> tuple:
         norm(policy.get("applications")),
         norm(policy.get("services")),
         norm(policy.get("dynamic_applications")),
+        norm(policy.get("unexpressed_conditions")),
         norm(policy.get("app_groups")),
         norm(policy.get("url_categories")),
         norm(policy.get("source_users")),
@@ -317,13 +319,14 @@ def _nat_context_is_grounded(nat_rule: NatRule, source_vendor: str) -> bool:
 def nat_flow_has_enabled_permit(
     nat_rule: NatRule, policies: list[Policy], source_vendor: str
 ) -> bool:
-    """Return whether a grounded enabled permit can carry part of a NAT flow."""
+    """Return whether a grounded enabled permit provably carries part of a NAT flow."""
     if not _nat_context_is_grounded(nat_rule, source_vendor):
         return False
     nat_container = _container_key(nat_rule, source_vendor)
     enabled, _, _ = partition_policies(policies)
     return any(
         policy.get("action") == "allow"
+        and not policy.get("unexpressed_conditions")
         and _container_key(policy, source_vendor) == nat_container
         and _values_overlap(nat_rule.get("src_zones"), policy.get("src_zones"))
         and _values_overlap(nat_rule.get("dst_zones"), policy.get("dst_zones"))
@@ -677,6 +680,13 @@ def behavior_errors() -> list[str]:
     if nat_flow_has_enabled_permit(nat_rule, [disabled_matching_allow], "srx"):
         errors.append("disabled permit incorrectly covered an intended NAT flow")
 
+    vpn_only_allow: Policy = {
+        **matching_allow,
+        "unexpressed_conditions": ["vpn-community: Branch-Offices"],
+    }
+    if nat_flow_has_enabled_permit(nat_rule, [vpn_only_allow], "srx"):
+        errors.append("conditional permit was accepted as proof of NAT flow coverage")
+
     errors.extend(_dynamic_application_errors(trust_context, implicit_default))
     errors.extend(_dynamic_address_errors())
     return errors
@@ -757,6 +767,21 @@ def _dynamic_application_errors(
     }
     if rule_identity(appid_scoped_deny) != rule_identity(reordered):
         errors.append("rule identity was sensitive to dynamic_applications order")
+
+    vpn_only_deny: Policy = {
+        **unscoped_deny,
+        "unexpressed_conditions": ["vpn-community: Branch-Offices"],
+    }
+    if _is_catchall_match(vpn_only_deny):
+        errors.append("rule with unexpressed_conditions was treated as match-all")
+    if context_has_explicit_logged_deny_all(
+        [vpn_only_deny, implicit_default], "srx", trust_context
+    ):
+        errors.append("deny with unexpressed_conditions was accepted as a deny-all")
+    if rule_identity(vpn_only_deny) == rule_identity(unscoped_deny):
+        errors.append("rule identity ignored unexpressed_conditions")
+    if not _is_catchall_match({**unscoped_deny, "unexpressed_conditions": []}):
+        errors.append("empty unexpressed_conditions was treated as a narrowing match")
     return errors
 
 
@@ -814,6 +839,7 @@ def documentation_errors() -> list[str]:
             "one of `deny` or `drop`",
             "enabled `allow`",
             "dynamic_applications",
+            "unexpressed_conditions",
             "narrowing field",
             'type == "dynamic"',
         ),
@@ -830,6 +856,7 @@ def documentation_errors() -> list[str]:
             "`deny` or `drop`",
             "enabled explicit `action: allow`",
             "dynamic_applications",
+            "unexpressed_conditions",
             "narrowing field",
             'type == "dynamic"',
         ),
@@ -845,20 +872,31 @@ def documentation_errors() -> list[str]:
     catalog_text = CATALOG_PATH.read_text(encoding="utf-8")
     catalog_entry_requirements = {
         "SEC-EMPTY-POLICYSET": ("explicit_rules",),
+        "SEC-ANY-ANY": ("unexpressed_conditions", "HIGH, heuristic"),
         "SEC-NO-DENY-ALL": (
             "enabled_explicit_rules",
+            "unexpressed_conditions",
             "effective enforcement",
             "`deny` or `drop`",
             "_rule_index",
             "global fallback",
         ),
-        "SEC-SHADOW": ("enabled_explicit_rules", "vendor evaluation population"),
-        "SEC-REDUNDANT": ("enabled_explicit_rules", "vendor evaluation population"),
+        "SEC-SHADOW": (
+            "enabled_explicit_rules",
+            "vendor evaluation population",
+            "unexpressed_conditions",
+        ),
+        "SEC-REDUNDANT": (
+            "enabled_explicit_rules",
+            "vendor evaluation population",
+            "unexpressed_conditions",
+        ),
         "SEC-OVERLAP": ("enabled_explicit_rules", "vendor evaluation population"),
         "SEC-ZONES-NAT-NO-POLICY": (
             "enabled explicit `action: allow`",
             "zone overlap",
             "address overlap",
+            "unexpressed_conditions",
         ),
         "SEC-DISABLED": ("disabled_explicit_rules",),
         "SEC-NAME-ACTION-MISMATCH": ("explicit_rules",),

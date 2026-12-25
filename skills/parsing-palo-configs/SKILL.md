@@ -3,7 +3,7 @@ name: parsing-palo-configs
 description: Parse PAN-OS and Panorama XML or set-format exports into the shared firewall schema. Use when input contains vsys, device-group, security rulebase, address-group, application-default, security-profile-group, set deviceconfig, or XML entry/member elements, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.1.7"
+  version: "1.1.8"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -173,6 +173,7 @@ For each rule extract:
 - **dst_addresses** — `<destination><member>` list
 - **negate_source** — `<negate-source>yes</negate-source>` → true
 - **negate_destination** — `<negate-destination>yes</negate-destination>` → true
+- **unexpressed_conditions** — HIP profile and device (`source-device`, `destination-device`) matches, and Panorama `target` limits, with the visible field widened when it would show the wrong traffic (see `references/intermediate-schema.md`, Unexpressed Conditions)
 - **applications** — `<application><member>` list
 - **services** — `<service><member>` list (often "application-default")
 - **action** — `<action>` child element name: allow, deny, drop, reset-client, reset-server, reset-both
@@ -204,6 +205,7 @@ Path: `rulebase.nat.rules.entry[]`
 
 For each rule:
 - Determine NAT type from `<source-translation>` and/or `<destination-translation>` presence
+- `<service>` → `services` (empty for `any`); `<disabled>yes</disabled>` → `disabled: true`
 - **Source NAT:** `<source-translation>` with `<dynamic-ip-and-port>` (interface or translated-address)
   or `<static-ip>` with `<translated-address>`
 - **Destination NAT:** `<destination-translation>` with `<translated-address>` and optional `<translated-port>`

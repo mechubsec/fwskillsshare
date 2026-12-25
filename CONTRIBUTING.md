@@ -77,7 +77,7 @@ Every skill also needs Codex UI metadata: a quoted `display_name`, a quoted `sho
 
 ### The shared parser schema
 
-The five `parsing-*` skills intentionally carry byte-identical copies of the same intermediate schema at `skills/parsing-*/references/intermediate-schema.md`. If you change it, edit the `parsing-srx-configs` copy (the canonical one), copy the same content to the other four, and run:
+The `parsing-*` skills intentionally carry byte-identical copies of the same intermediate schema at `skills/parsing-*/references/intermediate-schema.md`. If you change it, edit the `parsing-srx-configs` copy (the canonical one), copy the same content to the others, and run:
 
 ```sh
 python3 scripts/check-shared-schema.py

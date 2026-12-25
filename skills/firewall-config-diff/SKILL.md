@@ -3,7 +3,7 @@ name: firewall-config-diff
 description: Compare two parsed firewall configurations by semantic intent rather than text. Use when checking drift, HA parity, pre/post-change results, migration fidelity, or round-trip conversion. Parse raw configs first; use a text diff for literal line changes.
 license: MIT
 metadata:
-  version: "1.0.6"
+  version: "1.0.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, diff, compare, drift, parity, ha-pair, migration-validation, round-trip, cross-vendor, intermediate-schema, semantic-diff]
@@ -31,7 +31,7 @@ Use this skill to compare two firewall or NGFW configurations and report how the
 
 The comparison is always semantic, never textual. Items are paired by what they mean — an address object by its value, a policy by its match-and-action tuple — so a rename, a reorder, or a different vendor's syntax does not register as a difference. A plain `diff` of two config files would flag every cosmetic and ordering change and miss the fact that two differently-named objects describe the same subnet; it would add nothing here and actively mislead. This skill compares meaning; it does not emit a target config (that is `firewall-config-conversion`) and does not judge the rulebase against best practice (that is `firewall-best-practices-audit`).
 
-The output is always two parts: a per-section report listing what was added, removed, and changed, followed by a single parity verdict (`EQUIVALENT` or `DIFFERENCES FOUND`). Where a feature on one side has no equivalent on the other — common in cross-vendor comparisons — it is flagged `not-comparable` and excluded from the diff rather than reported as a false difference. The report never claims more than the schema supports and always lists what could not be compared.
+The output is always two parts: a per-section report listing what was added, removed, and changed, followed by a single parity verdict (`EQUIVALENT`, `DIFFERENCES FOUND` or `INCONCLUSIVE`). Where a feature on one side has no equivalent on the other — common in cross-vendor comparisons — it is flagged `not-comparable` and excluded from the diff rather than reported as a false difference. The report never claims more than the schema supports and always lists what could not be compared.
 
 ## Scope and routing
 
@@ -70,8 +70,8 @@ a stable name is a valid anchor only in the same-vendor case (see the convention
 - address objects: by value (e.g. 10.0.1.10/32), not object name.
 - service objects: by protocol + port(s). applications: by canonical app name.
 - address/service groups: by their expanded member set.
-- security policies: by the tuple (src_addresses, dst_addresses, service/app, action, src_zones, dst_zones), addresses compared by value.
-- nat_rules: by (match addresses/zones + translation).
+- security policies: by the tuple (src_addresses, dst_addresses, service/app, action, src_zones, dst_zones, unexpressed_conditions), addresses compared by value.
+- nat_rules: by (match addresses/zones/services + translation).
 - interfaces: by name/unit + address. static routes: by prefix + next-hop. OSPF/BGP: by area/AS + neighbor.
 - system / admin_users / dhcp_config / ha_config / screen_config / schedules / security_services: by their natural key (name or the field identity).
 A matched pair is `unchanged` (all attributes equal) or `changed` (same identity, ≥1 differing attribute — e.g. logging, profile, description). Unmatched in A only = `removed`; in B only = `added`.
@@ -102,13 +102,15 @@ Section: <name>   unchanged <n>  added <n>  removed <n>  changed <n>[  | order: 
   - [A] <removed item — semantic summary>
   ~ [A→B] <identity>: <attribute change, e.g. logging off → on>
 Not comparable: <sections/features with no cross-vendor equivalent>
-Parity verdict: <EQUIVALENT | DIFFERENCES FOUND (<n>)>  (A=<vendor>, B=<vendor>)
+Parity verdict: <EQUIVALENT | DIFFERENCES FOUND (<n>) | INCONCLUSIVE (<reason>)>  (A=<vendor>, B=<vendor>)
 ```
 
 The per-section report comes first; the single `Parity verdict:` line is always last (the
 worked examples follow this order). `<n>` in the verdict equals the total
 added + removed + changed across all sections (comparable items only — `not-comparable`
-entries are listed but never counted).
+entries are listed but never counted). Use `INCONCLUSIVE` when `<n>` is 0 but a policy or
+NAT rule could not be compared: its `unexpressed_conditions` have no counterpart in the other
+vendor's terms, or one parse has no NAT `services`. Never call that `EQUIVALENT`.
 
 Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → equivalent?) — same mechanism. Never claim more than the schema supports; always list what could not be compared.
 
@@ -124,6 +126,7 @@ Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → e
 - Emitting false diffs on cross-vendor non-isomorphic features — flag them `not-comparable` instead.
 - Re-implementing parsing instead of delegating to the matching `parsing-*` skill.
 - Comparing object NAMES instead of VALUES across vendors — two configs can use different names for the same subnet (same-vendor drift may anchor by stable name — see Name-anchoring convention).
+- Calling two rules equal when only one has `unexpressed_conditions`, or the lists differ — they match different traffic.
 - Forgetting that NAT can change the effective meaning of traffic when reasoning about policy equivalence.
 - Path-referencing another skill's files in the round-trip example — keep this skill self-contained with inline snippets.
 

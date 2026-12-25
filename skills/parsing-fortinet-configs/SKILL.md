@@ -3,7 +3,7 @@ name: parsing-fortinet-configs
 description: Parse FortiGate and FortiOS full-configuration or backup exports into the shared firewall schema. Use when input contains config/edit/set/next/end blocks, VDOM, firewall policy or address, srcintf, dstintf, UTM profiles, or VIPs, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.1.7"
+  version: "1.1.8"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -185,6 +185,8 @@ For each policy extract:
 - **src_addresses** — `set srcaddr <list>`
 - **dst_addresses** — `set dstaddr <list>`
 - **services** — `set service <list>`
+- **negate_source** / **negate_destination** — `set srcaddr-negate enable` / `set dstaddr-negate enable`
+- **unexpressed_conditions** — `set service-negate enable` (then `services` is `["any"]`), `internet-service` and `internet-service-src` matches, with the visible field widened when it would show the wrong traffic (see `references/intermediate-schema.md`, Unexpressed Conditions)
 - **applications** — `set application <list>` (application control IDs/names)
 - **action** — `set action accept` → "allow", `set action deny` → "deny"
 - **log_start** — `set logtraffic-start enable` (start logging is controlled separately from `logtraffic`)
@@ -197,6 +199,7 @@ For each policy extract:
 **Policy NAT (do NOT emit a policy `nat` field — the policy schema has no `nat` field):**
 FortiGate per-policy source NAT (`set nat enable`, optionally with `set ippool enable` + `set poolname <pool>`) must be translated into a `nat_rules[]` source-NAT entry, NOT a flag on the policy:
 - `set nat enable` alone → source-NAT (interface/egress overload) on the policy's `dstintf`, scoped to the policy's `srcaddr`/`dstaddr`.
+- Every policy-NAT entry also takes the policy's `service` (→ `services`), `status` (→ `disabled`) and `unexpressed_conditions`.
 - `set nat enable` + `set ippool enable` + `set poolname <pool>` → source-NAT using the named IP pool `<pool>` (cross-reference `config firewall ippool`).
 - If the source-NAT intent cannot be resolved to a concrete `nat_rules[]` entry, preserve it as a `metadata.warnings` / `residual_raw` note rather than inventing a policy field.
 
@@ -228,12 +231,15 @@ FortiGate per-policy source NAT (`set nat enable`, optionally with `set ippool e
   - `set dst-addr <list>` — destination addresses the rule matches
   - `set nat enable|disable` — whether this entry performs NAT (a disabled entry = no-NAT exemption; preserve it)
   - `set nat-ippool <list>` (also `set natippool` variant) — translated source pool; absent → egress-interface overload
-  - `set protocol <n>` and `set orig-port` / `set nat-port` where present — protocol/port scoping
+  - `set protocol <n>` and `set dst-port` where present — protocol and destination port, in `services`
+  - `set orig-port` / `set nat-port` — original and translated **source** ports: record in `unexpressed_conditions`, never in `services`. An unset or default value (`0`) is no restriction: record nothing
+  - `set status disable` — `disabled: true`
   Map to a `nat_rules[]` source-NAT entry (or a no-NAT exemption when `nat disable`).
 
 **Destination NAT (VIPs):** `config firewall vip` → `edit <name>`
   Extract: `set extip` (original dest), `set mappedip` (translated dest),
-  `set extintf`, `set portforward enable` + `set extport` / `set mappedport`
+  `set extintf`, `set portforward enable` + `set protocol`, `set extport` / `set mappedport`
+  With port forwarding, `services` is the protocol and `extport` (e.g. `tcp/443`) and `translated_port` is `mappedport`.
   Note: VIPs are referenced in policies via `set dstaddr <vip-name>`
 
 ### 8. Schedules

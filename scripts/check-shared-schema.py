@@ -7,14 +7,18 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA_PATHS = sorted(ROOT.glob("skills/parsing-*/references/intermediate-schema.md"))
+SCHEMA_PATHS = [
+    skill / "references" / "intermediate-schema.md"
+    for skill in sorted(ROOT.glob("skills/parsing-*"))
+]
 
 
 def main() -> int:
-    if len(SCHEMA_PATHS) != 5:
-        print(f"Expected 5 parsing schema files, found {len(SCHEMA_PATHS)}", file=sys.stderr)
-        for path in SCHEMA_PATHS:
-            print(path.relative_to(ROOT), file=sys.stderr)
+    missing = [path for path in SCHEMA_PATHS if not path.is_file()]
+    if missing or not SCHEMA_PATHS:
+        print("ERROR: parsing skills without an intermediate-schema.md:", file=sys.stderr)
+        for path in missing:
+            print(f"  {path.relative_to(ROOT)}", file=sys.stderr)
         return 2
 
     digests = {}
