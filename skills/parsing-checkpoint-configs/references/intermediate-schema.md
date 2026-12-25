@@ -258,8 +258,9 @@ Parsers:
 - Never put these strings in `dynamic_applications` or any other field.
 
 Consumers: the rule matches **less** than its fields show.
-- It is never an any/any/any rule, a deny-all, or a duplicate of a rule whose
-  list differs.
+- It is never a deny-all, or a duplicate of a rule whose list differs. An allow
+  that shows any/any/any is still worth reporting: as unproven, with the
+  condition quoted.
 - As an earlier rule it cannot be proven to shadow or cover a later one.
 - An allow permits no more than shown. A deny blocks less than shown, so a later
   allow may still apply.
@@ -314,9 +315,11 @@ Consumers: the rule matches **less** than its fields show.
 }
 ```
 
-- **services** — the original (pre-translation) protocol and port the rule
-  matches: service object names or literals such as `"tcp/443"`. Empty means
-  every service. `translated_port` is the port after translation. If the config
+- **services** — the protocol and **destination** port the rule matches, before
+  translation: service object names or literals such as `"tcp/443"`. Empty means
+  every service. For a published server this is the port clients connect to.
+  `translated_port` is the destination port after translation. A source-port
+  match goes in `unexpressed_conditions`. If the config
   limits the rule to a service, never leave this empty.
 - **disabled** — true when the source config has the rule but it is inactive.
 - **unexpressed_conditions** — same meaning as on a security policy.
