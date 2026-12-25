@@ -20,6 +20,13 @@
       "interfaces": [
         "vtnet2"
       ]
+    },
+    {
+      "name": "opt2",
+      "description": "SPARE",
+      "interfaces": [
+        "vtnet3"
+      ]
     }
   ],
   "address_objects": [
@@ -185,43 +192,6 @@
   ],
   "security_policies": [
     {
-      "name": "anti-lockout",
-      "src_zones": [
-        "lan"
-      ],
-      "dst_zones": [
-        "any"
-      ],
-      "src_addresses": [
-        "any"
-      ],
-      "dst_addresses": [
-        "(self)"
-      ],
-      "negate_source": false,
-      "negate_destination": false,
-      "applications": [],
-      "services": [
-        "tcp-443",
-        "tcp-80"
-      ],
-      "dynamic_applications": [],
-      "unexpressed_conditions": [],
-      "action": "allow",
-      "log_start": true,
-      "log_end": false,
-      "description": "",
-      "tags": [
-        "origin:automatic",
-        "quick",
-        "priority:5"
-      ],
-      "disabled": false,
-      "schedule": "",
-      "_rule_index": 1,
-      "_implicit": true
-    },
-    {
       "name": "block-bogons-wan",
       "src_zones": [
         "wan"
@@ -255,7 +225,7 @@
       ],
       "disabled": false,
       "schedule": "",
-      "_rule_index": 2,
+      "_rule_index": 1,
       "_implicit": true
     },
     {
@@ -287,6 +257,43 @@
       "dynamic_applications": [],
       "unexpressed_conditions": [],
       "action": "deny",
+      "log_start": true,
+      "log_end": false,
+      "description": "",
+      "tags": [
+        "origin:automatic",
+        "quick",
+        "priority:5"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 2,
+      "_implicit": true
+    },
+    {
+      "name": "anti-lockout",
+      "src_zones": [
+        "lan"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "any"
+      ],
+      "dst_addresses": [
+        "(self)"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "tcp-443",
+        "tcp-80"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "allow",
       "log_start": true,
       "log_end": false,
       "description": "",
@@ -398,7 +405,8 @@
       ],
       "dynamic_applications": [],
       "unexpressed_conditions": [
-        "direction: out"
+        "direction: out",
+        "exception: outbound pass Allow archive SMB egress"
       ],
       "action": "deny",
       "log_start": false,
@@ -518,7 +526,8 @@
       "tags": [
         "origin:nat",
         "quick",
-        "priority:500000"
+        "priority:500000",
+        "source-position:1"
       ],
       "disabled": false,
       "schedule": "",
@@ -722,6 +731,15 @@
       "type": "physical",
       "description": "DMZ",
       "dhcp_client": false
+    },
+    {
+      "name": "vtnet3",
+      "zone": "opt2",
+      "ip": "192.168.30.1/24",
+      "type": "physical",
+      "description": "SPARE",
+      "dhcp_client": false,
+      "status": "down"
     }
   ],
   "static_routes": [
@@ -757,6 +775,10 @@
   "residual_raw": [
     {
       "label": "Other",
+      "text": "Outbound pass rule Allow archive SMB egress: quick pass out on wan, inet tcp to 192.0.2.9 port 445 (MVC sequence 250)."
+    },
+    {
+      "label": "Other",
       "text": "Automatic rules not listed as policies: ICMPv6 (RFC 4890) passes, port 0 block, sshlockout and virusprot blocks, outbound passes (let out anything), anti-lockout exclusion from port forwarding, static source port 500 on automatic outbound NAT."
     }
   ],
@@ -767,11 +789,14 @@
     "rule_count": 12,
     "nat_rule_count": 2,
     "object_count": 22,
-    "zone_count": 3,
-    "interface_count": 3,
+    "zone_count": 4,
+    "interface_count": 4,
     "ha_enabled": false,
     "warnings": [
       "Rules reordered to first-match form; original position and quick state are in tags.",
+      "Rule \"Reject partner range\" refers to unknown or disabled alias \"retired_hosts\"; that part is not loaded.",
+      "Rule \"Floating NTP\" refers to unknown or disabled interface \"opt2\"; that part is not loaded.",
+      "Outbound pass rule \"Allow archive SMB egress\" is in residual_raw, not in the policy list.",
       "Rule \"Block outbound SMTP\" is last-match (not quick): it applies only where no quick rule matches.",
       "Rule \"Block SMB egress\" filters outbound on wan; it applies in addition to the inbound decision.",
       "Rule \"Floating NTP\" is last-match (not quick): it applies only where no quick rule matches.",

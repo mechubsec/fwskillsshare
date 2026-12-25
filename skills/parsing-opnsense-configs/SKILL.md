@@ -86,8 +86,9 @@ Each one gives a wrong answer if missed.
    rule wins. Reorder before emitting (below).
 3. **Rules have a direction and no zones.** A rule filters packets entering
    (`in`) or leaving (`out`) an interface.
-4. **Missing is not "any".** An unknown alias or interface makes pf skip the
-   rule. A condition the schema cannot hold must never make a rule look broader.
+4. **Missing is not "any".** An unknown alias, or an unknown or disabled
+   interface, makes pf skip that part of the rule. A condition the schema cannot
+   hold goes to `unexpressed_conditions`.
 
 ## Input and completeness
 
@@ -113,7 +114,7 @@ Exact mappings, naming rules and warning texts: `references/parsing-patterns.md`
 - `system/disablefilter` present: pf is **off**. Emit a first policy allowing
   any to any, `_implicit: true`, and say so before anything else.
 - `system/webgui/noantilockout`, `OPNsense/Interfaces/settings/disableipv6`,
-  `nat/outbound/mode`, `syslog/nologdefaultblock`, `syslog/nologbogons`,
+  `filter/bypassstaticroutes`, `nat/outbound/mode`, `syslog/nologdefaultblock`, `syslog/nologbogons`,
   `syslog/nologprivatenets`, `<bridges>` change what follows.
 
 ### 2. Interfaces, groups, zones
@@ -121,7 +122,9 @@ Exact mappings, naming rules and warning texts: `references/parsing-patterns.md`
 `<interfaces>` children are keyed by assigned name (`wan`, `lan`, `opt1`), with
 the device in `<if>` and the label in `<descr>`. Rules use the assigned name.
 Emit one zone per assigned name: `name` is the key, `description` is `descr` or
-empty. Never rename a zone to the label. Interface groups come from
+empty. Never rename a zone to the label. An interface without `<enable>` is not
+loaded: its rules and macros behave as unknown and it gets no bogon or private
+blocks. Interface groups come from
 `<ifgroups><ifgroupentry>` (`ifname`, `members`, `sequence`): replace a group
 with its members in `src_zones`/`dst_zones` and record it in `tags`. Built-in
 groups with no member list (`openvpn`, `wireguard`, `enc0`) stay as their own
@@ -152,7 +155,7 @@ each a priority group, lower first:
 
 | Group | Rules |
 |---|---|
-| 1 and 5 | Automatic (bogons, private networks, anti-lockout, DHCP, CARP, ICMPv6, default deny) |
+| 1, 5, 10 | Automatic (block-all-IPv6, default deny, DHCP, CARP, ICMPv6; bogons, private networks, anti-lockout; static-route bypass) |
 | 200000 | Floating: MVC rule with zero or several interfaces or an inverted one; legacy rule with `<floating>` |
 | 300000 + group sequence | Interface group rules |
 | 400000 | Single-interface rules |
@@ -170,21 +173,20 @@ all others are. Automatic rules are quick except the default deny.
 
 The schema is read as first match. This order gives the same verdict as pf:
 
-1. Destination NAT rules with `pass` set to `pass` (they skip filtering).
+1. Enabled port forwards with `pass` set to `pass` (they skip filtering).
 2. All quick rules, in evaluation order.
 3. All non-quick rules, in **reverse** evaluation order.
 4. The default deny, `_implicit: true`.
 
 Direction. An `in` rule gives `src_zones` = its interfaces, `dst_zones:
-["any"]`. An `out` rule, pass or block, gives `src_zones: ["any"]`, `dst_zones`
-= its interfaces, and `unexpressed_conditions: ["direction: out"]`. It keeps its
-place in the order above. `any` direction emits both halves.
-
-pf checks `in` and `out` separately and a forwarded packet must pass both. The
-list is the `in` decision; an `out` entry only restricts it further. Read an
-`out` deny as "may also block", never as proof that a later allow is dead, and
-an `out` allow as granting nothing that the `in` entries refuse. Forwarded
-traffic otherwise leaves by the automatic "let out anything" rule.
+["any"]`. An `out` block or reject gives `src_zones: ["any"]`, `dst_zones` =
+its interfaces and `unexpressed_conditions: ["direction: out"]`, at its place
+in the order above. An `out` **pass** never becomes a policy (a first-match
+reader would take it as overriding inbound blocks): put it in `residual_raw`
+with a warning. Where pf would let such a pass decide before an `out` block, add
+`"exception: outbound pass <name>"` to that block. `any` direction splits the
+same way. pf checks both directions, so an `out` block applies on top of the
+inbound decision.
 
 Disabled rules stay, `disabled: true`, at their position. `_rule_index` is this
 order. `tags` keeps the origin, `quick` state and original position.
@@ -202,10 +204,13 @@ order. `tags` keeps the origin, `quick` state and original position.
   `interfacenot` becomes `any` plus a condition. `!any` is `any` in pf.
 - TCP flags, `tagged`, OS, ICMP type, TOS, priority, packet rate, source port
   you cannot express and inverted received-on are conditions.
-- In a full backup, a rule naming an unknown alias or interface, or a gateway of
-  the other address family, is not loaded by pf: emit `disabled: true`, a
-  condition saying why, and a warning. In a partial input the name may simply be
-  missing: keep the rule's state and emit an `unresolved` object.
+- pf expands a rule into each interface × source × destination × address family
+  and drops only the combinations that fail: an unknown alias or interface, a
+  disabled interface, a gateway of the other family. In a full backup, drop the
+  failing value or family and warn; set `disabled: true` with a
+  `not-loaded: <reason>` condition only when nothing survives (keep the
+  configured values then, with `unresolved` objects). In a partial input the
+  name may simply be missing: keep it and the rule's state.
 - `log` sets `log_start` (pf logs the matching packet); `log_end` stays false.
 - `pass` is `allow`, `block` is `deny`, `reject` is `reset-both`.
 - `sched` goes to `schedule`. Gateway, reply-to, shaper, state options and tags
@@ -214,7 +219,8 @@ order. `tags` keeps the origin, `quick` state and original position.
 ### 8. Automatic rules
 
 They are not rules in `config.xml`. Emit (with `_implicit: true`) the default
-deny, anti-lockout, and each interface's bogon and private-network blocks. List
+deny, block-all-IPv6 when IPv6 is disabled, each enabled interface's bogon and
+private-network blocks, and anti-lockout. List
 every other automatic rule in `residual_raw`. Conditions and contents:
 `references/parsing-patterns.md`.
 
@@ -271,21 +277,24 @@ value from these paths; record only that it is present:
 
 - `system/user/password`, `otp_seed`, `apikeys`
 - `system/authserver/radius_secret`, `ldap_bindpw`
+- `system/firmware/subscription`
 - `cert/prv`, `ca/prv`
 - `hasync/password`, `virtualip/vip/password`
 - `OPNsense/IPsec/preSharedKeys/preSharedKey/Key`, `OPNsense/IPsec/keyPairs/keyPair/privateKey`, legacy `ipsec` `pre-shared-key`
 - `OPNsense/OpenVPN/StaticKeys/StaticKey/key`, `Instances/Instance/password`, `auth-gen-token-secret`
+- legacy `openvpn/openvpn-server` and `openvpn-client`: `tls`, `shared_key`, `proxy_passwd`
 - `OPNsense/wireguard/server/servers/server/privkey`, `client/clients/client/psk` and `privkey`
 - `OPNsense/Firewall/Alias/aliases/alias/password` (and tokens inside alias URLs)
 - `dhcpd/<if>/omapikey`, `ddnsdomainkey`; Kea `ddns_domain_key_secret`
-- `ppps/ppp/password`, wireless `passphrase`
+- `ppps/ppp/password`; wireless `passphrase`, `auth_server_shared_secret`, `auth_server_shared_secret2`
 - plugins:
   - `OPNsense/netsnmp` (community string and user passwords)
   - `OPNsense/quagga/bgp` (neighbor authentication)
   - `OPNsense/monit` and `system/backup/*` (passwords and keys)
 
-This list is not exhaustive (plugins add their own). Treat any element whose
-name suggests a password, key, secret, token or community as secret.
+This list is not exhaustive (plugins add their own): any element or key named
+like `password`, `secret`, `passphrase`, `psk`, `key` or `community` is a
+secret, as is a token. Mask secrets **before** anything goes to `residual_raw`.
 
 ## Partly covered and out of scope
 

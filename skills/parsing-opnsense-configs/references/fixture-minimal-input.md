@@ -41,6 +41,13 @@ value is a placeholder.
       <ipaddr>192.168.20.1</ipaddr>
       <subnet>24</subnet>
     </opt1>
+    <opt2>
+      <if>vtnet3</if>
+      <descr>SPARE</descr>
+      <ipaddr>192.168.30.1</ipaddr>
+      <subnet>24</subnet>
+      <blockbogons>1</blockbogons>
+    </opt2>
     <INSIDE>
       <enable>1</enable>
       <if>INSIDE</if>
@@ -153,7 +160,7 @@ value is a placeholder.
             <ipprotocol>inet</ipprotocol>
             <protocol>any</protocol>
             <source_net>lan</source_net>
-            <destination_net>198.51.100.0/24</destination_net>
+            <destination_net>198.51.100.0/24,retired_hosts</destination_net>
             <description>Reject partner range</description>
           </rule>
           <rule uuid="00000000-0000-4000-8000-000000000103">
@@ -189,7 +196,7 @@ value is a placeholder.
             <sequence>500</sequence>
             <action>pass</action>
             <quick>0</quick>
-            <interface>lan,opt1</interface>
+            <interface>lan,opt1,opt2</interface>
             <direction>in</direction>
             <ipprotocol>inet</ipprotocol>
             <protocol>UDP</protocol>
@@ -197,6 +204,20 @@ value is a placeholder.
             <destination_net>any</destination_net>
             <destination_port>123</destination_port>
             <description>Floating NTP</description>
+          </rule>
+          <rule uuid="00000000-0000-4000-8000-000000000106">
+            <enabled>1</enabled>
+            <sequence>250</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interface>wan</interface>
+            <direction>out</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <source_net>any</source_net>
+            <destination_net>192.0.2.9</destination_net>
+            <destination_port>445</destination_port>
+            <description>Allow archive SMB egress</description>
           </rule>
         </rules>
       </Filter>

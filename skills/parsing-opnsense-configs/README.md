@@ -8,8 +8,8 @@ at tag 26.7.11, not against a running firewall.
 
 - Legacy `<filter>` rules and MVC rules together, floating, group and interface
 - `quick` and last-match, reordered into an equivalent first-match list
-- Direction `in`, `out` and `any`, without inventing zones; `out` rules carry
-  an `unexpressed_conditions` entry
+- Direction `in`, `out` and `any`, without inventing zones; outbound
+  blocks carry a condition and outbound passes stay in `residual_raw`
 - Aliases and interface macros
 - Destination, source, one-to-one and NPTv6 NAT with matched ports, disabled
   state and unexpressed conditions

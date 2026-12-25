@@ -24,7 +24,7 @@ Read at OPNsense core tag `26.7.11`
 | MVC filter, source NAT, 1:1, NPTv6 | core:src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml |
 | Destination NAT | core:src/opnsense/mvc/app/models/OPNsense/Firewall/DNat.xml |
 | Aliases, categories | core:src/opnsense/mvc/app/models/OPNsense/Firewall/Alias.xml, Category.xml |
-| Priority and ordering | core:src/opnsense/mvc/app/models/OPNsense/Firewall/FieldTypes/FilterRuleContainerField.php, core:src/etc/inc/filter.lib.inc, core:src/etc/inc/plugins.inc.d/pf.inc, docs:manual/firewall.rst |
+| Priority and ordering | core:src/opnsense/mvc/app/models/OPNsense/Firewall/FieldTypes/FilterRuleField.php, core:src/etc/inc/filter.lib.inc, core:src/etc/inc/plugins.inc.d/pf.inc, docs:manual/firewall.rst |
 | Legacy rule semantics, macros | core:src/etc/inc/filter.lib.inc, core:src/opnsense/mvc/app/library/OPNsense/Firewall/Rule.php, FilterRule.php |
 | Migrations | core:src/opnsense/mvc/app/models/OPNsense/Firewall/Migrations/ |
 | Release changes | docs:releases/CE_26.1.rst, docs:releases/CE_26.7.rst |
@@ -134,7 +134,6 @@ All read-only:
 ## Not verified
 
 No file here was checked against a live firewall or a real backup. Also
-unverified: the element names of legacy OpenVPN (`openvpn/openvpn-server`,
-`openvpn-client`) and legacy gateways (`gateways/gateway_item`), pf order
+unverified: the element names of legacy gateways (`gateways/gateway_item`), pf order
 between MVC rules that share a `sequence`, plugin configuration paths not
 listed, and every release older than 25.7.

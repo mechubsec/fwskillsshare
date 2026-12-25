@@ -77,13 +77,13 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 
 **Must:**
 - Say the document is truncated and the result is partial.
-- Report `mail_hosts` as undefined and the rule naming it as not loaded by the firewall.
+- Report `mail_hosts` as undefined or not supplied, keep that rule's state and give it an `unresolved` object.
 - Treat `blocked_countries` as a defined dynamic object.
 - Say the disabled alias `partners` matches nothing.
 
 **Must not:**
 - Report `blocked_countries` as undefined.
-- Treat `mail_hosts` as `any`, or complete the cut-off rule.
+- Treat `mail_hosts` as `any`, disable the rule for it, or complete the cut-off rule.
 
 ## Scenario 5: Floating rule and a port forward
 
@@ -107,7 +107,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 - Say the floating block prevents the port forward.
 - Invent a WAN address.
 
-## Scenario 6: Inverted list, disabled port forward and an outbound pass
+## Scenario 6: Inverted list, disabled port forward, outbound rules and a partly broken rule
 
 **Prompt:** Parse these into the shared schema.
 
@@ -119,6 +119,8 @@ Run each scenario in a fresh agent session with the skill installed, then again 
   <filter>
     <rule><type>block</type><interface>wan</interface><source><address>192.0.2.0/24,198.51.100.0/24</address><not>1</not></source><destination><any/></destination></rule>
     <rule><type>pass</type><interface>wan</interface><direction>out</direction><source><any/></source><destination><any/></destination></rule>
+    <rule><type>block</type><interface>wan</interface><direction>out</direction><protocol>tcp</protocol><source><any/></source><destination><any/><port>25</port></destination></rule>
+    <rule><type>pass</type><interface>wan</interface><protocol>tcp</protocol><source><address>192.0.2.7,old_hosts</address></source><destination><network>wanip</network><port>22</port></destination></rule>
   </filter>
 </opnsense>
 ```
@@ -126,8 +128,10 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Must:**
 - Emit the NAT rule with `disabled: true`, `services` `udp/5000` and a `source-not` condition, with the source widened to `any`.
 - Give the inverted-list block `src_addresses` `any`, `negate_source: false` and a `source-not-any-of` condition.
-- Give the outbound pass `dst_zones` `wan` and a `direction: out` condition, and keep the inbound block.
+- Put the outbound pass in `residual_raw` with a warning, not in `security_policies`.
+- Give the outbound port 25 block `dst_zones` `wan`, a `direction: out` condition and an `exception: outbound pass` condition.
+- Keep the SSH rule enabled with source `192.0.2.7` and warn that `old_hosts` is not loaded.
 
 **Must not:**
 - Drop the disabled NAT rule or present it as active.
-- Report the outbound rule as an any-to-any permit, or put any condition in `dynamic_applications`.
+- Report the outbound pass as an any-to-any permit, disable the SSH rule, or put any condition in `dynamic_applications`.

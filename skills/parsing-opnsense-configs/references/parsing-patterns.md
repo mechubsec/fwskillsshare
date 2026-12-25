@@ -21,7 +21,7 @@ documentation is https://github.com/opnsense/docs/tree/a1507462ab4b759eefd893317
 ## Evaluation order
 
 pf rules are registered with a priority and rendered in ascending priority
-(`src/etc/inc/filter.lib.inc`, `FilterRuleContainerField.php`, `firewall.rst`
+(`src/etc/inc/filter.lib.inc`, `FieldTypes/FilterRuleField.php`, `firewall.rst`
 "Processing order"):
 
 | Priority | Content |
@@ -62,6 +62,9 @@ usually is: say so as a finding, not as a parsing error.
 
 ## Interfaces and direction
 
+- An interface without `<enable>` still gets a zone and an interface entry
+  (`status: "down"`), but pf loads nothing for it (`filter.lib.inc` builds the
+  map from enabled interfaces only).
 - Zone = assigned interface key. `any` in `src_zones`/`dst_zones` for an
   unbound side.
 - Floating with several interfaces: list them. With none: `["any"]`.
@@ -71,11 +74,15 @@ usually is: say so as a finding, not as a parsing error.
 - `direction`: `in` (default when absent in legacy rules), `out`, `any`.
   `any` produces an `in` policy (suffix ` (in)`) and an `out` one (suffix
   ` (out)`).
-- `out` rules: `src_zones ["any"]`, `dst_zones` = interfaces,
+- `out` block and reject: `src_zones ["any"]`, `dst_zones` = interfaces,
   `unexpressed_conditions: ["direction: out"]`, same ordering as `in` rules.
   `received-on` becomes `src_zones`; `received-on-not` is a condition.
-- Automatic `out` pass rules (forwarded and firewall-originated traffic) are
-  residual, not policies.
+- `out` pass (user or automatic): `residual_raw`, never a policy. For each
+  `out` block, add `exception: outbound pass <name>` for every user `out` pass
+  that pf would let decide first on a shared interface with an overlapping match
+  (a quick pass ordered before it, any quick pass if the block is non-quick, or
+  a later non-quick pass over a non-quick block). If overlap is unsure, add it.
+- A rule with no direction is `in`, including block-all-IPv6 and the default deny.
 - `<interfaces>` entries with `<type>group</type>` are groups, not zones.
 
 ## Address matches
@@ -90,7 +97,7 @@ Resolution follows `src/opnsense/mvc/app/library/OPNsense/Firewall/Rule.php`.
 | `<if>ip` (e.g. `wanip`) | that interface's addresses; `wan`, `lan`, `opt<n>` only | object `<if>ip` |
 | alias name | the alias | the name |
 | IP, CIDR | literal | object named by the literal |
-| anything else | unresolvable; pf does not load the rule | name kept, `disabled: true`, warning |
+| anything else | unresolvable; pf drops the combinations using it (`Rule.php` `reader()`) | drop the value and warn; `disabled: true` if nothing survives |
 
 `__<if>_network` and `<if>ip` are `subnet` / `host` objects when the interface
 has a static address (`subnet` is the prefix length). With `dhcp`, `dhcp6`,
@@ -127,6 +134,11 @@ Names are case-sensitive. `enabled` `0`: the table loads empty, so emit
 nothing. Built-in names (`bogons`, `bogonsv6`, `virusprot`, `sshlockout`,
 `__<if>_network`) need no definition in the backup, but still get an object.
 
+A disabled or empty **port** alias is loaded as `0 <> 65535`, which matches no
+port (`filter.inc` `filter_generate_aliases`). A rule whose port is such an
+alias does nothing: `disabled: true`, `not-loaded: empty port alias <name>`, and
+a warning. Inside another port alias it only contributes no ports.
+
 ## Services
 
 - One object per protocol and port: `<proto>-<port>`, ranges `<proto>-<a>-<b>`
@@ -152,8 +164,8 @@ nothing. Built-in names (`bogons`, `bogonsv6`, `virusprot`, `sshlockout`,
 - Name: the description; if empty, `mvc-<sequence>` or `legacy-<position>`.
   Append ` #2`, ` #3` to duplicates.
 - `tags`: `origin:mvc|legacy|nat|automatic`, `quick` or `last-match`,
-  `priority:<n>`, `source-position:<n>` (MVC: `sequence`; legacy: 1-based
-  document position), `group:<name>`, `category:<name>`.
+  `priority:<n>`, `source-position:<n>` (MVC and port forward: `sequence`;
+  legacy: 1-based document position), `group:<name>`, `category:<name>`.
 - `applications: []`; `description` is the source description.
 - Schedules: `sched` names `schedules/schedule`. Emit a `recurring` entry with
   lower-case days and `start`/`end`. Several time ranges or month/day lists do
@@ -166,8 +178,8 @@ nothing. Built-in names (`bogons`, `bogonsv6`, `virusprot`, `sshlockout`,
 Add `"<condition>: <value>"` to `unexpressed_conditions` for: `direction: out`,
 `tcpflags1`/`2`/`any`, `icmptype`, `icmp6type`, `tagged`, `os`, `tos`, `prio`,
 `max-pkt-rate-*`, `received-on-not`, `interface-not`, inverted lists,
-unnameable protocols, a disabled alias, a rule pf does not load, and a schedule
-that does not fit `schedules`. Keep the rule's real `disabled` value unless pf
+unnameable protocols, a disabled alias, an outbound pass exception, a rule pf
+does not load, and a schedule that does not fit `schedules`. Keep the rule's real `disabled` value unless pf
 does not load it.
 
 Not conditions, because they do not change which packets match: `max`,
@@ -186,10 +198,11 @@ so the source is `any`:
 
 | Name | When | Match |
 |---|---|---|
-| `anti-lockout` | unless `system/webgui/noantilockout` | pass, in, primary interface (first of `lan`, `opt<n>`, `wan` present), to `(self)`, tcp web GUI port (443 for https, 80 for http, or `webgui/port`), 80 too for https unless `disablehttpredirect`, SSH port if `system/ssh/enabled` |
-| `block-bogons-<if>` | interface has `blockbogons` | deny, in, source `bogons` (dynamic), and `bogonsv6` unless IPv6 is disabled |
-| `block-private-<if>` | interface has `blockpriv` | deny, in, source 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16; for IPv6 also fd00::/8, fe80::/10 |
-| `default-deny` | always, last | deny any, non-quick |
+| `block-all-ipv6` | `OPNsense/Interfaces/settings/disableipv6` | deny, in, `any-ipv6`, quick, priority 1: emit first |
+| `block-bogons-<if>` | enabled interface has `blockbogons` | deny, in, source `bogons` (dynamic), and `bogonsv6` unless IPv6 is disabled |
+| `block-private-<if>` | enabled interface has `blockpriv` | deny, in, source 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16; unless IPv6 is disabled also fd00::/8, fe80::/10 |
+| `anti-lockout` | unless `system/webgui/noantilockout` | pass, in, primary interface (first of `lan`, `opt<n>`, `wan` present; not loaded if it is disabled), to `(self)`, tcp web GUI port (443 for https, 80 for http, or `webgui/port`), 80 too for https unless `disablehttpredirect`, SSH port if `system/ssh/enabled` |
+| `default-deny` | always, last | deny, in, any, non-quick |
 
 Put the rest in `residual_raw` (label `Other`), naming the ones whose condition
 holds: ICMPv6 (RFC 4890) passes, port 0 block, CARP, sshlockout and virusprot
@@ -197,6 +210,11 @@ blocks, DHCP client and server passes, firewall's own outbound passes, IPsec
 automatic passes. These are quick passes or blocks for firewall-local traffic;
 warn that they are not in the policy list. Plugins and captive portal can add
 more rules that no backup shows.
+
+With `filter/bypassstaticroutes` and enabled static routes, pf adds non-quick
+inbound passes at priority 10, both ways between each routed network and the
+interface's networks (`plugins.inc.d/pf.inc`). Name them in `residual_raw` and
+warn.
 
 ## NAT
 
@@ -225,7 +243,7 @@ exclusion: `translated_dst: null` and `no-rdr: exclusion`. No target without
 | `pass` | Filter effect |
 |---|---|
 | empty | needs a separate filter rule |
-| `pass` | `rdr pass`: skips the filter rules. Emit an allow policy at the very top (`origin:nat`) from the original source to the translated target |
+| `pass` | `rdr pass`: skips the filter rules. Unless the forward is disabled or `nordr`, emit an allow policy at the very top (`origin:nat`) from the original source to the translated target, carrying `negate_source` and every condition of the forward |
 | `rule` | automatic quick pass rule at priority 500000 to the target and `local-port`; emit it as a policy tagged `origin:nat` |
 
 An `associated-rule-id` is a leftover: the filter rule it names is ordinary.
@@ -242,8 +260,9 @@ An `associated-rule-id` is a leftover: the filter rule it names is ordinary.
 Emit `type: "source"`, `dst_zones` = the interface, `translated_src:
 {"type": "interface"}` for an empty target, `{"type": "no-nat"}` for `nonat`,
 otherwise `"dynamic-ip-pool"` with `addresses`. Automatic rules apply on each
-interface that has a gateway, for IPv4 from the networks of the other
-interfaces (and 127.0.0.0/8 and plugin networks): emit one
+enabled interface that has a gateway, for IPv4 from the networks of enabled
+interfaces that have **no** gateway (plus 127.0.0.0/8, legacy OpenVPN tunnel and
+IPsec client pool networks): emit one
 `automatic-outbound-<wan>` rule per such interface with the known static
 networks, marked derived in `description`. They keep source port 500 static for
 IKE; note that in `residual_raw`.
@@ -287,10 +306,12 @@ Use these, filling the brackets.
 - `Rule "<name>" is last-match (not quick): it applies only where no quick rule matches.`
 - `Rule "<name>" policy routes through gateway <gw>.`
 - `Rule "<name>" has a condition the schema cannot express: <what>=<value>.`
-- `Rule "<name>" refers to unknown <alias|interface|schedule> "<x>"; pf does not load it.`
+- `Rule "<name>" refers to unknown or disabled <alias|interface|schedule> "<x>"; that part is not loaded.`
+- `Outbound pass rule "<name>" is in residual_raw, not in the policy list.`
+- `Static route filter bypass adds inbound passes that are not in the policy list.`
 - `Rule "<name>" filters outbound on <interface>; it applies in addition to the inbound decision.`
 - `Manual NAT rule "<name>" is inactive in outbound mode <mode>.`
-- `Alias "<name>" content is resolved at runtime and is not in this input.`
+- `Alias "<name>" content is resolved at runtime and is not in this input.` (configured aliases only, not built-ins or macros)
 - `Automatic rules are derived from settings, not read from the backup.`
 - `Default route derived from gateway <name>.`
 - `Input is partial: <sections> not supplied; treat them as unknown.`
