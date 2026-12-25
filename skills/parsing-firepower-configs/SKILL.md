@@ -250,8 +250,8 @@ Extract:
 - `src_addresses`, `dst_addresses`
 - `translated_src`, `translated_dst`, `translated_port`
 - `services` — the destination port clients connect to:
-  - Manual NAT: `originalDestinationPort`; `translatedDestinationPort` is `translated_port`. Source ports go in `unexpressed_conditions`.
-  - Auto NAT: `serviceProtocol` with `originalPort` (the real server's port) and `translatedPort` (the public one). This publishes a server: emit a `destination` rule with `dst_addresses` = translated address, `services` = `translatedPort`, `translated_dst` = original address, `translated_port` = `originalPort`.
+  - Manual NAT: `originalDestinationPort`; `translatedDestinationPort` is `translated_port`. A static rule with `originalSourcePort` and `translatedSourcePort` publishes a server: map it like the auto NAT case below. Other source ports go in `unexpressed_conditions`.
+  - Auto NAT with `natType` `STATIC` and both `originalPort` (the real server's port) and `translatedPort` (the public one), protocol in `serviceProtocol`: this publishes a server. Emit a `destination` rule from the translated interface's zone with `dst_addresses` = translated address, `services` = `translatedPort`, `translated_dst` = original address, `translated_port` = `originalPort`. Every other auto NAT rule (dynamic, or static without ports) keeps its own direction and empty `services`.
 - `disabled` — true when a manual rule's `enabled` is false; auto NAT rules have no such field
 - `description`
 - `_rule_index`

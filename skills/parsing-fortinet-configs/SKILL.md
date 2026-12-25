@@ -232,7 +232,7 @@ FortiGate per-policy source NAT (`set nat enable`, optionally with `set ippool e
   - `set nat enable|disable` — whether this entry performs NAT (a disabled entry = no-NAT exemption; preserve it)
   - `set nat-ippool <list>` (also `set natippool` variant) — translated source pool; absent → egress-interface overload
   - `set protocol <n>` and `set dst-port` where present — protocol and destination port, in `services`
-  - `set orig-port` / `set nat-port` — original and translated **source** ports: record in `unexpressed_conditions`, never in `services`
+  - `set orig-port` / `set nat-port` — original and translated **source** ports: record in `unexpressed_conditions`, never in `services`. An unset or default value (`0`) is no restriction: record nothing
   - `set status disable` — `disabled: true`
   Map to a `nat_rules[]` source-NAT entry (or a no-NAT exemption when `nat disable`).
 

@@ -246,7 +246,7 @@ Parse `source static|dynamic` and optional `destination static` components.
 The destination pair is mapped first, then real: clients send to `<mapped-dst>`. A trailing `inactive` gives `disabled: true`.
 
 **NAT services** (`services` is always the port clients connect to):
-- *Object NAT with `service <proto> <real-port> <mapped-port>`*, or twice NAT `source static <server> <public> service <real-svc> <mapped-svc>` whose service objects match a **source** port: this publishes a server. Emit a `destination` rule from the mapped interface: `dst_addresses` = mapped address, `services` = mapped port, `translated_dst` = real address, `translated_port` = real port.
+- *Object NAT with `service <proto> <real-port> <mapped-port>`*, or twice NAT `source static <server> <public> service <real-svc> <mapped-svc>` whose service objects match a **source** port: this publishes a server. Emit a `destination` rule from the mapped interface: `dst_addresses` = mapped address, `services` = mapped port, `translated_dst` = real address, `translated_port` = real port. A `destination static` peer on the same line limits which clients match: put its real address in `src_addresses`.
 - *Twice NAT `destination static <mapped-dst> <real-dst> service <mapped-svc> <real-svc>`* whose objects match a **destination** port: `services` = the first (mapped), `translated_port` = the second (real).
 - If the service object's port side is not known, record the raw `service` clause in `unexpressed_conditions` and warn.
 
