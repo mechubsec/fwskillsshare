@@ -150,6 +150,11 @@ its fields show. Classify it **manual**, never converted.
 - If you can express the condition natively on the target, propose it in the manual item;
   do not apply it silently.
 
+Treat a rule the same way when it uses an address or service object the parser could not
+resolve (`type: "dynamic"` with kind `unresolved`, or a name with no definition). Never
+emit `any` or an empty object in its place. Address `any-ipv4` or `any-ipv6` covers one
+family only: use the target's single-family form, never a plain `any` that covers both.
+
 ### nat_rules
 
 | Vendor | Source NAT | Dest NAT | Static NAT |
@@ -181,32 +186,41 @@ With destination or static NAT, vendors differ on which destination a policy mat
 
 | Vendor | Destination in the policy | Basis |
 |--------|---------------------------|-------|
-| SRX | translated (real server) | [Junos NAT overview]: policy evaluates the translated traffic |
+| SRX | translated (real server) address and port | [Junos NAT overview]: policy evaluates the translated traffic |
 | Cisco ASA 8.3+ | real server address and port | [ASA access rules]: always the real IP |
-| OPNsense | translated | pf redirects before it filters |
-| Palo Alto | original (public), with the **post-NAT** zone | [PAN-OS NAT overview] |
-| SonicWall | original (public) | `parsing-sonicwall-configs` |
-| FortiGate | the VIP object | `emit-fortinet.md`, nat_rules |
+| Cisco ASA before 8.3 | public address | confirm the version when it is unknown |
+| OPNsense | translated address and port | pf redirects before it filters |
+| Palo Alto | original (public) address, with the **post-NAT** zone | [PAN-OS NAT overview]; port not stated there |
+| SonicWall | original (public) address | `parsing-sonicwall-configs`; port unverified |
+| FortiGate, central NAT off | the VIP object | [FortiGate VIP and deny policies] |
+| FortiGate, central NAT on | the mapped (real) address | [FortiGate central NAT policies]; reports differ by release, so confirm |
 | Check Point, Firepower | **unverified** here | confirm on the source |
 
-For each enabled destination or static NAT rule, find the allows and denies that cover it:
+For each enabled destination or static NAT rule, find the allows and denies that cover it.
+Copy a policy only if both sides match the same kind of address. Otherwise:
 
-- Same kind of address on both sides: copy the policy.
-- Different: use the address the target matches, taken from the NAT rule. If a policy
-  also covers other hosts, add the address instead of replacing the rest. Add
+- **Public to real:** use the server address and port from the NAT rule.
+- **Real to public:** the public address may forward other ports to other servers. Limit
+  the service to what the NAT rules forward to that server. An `any` service must not
+  become `any` on the public address.
+- If the policy also covers other hosts, add the address and keep the rest. Add
   `# CAVEAT: destination changed from <a> to <b> for NAT rule <name>`.
-- Port forward (`translated_port` differs from `services`): SRX and ASA policies need the
-  real server port. For other targets, and for the source side, the port is unverified
-  here: list it for confirmation.
-- Unverified source: emit the policy commented out, and make it a manual item that shows
-  both addresses.
+- **FortiGate target, central NAT off:** a deny whose destination is not the VIP can miss
+  VIP traffic. Set `match-vip enable` on it explicitly (the default depends on the
+  release), or name the VIP.
+- **Not certain** (an unverified vendor, an unknown central NAT mode or ASA version, or a
+  changed port where the table does not settle which port matches): emit the policy
+  commented out, as a manual item that shows both addresses and ports.
 
-A copied public address on SRX or ASA blocks the published service. A deny that is copied
-with the wrong address stops nothing, which is worse: name it first in the manual items.
+A deny that is wrong or commented out can let a later allow pass traffic the source
+blocked. Name those later allows in the manual item and say the draft must not be
+deployed until it is settled.
 
 [Junos NAT overview]: https://www.juniper.net/documentation/us/en/software/junos/nat/topics/topic-map/security-nat-overview.html
 [ASA access rules]: https://www.cisco.com/c/en/us/td/docs/security/asa/asa918/configuration/firewall/asa-918-firewall-config/access-rules.html
 [PAN-OS NAT overview]: https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-networking-admin/nat/nat-policy-rules/nat-policy-overview
+[FortiGate VIP and deny policies]: https://community.fortinet.com/t5/FortiGate/Technical-Tip-DENY-Policy-for-Virtual-IP-Firewall-Policy/ta-p/192456
+[FortiGate central NAT policies]: http://kb.fortinet.com/kb/documentLink.do?externalID=FD40726
 
 ### security profile attachments (UTM / threat)
 

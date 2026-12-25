@@ -139,8 +139,12 @@ not apply to the flow, so it leaves coverage unproven: report heuristically and
 quote the condition. A `disabled` NAT rule is not a flow. If address objects cannot be resolved,
 skip/downgrade the conclusion and record the evidence gap.
 For destination and static NAT, compare the policy with the address its vendor
-matches: the translated one on SRX, ASA and OPNsense, the original one on PAN-OS
-and SonicWall, the VIP object on FortiGate. Elsewhere try both and stay heuristic.
+matches: the translated one on SRX, ASA 8.3+ and OPNsense, the original one on
+PAN-OS and SonicWall, the VIP object on FortiGate (the mapped address with central
+NAT). On PAN-OS the NAT rule's destination zone is pre-NAT but the policy's is
+post-NAT: use the zone the server is in, not the NAT rule's. For any other vendor,
+or an unknown mode or version, check both addresses: if only one is covered, still
+report the finding as heuristic and say which address the policy names.
 
 ## Input Handling
 

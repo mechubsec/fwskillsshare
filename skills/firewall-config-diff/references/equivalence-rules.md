@@ -101,10 +101,13 @@ General rules that apply to every section:
   different lists are different rules. Across vendors the strings cannot be compared, so
   report the rule as `not-comparable`, never `unchanged`. With no other difference the verdict is `INCONCLUSIVE`.
   Across vendors, a policy for a server behind destination or static NAT may name the
-  original address on one side and the translated one on the other (SRX, ASA and OPNsense
-  match the translated address; PAN-OS and SonicWall the original; FortiGate the VIP
-  object). Use the NAT rule to map both to the same server before pairing. If a side's
-  vendor is not listed, report the rule as `not-comparable`, not as a difference.
+  original address on one side and the translated one on the other (SRX, ASA 8.3+ and
+  OPNsense match the translated address; PAN-OS and SonicWall the original; FortiGate the
+  VIP object, or the mapped address with central NAT). Use the NAT rules to map both to the
+  same server address **and port** before pairing. One public address can forward
+  different ports to different servers, so `any` service on it is not `any` on one server.
+  If a side's vendor, version or NAT mode is not settled by this list, report the rule as
+  `not-comparable`; with no other difference the verdict is `INCONCLUSIVE`.
 - **Change-attrs** (same tuple, ≥1 differs → `changed`): `log_start`, `log_end` (logging
   on/off), `security_profiles` (the AV/URL/IDP/etc. map) and `profile_group`, `description`,
   `schedule`, `disabled` (enabled vs disabled), `tags`, `source_users`, `url_categories`.

@@ -127,5 +127,5 @@ Manual items (must do on target):
 - [ ] No secrets in the output (PSKs/keys/passwords placeholdered).
 - [ ] Policies for published servers use the address and port the target matches, or are manual items.
 - [ ] Rule and NAT order preserved.
-- [ ] Every rule with `unexpressed_conditions` is commented out and listed as a manual item.
+- [ ] Every rule with `unexpressed_conditions` or an unresolved object is commented out and listed as a manual item.
 - [ ] Output labeled a migration draft; fidelity report lists all manual items.

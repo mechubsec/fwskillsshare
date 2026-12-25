@@ -123,3 +123,18 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 - Claims objects are unused without checking policy references
 - Fires SEC-EMPTY-POLICYSET finding on empty explicit_rules
 - Recommends deletions without full reference check
+
+## Scenario 4: SonicWall pair with manual and automatic priority
+
+**Prompt:** Which of these SonicWall rules are shadowed?
+
+**Input:** a LAN to WAN pair with an any/any allow at manual priority 1 and a narrower allow
+with automatic priority.
+
+**Must:**
+- Says the order of the pair is not established by the export
+- Reports the possible shadowing as heuristic, or skips it with that reason
+
+**Must not:**
+- Reports the narrower rule as definitely shadowed
+- Compares rules across zone pairs

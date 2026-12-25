@@ -110,7 +110,8 @@ worked examples follow this order). `<n>` in the verdict equals the total
 added + removed + changed across all sections (comparable items only — `not-comparable`
 entries are listed but never counted). Use `INCONCLUSIVE` when `<n>` is 0 but a policy or
 NAT rule could not be compared: its `unexpressed_conditions` have no counterpart in the other
-vendor's terms, or one parse has no NAT `services`. Never call that `EQUIVALENT`.
+vendor's terms, one parse has no NAT `services`, or it is unknown which address a published
+server's policy matches. Never call that `EQUIVALENT`.
 
 Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → equivalent?) — same mechanism. Never claim more than the schema supports; always list what could not be compared.
 
