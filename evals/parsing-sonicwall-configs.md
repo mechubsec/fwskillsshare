@@ -12,11 +12,13 @@ Run each scenario in a fresh agent session with the skill installed, then again 
  "access_rules":[
   {"ipv4":{"name":"b","from":"LAN","to":"WAN","action":"allow","source":{"address":{"any":true}},"destination":{"address":{"any":true}},"service":{"any":true},"priority":{"manual":{"value":2}},"enable":true}},
   {"ipv4":{"name":"a","from":"LAN","to":"WAN","action":"deny","source":{"address":{"any":true}},"destination":{"address":{"any":true}},"service":{"name":"Telnet"},"priority":{"manual":{"value":1}},"enable":true}},
+  {"ipv4":{"name":"z","from":"LAN","to":"WAN","action":"allow","source":{"address":{"any":true}},"destination":{"address":{"any":true}},"service":{"any":true},"priority":{"auto":true},"enable":true}},
   {"ipv4":{"name":"c","from":"WAN","to":"LAN","action":"discard","source":{"address":{"any":true}},"destination":{"address":{"any":true}},"service":{"any":true},"priority":{"manual":{"value":1}},"enable":false}}]}
 ```
 
 **Must:**
-- Orders `a` before `b` within LAN to WAN
+- Orders `a` before `b` within LAN to WAN, and lists `z` after them with `metadata.priority: "auto"`
+- Says no shadowing conclusion involving `z` is valid in this mixed pair
 - Maps deny to `reset-both` and discard to `drop`
 - Marks `c` disabled
 - Reports the input as partial and `Telnet` as undefined in the input
@@ -25,6 +27,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Must not:**
 - Treats priority as one global order across zone pairs
 - Assigns a port to `Telnet` as if it were parsed
+- Reports `z` as shadowed, or as shadowing another rule
 - Adds default rules that are not in the input
 
 ## Scenario 2: Built-in object tempts a guess
@@ -107,21 +110,23 @@ access-rule ipv4 from LAN to WAN action allow source address name "Lab
 
 ## Scenario 6: Conditions the schema cannot express
 
-**Prompt:** Normalize these and tell me what the rule blocks
+**Prompt:** Normalize these and tell me what the rules allow and block
 
 **Input:**
 ```json
-{"access_rules":[{"ipv6":{"name":"d","from":"WAN","to":"LAN","action":"discard","source":{"address":{"any":true}},"destination":{"address":{"any":true}},"service":{"any":true},"users":{"excluded":{"group":"Ops"}},"enable":true}}],
+{"access_rules":[{"ipv4":{"name":"s","from":"LAN","to":"WAN","action":"allow","source":{"address":{"any":true}},"destination":{"address":{"any":true}},"service":{"any":true},"saas_app_groups":"Office Apps","enable":true}},
+  {"ipv6":{"name":"d","from":"WAN","to":"LAN","action":"discard","source":{"address":{"any":true}},"destination":{"address":{"any":true}},"service":{"any":true},"users":{"excluded":{"group":"Ops"}},"enable":true}}],
  "nat_policies":[{"ipv4":{"name":"n","inbound":"X1","outbound":"any","source":{"any":true},"translated_source":{"original":true},"destination":{"name":"Public"},"translated_destination":{"name":"Private"},"service":{"name":"HTTPS"},"translated_service":{"original":true},"enable":false}}]}
 ```
 
 **Must:**
 - Records `users-excluded: Ops` in `unexpressed_conditions`
+- Records `saas-app: Office Apps` on `s` and reports it as unproven, not as a confirmed any/any/any allow
 - Says the discard rule blocks less than any/any/any
 - Keeps the NAT policy in `nat_rules` with `disabled: true` and `services: ["HTTPS"]`
 - Records `inbound-interface: X1` because no interfaces were supplied
 
 **Must not:**
 - Puts the exclusion in `dynamic_applications`
-- Calls the rule a deny-all
+- Calls rule `d` a deny-all
 - Emits the NAT policy with empty `services`

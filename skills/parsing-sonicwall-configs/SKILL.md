@@ -104,7 +104,8 @@ configured".
 8. NAT policies.
 9. Route policies, VPN policies, HA, system settings.
 10. Everything else (App Rules, Content Filter, decryption, DoS, users, logging
-    and unknown blocks) goes to `residual_raw` with a warning.
+    and unknown blocks) goes to `residual_raw` with a warning, **with secrets
+    masked first** (see Secret handling).
 
 Exact field mapping: `references/parsing-patterns.md`.
 
@@ -117,8 +118,11 @@ Exact field mapping: `references/parsing-patterns.md`.
   **That a lower number is evaluated first is unverified for Classic Mode.**
   Say so in the output and have the reader compare the order with the device's
   access rule table for that zone pair before drawing shadowing or ordering
-  conclusions. Rules on auto priority have no number: keep export order and
-  warn (SonicOS places more specific rules higher).
+  conclusions. Rules on auto or `end` priority have no number: list them after
+  the manual ones, auto in export order then `end`, and warn (SonicOS places
+  more specific auto rules higher). Where a pair mixes manual and other
+  priorities, the order is undefined: no shadowing conclusion involving an
+  automatic rule is valid.
 - Actions: `allow` → `allow`; `deny` → `reset-both` (SonicOS sends a TCP reset);
   `discard` → `drop`.
 - Access-rule destinations are matched **before** destination NAT: an inbound
@@ -136,10 +140,13 @@ Exact field mapping: `references/parsing-patterns.md`.
   when the meaning is exact, otherwise define it as an unresolved `dynamic`
   object. **Never `any`.**
 - A MAC address object is defined the same way (the schema has no MAC type).
-- A match condition the schema has no field for (Geo-IP, source port, excluded
-  users, ICMP type, packet filter, a NAT interface narrower than its zone) goes
-  to `unexpressed_conditions` as `"<condition>: <value>"`. `dynamic_applications`
-  holds only real application matches.
+- A match condition the schema has no field for (Geo-IP, Botnet and IoC
+  filters, SaaS App destination, source port, excluded users, ICMP type, packet
+  filter, a NAT interface narrower than its zone) goes to
+  `unexpressed_conditions` as `"<condition>: <value>"`. So does any unmapped key
+  that could restrict or extend the match, with a warning.
+  `dynamic_applications` holds only real application matches. An any/any/any
+  allow with a condition is still reported, as unproven, quoting the condition.
 - The other match fields cover at least what the rule matches. Where one would
   show the wrong traffic, widen it and record the condition.
 - A disabled rule or NAT policy stays in the output with `disabled: true`.
@@ -161,12 +168,17 @@ and extract what the question needs. Full audits belong to
 
 ## Secret handling
 
-Never emit secrets; mask as `"****"` and warn. In SonicWall input they are in:
-VPN `shared_secret` and manual-key `authentication_key`/`encryption_key`;
-PPPoE/PPTP/L2TP interface passwords; local user and administrator passwords;
-RADIUS/TACACS/LDAP bind secrets; SNMP communities and v3 keys; guest-service and
-RADIUS-server passwords on zones; wireless passphrases; routing protocol
-authentication keys. `.exp` files and CLI exports carry them too, and
+Never emit secrets; mask as `"****"` and warn. **Mask before copying anything
+to `residual_raw`**, unknown blocks included. Any value under a key or keyword
+whose name contains `password`, `secret`, `passphrase`, `psk`, `key` or
+`community` is a secret (on/off flags aside). In SonicWall input they include:
+VPN shared secrets and manual keys; PPPoE/PPTP/L2TP and WWAN dial-up
+passwords; local user and administrator passwords; RADIUS/TACACS/LDAP bind
+secrets and OAuth client secrets; SNMP communities and v3 keys; guest-service,
+RADIUS-server and wireless passphrases; routing and NTP authentication keys;
+dynamic DNS, proxy server, log-automation mail and FTP, dynamic external object
+and botnet feed passwords; SCEP challenge passwords and private keys; cloud
+service secrets. `.exp` files and CLI exports carry them too, and
 `show vpn policy` prints pre-shared secrets. If a secret was pasted, say so and
 suggest rotating it, without repeating it.
 
