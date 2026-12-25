@@ -71,7 +71,7 @@ schema has no generic phase/origin field, so do not invent one.
 
 ## Security Checks
 
-- SEC-ANY-ANY — enabled explicit permit rule with any source AND any destination AND any service — `enabled_explicit_rules[].{src_addresses, dst_addresses, services, applications, dynamic_applications, action}` — CRITICAL (HIGH if logged) — definitive. A rule counts as unrestricted only when **every narrowing field** is any, empty, or absent: `applications`, `services`, `dynamic_applications`, `url_categories`, `app_groups`, `source_users`, `schedule`. A rule scoped by `dynamic_applications` is not an any/any/any rule.
+- SEC-ANY-ANY — enabled explicit permit rule with any source AND any destination AND any service — `enabled_explicit_rules[].{src_addresses, dst_addresses, services, applications, dynamic_applications, action}` — CRITICAL (HIGH if logged) — definitive. A rule counts as unrestricted only when **every narrowing field** is any, empty, or absent: `applications`, `services`, `dynamic_applications`, `url_categories`, `app_groups`, `source_users`, `schedule`, `unexpressed_conditions`. A rule scoped by `dynamic_applications` or `unexpressed_conditions` is not an any/any/any rule. An `any-ipv4` or `any-ipv6` address is any for that family.
 
 - SEC-ANY-SVC — enabled explicit permit rule with any/any-service but specific src+dst — `enabled_explicit_rules[].{services, applications, action}` — MEDIUM — definitive
 
@@ -81,9 +81,9 @@ schema has no generic phase/origin field, so do not invent one.
 
 - SEC-LARGE-PORTRANGE — service spanning a very large port range — `service_objects` — LOW — definitive
 
-- SEC-SHADOW — enabled explicit rule fully shadowed by an earlier broader enabled explicit rule in the same vendor evaluation population — `enabled_explicit_rules` ordered by `_rule_index`, resolved `address_objects`, `address_groups` — HIGH — heuristic (needs full order + resolution)
+- SEC-SHADOW — enabled explicit rule fully shadowed by an earlier broader enabled explicit rule in the same vendor evaluation population — `enabled_explicit_rules` ordered by `_rule_index`, resolved `address_objects`, `address_groups` — HIGH — heuristic (needs full order + resolution). An earlier rule with `unexpressed_conditions` never proves shadowing: it matches less than its fields show.
 
-- SEC-REDUNDANT — duplicate enabled explicit rule (same match + action as another) in the same vendor evaluation population — `enabled_explicit_rules` — LOW — definitive only with complete population/context evidence; otherwise heuristic or skipped. The compared match tuple must include **every narrowing field** — zones, addresses, `applications`, `services`, `dynamic_applications`, `url_categories`, `app_groups`, `source_users`, `schedule`, and both negate flags — before `action`. Omitting one collapses distinct rules into a false duplicate; this was observed live, where two denies differing only by `dynamic_applications` were reported as duplicates.
+- SEC-REDUNDANT — duplicate enabled explicit rule (same match + action as another) in the same vendor evaluation population — `enabled_explicit_rules` — LOW — definitive only with complete population/context evidence; otherwise heuristic or skipped. The compared match tuple must include **every narrowing field** — zones, addresses, `applications`, `services`, `dynamic_applications`, `url_categories`, `app_groups`, `source_users`, `schedule`, `unexpressed_conditions`, and both negate flags — before `action`. Omitting one collapses distinct rules into a false duplicate; this was observed live, where two denies differing only by `dynamic_applications` were reported as duplicates.
 
 - SEC-OVERLAP — overlapping enabled explicit rules with differing actions (ordering risk) in the same vendor evaluation population — `enabled_explicit_rules` ordered by `_rule_index` — MEDIUM — heuristic
 
@@ -91,7 +91,7 @@ schema has no generic phase/origin field, so do not invent one.
 
 - SEC-DISABLED — disabled-but-present explicit rule (cleanup) — `disabled_explicit_rules` — INFO — definitive
 
-- SEC-NO-DENY-ALL — no reachable explicit logged match-all action of `deny` or `drop` at the `_rule_index` tail of each applicable enabled explicit policy context or reachable SRX global fallback; `reset-both` is not a deny alias, and an implicit vendor default can provide effective enforcement but never explicit log visibility — `enabled_explicit_rules`, `implicit_rules`, `metadata.source_vendor` — MEDIUM — heuristic. The tail rule qualifies as match-all only when every narrowing field is any/empty/absent, `dynamic_applications` included: an AppID-scoped deny at the tail is **not** a deny-all, and accepting one silences this check on a device that has none.
+- SEC-NO-DENY-ALL — no reachable explicit logged match-all action of `deny` or `drop` at the `_rule_index` tail of each applicable enabled explicit policy context or reachable SRX global fallback; `reset-both` is not a deny alias, and an implicit vendor default can provide effective enforcement but never explicit log visibility — `enabled_explicit_rules`, `implicit_rules`, `metadata.source_vendor` — MEDIUM — heuristic. The tail rule qualifies as match-all only when every narrowing field is any/empty/absent, `dynamic_applications` and `unexpressed_conditions` included: an AppID-scoped deny at the tail is **not** a deny-all, and accepting one silences this check on a device that has none.
 
 - SEC-NO-LOG — enabled explicit permit rule without logging — `enabled_explicit_rules[].log_end`, `enabled_explicit_rules[].log_start` — LOW (MEDIUM if broad) — definitive
 
@@ -121,7 +121,7 @@ schema has no generic phase/origin field, so do not invent one.
 
 - SEC-SERVICES-UNREFERENCED — a configured security service is attached to no enabled explicit policy (inert security stack) — `security_services` vs `enabled_explicit_rules[].security_profiles` — HIGH — heuristic (depends on profile capture)
 
-- SEC-ZONES-NAT-NO-POLICY — a NAT flow has no enabled explicit `action: allow` capable of carrying it in the same vendor context, proven by source/destination zone overlap and resolved source/destination address overlap; deny-only, disabled, unrelated-zone, or textual-reference-only policy does not count — `zones`, `nat_rules`, `enabled_explicit_rules` — HIGH — heuristic (unresolved objects require an evidence-gap warning and skip/downgrade)
+- SEC-ZONES-NAT-NO-POLICY — a NAT flow has no enabled explicit `action: allow` capable of carrying it in the same vendor context, proven by source/destination zone overlap and resolved source/destination address overlap; deny-only, disabled, unrelated-zone, or textual-reference-only policy does not count, and a `disabled` NAT rule is not a flow — `zones`, `nat_rules`, `enabled_explicit_rules` — HIGH — heuristic (unresolved objects require an evidence-gap warning and skip/downgrade)
 
 - SEC-EMPTY-POLICYSET — `explicit_rules` is empty after excluding `_implicit: true`: emit a coverage warning rather than staying silent; distinguish default-deny-by-design from partial config / logical-system / tenant — `explicit_rules`, `implicit_rules`, `_logical_system`/`_tenant` markers — MEDIUM — definitive
 

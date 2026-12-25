@@ -3,7 +3,7 @@ name: firewall-config-conversion
 description: Convert parsed configurations among Cisco ASA/FTD, FortiGate, PAN-OS, and Juniper SRX with a fidelity report. Use when migrating objects, policy, NAT, zones, routing, HA, or VPN and producing target-native CLI with converted, caveat, and manual classifications. Parse raw configs first; output is not production-ready.
 license: MIT
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, conversion, migration, cross-vendor, cisco, fortigate, panos, srx, intermediate-schema, fidelity-report, vendor-neutral, asa, ftd, palo-alto]
@@ -114,6 +114,7 @@ Manual items (must do on target):
 - Re-implementing parsing instead of delegating to the matching `parsing-*` skill.
 - Forcing a 1:1 mapping where the target model differs (zones vs security-levels, App-ID vs port services, routing-instances vs contexts/vsys) — emit the closest form plus a CAVEAT.
 - Converting interface, routing, and system sections verbatim — these are platform-bound; remap and flag naming and protocol semantics.
+- Emitting a rule that has `unexpressed_conditions` as active, or a NAT rule without its `services` — both open more than the source did.
 - Losing rule or NAT order — preserve order in the emitted config.
 
 ## Verification Checklist
@@ -123,4 +124,5 @@ Manual items (must do on target):
 - [ ] Inline CAVEAT comments mark every lossy/approximate translation.
 - [ ] No secrets in the output (PSKs/keys/passwords placeholdered).
 - [ ] Rule and NAT order preserved.
+- [ ] Every rule with `unexpressed_conditions` is commented out and listed as a manual item.
 - [ ] Output labeled a migration draft; fidelity report lists all manual items.

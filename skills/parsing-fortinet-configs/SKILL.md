@@ -3,7 +3,7 @@ name: parsing-fortinet-configs
 description: Parse FortiGate and FortiOS full-configuration or backup exports into the shared firewall schema. Use when input contains config/edit/set/next/end blocks, VDOM, firewall policy or address, srcintf, dstintf, UTM profiles, or VIPs, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.1.7"
+  version: "1.1.8"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -228,12 +228,13 @@ FortiGate per-policy source NAT (`set nat enable`, optionally with `set ippool e
   - `set dst-addr <list>` — destination addresses the rule matches
   - `set nat enable|disable` — whether this entry performs NAT (a disabled entry = no-NAT exemption; preserve it)
   - `set nat-ippool <list>` (also `set natippool` variant) — translated source pool; absent → egress-interface overload
-  - `set protocol <n>` and `set orig-port` / `set nat-port` where present — protocol/port scoping
+  - `set protocol <n>` and `set orig-port` / `set nat-port` where present — protocol/port scoping, in `services` / `translated_port`
   Map to a `nat_rules[]` source-NAT entry (or a no-NAT exemption when `nat disable`).
 
 **Destination NAT (VIPs):** `config firewall vip` → `edit <name>`
   Extract: `set extip` (original dest), `set mappedip` (translated dest),
-  `set extintf`, `set portforward enable` + `set extport` / `set mappedport`
+  `set extintf`, `set portforward enable` + `set protocol`, `set extport` / `set mappedport`
+  With port forwarding, `services` is the protocol and `extport` (e.g. `tcp/443`) and `translated_port` is `mappedport`.
   Note: VIPs are referenced in policies via `set dstaddr <vip-name>`
 
 ### 8. Schedules

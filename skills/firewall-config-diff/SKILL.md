@@ -3,7 +3,7 @@ name: firewall-config-diff
 description: Compare two parsed firewall configurations by semantic intent rather than text. Use when checking drift, HA parity, pre/post-change results, migration fidelity, or round-trip conversion. Parse raw configs first; use a text diff for literal line changes.
 license: MIT
 metadata:
-  version: "1.0.6"
+  version: "1.0.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, diff, compare, drift, parity, ha-pair, migration-validation, round-trip, cross-vendor, intermediate-schema, semantic-diff]
@@ -70,8 +70,8 @@ a stable name is a valid anchor only in the same-vendor case (see the convention
 - address objects: by value (e.g. 10.0.1.10/32), not object name.
 - service objects: by protocol + port(s). applications: by canonical app name.
 - address/service groups: by their expanded member set.
-- security policies: by the tuple (src_addresses, dst_addresses, service/app, action, src_zones, dst_zones), addresses compared by value.
-- nat_rules: by (match addresses/zones + translation).
+- security policies: by the tuple (src_addresses, dst_addresses, service/app, action, src_zones, dst_zones, unexpressed_conditions), addresses compared by value.
+- nat_rules: by (match addresses/zones/services + translation).
 - interfaces: by name/unit + address. static routes: by prefix + next-hop. OSPF/BGP: by area/AS + neighbor.
 - system / admin_users / dhcp_config / ha_config / screen_config / schedules / security_services: by their natural key (name or the field identity).
 A matched pair is `unchanged` (all attributes equal) or `changed` (same identity, ≥1 differing attribute — e.g. logging, profile, description). Unmatched in A only = `removed`; in B only = `added`.
@@ -124,6 +124,7 @@ Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → e
 - Emitting false diffs on cross-vendor non-isomorphic features — flag them `not-comparable` instead.
 - Re-implementing parsing instead of delegating to the matching `parsing-*` skill.
 - Comparing object NAMES instead of VALUES across vendors — two configs can use different names for the same subnet (same-vendor drift may anchor by stable name — see Name-anchoring convention).
+- Calling two rules equal when only one has `unexpressed_conditions`, or the lists differ — they match different traffic.
 - Forgetting that NAT can change the effective meaning of traffic when reasoning about policy equivalence.
 - Path-referencing another skill's files in the round-trip example — keep this skill self-contained with inline snippets.
 

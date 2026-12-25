@@ -121,6 +121,19 @@ Cross-vendor: SRX↔Palo zones are isomorphic. To FortiGate, prefer emitting a
 **approximation** of `nameif`+`security-level`; the implicit same-or-higher-level permit
 must be made explicit.
 
+### Rules with unexpressed_conditions
+
+A security or NAT rule whose `unexpressed_conditions` is not empty matches less than
+its fields show. Classify it **manual**, never converted.
+
+- Emit it commented out, with `# CAVEAT: source condition not converted: <condition>`.
+  Never emit it active without the condition.
+- For a deny, leaving it out can let a later allow pass traffic the source blocked. Name
+  those later allows in the manual item and say the draft must not be deployed until the
+  rule is rebuilt by hand.
+- If you can express the condition natively on the target, propose it in the manual item;
+  do not apply it silently.
+
 ### nat_rules
 
 | Vendor | Source NAT | Dest NAT | Static NAT |
@@ -129,6 +142,10 @@ must be made explicit.
 | Palo | NAT rule `source-translation` (dynamic-ip-and-port / dynamic-ip / static-ip) | NAT rule `destination-translation` | bidirectional static-ip |
 | FortiGate | policy `set nat enable` + **IP Pool**; central SNAT optional | **VIP** object (`config firewall vip`) referenced as dstaddr | VIP with no port-forward = static |
 | Cisco ASA | `nat (in,out) dynamic` / PAT (`interface`) | `nat (in,out) static` with service | twice-NAT / `nat static` |
+
+Always emit `services` (the pre-translation protocol and port) as the rule's match; a
+port forward without it forwards every port. If the parse has no `services` key, say the
+matched service is unknown and make the rule a manual item. Emit a `disabled` rule inactive.
 
 Mapping: the three NAT intents (source/dest/static) exist on all four, so the **intent**
 maps, but the **rule container differs sharply** — FortiGate folds dest-NAT into a VIP
@@ -281,6 +298,6 @@ where the actual UTM/threat config is emitted.
   security-profile attachments on SRX/Palo/Forti, vpn crypto params, interfaces (naming),
   routing-instances/VRF, OSPF/BGP, screens to Palo/Forti, management-plane access
   (`zones[].host_inbound` / `system.mgmt_services`).
-- **manual-not-converted:** security-profile attachments → Cisco ASA, screens → Cisco ASA,
+- **manual-not-converted:** any rule with `unexpressed_conditions`, security-profile attachments → Cisco ASA, screens → Cisco ASA,
   VPN pre-shared-keys/certs (all targets — secrets never emitted), App-Control intent on
   FortiGate, any unresolved (confidence 0.0) application.

@@ -134,6 +134,7 @@ def _is_catchall_match(policy: Policy) -> bool:
         and _unrestricted(policy.get("url_categories"))
         and _unrestricted(policy.get("app_groups"))
         and _unrestricted(policy.get("dynamic_applications"))
+        and not policy.get("unexpressed_conditions")
     )
 
 
@@ -169,6 +170,7 @@ def rule_identity(policy: Policy) -> tuple:
         norm(policy.get("applications")),
         norm(policy.get("services")),
         norm(policy.get("dynamic_applications")),
+        norm(policy.get("unexpressed_conditions")),
         norm(policy.get("app_groups")),
         norm(policy.get("url_categories")),
         norm(policy.get("source_users")),
@@ -757,6 +759,21 @@ def _dynamic_application_errors(
     }
     if rule_identity(appid_scoped_deny) != rule_identity(reordered):
         errors.append("rule identity was sensitive to dynamic_applications order")
+
+    vpn_only_deny: Policy = {
+        **unscoped_deny,
+        "unexpressed_conditions": ["vpn-community: Branch-Offices"],
+    }
+    if _is_catchall_match(vpn_only_deny):
+        errors.append("rule with unexpressed_conditions was treated as match-all")
+    if context_has_explicit_logged_deny_all(
+        [vpn_only_deny, implicit_default], "srx", trust_context
+    ):
+        errors.append("deny with unexpressed_conditions was accepted as a deny-all")
+    if rule_identity(vpn_only_deny) == rule_identity(unscoped_deny):
+        errors.append("rule identity ignored unexpressed_conditions")
+    if not _is_catchall_match({**unscoped_deny, "unexpressed_conditions": []}):
+        errors.append("empty unexpressed_conditions was treated as a narrowing match")
     return errors
 
 
@@ -814,6 +831,7 @@ def documentation_errors() -> list[str]:
             "one of `deny` or `drop`",
             "enabled `allow`",
             "dynamic_applications",
+            "unexpressed_conditions",
             "narrowing field",
             'type == "dynamic"',
         ),
@@ -830,6 +848,7 @@ def documentation_errors() -> list[str]:
             "`deny` or `drop`",
             "enabled explicit `action: allow`",
             "dynamic_applications",
+            "unexpressed_conditions",
             "narrowing field",
             'type == "dynamic"',
         ),

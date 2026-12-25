@@ -3,7 +3,7 @@ name: parsing-firepower-configs
 description: Parse Cisco Secure Firewall (Firepower) FMC and FDM management exports into the shared firewall schema. Use when input is JSON from the FMC or FDM REST API or an FDM configexport bundle and contains accessPolicy, accessrules, securityZones, prefilterpolicies, intrusionPolicy, filePolicy, variableSet, ftdnatpolicies, applicationFilters, or urlCategories, including audit, conversion, diff, summary, and explanation tasks. For ASA-style LINA running-config text such as access-list, nameif, or object network, use parsing-cisco-configs instead.
 license: MIT
 metadata:
-  version: "0.2.6"
+  version: "0.2.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -248,6 +248,8 @@ Extract:
 - `src_zones`, `dst_zones` — resolve from zone references
 - `src_addresses`, `dst_addresses`
 - `translated_src`, `translated_dst`, `translated_port`
+- `services` — the original (pre-translation) port objects, when the rule has them
+- `disabled` — true when the rule's `enabled` is false
 - `description`
 - `_rule_index`
 

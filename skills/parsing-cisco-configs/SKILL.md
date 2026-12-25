@@ -3,7 +3,7 @@ name: parsing-cisco-configs
 description: Parse Cisco ASA and FTD LINA running configurations into the shared firewall schema. Use when input contains show running-config, access-list, access-group, object network, object-group, nameif, security-level, NAT, interfaces, or failover, including audit, conversion, diff, summary, and explanation tasks. For FMC- or FDM-managed Firepower policy exported as JSON, use parsing-firepower-configs instead.
 license: MIT
 metadata:
-  version: "1.1.8"
+  version: "1.1.9"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -241,6 +241,7 @@ Found inside `object network` blocks as `nat (<real-iface>,<mapped-iface>) <type
 Top-level: `nat (<real-iface>,<mapped-iface>) [after-auto] [<line>] source <type> <real-src> <mapped-src> [destination <type> <real-dst> <mapped-dst>] [service <real-svc> <mapped-svc>]`
 
 Parse `source static|dynamic` and optional `destination static` components.
+Like `src_addresses` → `translated_src`, the NAT service runs real → mapped, here and in object NAT (`service <proto> <real-port> <mapped-port>`): real in `services`, mapped in `translated_port`. For a published server, clients connect to the mapped port. A trailing `inactive` gives `disabled: true`.
 The optional numeric token is a line number — the rule's position within its manual NAT section — NOT a section selector. Derive the section from rule form: Section 1 = manual/twice NAT without `after-auto` (evaluated before object/auto NAT); Section 2 = object/auto NAT (rules inside `object network` blocks); Section 3 = manual NAT with the `after-auto` keyword (evaluated after all auto NAT).
 
 ### 11. Time Ranges (Schedules)

@@ -135,13 +135,16 @@ Valid `type` values: `"host"`, `"subnet"`, `"range"`, `"fqdn"`, `"wildcard"`, `"
 }
 ```
 
-`dynamic_source.kind` values: `"geoip"`, `"feed"`, `"tag"`.
+`dynamic_source.kind` values: `"geoip"`, `"feed"`, `"tag"`, `"unresolved"`.
 
 - **geoip** — country/region selector. `selector` holds the country codes.
 - **feed** — external feed. `feed_name` is the configured feed, `feed_url` the
   server URL, and `feed_transport` is `"https"` or `"http"` (recording the
   transport lets consumers reason about feed integrity).
 - **tag** — tag/label match evaluated against runtime endpoint state.
+- **unresolved** — the config references the object but does not say which IP
+  addresses it holds: a vendor built-in the export omits, or a MAC address
+  object. `selector` holds the name or MAC. Never replace it with `any`.
 
 **A dynamic address object is a defined object.** Consumers resolving policy
 address references must count it as resolved; treating it as missing produces
@@ -218,6 +221,7 @@ Protocol values: `"tcp"`, `"udp"`, `"icmp"`, `"icmpv6"`, `"sctp"`, `"ip"`, `"any
   "disabled": false,
   "schedule": "",
   "source_users": [],
+  "unexpressed_conditions": [],
   "_rule_index": 1,
   "_implicit": false
 }
@@ -226,7 +230,8 @@ Protocol values: `"tcp"`, `"udp"`, `"icmp"`, `"icmpv6"`, `"sctp"`, `"ip"`, `"any
 ### Narrowing Fields
 
 `applications`, `services`, `dynamic_applications`, `url_categories`,
-`app_groups`, `source_users`, and `schedule` all restrict what a rule matches.
+`app_groups`, `source_users`, `schedule`, and `unexpressed_conditions` all
+restrict what a rule matches.
 A rule is only an unrestricted any/any/any rule when **every** one of them is
 `any`, empty, or absent — alongside `any` source and destination addresses.
 
@@ -236,6 +241,29 @@ members). Dropping it has two consequences, both observed on a live device:
 an AppID-scoped deny at the tail of a rulebase reads as a terminal deny-all
 when it is not, and two rules differing only by App-ID scope collapse into a
 false duplicate. Any rule-identity or catch-all test must include it.
+
+### Unexpressed Conditions
+
+`unexpressed_conditions` lists match conditions the source rule has and this
+schema has no field for, as short `"<condition>: <value>"` strings, for example
+`["vpn-community: Branch-Offices"]` or `["geo-ip: block RU"]`. Absent means empty.
+
+Parsers:
+- The other match fields must cover **at least** everything the rule matches. If
+  a field would show the wrong traffic, widen it and record the condition: a
+  rule for every service except HTTPS is `services: ["any"]` with
+  `["service-not: https"]`, never `services: ["https"]`.
+- Keep the rule's real `disabled` value. Do not disable a rule because a
+  condition could not be expressed.
+- Never put these strings in `dynamic_applications` or any other field.
+
+Consumers: the rule matches **less** than its fields show.
+- It is never an any/any/any rule, a deny-all, or a duplicate of a rule whose
+  list differs.
+- As an earlier rule it cannot be proven to shadow or cover a later one.
+- An allow permits no more than shown. A deny blocks less than shown, so a later
+  allow may still apply.
+- Never emit it to another platform as an active rule without the condition.
 
 ### Action Values
 - `"allow"` — permit traffic
@@ -276,12 +304,22 @@ false duplicate. Any rule-identity or catch-all test must include it.
     "type": "interface",
     "addresses": []
   },
+  "services": [],
   "translated_dst": null,
   "translated_port": null,
   "description": "PAT to outside interface",
+  "disabled": false,
+  "unexpressed_conditions": [],
   "_rule_index": 1
 }
 ```
+
+- **services** — the original (pre-translation) protocol and port the rule
+  matches: service object names or literals such as `"tcp/443"`. Empty means
+  every service. `translated_port` is the port after translation. If the config
+  limits the rule to a service, never leave this empty.
+- **disabled** — true when the source config has the rule but it is inactive.
+- **unexpressed_conditions** — same meaning as on a security policy.
 
 ### NAT Type Values
 - `"source"` — source NAT only
@@ -501,7 +539,7 @@ Interface `type` values: `"physical"`, `"loopback"`, `"lag"`, `"vlan"`, `"tunnel
 }
 ```
 
-Valid `source_vendor` values: `"srx"`, `"panos"`, `"fortigate"`, `"cisco_asa"`, `"checkpoint"`, `"sonicwall"`, `"huawei_usg"`
+Valid `source_vendor` values: `"srx"`, `"panos"`, `"fortigate"`, `"cisco_asa"`, `"checkpoint"`, `"sonicwall"`, `"opnsense"`, `"huawei_usg"`
 
 ## System
 
