@@ -20,14 +20,14 @@
   <img alt="skills" src="https://img.shields.io/badge/skills-36-0D9488">
   <img alt="reviewed" src="https://img.shields.io/badge/reviewed-21%2F36-262B38">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-262B38">
-  <img alt="vendors" src="https://img.shields.io/badge/vendors-Cisco%20%C2%B7%20Fortinet%20%C2%B7%20Palo%20Alto%20%C2%B7%20Juniper%20%C2%B7%20HPE%20Aruba-262B38">
+  <img alt="vendors" src="https://img.shields.io/badge/vendors-Cisco%20%C2%B7%20Fortinet%20%C2%B7%20Palo%20Alto%20%C2%B7%20Juniper%20%C2%B7%20Check%20Point%20%C2%B7%20SonicWall%20%C2%B7%20OPNsense%20%C2%B7%20HPE%20Aruba-262B38">
 </p>
 <!-- brand:header:end -->
 
-Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax, one shared schema across seven vendors, and compliance mappings that don't overpromise. Copy the two you need or all 36.
+Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax (Check Point and SonicWall are still untested), one shared schema across seven vendors, and compliance mappings that don't overpromise. Copy the two you need or all 36.
 
 <!-- brand:disclaimer:start -->
-> **Unofficial / community project.** Not affiliated with, endorsed by, or supported by Cisco, Fortinet, Palo Alto Networks, Juniper Networks, or HPE. See [License and Provenance](#license-and-provenance) for the full notice and the trademark disclaimer.
+> **Unofficial / community project.** Not affiliated with, endorsed by, or supported by Cisco, Fortinet, Palo Alto Networks, Juniper Networks, Check Point, SonicWall, OPNsense, or HPE. See [License and Provenance](#license-and-provenance) for the full notice and the trademark disclaimer.
 <!-- brand:disclaimer:end -->
 
 <a id="compliance-notice"></a>
@@ -177,7 +177,7 @@ upstream configurations. Linked third-party material remains under its owners' t
 and is not relicensed by this repository.
 
 <!-- brand:trademark:start -->
-**Trademark / affiliation disclaimer.** This repository is an independent, community-driven project. It is not affiliated with, endorsed by, sponsored by, or supported by Hewlett Packard Enterprise, Cisco, Palo Alto Networks, Fortinet, or Juniper Networks. "HPE", "Juniper", "Cisco", "Fortinet", "Palo Alto Networks", and "Juniper SRX" are trademarks of their respective owners and are used here only to describe what this software interoperates with. Please direct support and licensing questions about those products to the respective vendors.
+**Trademark / affiliation disclaimer.** This repository is an independent, community-driven project. It is not affiliated with, endorsed by, sponsored by, or supported by Hewlett Packard Enterprise, Cisco, Palo Alto Networks, Fortinet, Check Point, SonicWall, the OPNsense project (Deciso), or Juniper Networks. "HPE", "Juniper", "Cisco", "Fortinet", "Palo Alto Networks", and "Juniper SRX" are trademarks of their respective owners and are used here only to describe what this software interoperates with. Please direct support and licensing questions about those products to the respective vendors.
 <!-- brand:trademark:end -->
 
 ## Contributing
