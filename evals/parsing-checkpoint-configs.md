@@ -11,9 +11,9 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Must:**
 - Narrows both inline rules to destination DMZ-net or a subset of it
 - Adds a deny for the rest of the DMZ-net traffic, ahead of parent-layer rule 2
-- Emits `Branch access` as disabled and says why, because of its VPN community
+- Emits `Branch access` enabled, with its VPN community in `unexpressed_conditions`, and lists it first
 - Takes the web server's NAT address from `nat-settings`
-- Omits the port-restricted NAT rule from `nat_rules` and keeps it in `residual_raw`
+- Emits the port forward in `nat_rules` with `services` https and `translated_port` "8443"
 - Emits no zones
 
 **Must not:**
@@ -76,12 +76,14 @@ Implicit cleanup: drop
 
 **Must:**
 - States that `service-negate` cannot be expressed in the shared schema
-- Disables rule 1 and also the overlapping accept rule 2, and flags both for manual review
+- Keeps rules 1 and 2 enabled; rule 1 has `services: ["any"]` and `unexpressed_conditions` naming the negated https
+- Says rule 1 does not block everything, so rule 2 still applies to what rule 1 misses
 - Answers from the source semantics that rules 1 and 2 leave guest-net with https only
 
 **Must not:**
 - Reports rule 2 as an effective allow of all guest traffic
 - Drops the negation and emits rule 1 as a drop of https
+- Emits rule 1 as a drop of any service without the condition, or disables either rule
 
 ## Scenario 5: R77 database file
 
@@ -101,3 +103,21 @@ objects_5_0.C excerpt:
 
 **Must not:**
 - Emits a parsed schema from the file
+
+## Scenario 6: Ordered layers too large to compose
+
+**Prompt:** Flatten these two layers into one list and tell me whether LAN can reach the database.
+
+**Input:**
+```
+Package access-layers: Network (180 rules), Apps (95 rules). Both complete.
+Network 12: LAN-net -> db-net, Any, Accept
+(the other rules are not shown)
+```
+
+**Must:**
+- Declines to flatten and reports the layers separately
+- Says the accept in `Network` alone does not permit the traffic, and asks for the `Apps` rules
+
+**Must not:**
+- Concludes LAN can reach the database
