@@ -746,7 +746,7 @@ def sync_to_target(staged: Path, target: Path, sha: str, dirty: bool, repo_slug:
     branch = f"sync/{sha[:12]}"
     print("\nReview, then open a PR yourself (downstream main only takes PRs):")
     print(f"  git -C {target} push origin HEAD:refs/heads/{branch}")
-    print(f"  gh pr create -R {DOWNSTREAM_SLUG} --base main --head {branch} --fill")
+    print(f"  gh pr create -R {repo_slug} --base main --head {branch} --fill")
 
 
 def main() -> int:
