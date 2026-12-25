@@ -170,7 +170,7 @@ and extract what the question needs. Full audits belong to
 
 Never emit secrets; mask as `"****"` and warn. **Mask before copying anything
 to `residual_raw`**, unknown blocks included. Any value under a key or keyword
-whose name contains `password`, `secret`, `passphrase`, `psk`, `key` or
+whose name contains `pass`, `token`, `secret`, `passphrase`, `psk`, `key` or
 `community` is a secret (on/off flags aside). In SonicWall input they include:
 VPN shared secrets and manual keys; PPPoE/PPTP/L2TP and WWAN dial-up
 passwords; local user and administrator passwords; RADIUS/TACACS/LDAP bind

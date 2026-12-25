@@ -123,14 +123,15 @@ FQDN and unresolved objects.
   rule is never read as narrower, or as a confirmed any.
 - A CLI inline service (`protocol TCP 443 443`) is the literal `"tcp/443"`.
   Inline CLI addresses are literals in the address list: `host` →
-  `"192.0.2.10/32"` (`/128`), `network` → CIDR, `range` → `"begin-end"`,
+  `"192.0.2.10/32"` (`/128`), `network` → CIDR (a non-contiguous mask → a `wildcard` object), `range` → `"begin-end"`,
   `fqdn` → the domain. Inline `mac` → an unresolved object named
   `sonicwall-mac:<address>`, referenced by that name. The same applies to NAT.
 - `dpi`, `dpi_ssl`, `connection_limit`, `max_connections`, `management`,
   `auto_rule` and the handling settings (bandwidth, QoS, CoS, timeouts,
-  fragments, H.323, SIP, flow reporting, packet monitoring, SSO/SAML login,
+  H.323, SIP, flow reporting, packet monitoring, SSO/SAML login,
   ticket) → the rule's `metadata`; `auto_rule` also tags `auto-added`. They do
-  not narrow the match. `_implicit` stays false for rules read from input.
+  not narrow the match. An allow rule with `fragments` off adds the condition
+  `fragments: not allowed`. `_implicit` stays false for rules read from input.
 - Priority source: rules are tabled per zone pair; auto priority puts the most
   specific first ([Rules 7]). That a lower number is evaluated first is stated
   for Policy Mode and Content Filter rules ([Rules 8 Policy], [Rules 8]) and is
