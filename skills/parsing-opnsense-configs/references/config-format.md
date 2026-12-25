@@ -117,8 +117,6 @@ Reading API rows:
   some fields. Map them back only when the mapping is unambiguous.
 - MCP tools may redact and paginate. `list_opnsense_firewall_rules` also
   reports `coverage`; anything but complete means legacy rules may be missing.
-  Source for that tool: https://github.com/mechubsec/rustopnsmcp (commit
-  `ce4f9cf`, `rustopnsmcp-core/src/tools/read.rs`).
 
 ## Obtaining a complete input
 
