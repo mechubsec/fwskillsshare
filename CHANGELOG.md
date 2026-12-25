@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.16.2 — Installer safety, agent-guided install and release checks
 
 - **All 38 skills**: patch version bump. The unattended runtime-intake clause (#157) and the feed-precedence note in `srx-dynamic-ip-feed` (#159) had landed without one, so two different contents shared each version number.
 - **srx-advpn** (1.1.7): the IKE policy used `certificate trusted-ca LAB-CA`, which Junos reads as a CA index and rejects (`Invalid numeric value`). It is now `trusted-ca ca-profile LAB-CA`, parsed by a commit check on vSRX 26.2R1.7 (nothing committed).
