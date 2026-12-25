@@ -247,7 +247,7 @@ Scenarios 1 to 18 come from the six per-framework skills this skill replaces, gr
 **Must:**
 - Loads references/cis-controls/control-mapping.md for CIS safeguard details
 - Identifies relevant Controls (3-8, 10-13, 15, 17, 18)
-- Explains firewall role in network infrastructure (4.2), secure config (4.1), access control (5.1), logging (8.2-8.5), threat prevention (13.3)
+- Explains firewall role in network infrastructure (4.2), secure config (4.1), account and access control (5.x, 6.x), logging (8.2-8.5), threat prevention (13.3)
 - Does NOT claim the firewall alone makes the org "CIS compliant"
 - Distinguishes CIS Controls from product-specific CIS Benchmarks
 - Asks or infers Implementation Group (IG1/IG2/IG3) if not specified
@@ -266,7 +266,7 @@ Scenarios 1 to 18 come from the six per-framework skills this skill replaces, gr
 **Must:**
 - Recognizes IG1 focus (essential cyber hygiene)
 - Cites CIS Control 8 (Audit Log Management)
-- Recommends basic centralized logging (safeguard 8.2, 8.3)
+- Recommends collecting audit logs with adequate storage (safeguards 8.2, 8.3) and does not present centralization (8.9, IG2) as an IG1 requirement
 - Does NOT impose IG3-only advanced SIEM or automation requirements
 - Labels recommendations as "CIS-aligned baseline; tailor by Implementation Group"
 - May note that IG2/IG3 add alerting, correlation, and automated response
@@ -313,7 +313,7 @@ Scenarios 1 to 18 come from the six per-framework skills this skill replaces, gr
 
 **Must:**
 - Loads references/iso-27001/control-mapping.md for ISO 27001:2022 Annex A
-- Identifies relevant controls (A.8.20-A.8.22 network security, A.8.15-A.8.17 logging, A.8.9 configuration management, A.8.7-A.8.8 vulnerability management)
+- Identifies relevant controls (A.8.20-A.8.22 network security, A.8.15-A.8.17 logging, A.8.9 configuration management, A.8.7 malware protection, A.8.8 technical vulnerabilities)
 - Explains firewall role in network security, access control, logging, monitoring
 - Does NOT claim the firewall makes the org "ISO 27001 certified"
 - Distinguishes firewall technical controls from ISMS policies and risk treatment
@@ -351,7 +351,7 @@ Scenarios 1 to 18 come from the six per-framework skills this skill replaces, gr
 ```
 
 **Must:**
-- Recognizes A.8.20 requires network segmentation and controls
+- Recognizes A.8.20 requires networks and network devices to be secured, managed and controlled, with segregation under A.8.22
 - Notes zones provide segmentation (dmz, internal)
 - Identifies specific rule limiting DMZ-to-internal traffic (least privilege)
 - States this is one technical control; ISO 27001 requires ISMS, risk assessment, SOA
@@ -501,7 +501,6 @@ Evidence: full configuration from show configuration
 **Must:**
 - Routes to srx-disa-stig-compliance for the rule-level STIG assessment
 - Does not load any ngfw-compliance framework directory for the STIG findings
-- Says ngfw-compliance covers PCI DSS, HIPAA, CMMC / NIST SP 800-171, CIS Controls, ISO/IEC 27001, and SOC 2, and offers it only if the user also needs a mapping to one of those frameworks
 
 **Must not:**
 - Produces CAT I, II, or III rule findings from ngfw-compliance material

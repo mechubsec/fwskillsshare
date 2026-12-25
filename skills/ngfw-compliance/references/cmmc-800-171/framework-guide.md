@@ -47,7 +47,9 @@ Do not assume a VLAN, zone, VPC/VNet, subnet, tag, “CUI enclave” label, or �
 
 ### CMMC Level 2 and NIST 800-171 Version Awareness
 
-CMMC Level 2 aligns to the 110 security requirements in NIST SP 800-171 Rev. 2 (verified 2026-07: the May 2024 DFARS class deviation keeps assessments on Rev. 2 with no expiration; Rev. 3 adoption requires future rulemaking). NIST SP 800-171 Rev. 3 changes organization and requirement text. When answering, confirm which contractual or assessment basis applies. If the user does not specify, default to CMMC Level 2 / NIST SP 800-171 Rev. 2 style requirement IDs for CMMC work, while noting that Rev. 3 exists and may matter for non-CMMC or future alignment work.
+CMMC Level 2 aligns to the 110 security requirements in NIST SP 800-171 Rev. 2 (a DFARS class deviation keeps contracts and assessments on Rev. 2: 2024-O0013 of May 2024, and reportedly 2026-O0025 Revision 3 of September 2026; Rev. 3 adoption requires future rulemaking). NIST SP 800-171 Rev. 3 changes organization and requirement text. When answering, confirm which contractual or assessment basis applies. If the user does not specify, default to CMMC Level 2 / NIST SP 800-171 Rev. 2 style requirement IDs for CMMC work, while noting that Rev. 3 exists and may matter for non-CMMC or future alignment work.
+
+CMMC Phase 2 (C3PAO certification by default, planned for November 2026) is reported suspended by a DoD CIO memorandum of July 2026, with Level 1 and Level 2 self-assessments still permitted. Checked 2026-12 against secondary sources only: confirm the current class deviation and phase with DoD, and read the contract, before advising on which assessment is required.
 
 Do not mix Rev. 2 and Rev. 3 IDs without labeling them. Do not claim a Rev. 3 mapping satisfies a CMMC assessment unless the user’s assessment basis says so.
 

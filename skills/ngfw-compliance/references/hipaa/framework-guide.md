@@ -49,7 +49,7 @@ The HIPAA Security Rule includes required and addressable implementation specifi
 
 Firewall-related addressable implementation specifications often include encryption/decryption (164.312(a)(2)(iv)), automatic logoff (164.312(a)(2)(iii)), mechanisms to authenticate ePHI (164.312(c)(2)), and the transmission-security implementation specifications — integrity controls (164.312(e)(2)(i)) and encryption (164.312(e)(2)(ii)). Note 164.312(e)(1) is the required standard; its implementation specifications are the addressable items. If the firewall design does not use a common safeguard, require a documented rationale and alternative control mapping.
 
-Status note (verified 2026-07): the HHS NPRM of January 2025 proposes eliminating the required/addressable distinction, but no final rule has issued — the distinction remains current law. Re-check before relying on it in new assessments.
+Status note (checked 2026-12, secondary sources dated to October 2026): the HHS NPRM of January 2025 proposes eliminating the required/addressable distinction, but no final rule was reported — the distinction remains current law. Re-check before relying on it in new assessments.
 
 ## NGFW Feature Expectations
 

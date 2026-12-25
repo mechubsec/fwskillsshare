@@ -32,7 +32,7 @@ The 26th skill, `srx-initial-setup`, was validated on 2026-08-25 by execution ra
 | Deployment on hypervisors | 5 | 2 / 5 |
 | **Total** | **33** | **21 / 33** |
 
-`ngfw-compliance` merges the six per-framework compliance skills that had each passed this review. Their framework text moved unchanged, but the merged skill's own review has not been done: its `reviewed` flag is a placeholder until that review is recorded here.
+`ngfw-compliance` merges the six per-framework compliance skills that had each passed this review. It completed its own two-stage review on 2026-12-24: an independent content comparison against the six old skills (by a fresh Claude session, not Codex), then 26 application tests in isolated sessions. Graded blind, it passed 15 of 18 inherited scenarios where the old skills passed 10. Method, open miss and limits: [the merge record](./docs/skill-tests/2026-12-24-ngfw-compliance-merge.md).
 
 The later `srx-disa-stig-compliance` addition completed an independent review on
 2026-07-22. That review verified the NIST checklist 657 / DISA Y25M01 artifact,

@@ -4,6 +4,8 @@
 
 This skill maps firewall technical controls and evidence to CIS Controls v8 / v8.1 safeguards (primarily Controls 3-8, 10-13, 15, 17, and 18; see references/cis-controls/control-mapping.md) but cannot attest to the organization’s broader processes, asset management, IAM, monitoring, incident response, or operational practices. CIS Controls v8.1 (June 2024) preserves the Control/Safeguard numbering while adding a Governance security function aligned to NIST CSF 2.0; confirm which version the organization uses.
 
+Keep CIS Controls distinct from product-specific CIS Benchmarks, and say so in any CIS answer: Controls are organization-wide safeguards, Benchmarks are per-product hardening baselines that this skill does not cover. For rulebase hygiene findings, point to `firewall-best-practices-audit`.
+
 Treat this as security-control assessment guidance, not legal advice and not a certification claim. When producing final language, cite CIS Control and Safeguard IDs where known, label assumptions, and distinguish “supports CIS Controls” from “fully implemented across the enterprise.”
 
 ## Baseline Interpretation

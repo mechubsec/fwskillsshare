@@ -1,6 +1,6 @@
 ---
 name: ngfw-compliance
-description: Map firewall controls, evidence, and gaps to six compliance frameworks, namely PCI DSS v4.0.1 (CDE scope, segmentation, Requirement 1, six-month rule review, QSA, ROC, SAQ), HIPAA Security Rule (ePHI, 45 CFR 164.312, transmission security, BAA, OCR, “HIPPA”), CMMC Level 2 and NIST SP 800-171 (CUI boundary, SSP, POA&M, C3PAO, DFARS 252.204-7012, 3.1.1, 3.13.1), CIS Controls v8/v8.1 (IG1-IG3, safeguards 4.2, 13.3), ISO/IEC 27001:2022 and ISO 27002 (ISMS scope, Annex A.8.20-A.8.23, SoA), SOC 2 Trust Services Criteria (Type I or II, CC6.1, CC6.6, CC7.2, CC8.1, operating-effectiveness samples). Use when assessing logging, access, vendor or supplier access, change or incident evidence, audits, or corrective actions. Parse raw configs first. Not an NGFW certification; compliance is assessed for the environment. Excludes CIS Benchmarks and DISA STIG (use srx-disa-stig-compliance).
+description: Map firewall controls, evidence, and gaps to six compliance frameworks, namely PCI DSS v4.0.1 (CDE scope, segmentation, Requirement 1, six-month rule review, QSA, ROC, SAQ), HIPAA Security Rule (ePHI, 45 CFR 164.312, transmission security, BAA, OCR, “HIPPA”), CMMC Level 2 and NIST SP 800-171 (CUI boundary, SSP, POA&M, C3PAO, DFARS 252.204-7012, 3.1.1, 3.13.1), CIS Controls v8/v8.1 (IG1-IG3, safeguards 4.2, 13.3), ISO/IEC 27001:2022 and ISO 27002 (ISMS scope, Annex A.8.20-A.8.23, SoA), SOC 2 Trust Services Criteria (Type I or II, CC6.1, CC6.6, CC7.2, CC8.1, operating-effectiveness samples). Use when assessing logging, access, vendor or supplier access, change or incident evidence, audits, or corrective actions. Parse raw configs first. Not an NGFW certification; compliance is assessed for the environment. Excludes CIS Benchmarks, DISA STIG (use srx-disa-stig-compliance), and framework-neutral rulebase hygiene (use firewall-best-practices-audit).
 license: MIT
 metadata:
   version: "1.0.0"
@@ -57,6 +57,19 @@ For several frameworks, collect the evidence once, map every finding to each fra
 2. Establish the framework's scope boundary (CDE, ePHI, CUI, ISMS, system and period, firewall estate) before judging rules.
 3. Map firewall controls and evidence to that framework's own IDs; mark what configuration cannot show (policies, scans, reviews, tickets, logs, samples).
 4. Report findings with evidence, risk, recommendation, and assessor note; list gaps and assumptions; defer the final determination.
+
+### When asked whether something is compliant
+
+Give no verdict either way. Credit what the evidence does support, by ID, before the gaps. Then name who assesses and the areas a firewall configuration cannot show:
+
+| Framework | Who assesses | Not visible in a firewall configuration |
+|---|---|---|
+| PCI DSS | QSA or ISA | Req. 3 stored data, 6 secure development, 8 accounts beyond the firewall's own, 12 policies; ASV scans, segmentation tests, six-month rule reviews |
+| HIPAA | No certifying body: the entity's own evaluation, ideally with a HIPAA assessor or privacy counsel; OCR enforces | Risk analysis, workforce training, BAAs, physical safeguards, contingency plan |
+| CMMC / 800-171 | C3PAO or DoD, or self-assessment where allowed | SSP, personnel security, training, incident response, media protection |
+| CIS Controls | Self-assessed; no certification | Asset inventory, change management, awareness training, incident response, penetration tests |
+| ISO 27001 | Accredited certification body | Risk treatment, SoA, internal audit, management review; most A.5 organizational controls, A.6 people, A.7 physical |
+| SOC 2 | Independent CPA firm | Management's assertion, operating effectiveness; CC1 control environment, CC2 communication, CC3 risk assessment, CC9 risk mitigation |
 
 ## Evidence handling
 
