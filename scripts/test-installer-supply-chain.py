@@ -449,6 +449,21 @@ class RetiredSkillSuccessorTests(FakeRepoCase):
             self.assertIn("removed retired skill: pci-ngfw-compliance", result.stdout)
             self.assertNotIn("./install.sh --skill", result.stdout)
 
+    def test_retired_copy_is_kept_when_its_successor_fails_to_install(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            repo = self._build_fake_repo(tmp_path)  # source lacks the successor
+            dest = tmp_path / "dest"
+            self._plant(dest, "pci-ngfw-compliance")
+
+            result = subprocess.run(
+                ["./install.sh", "--skill", self.SUCCESSOR, "--dir", str(dest), "-y"],
+                cwd=repo, capture_output=True, text=True,
+            )
+
+            self.assertTrue((dest / "pci-ngfw-compliance" / "SKILL.md").is_file())
+            self.assertIn("kept retired skill: pci-ngfw-compliance", result.stdout)
+
     def test_no_hint_when_successor_is_already_installed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

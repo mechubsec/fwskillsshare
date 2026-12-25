@@ -807,15 +807,21 @@ remove_retired_skills() {
     for retired in "${RETIRED_SKILLS[@]}"; do
         local retired_path="$target_dir/$retired"
         if [[ -d "$retired_path" ]]; then
+            successor=$(retired_successor "$retired")
+            # The replacement was selected but did not install: keep the old copy
+            # rather than leave the user with neither.
+            if [[ -n "$successor" && "$MODE" == "install" && ! -e "$target_dir/$successor" ]] \
+                && contains_element "$successor" ${SELECTED_SKILLS[@]+"${SELECTED_SKILLS[@]}"}; then
+                echo -e "  ${C_YELLOW}•${C_RESET} kept retired skill: $retired ($successor did not install)"
+                continue
+            fi
             if rm -rf "$retired_path"; then
-                successor=$(retired_successor "$retired")
                 note=""
                 [[ -n "$successor" ]] && note=" (replaced by $successor)"
                 echo -e "  ${C_YELLOW}•${C_RESET} removed retired skill: $retired$note"
-                # Offer the replacement unless it is being handled already.
+                # Offer the replacement unless it is already there.
                 if [[ -n "$successor" && "$MODE" == "install" ]] \
                     && [[ ! -e "$target_dir/$successor" ]] \
-                    && ! contains_element "$successor" ${SELECTED_SKILLS[@]+"${SELECTED_SKILLS[@]}"} \
                     && ! contains_element "$successor" ${pending_successors[@]+"${pending_successors[@]}"}; then
                     pending_successors+=("$successor")
                 fi
@@ -977,7 +983,7 @@ if [[ "$MODE" == "install" && ${#RETIRED_REQUESTED[@]} -gt 0 ]]; then
     for retired_name in "${RETIRED_REQUESTED[@]}"; do
         retired_successor_name=$(retired_successor "$retired_name")
         if [[ -n "$retired_successor_name" ]]; then
-            echo -e "${C_RED}Error: '$retired_name' was retired and is now '$retired_successor_name'. Install it with: ./install.sh --skill $retired_successor_name${C_RESET}" >&2
+            echo -e "${C_RED}Error: '$retired_name' was retired and is now '$retired_successor_name'. Run the same command with --skill $retired_successor_name instead.${C_RESET}" >&2
         else
             echo -e "${C_RED}Error: '$retired_name' was retired and is no longer shipped.${C_RESET}" >&2
         fi
@@ -1037,9 +1043,6 @@ declare -i failed=0
 for target in "${INSTALL_TARGETS[@]}"; do
     echo -e "${C_CYAN}Target: $target${C_RESET}"
 
-    # Runs for install and uninstall alike, regardless of what was selected.
-    remove_retired_skills "$target"
-
     for skill in ${SELECTED_SKILLS[@]+"${SELECTED_SKILLS[@]}"}; do
         if [[ "$MODE" == "install" ]]; then
             if install_skill "$skill" "$SKILLS_SOURCE" "$target"; then
@@ -1065,6 +1068,10 @@ for target in "${INSTALL_TARGETS[@]}"; do
             fi
         fi
     done
+
+    # Runs for install and uninstall alike, regardless of what was selected.
+    # After the loop, so a replacement is in place before the old copy goes.
+    remove_retired_skills "$target"
 
     echo ""
 done
