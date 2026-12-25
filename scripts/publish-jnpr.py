@@ -743,8 +743,10 @@ def sync_to_target(staged: Path, target: Path, sha: str, dirty: bool, repo_slug:
     )
     run(["git", "commit", "-m", message], cwd=target)
     print(f"committed to {target}")
-    print("\nReview, then push yourself:")
-    print(f"  git -C {target} push origin HEAD")
+    branch = f"sync/{sha[:12]}"
+    print("\nReview, then open a PR yourself (downstream main only takes PRs):")
+    print(f"  git -C {target} push origin HEAD:refs/heads/{branch}")
+    print(f"  gh pr create -R {repo_slug} --base main --head {branch} --fill")
 
 
 def main() -> int:
