@@ -79,6 +79,7 @@ without the wrapper.
 | `service_groups[]` | `name`, `service_object[{name}]`, `service_group[{name}]` |
 | `access_rules[].ipv4\|ipv6` | `from`, `to`, `action`, `name`, `uuid`, `comment`, `enable`, `auto_rule`, `source{address, port}`, `destination{address}`, `service`, `schedule`, `users{included, excluded}`, `priority`, `logging`, `management`, `geo_ip_filter`, `block{country, countries}`, `botnet_filter`, `connection_limit`, `max_connections`, `dpi`, `dpi_ssl` |
 | `nat_policies[].ipv4\|ipv6` | `inbound`, `outbound`, `source`, `destination`, `service`, `translated_source`, `translated_destination`, `translated_service`, `enable`, `reflexive`, `priority`, `nat_method`, `name`, `comment` |
+| `schedules[]` ([API guide]) or `scheduler.schedule[]` ([API description]) | `name`, `occurs{once\|recurring\|mixed}`; `recurring.recurring[]` holds `start`, `end` and day booleans `sun`..`sat`; time string format **unverified** |
 | `route_policies[].ipv4\|ipv6` | `interface`, `source`, `destination`, `service`, `gateway`, `metric`, `distance`, `type`, `schedule`, `app`, `application`, `auto_add_access_rules` |
 
 Reference objects are `{"any": true}`, `{"name": "..."}` or `{"group": "..."}`;

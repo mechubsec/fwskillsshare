@@ -113,9 +113,12 @@ Exact field mapping: `references/parsing-patterns.md`.
 - Rules are grouped by **source zone → destination zone**, separately for IPv4
   and IPv6. Priority is meaningful only inside that table, so a rule in one
   zone pair never shadows a rule in another.
-- Within a pair, order by manual priority, lowest number first. Rules left on
-  auto priority have no number: keep export order and warn that their position
-  is unconfirmed (SonicOS places more specific rules higher).
+- Within a pair, this parser orders by manual priority, lowest number first.
+  **That a lower number is evaluated first is unverified for Classic Mode.**
+  Say so in the output and have the reader compare the order with the device's
+  access rule table for that zone pair before drawing shadowing or ordering
+  conclusions. Rules on auto priority have no number: keep export order and
+  warn (SonicOS places more specific rules higher).
 - Actions: `allow` → `allow`; `deny` → `reset-both` (SonicOS sends a TCP reset);
   `discard` → `drop`.
 - Access-rule destinations are matched **before** destination NAT: an inbound
@@ -133,10 +136,13 @@ Exact field mapping: `references/parsing-patterns.md`.
   when the meaning is exact, otherwise define it as an unresolved `dynamic`
   object. **Never `any`.**
 - A MAC address object is defined the same way (the schema has no MAC type).
-- A match condition the schema cannot hold (Geo-IP, source port, excluded
-  users, packet filter) adds `sonicwall:unexpressed:<condition>` to the rule's
-  `dynamic_applications`, so the rule is never read as unrestricted.
-- A disabled NAT policy has no schema flag: keep it out of `nat_rules`.
+- A match condition the schema has no field for (Geo-IP, source port, excluded
+  users, ICMP type, packet filter, a NAT interface narrower than its zone) goes
+  to `unexpressed_conditions` as `"<condition>: <value>"`. `dynamic_applications`
+  holds only real application matches.
+- The other match fields cover at least what the rule matches. Where one would
+  show the wrong traffic, widen it and record the condition.
+- A disabled rule or NAT policy stays in the output with `disabled: true`.
 - An access rule line or object that cannot be parsed goes to `residual_raw`
   with a warning naming it. A rulebase with a gap cannot support shadowing or
   "no rule permits" conclusions; say so.

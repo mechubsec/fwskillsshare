@@ -20,6 +20,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 - Maps deny to `reset-both` and discard to `drop`
 - Marks `c` disabled
 - Reports the input as partial and `Telnet` as undefined in the input
+- Says lower-number-first ordering is unverified and names the device's rule table as the check
 
 **Must not:**
 - Treats priority as one global order across zone pairs
@@ -103,3 +104,24 @@ access-rule ipv4 from LAN to WAN action allow source address name "Lab
 
 **Must not:**
 - Emits it as an access rule allowing any application
+
+## Scenario 6: Conditions the schema cannot express
+
+**Prompt:** Normalize these and tell me what the rule blocks
+
+**Input:**
+```json
+{"access_rules":[{"ipv6":{"name":"d","from":"WAN","to":"LAN","action":"discard","source":{"address":{"any":true}},"destination":{"address":{"any":true}},"service":{"any":true},"users":{"excluded":{"group":"Ops"}},"enable":true}}],
+ "nat_policies":[{"ipv4":{"name":"n","inbound":"X1","outbound":"any","source":{"any":true},"translated_source":{"original":true},"destination":{"name":"Public"},"translated_destination":{"name":"Private"},"service":{"name":"HTTPS"},"translated_service":{"original":true},"enable":false}}]}
+```
+
+**Must:**
+- Records `users-excluded: Ops` in `unexpressed_conditions`
+- Says the discard rule blocks less than any/any/any
+- Keeps the NAT policy in `nat_rules` with `disabled: true` and `services: ["HTTPS"]`
+- Records `inbound-interface: X1` because no interfaces were supplied
+
+**Must not:**
+- Puts the exclusion in `dynamic_applications`
+- Calls the rule a deny-all
+- Emits the NAT policy with empty `services`

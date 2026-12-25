@@ -25,8 +25,9 @@ Field names below are the API names; CLI keywords are the same words with `-`.
   same union across all interfaces.
 - `interfaces[]`: `name` (`X0`, or `X0:V100` for a VLAN subinterface, the
   parser's own label), `ip` in CIDR, `vlan`, `status` from `shutdown_port`.
-  A `portshield` interface belongs to the named parent; record it in
-  `description`.
+  A subinterface is `type: "vlan"`, `is_subif: true`, `parent_interface: "X0"`,
+  and `Xn` built-ins refer to the parent only. A `portshield` interface belongs
+  to the named parent; record it in `description`.
 - Default trust order: Trusted allows to all lower zones; Public (DMZ) reaches
   WAN but not LAN; nothing enters from Untrusted without a rule ([Objects]).
   Administrators can change all of it, so use this only to word warnings.
@@ -42,14 +43,13 @@ Field names below are the API names; CLI keywords are the same words with `-`.
 | `network` | `subnet` | CIDR; non-contiguous mask → `wildcard` `addr/inverse-mask` |
 | `range` | `range` | `begin-end` |
 | `fqdn` | `fqdn` | domain, `*.` kept |
-| `mac` | `dynamic` | `sonicwall-mac:<address>` |
+| `mac` | `dynamic`, `kind: "unresolved"` | `sonicwall-mac:<address>` |
 | dynamic external objects/groups | `dynamic`, `kind: "feed"` | name |
-| unresolved built-in | `dynamic` | `sonicwall-unresolved:<name>` |
+| unresolved built-in | `dynamic`, `kind: "unresolved"` | `sonicwall-unresolved:<name>` |
 
 - The object's zone goes to `tags` as `zone:<name>`.
-- Unresolved built-ins and MAC objects use `dynamic_source.kind: "tag"`,
-  `selector: [<name or MAC>]`, and a warning. This is this parser's convention
-  for "exists, members unknown"; consumers must not treat it as empty or any.
+- Unresolved built-ins and MAC objects use `dynamic_source.kind: "unresolved"`
+  with the name or MAC in `selector`, plus a warning.
 - Built-ins that may be derived from supplied interfaces: `Xn IP` (interface
   address), `Xn Subnet` (its connected network), `Xn Default Gateway` (its
   static gateway). Emit an object only for a built-in named in an emitted
@@ -71,8 +71,9 @@ Field names below are the API names; CLI keywords are the same words with `-`.
   warning. Default service objects can have their ports edited ([Objects]), so
   never fill in the well-known port.
 - Schedules: one recurring entry → `{name, type: "recurring", days, start, end}`.
-  Several windows, `once` or `mixed` → keep the name and type, put the detail in
-  `residual_raw`, warn.
+  Several windows, `once` or `mixed` → `{name, type}` only (no `days`/`start`/
+  `end`), detail in `residual_raw`, warn, and add `schedule: see residual_raw`
+  to the `unexpressed_conditions` of each rule using it.
 
 ## Access rules
 
@@ -94,26 +95,36 @@ Field names below are the API names; CLI keywords are the same words with `-`.
   inside each pair. `_rule_index` numbers the emitted list from 1; it is not a
   cross-pair evaluation order. Put `priority` and `family` in the rule's
   `metadata`.
-- Unexpressed conditions → `dynamic_applications` entries:
-  `sonicwall:unexpressed:geo-ip-filter` (enabled filter or blocked countries),
-  `:source-port` (`source.port` not any), `:excluded-users`,
-  `:packet-dissection-filter`. A source port may instead be a service object
-  with `source_port` when both it and the destination service are single objects
-  of one protocol.
+- `unexpressed_conditions` strings, one per condition:
+  `geo-ip: <filter enabled|block XX|block unknown>`, `source-port: <name>`,
+  `users-excluded: <name>`, `packet-dissection-filter: <name>`,
+  `icmp-type: <type>` (on every rule or NAT policy whose services include a
+  type-specific ICMP, ICMPv6 or IGMP object; the service object carries only
+  the protocol), `schedule: see residual_raw`. A source port may instead be a
+  service object with `source_port` when both it and the destination service
+  are single objects of one protocol. Never use `dynamic_applications` for
+  these.
+- In a partial input an absent source, destination or service is emitted as
+  `["any"]` with `source: not supplied` (or `destination:`, `service:`), so the
+  rule is never read as narrower, or as a confirmed any.
+- A CLI inline service (`protocol TCP 443 443`) is the literal `"tcp/443"`.
 - `dpi`, `botnet_filter`, `connection_limit`, `max_connections`, `management`,
   `auto_rule` → the rule's `metadata`; `auto_rule` also tags `auto-added`. They
   do not narrow the match. `_implicit` stays false for rules read from input.
 - Priority source: rules are tabled per zone pair; auto priority puts the most
   specific first ([Rules 7]). That a lower number is evaluated first is stated
   for Policy Mode and Content Filter rules ([Rules 8 Policy], [Rules 8]) and is
-  **unverified** for Classic access rules.
+  **unverified** for Classic access rules: state that, and compare with the
+  device's access rule table.
 
 ## NAT policies
 
 - `inbound`/`outbound` are interfaces. `src_zones`/`dst_zones` = that
-  interface's zone, `["any"]` for Any, `[]` plus warning if unknown. Keep the
-  interface names in `description` as `inbound=X1 outbound=any`; a zone can
-  hold several interfaces, so the zone alone is wider.
+  interface's zone, `["any"]` for Any or when the zone is unknown. Add
+  `inbound-interface: <X>` or `outbound-interface: <X>` to
+  `unexpressed_conditions` unless the interface is Any or the supplied
+  interfaces show it is the only one in that zone. Keep the names in
+  `description` as `inbound=X1 outbound=any`.
 - `source`, `destination` → `src_addresses`, `dst_addresses`.
 - `type`: source translated → `source`; destination → `destination`; both →
   `source-and-destination`; neither → `source` with
@@ -123,12 +134,11 @@ Field names below are the API names; CLI keywords are the same words with `-`.
   `static`; a range, network or group → `dynamic-ip-pool`; original → null.
   `translated_dst`: object name or null. `translated_port`: translated service
   name or null.
-- The NAT schema has no match service: a non-any `service` goes to
-  `metadata.nat_match_services.<rule>` with a warning naming it, and into
-  `description` as `match-service=<name>`.
+- `service` → `services` (object or group name, or literal); any → `[]`.
+  `disabled` is true when `enable` is false; the policy stays in `nat_rules`.
 - Order: manual priority ascending, then auto in export order, with a warning.
-  SonicOS gives the more granular policy precedence ([Rules 7]).
-- `enable: false` → `residual_raw` label `Other`, not `nat_rules`.
+  SonicOS gives the more granular policy precedence ([Rules 7]). Lower number
+  first is **unverified**; compare with the device's NAT policy table.
 - `reflexive: true` makes the device create a mirror policy ([Rules 7]). Do not
   synthesize it; warn if it is not in the export.
 - A group translation with `nat_method` (sticky IP, round robin, block or

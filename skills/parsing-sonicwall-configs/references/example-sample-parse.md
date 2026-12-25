@@ -31,14 +31,18 @@ nat-policy ipv4 inbound X1 outbound any source any translated-source original de
 - `Outer` is one group with members `Mail Server` and `Inner`: the indented
   `address-group` line is a member, not a new group. `Inner` is referenced but
   never defined, so warn.
-- Policy `WAN-DMZ-3`: `src_addresses: ["All WAN IP"]` (defined as an unresolved
-  `dynamic` object), `dst_addresses: ["Outer"]`, `services: ["Mail Alt"]`,
-  `action: "drop"`, `log_end: true`,
-  `dynamic_applications: ["sonicwall:unexpressed:excluded-users"]`.
+- Policy `WAN-DMZ-3`: `src_addresses: ["All WAN IP"]` (defined as a `dynamic`
+  object, `kind: "unresolved"`), `dst_addresses: ["Outer"]`,
+  `services: ["Mail Alt"]`, `action: "drop"`, `log_end: true`,
+  `unexpressed_conditions: ["users-excluded: Contractors"]`. It blocks less than
+  its other fields show. Priority 3 is not proof of its position: lower-first is
+  unverified, so check the device's WAN to DMZ table.
 - NAT: `type: "destination"`, `dst_addresses: ["Mail Public"]`,
-  `translated_dst: "Mail Server"`, `translated_port: "Mail Alt"`, match service
-  `SMTP` in `metadata.nat_match_services`. `Mail Public` and `SMTP` are not
-  defined here: warn, do not assume an address or port 25.
+  `services: ["SMTP"]`, `translated_dst: "Mail Server"`,
+  `translated_port: "Mail Alt"`, `disabled: false`. No interfaces were
+  supplied: `src_zones: ["any"]`, `dst_zones: ["any"]`,
+  `unexpressed_conditions: ["inbound-interface: X1"]`. `Mail Public` and `SMTP`
+  are not defined here: warn, do not assume an address or port 25.
 
 ## What not to conclude
 

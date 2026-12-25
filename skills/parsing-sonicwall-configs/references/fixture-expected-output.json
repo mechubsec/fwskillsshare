@@ -4,7 +4,8 @@
       "name": "LAN",
       "description": "",
       "interfaces": [
-        "X0"
+        "X0",
+        "X0:V100"
       ],
       "zone_type": "layer3",
       "host_inbound": {
@@ -124,7 +125,7 @@
       ],
       "ip_version": "any",
       "dynamic_source": {
-        "kind": "tag",
+        "kind": "unresolved",
         "selector": [
           "00:00:5E:00:53:0A"
         ],
@@ -132,6 +133,26 @@
         "feed_url": "",
         "feed_transport": ""
       }
+    },
+    {
+      "name": "Update Site",
+      "type": "fqdn",
+      "value": "*.example.com",
+      "description": "",
+      "tags": [
+        "zone:WAN"
+      ],
+      "ip_version": "any"
+    },
+    {
+      "name": "Web Server v6",
+      "type": "host",
+      "value": "2001:db8:5::10/128",
+      "description": "",
+      "tags": [
+        "zone:DMZ"
+      ],
+      "ip_version": "v6"
     },
     {
       "name": "X0 Subnet",
@@ -153,7 +174,7 @@
       ],
       "ip_version": "any",
       "dynamic_source": {
-        "kind": "tag",
+        "kind": "unresolved",
         "selector": [
           "WLAN Subnets"
         ],
@@ -233,6 +254,7 @@
       "disabled": false,
       "schedule": "",
       "source_users": [],
+      "unexpressed_conditions": [],
       "_rule_index": 1,
       "_implicit": false,
       "metadata": {
@@ -273,6 +295,7 @@
       "disabled": false,
       "schedule": "",
       "source_users": [],
+      "unexpressed_conditions": [],
       "_rule_index": 2,
       "_implicit": false,
       "metadata": {
@@ -301,9 +324,7 @@
       "services": [
         "any"
       ],
-      "dynamic_applications": [
-        "sonicwall:unexpressed:geo-ip-filter"
-      ],
+      "dynamic_applications": [],
       "url_categories": [],
       "app_groups": [],
       "action": "allow",
@@ -314,15 +335,59 @@
       "description": "",
       "tags": [],
       "disabled": false,
-      "schedule": "",
+      "schedule": "Office Hours",
       "source_users": [
         "Staff"
+      ],
+      "unexpressed_conditions": [
+        "geo-ip: filter enabled"
       ],
       "_rule_index": 3,
       "_implicit": false,
       "metadata": {
         "family": "ipv4",
         "priority": 1
+      }
+    },
+    {
+      "name": "Updates",
+      "src_zones": [
+        "LAN"
+      ],
+      "dst_zones": [
+        "WAN"
+      ],
+      "src_addresses": [
+        "HR Network"
+      ],
+      "dst_addresses": [
+        "Update Site"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "any"
+      ],
+      "dynamic_applications": [],
+      "url_categories": [],
+      "app_groups": [],
+      "action": "allow",
+      "log_start": false,
+      "log_end": false,
+      "profile_group": "",
+      "security_profiles": {},
+      "description": "",
+      "tags": [],
+      "disabled": false,
+      "schedule": "",
+      "source_users": [],
+      "unexpressed_conditions": [],
+      "_rule_index": 4,
+      "_implicit": false,
+      "metadata": {
+        "family": "ipv4",
+        "priority": 3
       }
     },
     {
@@ -358,7 +423,8 @@
       "disabled": true,
       "schedule": "",
       "source_users": [],
-      "_rule_index": 4,
+      "unexpressed_conditions": [],
+      "_rule_index": 5,
       "_implicit": false,
       "metadata": {
         "family": "ipv4",
@@ -398,7 +464,8 @@
       "disabled": false,
       "schedule": "",
       "source_users": [],
-      "_rule_index": 5,
+      "unexpressed_conditions": [],
+      "_rule_index": 6,
       "_implicit": false,
       "metadata": {
         "family": "ipv4",
@@ -438,10 +505,52 @@
       "disabled": false,
       "schedule": "",
       "source_users": [],
-      "_rule_index": 6,
+      "unexpressed_conditions": [],
+      "_rule_index": 7,
       "_implicit": false,
       "metadata": {
         "family": "ipv4",
+        "priority": 1
+      }
+    },
+    {
+      "name": "Publish web v6",
+      "src_zones": [
+        "WAN"
+      ],
+      "dst_zones": [
+        "DMZ"
+      ],
+      "src_addresses": [
+        "any"
+      ],
+      "dst_addresses": [
+        "Web Server v6"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "App 8443"
+      ],
+      "dynamic_applications": [],
+      "url_categories": [],
+      "app_groups": [],
+      "action": "allow",
+      "log_start": false,
+      "log_end": true,
+      "profile_group": "",
+      "security_profiles": {},
+      "description": "",
+      "tags": [],
+      "disabled": false,
+      "schedule": "",
+      "source_users": [],
+      "unexpressed_conditions": [],
+      "_rule_index": 8,
+      "_implicit": false,
+      "metadata": {
+        "family": "ipv6",
         "priority": 1
       }
     }
@@ -465,7 +574,12 @@
       "translated_src": null,
       "translated_dst": "Web Server",
       "translated_port": null,
-      "description": "inbound=X1 outbound=any match-service=Web Services",
+      "services": [
+        "Web Services"
+      ],
+      "description": "inbound=X1 outbound=any",
+      "disabled": false,
+      "unexpressed_conditions": [],
       "_rule_index": 1
     },
     {
@@ -489,13 +603,61 @@
       },
       "translated_dst": null,
       "translated_port": null,
+      "services": [],
       "description": "inbound=X0 outbound=X1",
+      "disabled": false,
+      "unexpressed_conditions": [
+        "inbound-interface: X0"
+      ],
       "_rule_index": 2
+    },
+    {
+      "name": "Old exemption",
+      "type": "source",
+      "src_zones": [
+        "LAN"
+      ],
+      "dst_zones": [
+        "WAN"
+      ],
+      "src_addresses": [
+        "HR Network"
+      ],
+      "dst_addresses": [
+        "Branch Net"
+      ],
+      "translated_src": {
+        "type": "no-nat",
+        "addresses": []
+      },
+      "translated_dst": null,
+      "translated_port": null,
+      "services": [],
+      "description": "inbound=X0 outbound=X1",
+      "disabled": true,
+      "unexpressed_conditions": [
+        "inbound-interface: X0"
+      ],
+      "_rule_index": 3
     }
   ],
   "applications": [],
   "application_groups": [],
-  "schedules": [],
+  "schedules": [
+    {
+      "name": "Office Hours",
+      "type": "recurring",
+      "days": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday"
+      ],
+      "start": "08:00",
+      "end": "18:00"
+    }
+  ],
   "security_profile_objects": [],
   "interfaces": [
     {
@@ -524,6 +686,17 @@
       "type": "physical",
       "description": "",
       "status": "up"
+    },
+    {
+      "name": "X0:V100",
+      "ip": "10.20.100.1/24",
+      "zone": "LAN",
+      "vlan": 100,
+      "type": "vlan",
+      "description": "",
+      "status": "up",
+      "is_subif": true,
+      "parent_interface": "X0"
     }
   ],
   "static_routes": [
@@ -607,10 +780,6 @@
   "routing_contexts": [],
   "residual_raw": [
     {
-      "label": "Other",
-      "text": "Disabled NAT policy 'Old exemption': inbound=X0 outbound=X1 source='HR Network' destination='Branch Net', no translation, enable=false"
-    },
-    {
       "label": "VPN/IPsec",
       "text": "VPN 'Branch' local network='HR Network' protocol=esp enable=true"
     },
@@ -623,11 +792,11 @@
     "source_vendor": "sonicwall",
     "source_version": "",
     "mode": "classic",
-    "rule_count": 6,
-    "nat_rule_count": 2,
-    "object_count": 12,
+    "rule_count": 8,
+    "nat_rule_count": 3,
+    "object_count": 14,
     "zone_count": 5,
-    "interface_count": 3,
+    "interface_count": 4,
     "zone_settings": {
       "LAN": {
         "security_type": "trusted",
@@ -654,6 +823,9 @@
       }
     },
     "interface_management": {
+      "X0:V100": [
+        "ping"
+      ],
       "X0": [
         "https",
         "ssh",
@@ -664,12 +836,11 @@
       ],
       "X2": []
     },
-    "nat_match_services": {
-      "Inbound web": "Web Services"
-    },
     "warnings": [
       "No version response: release and mode assumed (SonicOS 7, Classic)",
-      "Not supplied: address-objects ipv6 and fqdn, address-groups ipv6, schedules, IPv6 and NAT64 rules, HA",
+      "Not supplied: address-groups ipv6, IPv6 NAT and NAT64 policies, HA",
+      "Zone LAN interfaces differ in management services; host_inbound is their union",
+      "Lower priority number evaluated first is unverified for Classic Mode; compare order with the device rule and NAT tables",
       "Service 'HTTPS' in group 'Web Services' is not defined in the input; port not assumed",
       "Built-in 'WLAN Subnets' is unresolved",
       "MAC object 'Front Desk Printer' has no address form in the schema",
@@ -679,9 +850,9 @@
       "Only these zone pairs have rules: WAN to DMZ, LAN to WAN, LAN to DMZ, LAN to WLAN. Posture of other pairs is unknown from this input",
       "VPN 'Branch' adds access rules automatically unless suppressed; none for zone VPN are present",
       "VPN 'Branch' pre-shared key redacted",
-      "NAT policy 'Inbound web' matches only service group 'Web Services', which the NAT schema cannot hold",
+      "NAT policies 'Outbound PAT' and 'Old exemption' are limited to inbound X0, narrower than zone LAN",
       "NAT policy 'Outbound PAT' is auto priority: order after manual policies is assumed",
-      "Disabled NAT policy 'Old exemption' kept in residual_raw",
+      "NAT policy 'Old exemption' is disabled",
       "Route policy 'HR via ISP' is policy routing, not a static route"
     ]
   }
