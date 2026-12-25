@@ -121,6 +121,21 @@ Cross-vendor: SRX↔Palo zones are isomorphic. To FortiGate, prefer emitting a
 **approximation** of `nameif`+`security-level`; the implicit same-or-higher-level permit
 must be made explicit.
 
+### Source-only vendors
+
+Check Point, SonicWall and OPNsense can be converted from, not to. Their parsers are
+drafts, tested on synthetic input only: say so in the report.
+
+- **Check Point:** rules usually name no zones. Zone-based targets need them, so derive
+  each pair from the topology and routes if supplied, and list it for confirmation.
+  Without topology, make the zone pair a manual item; never fill in a guessed zone.
+- **SonicWall:** rules are ordered per zone pair. If the parser warns that a pair mixes
+  manual and automatic priority, the order is unknown: emit that pair commented out and ask
+  for the displayed rule order. Built-in default rules are not in the parse; ask for them.
+- **OPNsense:** the parser already reordered rules to first match, so keep `_rule_index`
+  order. Outbound blocks (`direction: out`) apply on top of the inbound decision, and
+  outbound passes are in `residual_raw`. Both are manual items.
+
 ### Rules with unexpressed_conditions
 
 A security or NAT rule whose `unexpressed_conditions` is not empty matches less than
@@ -159,6 +174,39 @@ object referenced from the policy, while SRX/Palo/ASA keep NAT in dedicated rule
 is **loss**: preserve rule order, re-anchor to the target's container, and
 `# CAVEAT:` on pool/VIP restructuring. Hide/proxy-ARP and bidirectional flags rarely
 survive cleanly — flag for review.
+
+### Which address a policy matches
+
+With destination or static NAT, vendors differ on which destination a policy matches:
+
+| Vendor | Destination in the policy | Basis |
+|--------|---------------------------|-------|
+| SRX | translated (real server) | [Junos NAT overview]: policy evaluates the translated traffic |
+| Cisco ASA 8.3+ | real server address and port | [ASA access rules]: always the real IP |
+| OPNsense | translated | pf redirects before it filters |
+| Palo Alto | original (public), with the **post-NAT** zone | [PAN-OS NAT overview] |
+| SonicWall | original (public) | `parsing-sonicwall-configs` |
+| FortiGate | the VIP object | `emit-fortinet.md`, nat_rules |
+| Check Point, Firepower | **unverified** here | confirm on the source |
+
+For each enabled destination or static NAT rule, find the allows and denies that cover it:
+
+- Same kind of address on both sides: copy the policy.
+- Different: use the address the target matches, taken from the NAT rule. If a policy
+  also covers other hosts, add the address instead of replacing the rest. Add
+  `# CAVEAT: destination changed from <a> to <b> for NAT rule <name>`.
+- Port forward (`translated_port` differs from `services`): SRX and ASA policies need the
+  real server port. For other targets, and for the source side, the port is unverified
+  here: list it for confirmation.
+- Unverified source: emit the policy commented out, and make it a manual item that shows
+  both addresses.
+
+A copied public address on SRX or ASA blocks the published service. A deny that is copied
+with the wrong address stops nothing, which is worse: name it first in the manual items.
+
+[Junos NAT overview]: https://www.juniper.net/documentation/us/en/software/junos/nat/topics/topic-map/security-nat-overview.html
+[ASA access rules]: https://www.cisco.com/c/en/us/td/docs/security/asa/asa918/configuration/firewall/asa-918-firewall-config/access-rules.html
+[PAN-OS NAT overview]: https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-networking-admin/nat/nat-policy-rules/nat-policy-overview
 
 ### security profile attachments (UTM / threat)
 

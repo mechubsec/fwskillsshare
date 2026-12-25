@@ -87,7 +87,7 @@ schema has no generic phase/origin field, so do not invent one.
 
 - SEC-OVERLAP — overlapping enabled explicit rules with differing actions (ordering risk) in the same vendor evaluation population — `enabled_explicit_rules` ordered by `_rule_index` — MEDIUM — heuristic
 
-- SEC-ORPHAN-REF — explicit rule (enabled or disabled) references a missing/undefined object — `explicit_rules` vs `address_objects`, `service_objects`, `applications` — MEDIUM — definitive. **Dynamic address objects (`address_objects[].type == "dynamic"` — GeoIP categories, feed-backed and tag-based entries) are defined objects and must count as resolved.** Treating them as missing produced false findings on every rule using one. If the parser did not populate dynamic objects at all, the reference is unverifiable rather than undefined: downgrade to heuristic or skip, and say so.
+- SEC-ORPHAN-REF — explicit rule (enabled or disabled) references a missing/undefined object — `explicit_rules` vs `address_objects`, `service_objects`, `applications` — MEDIUM — definitive. **Dynamic address objects (`address_objects[].type == "dynamic"` — GeoIP categories, feed-backed and tag-based entries) are defined objects and must count as resolved.** Treating them as missing produced false findings on every rule using one. A literal in an address list (IP, CIDR, `begin-end` range, FQDN) or service list (`tcp/443`) is a value, not a missing object. If the parser did not populate dynamic objects at all, the reference is unverifiable rather than undefined: downgrade to heuristic or skip, and say so.
 
 - SEC-DISABLED — disabled-but-present explicit rule (cleanup) — `disabled_explicit_rules` — INFO — definitive
 

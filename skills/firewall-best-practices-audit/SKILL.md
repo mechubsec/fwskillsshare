@@ -1,13 +1,13 @@
 ---
 name: firewall-best-practices-audit
-description: Audit normalized Cisco, Fortinet, Palo Alto, and Juniper firewall rulebases for security hygiene. Use when finding any-any, shadowed, redundant, or orphaned rules, missing deny or logging, exposed management, weak VPN crypto, hardening gaps, or unused objects. Parse raw configs first.
+description: Audit normalized Cisco, Fortinet, Palo Alto, Juniper, Check Point, SonicWall, and OPNsense firewall rulebases for security hygiene. Use when finding any-any, shadowed, redundant, or orphaned rules, missing deny or logging, exposed management, weak VPN crypto, hardening gaps, or unused objects. Parse raw configs first.
 license: MIT
 metadata:
-  version: "1.3.5"
+  version: "1.4.0"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, audit, best-practices, hardening, rulebase-review, security-hygiene, shadowed-rules, least-privilege, logging, vpn-crypto, object-cleanup, vendor-neutral, ssh-hardening, host-inbound, screens, device-hardening, ipv6-posture]
-    related_skills: [parsing-cisco-configs, parsing-fortinet-configs, parsing-palo-configs, parsing-srx-configs, firewall-config-conversion, firewall-config-diff]
+    related_skills: [parsing-cisco-configs, parsing-firepower-configs, parsing-fortinet-configs, parsing-palo-configs, parsing-srx-configs, parsing-checkpoint-configs, parsing-sonicwall-configs, parsing-opnsense-configs, firewall-config-conversion, firewall-config-diff]
 ---
 
 # Firewall Best-Practices Audit
@@ -100,6 +100,18 @@ populations:
 - **Cisco ASA:** only use a concrete parser-derived inbound binding/source zone
   as the available rulebase boundary. The shared schema has no ACL name or
   direction field, so an absent or ambiguous binding is not safe to flatten.
+- **Check Point:** one population per policy package, in the parser's composed layer
+  order. Zones are match fields, and an empty zone list means no zone restriction.
+- **SonicWall:** partition by source/destination zone pair and by IP family
+  (`metadata.family`). Where the parser warns that a pair mixes manual and automatic
+  priority, its order is unknown: skip the order checks for that pair and say why.
+- **OPNsense:** one population in the parser's first-match order, which already accounts
+  for non-quick rules. Rules with `direction: out` are a second stage on top of the
+  inbound decision: never compare them with inbound rules.
+
+Read the parser's warnings and assumptions (`metadata.warnings` or the parse notes)
+before any order, reference or deny-all check. A warning that affects a check
+downgrades or skips it.
 
 The shared schema has no general policy-phase or origin field. If the applicable
 container, binding, merged-order provenance, `_rule_index`, or object resolution
@@ -126,13 +138,16 @@ reference does not supply coverage. An allow with `unexpressed_conditions` may
 not apply to the flow, so it leaves coverage unproven: report heuristically and
 quote the condition. A `disabled` NAT rule is not a flow. If address objects cannot be resolved,
 skip/downgrade the conclusion and record the evidence gap.
+For destination and static NAT, compare the policy with the address its vendor
+matches: the translated one on SRX, ASA and OPNsense, the original one on PAN-OS
+and SonicWall, the VIP object on FortiGate. Elsewhere try both and stay heuristic.
 
 ## Input Handling
 
 Route on what you were given:
 
 - **Parsed intermediate schema** (the vendor-neutral JSON produced by any `parsing-*` skill; the schema definition lives in the `parsing-srx-configs` skill) — audit directly. Read `metadata.source_vendor` to drive vendor-specific remediation snippets. `metadata.source_vendor` is the canonical schema field; for robustness also accept a legacy `metadata.vendor` key if a non-conformant parse provides one — read whichever is present.
-- **Raw config** — identify the vendor from the syntax, run the matching `parsing-*` skill (`parsing-cisco-configs`, `parsing-fortinet-configs`, `parsing-palo-configs`, `parsing-srx-configs`) to produce the intermediate schema, then audit the result. Never re-implement parsing in this skill. For a single live device pulled via NETCONF/MCP, parsing-srx-configs permits auditing from the extracted hierarchical sections without full schema emission — still route the extraction through that skill; never hand-parse raw text ad hoc.
+- **Raw config** — identify the vendor from the syntax, run the matching `parsing-*` skill (`parsing-cisco-configs` for ASA, `parsing-firepower-configs` for FMC/FDM, `parsing-fortinet-configs`, `parsing-palo-configs`, `parsing-srx-configs`, `parsing-checkpoint-configs`, `parsing-sonicwall-configs`, `parsing-opnsense-configs`) to produce the intermediate schema, then audit the result. Never re-implement parsing in this skill. For a single live device pulled via NETCONF/MCP, parsing-srx-configs permits auditing from the extracted hierarchical sections without full schema emission — still route the extraction through that skill; never hand-parse raw text ad hoc.
 - **Unsupported vendor with no parser** — say so plainly: there is no parser for this vendor, so a structured audit cannot be produced; offer to audit a manually-normalized schema or to reason about pasted excerpts without finding IDs.
 
 The audit also reads `system.ssh`, `system.auth`, `system.control_plane_protection`, `zones[].screen`, and `security_services` to cover device-plane hardening (SSH/management hardening, password/lockout policy, screen presence, and unreferenced security services); any of these fields that is absent simply skips its dependent check.
@@ -189,7 +204,7 @@ Confidence is one of two values:
 3. **Run the security checks.** Permissiveness/any-any, shadow/redundancy/overlap, missing deny-all and logging, dangerous exposed services, plaintext management, weak VPN/IKE/IPsec crypto. Also run the device-plane families: SSH/management hardening (`SEC-SSH-ROOT-LOGIN`), security-services-unreferenced (`SEC-SERVICES-UNREFERENCED`), zone/NAT-without-policy (`SEC-ZONES-NAT-NO-POLICY`) plus the empty-policyset coverage warning (`SEC-EMPTY-POLICYSET`), host-inbound exposure (`SEC-HOST-INBOUND-EXPOSURE`), screen presence (`SEC-NO-SCREEN`), auth hardening (`SEC-AUTH-HARDENING`), control-plane/RE-filter protection (`SEC-NO-CONTROL-PLANE-PROTECTION`), IPv6 posture (`SEC-IPV6-POSTURE`), and remote-log completeness (`OPS-LOG-COMPLETENESS`). See `references/check-catalog.md` for the full check definitions, schema fields, and severity rationale.
 4. **Run the operational checks.** Unused/duplicate objects, oversized groups, naming/description gaps, rule consolidation, disabled-rule cleanup. Also from `references/check-catalog.md`.
 5. **Assign severity + confidence.** Apply the rubric above; downgrade to heuristic where rule order or object resolution is incomplete or NAT may alter exposure.
-6. **Attach remediation.** Give vendor-neutral guidance plus a concrete snippet in the source vendor's syntax. See `references/remediation-patterns.md` for per-vendor fix patterns keyed by finding category.
+6. **Attach remediation.** Give vendor-neutral guidance plus a concrete snippet in the source vendor's syntax. See `references/remediation-patterns.md` for per-vendor fix patterns keyed by finding category. There are no snippets for Check Point, SonicWall or OPNsense: give the vendor-neutral fix only and do not invent syntax.
 7. **Produce the output.** Emit each finding with the Finding template, then the Audit Summary with the posture line, severity tally, skipped checks, and prioritized top fixes.
 
 ## Reference Material (load on demand)

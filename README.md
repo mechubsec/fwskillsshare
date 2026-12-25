@@ -24,7 +24,7 @@
 </p>
 <!-- brand:header:end -->
 
-Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax, one shared schema across four vendors, and compliance mappings that don't overpromise. Copy the two you need or all 36.
+Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax, one shared schema across seven vendors, and compliance mappings that don't overpromise. Copy the two you need or all 36.
 
 <!-- brand:disclaimer:start -->
 > **Unofficial / community project.** Not affiliated with, endorsed by, or supported by Cisco, Fortinet, Palo Alto Networks, Juniper Networks, or HPE. See [License and Provenance](#license-and-provenance) for the full notice and the trademark disclaimer.
@@ -36,19 +36,19 @@ Agent skills for real firewall work: parsing, auditing, converting, running Juni
 
 ## Migrating firewall configs between vendors after Palo Alto Expedition
 
-Palo Alto stopped supporting Expedition in January 2025. It moved other vendors' configs onto PAN-OS. If you are moving **to PAN-OS, FortiGate, Cisco ASA/FTD or Juniper SRX**, the `firewall-config-conversion` skill here drafts the target config from a parsed source in any of those four vendors, with a fidelity report. It needs an AI agent such as Claude Code or Codex. If you are moving **to Juniper SRX only**, from a wider set of sources (also Check Point, SonicWall, Huawei USG, AWS, Azure, GCP), see [firewallintentconverter](https://github.com/mechubsec/firewallintentconverter), a browser tool that outputs SRX and nothing else. Both produce drafts for review, not production configs.
+Palo Alto stopped supporting Expedition in January 2025. It moved other vendors' configs onto PAN-OS. If you are moving **to PAN-OS, FortiGate, Cisco ASA/FTD or Juniper SRX**, the `firewall-config-conversion` skill here drafts the target config with a fidelity report. The source can be any of those four, or Check Point, SonicWall or OPNsense (new draft parsers, not yet tried on real exports). It needs an AI agent such as Claude Code or Codex. If you are moving **to Juniper SRX only**, from a wider set of sources (also Huawei USG, AWS, Azure, GCP), see [firewallintentconverter](https://github.com/mechubsec/firewallintentconverter), a browser tool that outputs SRX and nothing else. Both produce drafts for review, not production configs.
 
 **Steps**
 
 1. Install the skills ([Quickstart](#quickstart)) and read [Before you install](./guides/before-you-install.md): pasting a config discloses it to whoever runs your model, and a pasted config is untrusted input.
-2. Paste the raw config. The agent parses it with the matching skill ([parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md), [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md), [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) or [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md)) into the shared schema. The conversion skill never re-implements parsing.
+2. Paste the raw config. The agent parses it with the matching skill ([parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md), [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md), [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md), [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md), [parsing-checkpoint-configs](./skills/parsing-checkpoint-configs/SKILL.md), [parsing-sonicwall-configs](./skills/parsing-sonicwall-configs/SKILL.md) or [parsing-opnsense-configs](./skills/parsing-opnsense-configs/SKILL.md)) into the shared schema. The conversion skill never re-implements parsing.
 3. Name the target vendor. If you do not, the skill asks before it emits anything.
 4. Read the output: the target-native config with inline `# CAVEAT:` comments where a translation is lossy, then a per-section fidelity report. Each section is `converted`, `converted-with-caveats` or `manual-not-converted`, followed by the manual items you must do on the target.
 5. Review the draft and apply the manual items yourself. Nothing here commits to a device; changes need your explicit approval.
 
 **What you get.** Rule and NAT order are preserved. Pre-shared keys, certificates and admin passwords are never emitted; they become placeholders plus a manual item to re-key on the target. The skill's own pitfalls list names zones versus security levels, App-ID versus port-based services, and routing-instances versus contexts or vsys as places where a 1:1 mapping does not exist.
 
-**What it does not replace.** Sources are limited to the four vendors that have a parser in this repo; Check Point, SonicWall, Huawei USG and the cloud formats have none. Output is never production-ready. Parsing, auditing and diffing are separate skills ([firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md), [firewall-config-diff](./skills/firewall-config-diff/SKILL.md)). Skill details: [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md).
+**What it does not replace.** Sources are limited to vendors that have a parser in this repo; Huawei USG and the cloud formats have none. Check Point, SonicWall and OPNsense are sources only, not targets. Output is never production-ready. Parsing, auditing and diffing are separate skills ([firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md), [firewall-config-diff](./skills/firewall-config-diff/SKILL.md)). Skill details: [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md).
 
 ## Quickstart
 
@@ -124,9 +124,9 @@ Vendor-neutral, driven off the parsed schema.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.3.5 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
-| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.0.6 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
-| [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.0.7 | Compare two configs by meaning: drift, HA parity, migration checks |
+| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.4.0 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
+| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.1.0 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
+| [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.1.0 | Compare two configs by meaning: drift, HA parity, migration checks |
 
 ### NGFW compliance playbooks
 
