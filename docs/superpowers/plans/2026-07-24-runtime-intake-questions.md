@@ -1552,81 +1552,42 @@ installable skill.
   framework` — Assess against the one exact framework supplied through Other;
   `Use supplied multiple frameworks` — Assess against each exact framework
   supplied through Other without merging their requirements.
-- `pci_version`; header `PCI Version`; ask when the governing PCI version is
-  absent; question `How should an unspecified PCI DSS version be resolved?`;
-  options: `Confirm version first (Recommended)` — Confirm the governing PCI
-  DSS version before mapping requirements; `Use supplied PCI DSS 4.0.1` —
-  Assess against the supplied PCI DSS 4.0.1 requirements; `Use supplied other
-  version` — Assess against the other version supplied through Other.
-- `pci_overlay`; header `Overlay`; ask when applicable QSA or customer overlays
-  are unclear; question `How should an unspecified assessment overlay be
-  handled?`; options: `Inventory overlays first (Recommended)` — Confirm
-  applicable QSA and customer requirements before adding interpretations; `Use
-  supplied overlay` — Apply the complete supplied QSA or customer overlay;
-  `Standard only` — Use the selected PCI DSS version without an additive
-  assessment overlay.
-- `pci_stage`; header `Assess Type`; ask when assessment type is absent;
-  question `What kind of PCI assessment is this?`; options: `Readiness review
-  (Recommended)` — Identify gaps before formal assessment; `ROC support` —
-  Organize QSA evidence; `SAQ support` — Tailor evidence to self-assessment.
-- `pci_scope`; header `CDE Scope`; ask when the CDE boundary is unclear;
-  question `How should an uncertain CDE boundary be handled?`; options: `Map
-  CDE scope (Recommended)` — Identify account-data systems, connected systems,
-  and flows before assessing; `Assess supplied boundary` — Use a supplied final
-  boundary and disclose unverified assumptions; `Validate supplied draft` —
-  Test a supplied preliminary boundary and mark unresolved scope.
-- `pci_segment`; header `Segmentation`; ask when segmentation reliance is
-  unclear; question `How should uncertain segmentation reliance be handled?`;
-  options: `Verify segmentation (Recommended)` — Test segmentation design and
-  evidence before reducing scope; `No scope reduction` — Treat connected
-  networks as in scope without relying on segmentation; `Use verified
-  segmentation` — Apply a supplied validated segmentation boundary.
-- `pci_evidence`; header `Evidence`; ask when evidence completeness is unclear;
+- `cis_goal`; header `Goal`; ask when the requested assessment outcome is
+  absent; question `What outcome should this CIS assessment produce?`; options:
+  `Gap assessment (Recommended)` — Identify safeguards, evidence gaps, and
+  remediation priorities; `Evidence package` — Organize evidence for an
+  existing assessment; `Control mapping` — Map controls without grading
+  implementation.
+- `cis_version`; header `CIS Version`; ask when the governing CIS Controls
+  version is absent; question `How should an unspecified governing CIS Controls
+  version be resolved?`; options: `Confirm version first (Recommended)` —
+  Confirm the governing version and any organizational crosswalk before
+  grading; `Use supplied CIS v8.1` — Apply CIS Controls v8.1 as explicitly
+  supplied; `Use supplied CIS v8` — Apply CIS Controls v8 as explicitly
+  supplied.
+- `cis_ig`; header `CIS Group`; ask when the Implementation Group is absent and
+  affects safeguard scope; question `Which Implementation Group should be
+  assessed?`; options: `IG2 (Recommended)` — Assess IG1 and IG2 for a typical
+  enterprise; `IG1` — Limit scope to essential cyber hygiene; `IG3` — Include
+  all three groups.
+- `cis_scope`; header `Scope`; ask when firewall estate scope is absent;
+  question `How should an unspecified firewall estate scope be resolved?`;
+  options: `Inventory estate first (Recommended)` — Inventory relevant devices
+  and boundaries before selecting assessment scope; `Use supplied full estate`
+  — Assess the supplied complete firewall estate and all its boundaries; `Use
+  supplied named boundary` — Limit assessment to the supplied named system or
+  segment.
+- `cis_evidence`; header `Evidence`; ask when evidence completeness is unclear;
   question `How should uncertain evidence completeness be handled?`; options:
-  `Inventory evidence (Recommended)` — Identify configuration, reviews, logs,
-  scans, and records before grading; `Assess supplied artifacts` — Assess only
-  supplied evidence and disclose procedural gaps; `Build evidence request` —
-  List required artifacts and samples without grading implementation.
-- `pci_output`; header `Output`; ask when deliverable is absent; question `What
-  deliverable is needed?`; options: `Requirement matrix (Recommended)` — Map
-  evidence, gaps, and remediation; `Segmentation report` — Emphasize CDE
-  isolation; `Executive brief` — Emphasize scope risk and top actions.
-- `hipaa_role`; header `Org Role`; ask when HIPAA organizational role is
-  absent; question `How should an unspecified HIPAA responsibility be
-  handled?`; options: `Confirm responsibility (Recommended)` — Establish the
-  organization's HIPAA responsibility before assigning safeguards; `Use
-  supplied single-role scope` — Use one exact supplied covered-entity or
-  business-associate role from Other; `Use supplied combined scope` — Assess the
-  supplied combined covered-entity and business-associate scope.
-- `hipaa_goal`; header `Goal`; ask when review purpose is absent; question `What
-  is the purpose of this HIPAA review?`; options: `Risk assessment
-  (Recommended)` — Identify ePHI risks and remediation; `Audit evidence` —
-  Organize audit artifacts; `Design review` — Review architecture without
-  operational claims.
-- `hipaa_scope`; header `ePHI Scope`; ask when the ePHI boundary is unclear;
-  question `How should an uncertain ePHI boundary be handled?`; options: `Map
-  ePHI scope (Recommended)` — Identify systems, flows, users, and parties before
-  assessing; `Assess supplied boundary` — Use a supplied final boundary and
-  disclose unverified assumptions; `Validate supplied draft` — Test a supplied
-  preliminary boundary and mark unresolved scope.
-- `hipaa_vendor`; header `Vendors`; ask when third-party ePHI path scope is
-  unclear; question `How should unresolved third-party ePHI path scope be
-  handled?`; options: `Inventory paths first (Recommended)` — Identify vendor,
-  remote-access, cloud, and transmission paths before selecting scope; `Use
-  supplied all paths` — Assess the supplied complete set of third-party ePHI
-  paths; `Use supplied named paths` — Limit assessment to the supplied named
-  third-party paths.
-- `hipaa_evidence`; header `Evidence`; ask when evidence period is unclear;
-  question `How should an uncertain evidence period be handled?`; options:
-  `Inventory evidence (Recommended)` — Identify dated records and current
-  configuration before making period claims; `Assess current state` — Limit
-  conclusions to present technical state; `Build evidence request` — List
-  required dated evidence without grading effectiveness.
-- `hipaa_output`; header `Output`; ask when report emphasis is absent; question
-  `What should the report emphasize?`; options: `Safeguard matrix
-  (Recommended)` — Map evidence, gaps, risk, and remediation; `Risk register` —
-  Emphasize likelihood, impact, owners, and treatment; `Executive brief` —
-  Summarize exposure and top actions.
+  `Inventory evidence (Recommended)` — Identify configurations, logs, reviews,
+  tickets, and operating records before grading; `Assess supplied artifacts` —
+  Assess only supplied evidence and disclose coverage gaps; `Build evidence
+  request` — List required evidence without grading implementation.
+- `cis_output`; header `Output`; ask when deliverable emphasis is absent;
+  question `What deliverable should be emphasized?`; options: `Matrix and plan
+  (Recommended)` — Produce the safeguard matrix, gaps, and remediation plan;
+  `Evidence request` — Emphasize missing assessment artifacts; `Executive
+  summary` — Emphasize risk, coverage, and top actions.
 - `cmmc_basis`; header `Basis`; ask when the governing framework or revision is
   absent; question `How should an unspecified assessment framework be
   resolved?`; options: `Confirm framework first (Recommended)` — Confirm the
@@ -1672,42 +1633,42 @@ installable skill.
   (Recommended)` — Provide mappings, evidence, gaps, and remediation; `SSP
   narrative` — Emphasize implementer-ready SSP language; `POAM actions` —
   Emphasize owners, milestones, and residual risk.
-- `cis_goal`; header `Goal`; ask when the requested assessment outcome is
-  absent; question `What outcome should this CIS assessment produce?`; options:
-  `Gap assessment (Recommended)` — Identify safeguards, evidence gaps, and
-  remediation priorities; `Evidence package` — Organize evidence for an
-  existing assessment; `Control mapping` — Map controls without grading
-  implementation.
-- `cis_version`; header `CIS Version`; ask when the governing CIS Controls
-  version is absent; question `How should an unspecified governing CIS Controls
-  version be resolved?`; options: `Confirm version first (Recommended)` —
-  Confirm the governing version and any organizational crosswalk before
-  grading; `Use supplied CIS v8.1` — Apply CIS Controls v8.1 as explicitly
-  supplied; `Use supplied CIS v8` — Apply CIS Controls v8 as explicitly
-  supplied.
-- `cis_ig`; header `CIS Group`; ask when the Implementation Group is absent and
-  affects safeguard scope; question `Which Implementation Group should be
-  assessed?`; options: `IG2 (Recommended)` — Assess IG1 and IG2 for a typical
-  enterprise; `IG1` — Limit scope to essential cyber hygiene; `IG3` — Include
-  all three groups.
-- `cis_scope`; header `Scope`; ask when firewall estate scope is absent;
-  question `How should an unspecified firewall estate scope be resolved?`;
-  options: `Inventory estate first (Recommended)` — Inventory relevant devices
-  and boundaries before selecting assessment scope; `Use supplied full estate`
-  — Assess the supplied complete firewall estate and all its boundaries; `Use
-  supplied named boundary` — Limit assessment to the supplied named system or
-  segment.
-- `cis_evidence`; header `Evidence`; ask when evidence completeness is unclear;
-  question `How should uncertain evidence completeness be handled?`; options:
-  `Inventory evidence (Recommended)` — Identify configurations, logs, reviews,
-  tickets, and operating records before grading; `Assess supplied artifacts` —
-  Assess only supplied evidence and disclose coverage gaps; `Build evidence
-  request` — List required evidence without grading implementation.
-- `cis_output`; header `Output`; ask when deliverable emphasis is absent;
-  question `What deliverable should be emphasized?`; options: `Matrix and plan
-  (Recommended)` — Produce the safeguard matrix, gaps, and remediation plan;
-  `Evidence request` — Emphasize missing assessment artifacts; `Executive
-  summary` — Emphasize risk, coverage, and top actions.
+- `hipaa_role`; header `Org Role`; ask when HIPAA organizational role is
+  absent; question `How should an unspecified HIPAA responsibility be
+  handled?`; options: `Confirm responsibility (Recommended)` — Establish the
+  organization's HIPAA responsibility before assigning safeguards; `Use
+  supplied single-role scope` — Use one exact supplied covered-entity or
+  business-associate role from Other; `Use supplied combined scope` — Assess the
+  supplied combined covered-entity and business-associate scope.
+- `hipaa_goal`; header `Goal`; ask when review purpose is absent; question `What
+  is the purpose of this HIPAA review?`; options: `Risk assessment
+  (Recommended)` — Identify ePHI risks and remediation; `Audit evidence` —
+  Organize audit artifacts; `Design review` — Review architecture without
+  operational claims.
+- `hipaa_scope`; header `ePHI Scope`; ask when the ePHI boundary is unclear;
+  question `How should an uncertain ePHI boundary be handled?`; options: `Map
+  ePHI scope (Recommended)` — Identify systems, flows, users, and parties before
+  assessing; `Assess supplied boundary` — Use a supplied final boundary and
+  disclose unverified assumptions; `Validate supplied draft` — Test a supplied
+  preliminary boundary and mark unresolved scope.
+- `hipaa_vendor`; header `Vendors`; ask when third-party ePHI path scope is
+  unclear; question `How should unresolved third-party ePHI path scope be
+  handled?`; options: `Inventory paths first (Recommended)` — Identify vendor,
+  remote-access, cloud, and transmission paths before selecting scope; `Use
+  supplied all paths` — Assess the supplied complete set of third-party ePHI
+  paths; `Use supplied named paths` — Limit assessment to the supplied named
+  third-party paths.
+- `hipaa_evidence`; header `Evidence`; ask when evidence period is unclear;
+  question `How should an uncertain evidence period be handled?`; options:
+  `Inventory evidence (Recommended)` — Identify dated records and current
+  configuration before making period claims; `Assess current state` — Limit
+  conclusions to present technical state; `Build evidence request` — List
+  required dated evidence without grading effectiveness.
+- `hipaa_output`; header `Output`; ask when report emphasis is absent; question
+  `What should the report emphasize?`; options: `Safeguard matrix
+  (Recommended)` — Map evidence, gaps, risk, and remediation; `Risk register` —
+  Emphasize likelihood, impact, owners, and treatment; `Executive brief` —
+  Summarize exposure and top actions.
 - `iso_goal`; header `Audit Goal`; ask when engagement type is absent; question
   `What kind of ISO 27001 activity is this?`; options: `Internal readiness
   (Recommended)` — Identify evidence and operation gaps; `Certification audit`
@@ -1743,6 +1704,45 @@ installable skill.
   deliverable is needed?`; options: `Control matrix (Recommended)` — Provide
   mapping, evidence, gaps, and actions; `Audit evidence` — Emphasize traceable
   artifacts; `Risk treatment` — Emphasize treatment and residual risk.
+- `pci_version`; header `PCI Version`; ask when the governing PCI version is
+  absent; question `How should an unspecified PCI DSS version be resolved?`;
+  options: `Confirm version first (Recommended)` — Confirm the governing PCI
+  DSS version before mapping requirements; `Use supplied PCI DSS 4.0.1` —
+  Assess against the supplied PCI DSS 4.0.1 requirements; `Use supplied other
+  version` — Assess against the other version supplied through Other.
+- `pci_overlay`; header `Overlay`; ask when applicable QSA or customer overlays
+  are unclear; question `How should an unspecified assessment overlay be
+  handled?`; options: `Inventory overlays first (Recommended)` — Confirm
+  applicable QSA and customer requirements before adding interpretations; `Use
+  supplied overlay` — Apply the complete supplied QSA or customer overlay;
+  `Standard only` — Use the selected PCI DSS version without an additive
+  assessment overlay.
+- `pci_stage`; header `Assess Type`; ask when assessment type is absent;
+  question `What kind of PCI assessment is this?`; options: `Readiness review
+  (Recommended)` — Identify gaps before formal assessment; `ROC support` —
+  Organize QSA evidence; `SAQ support` — Tailor evidence to self-assessment.
+- `pci_scope`; header `CDE Scope`; ask when the CDE boundary is unclear;
+  question `How should an uncertain CDE boundary be handled?`; options: `Map
+  CDE scope (Recommended)` — Identify account-data systems, connected systems,
+  and flows before assessing; `Assess supplied boundary` — Use a supplied final
+  boundary and disclose unverified assumptions; `Validate supplied draft` —
+  Test a supplied preliminary boundary and mark unresolved scope.
+- `pci_segment`; header `Segmentation`; ask when segmentation reliance is
+  unclear; question `How should uncertain segmentation reliance be handled?`;
+  options: `Verify segmentation (Recommended)` — Test segmentation design and
+  evidence before reducing scope; `No scope reduction` — Treat connected
+  networks as in scope without relying on segmentation; `Use verified
+  segmentation` — Apply a supplied validated segmentation boundary.
+- `pci_evidence`; header `Evidence`; ask when evidence completeness is unclear;
+  question `How should uncertain evidence completeness be handled?`; options:
+  `Inventory evidence (Recommended)` — Identify configuration, reviews, logs,
+  scans, and records before grading; `Assess supplied artifacts` — Assess only
+  supplied evidence and disclose procedural gaps; `Build evidence request` —
+  List required artifacts and samples without grading implementation.
+- `pci_output`; header `Output`; ask when deliverable is absent; question `What
+  deliverable is needed?`; options: `Requirement matrix (Recommended)` — Map
+  evidence, gaps, and remediation; `Segmentation report` — Emphasize CDE
+  isolation; `Executive brief` — Emphasize scope risk and top actions.
 - `soc2_type`; header `Report Type`; ask when engagement type is absent;
   question `What SOC 2 engagement is being supported?`; options: `Readiness
   review (Recommended)` — Identify gaps before examination; `Type I` — Assess a

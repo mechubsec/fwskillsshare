@@ -6,6 +6,8 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -3293,6 +3295,60 @@ class RuntimeIntakeValidatorTests(unittest.TestCase):
             render_reference(adaptation=stale),
             "missing exact fallback and free-text Other language",
         )
+
+class NestedCatalogTests(unittest.TestCase):
+    """Per-framework catalogs get the same rules as a top-level catalog."""
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.skill_dir = Path(temporary.name) / "ngfw-compliance"
+        source = SCRIPT_DIR.parent / "skills" / "ngfw-compliance"
+        for catalog in (source / "references").rglob("runtime-intake.md"):
+            target = self.skill_dir / catalog.relative_to(source)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(catalog, target)
+
+    def nested(self, framework: str) -> Path:
+        return self.skill_dir / "references" / framework / "runtime-intake.md"
+
+    def errors(self) -> list[str]:
+        return VALIDATOR.validate_nested_catalogs(self.skill_dir)
+
+    def test_unmodified_nested_catalogs_pass(self) -> None:
+        self.assertEqual(len(VALIDATOR.nested_catalog_paths(self.skill_dir)), 6)
+        self.assertEqual(self.errors(), [])
+
+    def test_missing_framework_catalog_is_reported(self) -> None:
+        self.nested("hipaa").unlink()
+        self.assertTrue(any("lacks runtime-intake.md" in e for e in self.errors()))
+
+    def test_malformed_json_is_reported(self) -> None:
+        path = self.nested("pci-dss")
+        path.write_text(path.read_text().replace('"questions"', '"questions",', 1))
+        self.assertTrue(any("invalid JSON" in e for e in self.errors()))
+
+    def test_missing_recommended_default_is_reported(self) -> None:
+        path = self.nested("soc-2")
+        path.write_text(path.read_text().replace(" (Recommended)", "", 1))
+        self.assertTrue(any("(Recommended)" in e for e in self.errors()))
+
+    def test_unsafe_option_shape_is_reported(self) -> None:
+        path = self.nested("iso-27001")
+        text = path.read_text()
+        path.write_text(text.replace('"options": [', '"options": [], "x": [', 1))
+        self.assertTrue(self.errors())
+
+    def test_id_repeated_across_catalogs_is_reported(self) -> None:
+        path = self.nested("cis-controls")
+        path.write_text(path.read_text().replace('"id": "cis_goal"', '"id": "pci_version"', 1))
+        self.assertTrue(any("also appears in" in e for e in self.errors()))
+
+    def test_stray_nested_catalog_at_depth_is_checked(self) -> None:
+        deep = self.skill_dir / "references" / "pci-dss" / "extra" / "runtime-intake.md"
+        deep.parent.mkdir(parents=True)
+        deep.write_text("# not a catalog\n")
+        self.assertTrue(self.errors())
 
 
 if __name__ == "__main__":

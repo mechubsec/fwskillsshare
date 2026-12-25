@@ -89,7 +89,7 @@ EXPECTED_CATALOG_SHA256 = {
     "firewall-config-diff":
         "3b80ffa9d28736ced888b50e187d3a33d64729b74d85aba5896cbc70ae0ef560",
     "ngfw-compliance":
-        "6812cbb3014cebb4e6167ba972bdcdb4c8c75be9f8024ee0266052a924b713dd",
+        "a16d8d3d823cd26d436fd3b88b2e342601f85a7881d965c2ddb58fbd10c16dc5",
     "parsing-cisco-configs":
         "35cf017fe80deb5ded5f55650848d4c0bbd2a98c1ecdcffaea4e83cf9ea24ead",
     "parsing-fortinet-configs":
@@ -960,29 +960,48 @@ def parse_plan_catalogs() -> dict[str, list[dict[str, object]]]:
     return catalogs
 
 
+def parse_catalog_file(path: Path) -> list[dict[str, object]]:
+    """Validate one catalog file structurally and return its questions."""
+    text = path.read_text(encoding="utf-8")
+    structural_errors = STRUCTURAL_VALIDATOR.validate_catalog(path, text)
+    if structural_errors:
+        raise ValueError("; ".join(structural_errors))
+    matches = STRUCTURAL_VALIDATOR.active_top_level_catalog_matches(text)
+    try:
+        payload = json.loads(
+            matches[0].group("payload"),
+            object_pairs_hook=object_with_unique_keys,
+        )
+    except DuplicateJSONKeyError as exc:
+        raise ValueError(
+            f"{path}: duplicate JSON object key {exc.key!r}"
+        ) from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{path}: invalid JSON catalog: {exc}") from exc
+    questions = payload.get("questions") if isinstance(payload, dict) else None
+    if not isinstance(questions, list):
+        raise ValueError(f"{path}: questions must be a list")
+    return questions
+
+
 def parse_reference_catalogs() -> dict[str, list[dict[str, object]]]:
+    """A skill's catalog is its top-level file, then every nested file by path.
+
+    Nested catalogs (one per framework directory) get exactly the checks a
+    top-level catalog gets, and the skill-level rules (a catalog in every
+    framework directory, no id twice) are enforced as well.
+    """
     catalogs: dict[str, list[dict[str, object]]] = {}
     for skill in EXPECTED_SKILLS:
-        path = SKILLS_DIR / skill / "references" / "runtime-intake.md"
-        text = path.read_text(encoding="utf-8")
-        structural_errors = STRUCTURAL_VALIDATOR.validate_catalog(path, text)
-        if structural_errors:
-            raise ValueError("; ".join(structural_errors))
-        matches = STRUCTURAL_VALIDATOR.active_top_level_catalog_matches(text)
-        try:
-            payload = json.loads(
-                matches[0].group("payload"),
-                object_pairs_hook=object_with_unique_keys,
-            )
-        except DuplicateJSONKeyError as exc:
-            raise ValueError(
-                f"{path}: duplicate JSON object key {exc.key!r}"
-            ) from exc
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"{path}: invalid JSON catalog: {exc}") from exc
-        questions = payload.get("questions") if isinstance(payload, dict) else None
-        if not isinstance(questions, list):
-            raise ValueError(f"{path}: questions must be a list")
+        skill_dir = SKILLS_DIR / skill
+        questions = parse_catalog_file(
+            skill_dir / "references" / "runtime-intake.md"
+        )
+        for nested in STRUCTURAL_VALIDATOR.nested_catalog_paths(skill_dir):
+            questions = questions + parse_catalog_file(nested)
+        skill_errors = STRUCTURAL_VALIDATOR.validate_nested_catalogs(skill_dir)
+        if skill_errors:
+            raise ValueError("; ".join(skill_errors))
         catalogs[skill] = questions
     return catalogs
 

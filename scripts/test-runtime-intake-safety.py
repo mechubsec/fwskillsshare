@@ -590,15 +590,16 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         shutil.copyfile(self.original_plan_path, plan_path)
         skills_dir = temp_root / "skills"
         for skill in SAFETY.EXPECTED_SKILLS:
-            source = (
-                self.original_skills_dir
-                / skill
-                / "references"
-                / "runtime-intake.md"
-            )
-            target = skills_dir / skill / "references" / "runtime-intake.md"
-            target.parent.mkdir(parents=True)
-            shutil.copyfile(source, target)
+            skill_references = self.original_skills_dir / skill / "references"
+            for source in skill_references.rglob("runtime-intake.md"):
+                target = (
+                    skills_dir
+                    / skill
+                    / "references"
+                    / source.relative_to(skill_references)
+                )
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, target)
         SAFETY.PLAN_PATH = plan_path
         SAFETY.SKILLS_DIR = skills_dir
         return temp_root
@@ -1905,6 +1906,102 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
             encoding="utf-8",
         )
         result, output = self.run_main("firewall-best-practices-audit")
+        self.assertEqual(result, 1, output)
+        self.assertIn("canonical catalog digest mismatch", output)
+
+
+    def nested_catalog(self, framework: str = "pci-dss") -> Path:
+        return (
+            SAFETY.SKILLS_DIR
+            / "ngfw-compliance"
+            / "references"
+            / framework
+            / "runtime-intake.md"
+        )
+
+    def test_nested_catalogs_are_part_of_the_skill_catalog(self) -> None:
+        self.use_temp_catalogs()
+        ids = [
+            question["id"]
+            for question in SAFETY.parse_reference_catalogs()["ngfw-compliance"]
+        ]
+        self.assertEqual(ids[0], "ngfw_framework")
+        self.assertIn("pci_version", ids)
+        self.assertIn("soc2_tsc", ids)
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_nested_catalog_with_unsafe_first_label_fails(self) -> None:
+        self.use_temp_catalogs()
+        path = self.nested_catalog()
+        text = path.read_text(encoding="utf-8")
+        old = "Confirm version first (Recommended)"
+        self.assertIn(old, text)
+        path.write_text(
+            text.replace(old, "Use supplied PCI DSS 4.0.1 (Recommended)", 1),
+            encoding="utf-8",
+        )
+        result, output = self.run_main("ngfw-compliance")
+        self.assertEqual(result, 1, output)
+        self.assertIn("pci_version: unsafe recommended label", output)
+
+    def test_nested_catalog_missing_recommended_marker_fails(self) -> None:
+        self.use_temp_catalogs()
+        path = self.nested_catalog("hipaa")
+        text = path.read_text(encoding="utf-8")
+        old = "Confirm responsibility (Recommended)"
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, "Confirm responsibility", 1), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "first option must end with"):
+            SAFETY.parse_reference_catalogs()
+
+    def test_nested_catalog_with_unsafe_option_set_fails(self) -> None:
+        self.use_temp_catalogs()
+        path = self.nested_catalog()
+        text = path.read_text(encoding="utf-8")
+        old = "Use supplied overlay"
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, "Skip overlay review", 1), encoding="utf-8")
+        result, output = self.run_main("ngfw-compliance")
+        self.assertEqual(result, 1, output)
+        self.assertIn("pci_overlay", output)
+
+    def test_nested_catalog_with_malformed_json_fails(self) -> None:
+        self.use_temp_catalogs()
+        path = self.nested_catalog("cis-controls")
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace('"questions"', '"questions",', 1), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "invalid JSON catalog"):
+            SAFETY.parse_reference_catalogs()
+
+    def test_missing_nested_catalog_fails(self) -> None:
+        self.use_temp_catalogs()
+        self.nested_catalog("soc-2").unlink()
+        with self.assertRaisesRegex(ValueError, "lacks runtime-intake.md"):
+            SAFETY.parse_reference_catalogs()
+
+    def test_question_id_repeated_across_catalogs_fails(self) -> None:
+        self.use_temp_catalogs()
+        path = self.nested_catalog("iso-27001")
+        text = path.read_text(encoding="utf-8")
+        self.assertIn('"id": "iso_goal"', text)
+        path.write_text(text.replace('"id": "iso_goal"', '"id": "pci_version"', 1), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "also appears in"):
+            SAFETY.parse_reference_catalogs()
+
+    def test_deleted_nested_question_fails_plan_and_digest(self) -> None:
+        self.use_temp_catalogs()
+        path = self.nested_catalog("pci-dss")
+        text = path.read_text(encoding="utf-8")
+        catalog_match = CATALOG_RE.search(text)
+        payload = json.loads(catalog_match.group("payload"))
+        payload["questions"].pop()
+        path.write_text(
+            text[: catalog_match.start("payload")]
+            + json.dumps(payload, indent=2, ensure_ascii=False)
+            + text[catalog_match.end("payload") :],
+            encoding="utf-8",
+        )
+        result, output = self.run_main("ngfw-compliance")
         self.assertEqual(result, 1, output)
         self.assertIn("canonical catalog digest mismatch", output)
 
