@@ -113,6 +113,13 @@ NAT rule could not be compared: its `unexpressed_conditions` have no counterpart
 vendor's terms, one parse has no NAT `services`, or it is unknown which address a published
 server's policy matches. Never call that `EQUIVALENT`.
 
+**Published servers on Check Point or Firepower:** whether their policy matches the address
+before or after destination NAT is not verified in these skills. In a cross-vendor diff,
+list each policy for a server behind destination or static NAT under `Not comparable` with
+that reason, even when the addresses line up through the NAT rule. The verdict is then
+`INCONCLUSIVE` unless something else differs. Say what would settle it: a log entry or
+packet capture for one connection.
+
 Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → equivalent?) — same mechanism. Never claim more than the schema supports; always list what could not be compared.
 
 ## Reference Material (load on demand)
@@ -134,6 +141,7 @@ Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → e
 ## Verification Checklist
 
 - [ ] Confirm both inputs are intermediate schema (parse raw first); note each side's vendor.
+- [ ] Cross-vendor with Check Point or Firepower: policies for published servers are `Not comparable`, and the verdict is not `EQUIVALENT`.
 - [ ] Items paired by semantic identity (value/tuple), not name or order.
 - [ ] Each section reports unchanged/added/removed/changed; rule-order changes reported separately.
 - [ ] Cross-vendor non-isomorphic features flagged not-comparable, not as false diffs.

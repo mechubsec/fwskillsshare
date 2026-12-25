@@ -200,8 +200,10 @@ With destination or static NAT, vendors differ on which destination a policy mat
 For each enabled destination or static NAT rule, find the allows and denies that cover it.
 Copy a policy only if both sides match the same kind of address. Otherwise write a
 separate rule for the published server, next to the original rule, with
-`# CAVEAT: destination changed from <a> to <b> for NAT rule <name>`. The original rule
-keeps its other hosts and their services. In the separate rule:
+`# CAVEAT: destination changed from <a> to <b> for NAT rule <name>`. Remove the
+published server from the original rule, which keeps its other hosts and their services;
+drop it if no destination remains. If the separate rule ends up commented out, the server
+stays out of the original too. In the separate rule:
 
 - **Target matches the real server:** use the server address and port from the NAT rule.
   If the source matched the public address, this also admits traffic sent straight to the
