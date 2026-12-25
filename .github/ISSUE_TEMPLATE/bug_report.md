@@ -13,7 +13,7 @@ reporting instead — see SECURITY.md. Do not file it here.
 
 **Which skill?**
 
-<!-- e.g. skills/srx-nat, skills/pci-ngfw-compliance -->
+<!-- e.g. skills/srx-nat, skills/ngfw-compliance -->
 
 **What's wrong?**
 

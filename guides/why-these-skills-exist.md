@@ -36,7 +36,7 @@ This is the piece that makes the rest composable. See [Intermediate Schema](./in
 
 **The Problem.** Point an agent at a firewall and ask if it's "PCI compliant" and it will happily tell you yes. That answer is worthless to a QSA, and dangerous to you. A firewall *supports* evidence for a control; it is never itself "certified."
 
-**The Fix** is seven compliance and STIG playbooks ([PCI](../skills/pci-ngfw-compliance/), [HIPAA](../skills/hipaa-ngfw-compliance/), [CMMC / NIST 800-171](../skills/cmmc-nist-800-171-ngfw-compliance/), [CIS](../skills/cis-controls-ngfw-compliance/), [ISO 27001](../skills/iso27001-ngfw-compliance/), [SOC 2](../skills/soc2-ngfw-compliance/), and [SRX DISA STIG](../skills/srx-disa-stig-compliance/)) that map firewall capabilities to specific control evidence, produce assessor-ready findings and gap lists, and are explicit at every turn that compliance is assessed for the *environment and program*, not conferred by the box. They tell you what evidence to collect and where the gaps are — the honest version of the answer.
+**The Fix** is two compliance playbooks, [`ngfw-compliance`](../skills/ngfw-compliance/) (PCI DSS, HIPAA, CMMC / NIST 800-171, CIS Controls, ISO 27001, SOC 2) and [`srx-disa-stig-compliance`](../skills/srx-disa-stig-compliance/) (SRX DISA STIG), that map firewall capabilities to specific control evidence, produce assessor-ready findings and gap lists, and are explicit at every turn that compliance is assessed for the *environment and program*, not conferred by the box. They tell you what evidence to collect and where the gaps are — the honest version of the answer.
 
 ### #4: Rulebases Rot, And Agents Accelerate The Rot
 

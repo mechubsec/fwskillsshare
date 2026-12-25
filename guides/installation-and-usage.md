@@ -32,7 +32,7 @@ cd fwskillsshare
 Flags:
 
 ```text
---all                 Select all 38 skills
+--all                 Select all 33 skills
 --skill NAME          Select a specific skill by name (repeatable)
 --family NAME         Select a whole family: parsers | srx | tooling | compliance | deployment (repeatable)
 --target WHERE        claude | codex | hermes | both | all
@@ -90,7 +90,7 @@ For **Hermes**, copy into your local Hermes skills tree (usually `~/.hermes/skil
 ```bash
 mkdir -p ~/.hermes/skills/devops
 cp -r fwskillsshare/skills/* ~/.hermes/skills/devops/
-hermes skills list | grep -E 'parsing-|srx-|firewall-|-ngfw-compliance|sd-onprem-'
+hermes skills list | grep -E 'parsing-|srx-|firewall-|ngfw-compliance|sd-onprem-'
 ```
 
 Skills auto-trigger when they detect vendor-specific keywords, SRX operational topics, Security Director On-Prem or Proxmox deployment requests, or PCI/HIPAA/CMMC/NIST 800-171/CIS/ISO 27001/SOC 2/DISA STIG compliance language in your messages or pasted configs.
@@ -100,7 +100,7 @@ Skills auto-trigger when they detect vendor-specific keywords, SRX operational t
 Skill *bodies* only load when a skill is invoked, but each skill's short description stays in context so the agent knows when to reach for it. If you rarely use certain skills (e.g. compliance frameworks you don't work with), you can drop just their descriptions from context while keeping them invocable, via `skillOverrides` in `~/.claude/settings.json`:
 
 ```json
-{ "skillOverrides": { "soc2-ngfw-compliance": "name-only" } }
+{ "skillOverrides": { "ngfw-compliance": "name-only" } }
 ```
 
 `"name-only"` keeps the skill listed and invocable but hides its description; `"user-invocable-only"` hides it from the model entirely (slash-command only); `"off"` hides it completely.
@@ -109,7 +109,7 @@ For **Codex**, disable an installed skill without deleting it by adding its `SKI
 
 ```toml
 [[skills.config]]
-path = "/home/you/.agents/skills/soc2-ngfw-compliance/SKILL.md"
+path = "/home/you/.agents/skills/ngfw-compliance/SKILL.md"
 enabled = false
 ```
 
@@ -169,7 +169,7 @@ exact command before you run it.
 # SRX operational work (any of the SRX playbooks)
 "Help me troubleshoot this SRX destination NAT rule: hits increment, but the policy denies the translated web server session"
 
-# Compliance review (any of the seven compliance/STIG playbooks)
+# Compliance review (`ngfw-compliance` or `srx-disa-stig-compliance`)
 "Review this firewall export for PCI DSS CDE segmentation evidence and recommend policy/NAT/zone description markers"
 ```
 
