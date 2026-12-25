@@ -1,9 +1,9 @@
 ---
 name: parsing-sonicwall-configs
-description: Parse SonicWall SonicOS 7 API JSON and CLI exports into the shared firewall schema. Use when input contains /api/sonicos, access_rules, nat_policies, address_objects, access-rule ipv4 from, address-object ipv4, nat-policy inbound, or a .exp settings file, including audit, conversion, diff and explanation tasks.
+description: (Draft, untested on real exports.) Parse SonicWall SonicOS 7 API JSON and CLI exports into the shared firewall schema. Use when input contains /api/sonicos, access_rules, nat_policies, address_objects, access-rule ipv4 from, address-object ipv4, nat-policy inbound, or a .exp settings file, including audit, conversion, diff and explanation tasks.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -27,9 +27,12 @@ metadata:
 
 # Parsing SonicWall SonicOS Configurations
 
-> **STATUS: draft (v0.1.0).** Written from SonicWall documentation and the
-> SonicWall-published API description only. Nothing here has been run against a
-> firewall or a real export. Treat every parse as unverified.
+> **STATUS: draft (v0.1.1), UNTESTED on real SonicWall data.** Built from what is
+> public: SonicWall documentation and its published API description, cross-checked
+> against the firewallintentconverter project's SonicWall parser. Tested only on
+> made-up examples. No real export or firewall has ever been used. Treat every
+> parse as unverified. Say this in
+> every result: "This parser has not been tested on a real SonicWall export."
 
 ## Contents
 

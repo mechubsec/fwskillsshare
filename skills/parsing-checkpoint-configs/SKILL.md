@@ -1,9 +1,9 @@
 ---
 name: parsing-checkpoint-configs
-description: Parse Check Point R80+ management exports (mgmt_cli show-* JSON, ShowPolicyPackage, Gaia clish) into the shared firewall schema. Use when input contains access-rulebase, nat-rulebase, objects-dictionary, access-layers, inline-layer, rule-number, source-negate, CpmiAnyObject, service-tcp, security-zone, or set static-route.
+description: (Draft, untested on real exports.) Parse Check Point R80+ management exports (mgmt_cli show-* JSON, ShowPolicyPackage, Gaia clish) into the shared firewall schema. Use when input contains access-rulebase, nat-rulebase, objects-dictionary, access-layers, inline-layer, rule-number, source-negate, CpmiAnyObject, service-tcp, security-zone, or set static-route.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -28,10 +28,12 @@ metadata:
 
 # Parsing Check Point Management Exports
 
-> **STATUS: draft (v0.1.0).** Written from Check Point's API reference,
-> administration guides and ShowPolicyPackage source, and followed by hand on a
-> synthetic fixture. It has **not** been validated against a real management
-> server or gateway export. Review every result.
+> **STATUS: draft (v0.1.1), UNTESTED on real Check Point data.** Built from what
+> is public: Check Point's API reference, administration guides and
+> ShowPolicyPackage source, cross-checked against the firewallintentconverter
+> project's Check Point parser. Tested only on made-up examples. No real export,
+> management server or gateway has ever been used. Review every result. Say this in
+> every result: "This parser has not been tested on a real Check Point export."
 
 ## Contents
 

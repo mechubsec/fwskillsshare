@@ -69,6 +69,12 @@ silent). `parsing-srx-configs` **v1.4.0** and `firewall-best-practices-audit`
 no check for a rule name contradicting its configured action, and none for
 plaintext threat-feed transport — remain open.
 
+The three parsers added on 2026-12-24 are drafts. `parsing-checkpoint-configs` and
+`parsing-sonicwall-configs` are **untested on real exports**: they were built from public
+documentation, checked by an independent agent, and tried only on made-up examples.
+`parsing-opnsense-configs` was also checked read-only against
+[one small lab firewall](./docs/skill-tests/2026-12-24-parsing-opnsense-configs-live-read-only.md).
+
 `srx-license-signature-maintenance` was added on 2026-07-31 and promoted to
 **v1.0.0** on 2026-08-05. It passed portable-package, runtime-intake, installer,
 and its own behavioral contract validation
