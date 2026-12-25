@@ -124,7 +124,8 @@ must be made explicit.
 ### Source-only vendors
 
 Check Point, SonicWall and OPNsense can be converted from, not to. Their parsers are
-drafts, tested on synthetic input only: say so in the report.
+drafts. Say in the report that the Check Point and SonicWall parsers have never been
+tested on a real export, and that OPNsense was checked on one small lab firewall only.
 
 - **Check Point:** rules usually name no zones. Zone-based targets need them, so derive
   each pair from the topology and routes if supplied, and list it for confirmation.

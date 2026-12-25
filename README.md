@@ -36,7 +36,7 @@ Agent skills for real firewall work: parsing, auditing, converting, running Juni
 
 ## Migrating firewall configs between vendors after Palo Alto Expedition
 
-Palo Alto stopped supporting Expedition in January 2025. It moved other vendors' configs onto PAN-OS. If you are moving **to PAN-OS, FortiGate, Cisco ASA/FTD or Juniper SRX**, the `firewall-config-conversion` skill here drafts the target config with a fidelity report. The source can be any of those four, or Check Point, SonicWall or OPNsense (new draft parsers, not yet tried on real exports). It needs an AI agent such as Claude Code or Codex. If you are moving **to Juniper SRX only**, from a wider set of sources (also Huawei USG, AWS, Azure, GCP), see [firewallintentconverter](https://github.com/mechubsec/firewallintentconverter), a browser tool that outputs SRX and nothing else. Both produce drafts for review, not production configs.
+Palo Alto stopped supporting Expedition in January 2025. It moved other vendors' configs onto PAN-OS. If you are moving **to PAN-OS, FortiGate, Cisco ASA/FTD or Juniper SRX**, the `firewall-config-conversion` skill here drafts the target config with a fidelity report. The source can be any of those four, or Check Point, SonicWall or OPNsense (draft parsers; the Check Point and SonicWall ones are untested on real exports). It needs an AI agent such as Claude Code or Codex. If you are moving **to Juniper SRX only**, from a wider set of sources (also Huawei USG, AWS, Azure, GCP), see [firewallintentconverter](https://github.com/mechubsec/firewallintentconverter), a browser tool that outputs SRX and nothing else. Both produce drafts for review, not production configs.
 
 **Steps**
 
@@ -84,13 +84,13 @@ Normalize a vendor config into the shared schema that everything else builds on.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [parsing-checkpoint-configs](./skills/parsing-checkpoint-configs/SKILL.md) | 0.1.0 draft | Check Point R80+ `show` exports, ShowPolicyPackage and Gaia clish |
+| [parsing-checkpoint-configs](./skills/parsing-checkpoint-configs/SKILL.md) | 0.1.1 draft | Check Point R80+ `show` exports, ShowPolicyPackage and Gaia clish. **Untested on real exports** |
 | [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.9 | Cisco ASA and FTD `show running-config` |
 | [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.7 draft | Cisco Secure Firewall FMC/FDM JSON exports |
 | [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.8 | FortiGate / FortiOS `show full-configuration` |
-| [parsing-opnsense-configs](./skills/parsing-opnsense-configs/SKILL.md) | 0.1.0 draft | OPNsense `config.xml` and firewall REST API JSON |
+| [parsing-opnsense-configs](./skills/parsing-opnsense-configs/SKILL.md) | 0.1.1 draft | OPNsense `config.xml` and firewall REST API JSON |
 | [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) | 1.1.8 | PAN-OS and Panorama, XML or set format |
-| [parsing-sonicwall-configs](./skills/parsing-sonicwall-configs/SKILL.md) | 0.1.0 draft | SonicWall SonicOS 7 API JSON and CLI exports |
+| [parsing-sonicwall-configs](./skills/parsing-sonicwall-configs/SKILL.md) | 0.1.1 draft | SonicWall SonicOS 7 API JSON and CLI exports. **Untested on real exports** |
 | [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md) | 1.4.4 | Juniper SRX / Junos, `display set` or hierarchical |
 
 ### SRX operational playbooks
@@ -125,7 +125,7 @@ Vendor-neutral, driven off the parsed schema.
 | Skill | Version | What it does |
 |---|---|---|
 | [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.4.0 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
-| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.1.0 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
+| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.1.1 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
 | [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.1.0 | Compare two configs by meaning: drift, HA parity, migration checks |
 
 ### NGFW compliance playbooks

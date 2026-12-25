@@ -110,8 +110,21 @@ Reading API rows:
   page; ask for the rest.
 - `sort_order` is `<priority group>.<sequence>`; keep that order as the source
   order, then apply the reorder in `parsing-patterns.md`.
-- `legacy` and `is_automatic` give the origin. A null `quick` means the pf
-  default (quick); the default deny row is the non-quick one.
+- **Origin.** Rows without `legacy` are MVC rules. `legacy: true` covers both legacy
+  user rules and automatic rules, and `is_automatic` does not separate them: it is
+  true for any legacy rule without an `updated` timestamp, such as one written by a
+  script (core:src/opnsense/scripts/filter/list_non_mvc_rules.php). A legacy **user**
+  rule has a `seq` key, and its `ref` is `ui/firewall/migration` or starts with
+  `firewall_rules_edit.php?if=` (core:src/etc/inc/filter.lib.inc). Never drop such a
+  row as automatic.
+- An empty `action` means pass (FilterRule.php, `parseType`); seen on the automatic
+  DHCP server rules.
+- A missing or null `quick` means the pf default (quick). The default deny and the
+  "let out anything from firewall host itself" rows have `quick: false`.
+- Destination NAT rows use dotted keys (`source.network`, `destination.port`,
+  `local-port`) and `disabled` instead of `enabled`. Automatic rows with `nordr: "1"`
+  are the anti-lockout exemptions. Drop the `audit` and `created` values: they are
+  base64 and hold user names.
 - `%`-prefixed keys are display labels. Use the plain key for values, and note
   that legacy rows can carry labels (for example an interface description) in
   some fields. Map them back only when the mapping is unambiguous.
@@ -131,7 +144,9 @@ All read-only:
 
 ## Not verified
 
-No file here was checked against a live firewall or a real backup. Also
-unverified: the element names of legacy gateways (`gateways/gateway_item`), pf order
+Checked on one lab firewall only (26.7.5, read-only): the API row shapes above for
+filter, alias and NAT rows, MVC before legacy order inside one priority group, and
+the backup paths for interfaces, legacy and MVC rules, port forwards, source NAT and
+aliases. Unverified: the element names of legacy gateways (`gateways/gateway_item`), pf order
 between MVC rules that share a `sequence`, plugin configuration paths not
 listed, and every release older than 25.7.

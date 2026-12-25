@@ -3,7 +3,7 @@ name: firewall-config-conversion
 description: Convert parsed Cisco, FortiGate, PAN-OS, Juniper SRX, Check Point, SonicWall, or OPNsense configurations to Cisco ASA/FTD, FortiGate, PAN-OS, or Juniper SRX with a fidelity report. Use when migrating objects, policy, NAT, zones, routing, HA, or VPN and producing target-native CLI with converted, caveat, and manual classifications. Parse raw configs first; output is not production-ready.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, conversion, migration, cross-vendor, cisco, fortigate, panos, srx, intermediate-schema, fidelity-report, vendor-neutral, asa, ftd, palo-alto]

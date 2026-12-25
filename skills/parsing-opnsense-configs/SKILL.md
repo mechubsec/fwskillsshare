@@ -3,7 +3,7 @@ name: parsing-opnsense-configs
 description: Parse OPNsense config.xml backups and firewall REST API JSON into the shared firewall schema. Use when input has an opnsense XML root, OPNsense Firewall Filter or Alias nodes, filter rule or nat outbound elements, source_net, destination_net, sort_order, or list_opnsense_ output, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -28,9 +28,12 @@ metadata:
 
 # Parsing OPNsense Configurations
 
-> **STATUS: draft (v0.1.0).** Written from OPNsense source (core tag 26.7.11)
-> and documentation. It has not been checked against a running firewall or a
-> real backup. Confirm findings on the device before acting on them.
+> **STATUS: draft (v0.1.1).** Written from OPNsense source (core tag 26.7.11) and
+> documentation. Checked read-only against **one** small lab firewall on 26.7.5:
+> rule order and six allow/deny questions were right from its API output and from
+> its redacted backup. Not covered there: floating and group rules, user rules
+> without `quick`, 1:1 NAT, nested or disabled aliases, and real packets. Confirm
+> findings on the device before acting on them.
 
 ## Contents
 
@@ -95,9 +98,9 @@ Each one gives a wrong answer if missed.
 | Input | Completeness |
 |---|---|
 | Unencrypted `config.xml` backup (GUI download, or `GET /api/core/backup/download/this`) | Primary and most complete. Lacks runtime data: alias table contents, DHCP-learned addresses, automatic rules (derived below). |
-| `GET /api/firewall/filter/search_rule` | Merged MVC, legacy and automatic filter rules with `sort_order`. Disabled legacy rules are omitted. No NAT, aliases, interfaces or system settings. |
+| `GET /api/firewall/filter/search_rule` | Merged MVC, legacy and automatic filter rules with `sort_order`. `is_automatic` is **not** reliable for legacy rules: see `references/config-format.md`. Disabled legacy rules are omitted. No NAT, aliases, interfaces or system settings. |
 | Other REST or `list_opnsense_*` output | Partial. One page or one section; legacy outbound NAT rules are not in it. |
-| Redacted backup (for example `get_opnsense_config_backup`) | Values shown as `[REDACTED]` are **unknown**, including non-secrets such as a NAT `<pass>` element. |
+| Redacted backup (for example `get_opnsense_config_backup`) | Values shown as `[REDACTED]` are **unknown**, including non-secrets such as a NAT `<pass>` element or multi-line alias content. Lines can be cut so that tags no longer match. Read `pass` and alias contents from the API output instead. |
 | Encrypted backup (`---- BEGIN config.xml ----`) | Cannot be parsed. Ask for an unencrypted or redacted copy. Never ask for the password. |
 
 A document whose root is not `<opnsense>` (a fragment, one section) is partial:

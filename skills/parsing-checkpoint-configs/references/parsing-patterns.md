@@ -128,7 +128,7 @@ blocks only part of the time; consumers must not treat it as permanent.
 |---|---|
 | `host` | `host`, `ipv4-address`/32 or `ipv6-address`/128 (both: two objects plus a group under the original name) |
 | `network` | `subnet`, `subnet4`/`mask-length4` or `subnet6`/`mask-length6`. Mask length 0 is valid |
-| `address-range` | `range`, `...-first`-`...-last` |
+| `address-range` | `range`, `ipv4-address-first`-`ipv4-address-last` (or `ipv6-address-first`/`-last`) |
 | `multicast-address-range` | `range` |
 | `wildcard` | `wildcard`, `address/mask` from `ipv4-address`/`ipv4-mask-wildcard`. Mask 1 bits are don't-care (SMG), not a subnet mask |
 | `group` | `address_groups`; recurse |
@@ -137,7 +137,7 @@ blocks only part of the time; consumers must not treat it as permanent.
 | `updatable-object` | `dynamic`, `dynamic_source.kind: "feed"`, `feed_name` = `name-in-updatable-objects-repository`. Contents update on the gateway without policy install; never list members |
 | `dynamic-object` | `dynamic`, kind `"unresolved"`, `selector` [name]. Resolved per gateway with the `dynamic_objects` command (R81.20 Dynamic Objects page) |
 | `Internet` object | `dynamic`, kind `"unresolved"`, `selector` ["Internet"]. It means traffic to DMZ and external interfaces by topology (APPS). **Never `any`** |
-| gateway, cluster, `CpmiHostCkp` and similar | `host` if it has one address, else unresolved; warn that a gateway object may stand for several interfaces |
+| gateway, cluster, `checkpoint-host`, `CpmiHostCkp` and similar | `host` if it has one address, else unresolved; warn that a gateway object may stand for several interfaces |
 | unresolved UID, or any type whose members the export does not give | `dynamic`, name and value = UID or name, kind `"unresolved"`, `selector` [it] |
 
 **Domain objects** (names start with a dot). With FQDN selected
