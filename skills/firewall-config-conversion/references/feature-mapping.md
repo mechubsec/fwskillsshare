@@ -151,7 +151,8 @@ its fields show. Classify it **manual**, never converted.
   do not apply it silently.
 
 Treat a rule the same way when it uses an address or service object the parser could not
-resolve (`type: "dynamic"` with kind `unresolved`, or a name with no definition). Never
+resolve (`type: "dynamic"` with kind `unresolved`, or a name with no definition), or any
+other `dynamic` object (`geoip`, `feed`, `tag`) you cannot rebuild on the target. Never
 emit `any` or an empty object in its place. Address `any-ipv4` or `any-ipv6` covers one
 family only: use the target's single-family form, never a plain `any` that covers both.
 
@@ -193,21 +194,22 @@ With destination or static NAT, vendors differ on which destination a policy mat
 | Palo Alto | original (public) address, with the **post-NAT** zone | [PAN-OS NAT overview]; port not stated there |
 | SonicWall | original (public) address | `parsing-sonicwall-configs`; port unverified |
 | FortiGate, central NAT off | the VIP object | [FortiGate VIP and deny policies] |
-| FortiGate, central NAT on | the mapped (real) address | [FortiGate central NAT policies]; reports differ by release, so confirm |
+| FortiGate, central NAT on | the mapped (real) address | [FortiGate central NAT policies]; behavior changed in 6.4.3, so confirm |
 | Check Point, Firepower | **unverified** here | confirm on the source |
 
 For each enabled destination or static NAT rule, find the allows and denies that cover it.
-Copy a policy only if both sides match the same kind of address. Otherwise:
+Copy a policy only if both sides match the same kind of address. Otherwise write a
+separate rule for the published server, next to the original rule, with
+`# CAVEAT: destination changed from <a> to <b> for NAT rule <name>`. The original rule
+keeps its other hosts and their services. In the separate rule:
 
-- **Public to real:** use the server address and port from the NAT rule.
-- **Real to public:** the public address may forward other ports to other servers. Limit
-  the service to what the NAT rules forward to that server. An `any` service must not
-  become `any` on the public address.
-- If the policy also covers other hosts, add the address and keep the rest. Add
-  `# CAVEAT: destination changed from <a> to <b> for NAT rule <name>`.
-- **FortiGate target, central NAT off:** a deny whose destination is not the VIP can miss
-  VIP traffic. Set `match-vip enable` on it explicitly (the default depends on the
-  release), or name the VIP.
+- **Target matches the real server:** use the server address and port from the NAT rule.
+- **Target matches the public address:** one public address can forward other ports to
+  other servers. Limit the service to what the NAT rule forwards to this server, even when
+  the source rule says `any` or names a port-forward VIP.
+- **Target is FortiGate with central NAT off:** name the VIP object. A deny with any other
+  destination can miss VIP traffic: set `match-vip enable` on it explicitly (the default
+  depends on the release), or name the VIP.
 - **Not certain** (an unverified vendor, an unknown central NAT mode or ASA version, or a
   changed port where the table does not settle which port matches): emit the policy
   commented out, as a manual item that shows both addresses and ports.
@@ -220,7 +222,7 @@ deployed until it is settled.
 [ASA access rules]: https://www.cisco.com/c/en/us/td/docs/security/asa/asa918/configuration/firewall/asa-918-firewall-config/access-rules.html
 [PAN-OS NAT overview]: https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-networking-admin/nat/nat-policy-rules/nat-policy-overview
 [FortiGate VIP and deny policies]: https://community.fortinet.com/t5/FortiGate/Technical-Tip-DENY-Policy-for-Virtual-IP-Firewall-Policy/ta-p/192456
-[FortiGate central NAT policies]: http://kb.fortinet.com/kb/documentLink.do?externalID=FD40726
+[FortiGate central NAT policies]: https://community.fortinet.com/t5/FortiGate/Technical-Tip-Configure-firewall-policies-for-a-VIP-when-Central/ta-p/197615
 
 ### security profile attachments (UTM / threat)
 

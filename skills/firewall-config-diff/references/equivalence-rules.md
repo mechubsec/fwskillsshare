@@ -106,6 +106,9 @@ General rules that apply to every section:
   VIP object, or the mapped address with central NAT). Use the NAT rules to map both to the
   same server address **and port** before pairing. One public address can forward
   different ports to different servers, so `any` service on it is not `any` on one server.
+  With central NAT off, a FortiGate deny that does not name the VIP blocks VIP traffic only
+  with `match-vip enable`; if the parse does not show that setting, its effect on VIPs is
+  `not-comparable`.
   If a side's vendor, version or NAT mode is not settled by this list, report the rule as
   `not-comparable`; with no other difference the verdict is `INCONCLUSIVE`.
 - **Change-attrs** (same tuple, ≥1 differs → `changed`): `log_start`, `log_end` (logging

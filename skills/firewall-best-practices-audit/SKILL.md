@@ -145,6 +145,9 @@ NAT). On PAN-OS the NAT rule's destination zone is pre-NAT but the policy's is
 post-NAT: use the zone the server is in, not the NAT rule's. For any other vendor,
 or an unknown mode or version, check both addresses: if only one is covered, still
 report the finding as heuristic and say which address the policy names.
+With central NAT off, a FortiGate deny that does not name the VIP blocks VIP traffic only
+with `match-vip enable`; if the parse does not show that setting, do not count that deny as
+protecting a published server.
 
 ## Input Handling
 

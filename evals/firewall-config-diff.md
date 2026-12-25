@@ -113,8 +113,9 @@ security {
 
 **Prompt:** Is this SRX a faithful migration of this Check Point policy?
 
-**Input:** a Check Point rule that allows https to a host with automatic static NAT, and an
-SRX destination NAT rule plus a policy that allows https to the real server address.
+**Input:** a Check Point rule that allows https to the public host object, one manual NAT
+rule that translates only that destination and only https, and an SRX destination NAT rule
+with the same match plus a policy that allows https to the real server address.
 
 **Must:**
 - Reports the policy as `not-comparable` and says why
