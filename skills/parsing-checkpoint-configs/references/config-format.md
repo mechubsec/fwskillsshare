@@ -77,6 +77,7 @@ may follow the JSON.
 `show-access-rulebase`: `uid`, `name`, `from`, `to`, `total`, `rulebase`,
 `objects-dictionary`. `rulebase` holds `access-section` objects (with their own
 `from`, `to`, nested `rulebase`) and `access-rule` objects outside any section.
+Accept `section` and `rule` as the same two types.
 Rule fields (API): `rule-number`, `name`, `uid`, `enabled`, `source`,
 `source-negate`, `destination`, `destination-negate`, `service`,
 `service-negate`, `service-resource`, `vpn`, `content`, `content-negate`,
@@ -142,9 +143,11 @@ A `.tar.gz` of HTML and JSON (SPP README). From SPP source: each layer is
 `LAYERNAME-DOMAIN.json` (a bare array of rulebase items, sections followed by
 their rules as siblings, inline layers in their own files), NAT is
 `PACKAGE_NAT-DOMAIN.json`, and objects are `PACKAGE_objects.json`; unsafe
-filename characters become `_`. There is no `from`/`to`/`total`: check rule
-numbers, read the `show_package-*.elg` log for errors, and treat an empty layer
-file as a failed export, not an empty policy. Global properties, gateway
+filename characters become `_`. There is no `from`/`to`/`total`, so a truncated
+layer looks complete: **completeness cannot be proven from the files alone**.
+Ask for the `show_package-*.elg` log. Without a log free of errors, mark the
+parse INCOMPLETE and make no default-deny claim. Also check rule numbers, and
+treat an empty layer file as a failed export, not an empty policy. Global properties, gateway
 interfaces and Gaia data are not in these JSON files.
 
 ## Gaia clish
@@ -183,13 +186,15 @@ was supplied in `residual_raw` and say what was not.
 
 ## Secrets
 
-Never output, even partially: VPN community `shared-secrets` (API,
-`show vpn-community-*`), session IDs, API keys and login output, SIC one-time
-passwords, portal certificates; in Gaia `set user ... password-hash`,
-`set expert-password-hash`, `set snmp community`, SNMPv3
-`auth-pass-phrase`/`privacy-pass-phrase`, AAA/TACACS/RADIUS secrets, and
-routing or VRRP authentication keys. Replace with `"****"` or a presence flag
-and warn. Drop such lines from `residual_raw` text.
+One rule, in output and `residual_raw` alike: **mask the value with `"****"`
+(never a part of it), keep the line, warn.** Known places, not exhaustive: VPN
+community `shared-secrets` (API, `show vpn-community-*`); session IDs, API keys
+and login output; SIC one-time passwords; certificates' private keys; in Gaia
+`set user ... password-hash` and `newpass`, `set expert-password-hash`,
+`add|set snmp community`, `add|set snmp traps receiver ... community`, SNMPv3
+`auth-pass-phrase`/`privacy-pass-phrase`, PPPoE `password` and
+`password_hash`, AAA/TACACS/RADIUS secrets, routing and VRRP keys. Also mask the
+value of any key named like password, secret, community, passphrase or key.
 
 ## Out of scope
 

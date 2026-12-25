@@ -96,7 +96,8 @@ The exact read-only commands, packaging forms and completeness rules are in
    those only referenced by residual rules). Built-ins (Any,
    actions, track types, Original, Policy Targets) are not objects.
 4. **Security policies:** walk sections in order (sections are only labels).
-   For each rule: resolve cells, split mixed cells, apply negate flags, map
+   For each rule: resolve cells, split mixed cells (one entry per access
+   role), set negate flags (false if only zones or roles were negated), map
    action and track, apply schedule and Install On, record unexpressed
    conditions.
 5. **Layers:** expand inline layers in place (parent AND child, then the
@@ -162,11 +163,11 @@ Verification checklist:
 
 ## Secret handling
 
-Never output secrets. Check Point keeps them in VPN community
-`shared-secrets`, API session IDs and keys, SIC one-time passwords, and in Gaia
-`password-hash`, `set expert-password-hash`, SNMP community and USM
-passphrases, AAA secrets and routing keys. Mask as `"****"` or a presence flag
-and warn. Details: `references/config-format.md`.
+Never output secrets: mask the value as `"****"`, keep the line, and warn. Check
+Point keeps them in VPN community `shared-secrets`, API session IDs and keys, SIC one-time
+passwords, and in Gaia `password-hash`, `set expert-password-hash`, SNMP
+community and USM passphrases, PPPoE passwords, AAA secrets, routing keys, and
+anything named like a password, secret, community, passphrase or key. Details: `references/config-format.md`.
 
 ## Common pitfalls
 

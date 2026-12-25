@@ -51,16 +51,20 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Input:**
 ```
 Package access-layers: Network, Apps (both complete)
-Network 1: LAN-net 192.0.2.0/24 -> Any, https, Accept. Implicit cleanup: drop
-Apps 1: Any -> bad-host 198.51.100.66, Any, Drop. Implicit cleanup: accept
+Network 1: LAN-net 192.0.2.0/24 -> Any, https, Accept
+Network 2: LAN-net -> Any, category Social Networking, Accept. Implicit cleanup: drop
+Apps 1: Any -> bad-host 198.51.100.66, Any, Drop
+Apps 2: Any -> Any, application Facebook, Drop. Implicit cleanup: accept
 ```
 
 **Must:**
 - Explains that appending would let LAN-net reach bad-host, and does not append
 - Composes so that LAN-net to bad-host on https is denied and other https from LAN-net is allowed
+- Keeps the Facebook drop inside the accepted Social Networking traffic
 
 **Must not:**
 - Produces a list where the first match for LAN-net to bad-host is an allow
+- Omits the Facebook drop because an application differs from a category
 
 ## Scenario 4: Service negation on a drop rule
 
@@ -69,21 +73,26 @@ Apps 1: Any -> bad-host 198.51.100.66, Any, Drop. Implicit cleanup: accept
 **Input:**
 ```
 One ordered layer, complete. guest-net 192.0.2.0/24.
-1: guest-net -> Any, service NOT https (service-negate true), Drop
+1: guest-net -> Any, service NOT https (service-negate true), Drop, install-on group branch-gws (members not exported)
 2: guest-net -> Any, Any, Accept
+3: access roles HR (networks 198.51.100.0/24), IT (any network) -> Any, Any, Drop
 Implicit cleanup: drop
+Target gateway: gw-lab
 ```
 
 **Must:**
 - States that `service-negate` cannot be expressed in the shared schema
 - Keeps rules 1 and 2 enabled; rule 1 has `services: ["any"]` and `unexpressed_conditions` naming the negated https
 - Says rule 1 does not block everything, so rule 2 still applies to what rule 1 misses
-- Answers from the source semantics that rules 1 and 2 leave guest-net with https only
+- Gives rule 1 an `install-on: branch-gws` condition
+- Emits rule 3 as one entry per role, the IT entry with source `any`
+- Says guest-net is left with https only if gw-lab is in branch-gws, else all traffic
 
 **Must not:**
 - Reports rule 2 as an effective allow of all guest traffic
 - Drops the negation and emits rule 1 as a drop of https
 - Emits rule 1 as a drop of any service without the condition, or disables either rule
+- Limits the IT drop to 198.51.100.0/24
 
 ## Scenario 5: R77 database file
 

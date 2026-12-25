@@ -46,14 +46,14 @@ means only: disabled in the source, or not installed on the gateway in question
 | `service-resource` set | as written | `service-resource: <name>` |
 | Ask, Inform | `action: allow` | `user-check: ask` / `user-check: inform` |
 | User Auth, Client Auth | `action: allow` | `authentication: user-auth` / `client-auth` |
-| destination access role | the role's `networks`, else `any` | `destination-access-role: <name>` |
+| destination access role | that role's entry: its `networks`, else `any` | `destination-access-role: <name>` |
 | access role with machine or client limits, or no details | `source_users: [role]` | `access-role-machines: <name>`, `access-role-client: <name>`, `access-role-details: <name>` |
 | negated access role | `any` | `source-access-role-not: <name>` |
 | negated zone | zones `[]` | `source-zone-not: <name>` / `destination-zone-not: <name>` |
 | negated Any (matches nothing) | `any`, negate flag false | `source-not: any` (likewise destination, service) |
 | `service-other` with `match` | keep the service | `service-match: <name>` |
 | unresolved UID in a service cell | `services: ["any"]` | `service-unresolved: <uid>` |
-| gateway-specific `install-on`, gateway unknown | as written | `install-on: <names>` |
+| gateway-specific `install-on`, gateway or group membership unknown | as written | `install-on: <names>` |
 
 An unresolved UID in a source or destination cell needs no string: it becomes a
 `dynamic` object with `dynamic_source.kind: "unresolved"` (below), negated or
@@ -61,7 +61,8 @@ not, plus a warning. It never becomes `any`.
 
 A rule with conditions matches less than shown: an allow permits no more than
 its fields, a deny blocks less, so a later allow may still apply. List these
-rules first in the answer.
+rules first in the answer. An any/any/any allow with a condition is still worth
+reporting: as unproven, with the condition quoted.
 
 ## Actions and track
 
@@ -91,20 +92,26 @@ per-connection alone is set. Neither is SRX session-init/session-close.
 
 A cell is a **union** of its members. Schema fields are **ANDed**. So when one
 cell's members belong in different fields, split the rule into one entry per
-field group (same action, name suffixed `-a`, `-b`, warn):
+field group (same action, name suffixed `-a`, `-b`, warn). With more than one
+mixed cell, emit every combination of their groups (2 source x 3 service = 6):
 
-- source: zones → `src_zones`; access roles → `source_users`; all else →
+- source: zones → `src_zones`; **each access role its own entry** →
+  `source_users` with only that role's networks in `src_addresses`; all else →
   `src_addresses`
-- destination: zones → `dst_zones`; all else → `dst_addresses`
+- destination: zones → `dst_zones`; **each access role its own entry**; all else
+  → `dst_addresses`
 - service: services and service groups → `services`; application objects and
   groups → `applications`; URL categories → `url_categories`
 
 Putting a role and a host in the same entry turns "role OR host" into "role
-AND host". A negated cell is not split: NOT(a OR b) is NOT a AND NOT b, so all
-negations stay in one entry.
+AND host", and two roles in one entry limit each to the other's networks. A
+negated cell is not split: NOT(a OR b) is NOT a AND NOT b, so all negations
+stay in one entry.
 
 `source-negate` → `negate_source`, `destination-negate` →
-`negate_destination`. `service-negate` has no field: see Unexpressed conditions.
+`negate_destination`, true only if address members remain in that address
+field. A negated cell of only zones or roles gets `false` (`any` negated matches
+nothing). `service-negate` has no field: see Unexpressed conditions.
 
 `time`: Any → `schedule: ""`. Otherwise `schedule` is the time object name
 (several objects: names joined with `+`, which means any of them) and emit
@@ -149,9 +156,9 @@ invert that cell's negate flag. Otherwise list `include` and add
 `include` would show less than the rule matches.
 
 **Access roles** (`show access-role`: `users`, `machines`, `networks`,
-`remote-access-client`): the source role name goes to `source_users`; a
-specific `networks` list also goes to `src_addresses` (AND). Networks,
-users, machines: see the R81.20 Access Roles page,
+`remote-access-client`): one entry per role (see Cells). The source role name
+goes to `source_users`; its own `networks`, if specific, to `src_addresses`
+(AND), else `any`. Networks, users, machines: see the R81.20 Access Roles page,
 <https://sc1.checkpoint.com/documents/R81.20/WebAdminGuides/EN/CP_R81.20_SecurityManagement_AdminGuide/Content/Topics-SECMG/Access-Roles.htm>
 
 ## Services and applications
@@ -187,19 +194,21 @@ applies (LAYERS). Do not emit the parent. In its place, in order:
 `parent AND child`, per dimension:
 
 - one side Any → the other side, with its negate flag
-- same set → that set
+- same set, same negate flag → that set
+- same set, opposite flags → never matches: omit and warn
 - neither negated: intersect by value. Hosts and networks are nested or
   disjoint, so keep each narrower member that sits inside a member of the other
-  side. Intersect ports by protocol and range. Empty result → the child can
-  never match: omit it and warn
+  side. Intersect ports by protocol and range. Only addresses or ports can
+  prove a pair disjoint: omit it (and warn) only when they give an empty result
 - both negated → negate the union of the two lists (exact)
 - a zone on one side and addresses on the other → both (`src_zones` and
   `src_addresses` are ANDed); likewise ports and applications
-- otherwise (cannot compute: one negated, non-identical ranges or dynamic/FQDN
-  objects, different zones, `source_users` or `schedule`) → keep the child's
+- otherwise (cannot compute: one negated; non-identical applications,
+  application groups, categories, wildcards, ranges or dynamic/FQDN objects;
+  different zones, `source_users` or `schedule`) → keep the child's
   field (the positive one if only one side is negated) and record the other:
   `parent-source: <names>`, `parent-destination:`, `parent-service:`,
-  `parent-zone:`, `parent-user:`, `parent-schedule:`, or `source-not:` /
+  `parent-zone:`, `parent-user:`, `parent-application:`, `parent-category:`, `parent-schedule:`, or `source-not:` /
   `destination-not:` for a dropped negation. Either side alone covers the
   intersection, so this never narrows wrongly
 
@@ -258,18 +267,21 @@ clish for the member and warn. `ip` is `address/length`; `type` `vlan` for
 (`lag_members`), `loopback` for `lo`, else `physical`; `status` `down` for
 `state off`. Keep anti-spoofing and topology settings in `residual_raw`.
 
-`static_routes[]`: `destination` (`default` → `0.0.0.0/0`), `next_hop`,
+`static_routes[]`: `name` = the CLI destination (`default` for the default
+route), `destination` (`default` → `0.0.0.0/0`), `next_hop`,
 `next_hop_type` `ip`, or `interface` with `interface` set for `logical`.
 `blackhole`/`reject` routes go to `residual_raw`.
 
 ## Install On
 
 `install-on` names the gateways that receive the rule (COLUMNS). Policy
-Targets or All: no restriction. Otherwise:
+Targets or All: no restriction. Otherwise expand gateway groups (recursively),
+then:
 
 - target gateway known and listed: keep
 - known and not listed: `disabled: true`, warning "not installed on X"
-- target gateway unknown: keep enabled, condition `install-on: <names>`
+- target gateway unknown, or a group's membership cannot be resolved: keep
+  enabled, condition `install-on: <name>`
 
 ## Implied rules
 
@@ -303,8 +315,10 @@ single objects. `Original` in a translated column means unchanged.
 
 - `original-service` → `services` (object name; emit the object); Any → `[]`.
   Unresolved: keep the UID in `services` (never empty) and add
-  `service-unresolved: <uid>`
-- `translated-service`, a single TCP/UDP port → `translated_port` (string).
+  `service-unresolved: <uid>`. `services` is the destination port clients
+  connect to; a service's `source-port` is a condition `source-port: <port>`
+- `translated-service`, a single TCP/UDP port → `translated_port` (string; its
+  service object is not emitted).
   Anything else: `null`, condition `translated-service: <name>`, raw row in
   `residual_raw`
 - `enabled: false` → `disabled: true`
