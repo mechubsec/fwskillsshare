@@ -1,32 +1,10 @@
-# CIS Controls NGFW Compliance Research: framework guide
-
-Framework-specific guidance for CIS Controls, moved unchanged from the former per-framework skill. Load it with the other files in `references/cis-controls/` only when the request is about CIS Controls.
-
-## Contents
-
-- [Triggers and scope](#triggers-and-scope)
-- [Overview](#overview)
-- [Scope and routing](#scope-and-routing)
-- [Baseline Interpretation](#baseline-interpretation)
-- [Reference Material (load on demand)](#reference-material-load-on-demand)
-- [NGFW Feature Expectations](#ngfw-feature-expectations)
-- [Output Templates](#output-templates)
-- [Common Pitfalls](#common-pitfalls)
-- [Verification Checklist](#verification-checklist)
-
-## Triggers and scope
-
-Former skill description (trigger terms and identifiers for this framework): Map firewall controls, evidence, and gaps to CIS Controls v8/v8.1 safeguards. Use when assessing IG1/IG2/IG3, inventory, secure configuration, access, logging, threat prevention, or safeguard IDs such as 4.2 and 13.3. Excludes product-specific CIS Benchmarks.
+# CIS Controls NGFW Compliance Research
 
 ## Overview
 
-Use this skill to answer questions like “how should my firewall support CIS Controls v8?” or “is this NGFW design aligned with CIS Critical Security Controls?” This skill maps firewall technical controls and evidence to CIS Controls v8 / v8.1 safeguards (primarily Controls 3-8, 10-13, 15, 17, and 18; see references/cis-controls/control-mapping.md) but cannot attest to the organization’s broader processes, asset management, IAM, monitoring, incident response, or operational practices. CIS Controls v8.1 (June 2024) preserves the Control/Safeguard numbering while adding a Governance security function aligned to NIST CSF 2.0; confirm which version the organization uses.
+This skill maps firewall technical controls and evidence to CIS Controls v8 / v8.1 safeguards (primarily Controls 3-8, 10-13, 15, 17, and 18; see references/cis-controls/control-mapping.md) but cannot attest to the organization’s broader processes, asset management, IAM, monitoring, incident response, or operational practices. CIS Controls v8.1 (June 2024) preserves the Control/Safeguard numbering while adding a Governance security function aligned to NIST CSF 2.0; confirm which version the organization uses.
 
 Treat this as security-control assessment guidance, not legal advice and not a certification claim. When producing final language, cite CIS Control and Safeguard IDs where known, label assumptions, and distinguish “supports CIS Controls” from “fully implemented across the enterprise.”
-
-## Scope and routing
-
-Use this skill when findings must map to CIS Controls safeguards and evidence. Keep CIS Controls distinct from product-specific CIS Benchmarks.
 
 ## Baseline Interpretation
 
@@ -61,21 +39,6 @@ CIS Controls are organized into Implementation Groups (IG1, IG2, IG3). Do not as
 - IG3: adds advanced monitoring, automation, segmentation, threat detection, and testing for higher-risk environments.
 
 If the user does not specify, provide a practical baseline and label it as “CIS-aligned firewall baseline; tailor by Implementation Group.” Do not overburden small environments with IG3-only expectations unless risk justifies it.
-
-## Reference Material (load on demand)
-
-Detailed lookup material lives in `references/` to keep this skill lean; read these when you need them:
-
-- `references/cis-controls/control-mapping.md` — CIS Control Mapping for NGFW Controls (first-pass matrix; verify exact wording against the source standard).
-- `references/cis-controls/assessment-workflow.md` — step-by-step assessment workflow, config evidence markers, and the evidence request checklist:
-  1. Establish Scope, Inventory, and Implementation Group
-  2. Build a Firewall-to-CIS Matrix
-  3. Review Rulebase for CIS Intent
-  4. Add CIS Evidence Markers to Firewall Configs
-  5. Validate Secure Configuration and Network Infrastructure Management
-  6. Validate Access Control and Data Protection
-  7. Validate Logging, Monitoring, and Malware Defense
-  8. Validate Vulnerability Management, Incident Response, and Testing
 
 ## NGFW Feature Expectations
 
@@ -140,36 +103,31 @@ Do not include secrets, customer data, vulnerability details, incident detail, o
 
 ## Common Pitfalls
 
-1. **Saying the firewall is CIS compliant.** Say it supports CIS Controls safeguards when configured and operated as part of the environment.
+1. **Ignoring Implementation Groups.** IG1/IG2/IG3 affect depth and priority. Tailor recommendations instead of treating every safeguard as equally mandatory.
 
-2. **Ignoring Implementation Groups.** IG1/IG2/IG3 affect depth and priority. Tailor recommendations instead of treating every safeguard as equally mandatory.
+2. **Starting with rule cleanup before inventory.** CIS-aligned firewall work needs asset inventory, ownership, diagrams, baselines, and scope first.
 
-3. **Starting with rule cleanup before inventory.** CIS-aligned firewall work needs asset inventory, ownership, diagrams, baselines, and scope first.
+3. **Reviewing only Internet-edge firewalls.** Internal segmentation, cloud security groups, VPN, WAF, SASE/ZTNA, management, backup, logging, and service-provider paths also matter.
 
-4. **Reviewing only Internet-edge firewalls.** Internal segmentation, cloud security groups, VPN, WAF, SASE/ZTNA, management, backup, logging, and service-provider paths also matter.
+4. **Ignoring outbound egress.** Data protection, malware defense, and network monitoring often depend on controlling outbound paths.
 
-5. **Ignoring outbound egress.** Data protection, malware defense, and network monitoring often depend on controlling outbound paths.
+5. **Treating logging as enabled/disabled only.** Validate forwarding, time sync, protection, retention, alerting, review, and incident use.
 
-6. **Treating logging as enabled/disabled only.** Validate forwarding, time sync, protection, retention, alerting, review, and incident use.
+6. **Assuming IDS/IPS profile attachment equals monitoring.** Verify placement, traffic visibility, signature updates, alert routing, and response.
 
-7. **Assuming IDS/IPS profile attachment equals monitoring.** Verify placement, traffic visibility, signature updates, alert routing, and response.
+7. **Forgetting firewall backups and recovery.** Firewall configs are part of resilient network enforcement and should be protected and restorable.
 
-8. **Forgetting firewall backups and recovery.** Firewall configs are part of resilient network enforcement and should be protected and restorable.
+8. **Ignoring service providers.** Managed firewall providers, MSSPs, SOCs, cloud providers, and support vendors need access governance and responsibility evidence.
 
-9. **Ignoring service providers.** Managed firewall providers, MSSPs, SOCs, cloud providers, and support vendors need access governance and responsibility evidence.
+9. **Putting sensitive data in descriptions.** Use short markers and stable evidence IDs, not customer data, secrets, vulnerabilities, or incident detail.
 
-10. **Putting sensitive data in descriptions.** Use short markers and stable evidence IDs, not customer data, secrets, vulnerabilities, or incident detail.
-
-11. **Leaving CIS-relevant config unmarked.** Where possible, policy, NAT, zone/segment, object, VPN, and security-profile descriptions/tags should carry concise `CIS:`/`CTRL:` evidence markers.
-
-12. **Producing control conclusions without evidence dates.** CIS assessment output should include artifacts, owners, dates, open gaps, and assumptions.
+10. **Leaving CIS-relevant config unmarked.** Where possible, policy, NAT, zone/segment, object, VPN, and security-profile descriptions/tags should carry concise `CIS:`/`CTRL:` evidence markers.
 
 ## Verification Checklist
 
 Before finalizing a CIS Controls NGFW answer:
 
 - [ ] Confirm target CIS Controls version and Implementation Group when possible.
-- [ ] State that CIS alignment applies to the implemented environment/security program, not the NGFW alone.
 - [ ] Identify network infrastructure assets, firewall roles, sensitive systems, data flows, and management paths.
 - [ ] Map claims to CIS Controls/Safeguards, especially Controls 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 15, 17, and 18.
 - [ ] Check inbound, outbound, east-west, remote-access, admin, service-provider, logging, and public-exposure paths separately.

@@ -1,34 +1,12 @@
-# PCI NGFW Compliance Research: framework guide
-
-Framework-specific guidance for PCI DSS, moved unchanged from the former per-framework skill. Load it with the other files in `references/pci-dss/` only when the request is about PCI DSS.
-
-## Contents
-
-- [Triggers and scope](#triggers-and-scope)
-- [Overview](#overview)
-- [Scope and routing](#scope-and-routing)
-- [Baseline Interpretation](#baseline-interpretation)
-- [Reference Material (load on demand)](#reference-material-load-on-demand)
-- [NGFW Feature Expectations](#ngfw-feature-expectations)
-- [Output Templates](#output-templates)
-- [Common Pitfalls](#common-pitfalls)
-- [Verification Checklist](#verification-checklist)
-
-## Triggers and scope
-
-Former skill description (trigger terms and identifiers for this framework): Map firewall controls, evidence, and gaps to PCI DSS v4.0.1. Use when assessing CDE scope, segmentation, Requirement 1, traffic restrictions, six-month rule review, logging, IDS/IPS, admin access, change control, or QSA, ROC, and SAQ evidence. Treat compliance as an environment assessment, not an NGFW certification.
+# PCI NGFW Compliance Research
 
 ## Overview
 
-Use this skill to answer questions like “what does an NGFW need to do to be PCI compliant?” or “is this firewall design sufficient for PCI DSS?” The core answer is: a next-generation firewall is not PCI compliant by itself. PCI DSS compliance is assessed for the entity, the cardholder data environment (CDE), connected-to/security-impacting systems, processes, people, evidence, and compensating or customized controls. An NGFW can be a major network security control (NSC), but it must be configured, maintained, monitored, reviewed, and evidenced as part of the whole PCI DSS program.
+PCI DSS compliance is assessed for the entity, the cardholder data environment (CDE), connected-to/security-impacting systems, processes, people, evidence, and compensating or customized controls. An NGFW can be a major network security control (NSC), but it must be configured, maintained, monitored, reviewed, and evidenced as part of the whole PCI DSS program.
 
 For PCI DSS v4.0.1, the most directly relevant NGFW areas are Requirement 1 (Install and Maintain Network Security Controls), Requirement 2 (secure configuration of system components), Requirement 4 (strong cryptography over open/public networks), Requirement 6.4.2 (automated technical solution for public-facing web applications), Requirement 8 (unique IDs, authentication, and MFA for administrative, remote, and CDE access), Requirement 10 (logging and monitoring), Requirement 11 (vulnerability scanning, penetration testing, segmentation testing, IDS/IPS), and Requirement 12 (policies, risk, incident response, and operational governance).
 
 Treat this as research and assessment guidance, not legal advice and not a QSA decision. When producing final compliance language, cite PCI DSS v4.0.1 requirement IDs and defer final interpretation to the entity’s QSA/ISA, acquirer, or payment brand.
-
-## Scope and routing
-
-Use this skill when findings must map to PCI DSS requirements or assessor evidence.
 
 ## Baseline Interpretation
 
@@ -59,22 +37,6 @@ Before evaluating firewall controls, determine what is in scope:
 - networks or devices that can reach the CDE unless segmentation is strong enough and tested.
 
 If segmentation is used to reduce PCI scope, the firewall must be treated as a segmentation control and validated by penetration testing. Do not assume VLANs, zones, tags, security groups, or “internal” labels reduce scope without evidence.
-
-## Reference Material (load on demand)
-
-Detailed lookup material lives in `references/` to keep this skill lean; read these when you need them:
-
-- `references/pci-dss/control-mapping.md` — Requirement Mapping for NGFW Controls (first-pass matrix; verify exact wording against the source standard).
-- `references/pci-dss/assessment-workflow.md` — step-by-step assessment workflow, config evidence markers, and the evidence request checklist:
-  1. Establish Scope and Architecture
-  2. Build a Firewall-to-Requirement Matrix
-  3. Review Rulebase for PCI Intent
-  4. Add PCI Evidence Markers to Firewall Configs
-  5. Validate Inbound Controls
-  6. Validate Outbound Controls
-  7. Validate Segmentation
-  8. Validate Logging and Monitoring
-  9. Validate IDS/IPS and Web-App Protection
 
 ## NGFW Feature Expectations
 
@@ -154,30 +116,27 @@ Do not include PAN, cardholder names, customer data, secrets, or incident detail
 
 ## Common Pitfalls
 
-1. **Saying a product is “PCI compliant.”** Prefer “supports PCI DSS controls when properly configured and operated.”
-2. **Starting with firewall rules before establishing CDE scope and data flows.**
-3. **Treating segmentation as valid without penetration test evidence.**
-4. **Ignoring outbound CDE traffic.** PCI DSS v4.0.1 explicitly addresses outbound restriction from the CDE.
-5. **Assuming an NGFW IPS profile automatically satisfies 11.5.1** without verifying traffic coverage, alerting, update status, and response.
-6. **Assuming a firewall URL filtering or IPS feature automatically satisfies 6.4.2** for public-facing web applications. Confirm WAF/WAAP or equivalent web-attack detection/prevention.
-7. **Reviewing only Internet edge firewalls** while ignoring internal segmentation, cloud security groups, VPN, wireless, management, and third-party paths.
-8. **Ignoring NAT.** Published services and translated addresses often change what is actually exposed.
-9. **Keeping broad object groups without expanding them during audit.**
-10. **Accepting “business need: required” as justification.** Every allowed service/protocol/port needs a specific business purpose.
-11. **Relying on hit counts alone.** Unused rules may still be required for DR or seasonal processing, but they need owner approval and documented rationale.
-12. **Forgetting management-plane controls:** admin encryption, RBAC, MFA, AAA, management interface exposure, logging, and backups.
-13. **Logging too little for audit or too much for operations.** Align logging to detection and review processes.
-14. **Missing service-provider/shared-responsibility boundaries** for managed firewalls, cloud firewalls, WAF, SIEM, or SOC.
-15. **Producing compliance conclusions without evidence IDs, dates, and open gaps.**
-16. **Leaving PCI-relevant firewall config unmarked.** Where possible, policy, NAT, zone/segment, object, and security-profile descriptions/tags should carry concise `PCI:`/`REQ:` evidence markers.
-17. **Putting sensitive data in descriptions.** Markers should reference evidence IDs and business purpose, never PAN, customer data, credentials, or incident details.
+1. **Starting with firewall rules before establishing CDE scope and data flows.**
+2. **Treating segmentation as valid without penetration test evidence.**
+3. **Ignoring outbound CDE traffic.** PCI DSS v4.0.1 explicitly addresses outbound restriction from the CDE.
+4. **Assuming an NGFW IPS profile automatically satisfies 11.5.1** without verifying traffic coverage, alerting, update status, and response.
+5. **Assuming a firewall URL filtering or IPS feature automatically satisfies 6.4.2** for public-facing web applications. Confirm WAF/WAAP or equivalent web-attack detection/prevention.
+6. **Reviewing only Internet edge firewalls** while ignoring internal segmentation, cloud security groups, VPN, wireless, management, and third-party paths.
+7. **Ignoring NAT.** Published services and translated addresses often change what is actually exposed.
+8. **Keeping broad object groups without expanding them during audit.**
+9. **Accepting “business need: required” as justification.** Every allowed service/protocol/port needs a specific business purpose.
+10. **Relying on hit counts alone.** Unused rules may still be required for DR or seasonal processing, but they need owner approval and documented rationale.
+11. **Forgetting management-plane controls:** admin encryption, RBAC, MFA, AAA, management interface exposure, logging, and backups.
+12. **Logging too little for audit or too much for operations.** Align logging to detection and review processes.
+13. **Missing service-provider/shared-responsibility boundaries** for managed firewalls, cloud firewalls, WAF, SIEM, or SOC.
+14. **Leaving PCI-relevant firewall config unmarked.** Where possible, policy, NAT, zone/segment, object, and security-profile descriptions/tags should carry concise `PCI:`/`REQ:` evidence markers.
+15. **Putting sensitive data in descriptions.** Markers should reference evidence IDs and business purpose, never PAN, customer data, credentials, or incident details.
 
 ## Verification Checklist
 
 Before finalizing a PCI/NGFW answer:
 
 - [ ] Confirm the PCI DSS version being used, defaulting to v4.0.1 when current.
-- [ ] State that PCI compliance applies to the entity/environment, not the NGFW alone.
 - [ ] Identify CDE scope and whether segmentation is used for scope reduction.
 - [ ] Map claims to PCI DSS requirement IDs, especially 1.x, 2.2.7, 4.2.1, 6.4.2, 8.x, 10.x, 11.x, and 12.x.
 - [ ] Check inbound and outbound restrictions separately.

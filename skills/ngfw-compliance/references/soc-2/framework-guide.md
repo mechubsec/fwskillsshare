@@ -1,34 +1,12 @@
-# SOC 2 NGFW Compliance Research: framework guide
-
-Framework-specific guidance for SOC 2, moved unchanged from the former per-framework skill. Load it with the other files in `references/soc-2/` only when the request is about SOC 2.
-
-## Contents
-
-- [Triggers and scope](#triggers-and-scope)
-- [Overview](#overview)
-- [Scope and routing](#scope-and-routing)
-- [Baseline Interpretation](#baseline-interpretation)
-- [Reference Material (load on demand)](#reference-material-load-on-demand)
-- [NGFW Feature Expectations](#ngfw-feature-expectations)
-- [Output Templates](#output-templates)
-- [Common Pitfalls](#common-pitfalls)
-- [Verification Checklist](#verification-checklist)
-
-## Triggers and scope
-
-Former skill description (trigger terms and identifiers for this framework): Map firewall controls, evidence, and gaps to SOC 2 Trust Services Criteria. Use when assessing Type I or II, logical access, operations, change management, logging, vendor access, incident response, operating-effectiveness samples, or CC6.1, CC6.6, CC7.2, and CC8.1. Parse raw configs first.
+# SOC 2 NGFW Compliance Research
 
 ## Overview
 
-Use this skill to answer questions like “what firewall evidence do we need for SOC 2?” or “how should our NGFW controls map to Trust Services Criteria?” The core answer is: SOC 2 reports cover controls over a defined system, criteria, and period of time. A firewall or NGFW is not “SOC 2 compliant” by itself. It can support the service organization’s controls for logical access, system operations, change management, risk mitigation, monitoring, incident response, availability, confidentiality, and privacy-supporting restrictions when it is configured, monitored, reviewed, and evidenced consistently.
+The core answer is: SOC 2 reports cover controls over a defined system, criteria, and period of time. A firewall or NGFW is not “SOC 2 compliant” by itself. It can support the service organization’s controls for logical access, system operations, change management, risk mitigation, monitoring, incident response, availability, confidentiality, and privacy-supporting restrictions when it is configured, monitored, reviewed, and evidenced consistently.
 
 SOC 2 work is especially common for SaaS, MSP, MSSP, cloud-hosted services, platforms that process customer data, and organizations preparing for Type I or Type II examinations. Firewall evidence must align to the service description, system boundaries, applicable Trust Services Categories, control design, control owners, and operating effectiveness samples.
 
 Treat this as audit-readiness and control-mapping guidance, not legal advice and not an auditor’s opinion. For formal reporting, defer to the organization’s CPA firm, audit lead, control owners, legal/compliance team, and customer commitments.
-
-## Scope and routing
-
-Use this skill when findings must map to SOC 2 criteria and examination evidence.
 
 ## Baseline Interpretation
 
@@ -58,18 +36,6 @@ Before assessing firewall controls, establish:
 6. evidence period, sample size expectations, and exceptions process.
 
 If scope and criteria are unknown, provide a typical SOC 2 firewall evidence baseline and label assumptions.
-
-## Reference Material (load on demand)
-
-Detailed lookup material lives in `references/` to keep this skill lean; read these when you need them:
-
-- `references/soc-2/control-mapping.md` — SOC 2 Criteria Mapping for Firewall Work (first-pass matrix; verify exact wording against the source standard).
-- `references/soc-2/assessment-workflow.md` — step-by-step assessment workflow, config evidence markers, and the evidence request checklist:
-  1. Establish SOC 2 Scope and Control Matrix
-  2. Build a Firewall-to-SOC 2 Matrix
-  3. Review Firewall Policy for SOC 2 Control Operation
-  4. Add SOC 2 Evidence Markers to Firewall Configs
-  5. Validate Type II Operating Effectiveness
 
 ## NGFW Feature Expectations
 
@@ -113,32 +79,27 @@ Do not include customer data, personal data, secrets, credentials, vulnerability
 
 ## Common Pitfalls
 
-1. **Calling a firewall SOC 2 compliant.** SOC 2 reports cover system controls, criteria, and period. The firewall supports those controls.
+1. **Ignoring Type I vs Type II.** Type I focuses on design at a point in time; Type II needs operating evidence across a period.
 
-2. **Ignoring Type I vs Type II.** Type I focuses on design at a point in time; Type II needs operating evidence across a period.
+2. **Collecting only current screenshots.** Auditors often need sampled tickets, reviews, logs, and alerts from the report period.
 
-3. **Collecting only current screenshots.** Auditors often need sampled tickets, reviews, logs, and alerts from the report period.
+3. **Mapping every firewall feature to SOC 2.** Start with the control matrix and system description, then map evidence.
 
-4. **Mapping every firewall feature to SOC 2.** Start with the control matrix and system description, then map evidence.
+4. **Forgetting customer-data paths.** Confidentiality and Privacy support require data-flow and access-path evidence, not just perimeter rules.
 
-5. **Forgetting customer-data paths.** Confidentiality and Privacy support require data-flow and access-path evidence, not just perimeter rules.
+5. **Overlooking subservice organizations.** Cloud providers, MSSPs, MSPs, SOC providers, and managed firewall providers may require carve-out/inclusive treatment and responsibility evidence.
 
-6. **Overlooking subservice organizations.** Cloud providers, MSSPs, MSPs, SOC providers, and managed firewall providers may require carve-out/inclusive treatment and responsibility evidence.
+6. **Treating broad production access as normal.** Broad access needs documented business need, compensating controls, monitoring, and review.
 
-7. **Treating broad production access as normal.** Broad access needs documented business need, compensating controls, monitoring, and review.
+7. **Leaving temporary/vendor rules open.** SOC 2 samples often expose missing expiry, review, or access-removal evidence.
 
-8. **Leaving temporary/vendor rules open.** SOC 2 samples often expose missing expiry, review, or access-removal evidence.
-
-9. **Assuming logs prove monitoring.** Verify alert logic, routing, triage, retention, and review evidence.
-
-10. **Putting sensitive information in descriptions.** Use short control markers and stable references only.
+8. **Assuming logs prove monitoring.** Verify alert logic, routing, triage, retention, and review evidence.
 
 ## Verification Checklist
 
 Before finalizing a SOC 2 NGFW answer:
 
 - [ ] Confirm report type, period, system boundary, Trust Services Categories, and control matrix when possible.
-- [ ] State that SOC 2 covers system controls over a defined scope/period, not the NGFW product alone.
 - [ ] Identify firewall/security infrastructure assets supporting the scoped service.
 - [ ] Map claims to control IDs and criteria such as CC6, CC7, CC8, CC9, Availability, Confidentiality, or Privacy as applicable.
 - [ ] Check inbound, outbound, east-west, admin, VPN/ZTNA, vendor, cloud, WAF, backup, logging, and public-exposure paths separately.

@@ -1,34 +1,12 @@
-# CMMC / NIST 800-171 NGFW Compliance Research: framework guide
-
-Framework-specific guidance for CMMC / NIST SP 800-171, moved unchanged from the former per-framework skill. Load it with the other files in `references/cmmc-800-171/` only when the request is about CMMC / NIST SP 800-171.
-
-## Contents
-
-- [Triggers and scope](#triggers-and-scope)
-- [Overview](#overview)
-- [Scope and routing](#scope-and-routing)
-- [Baseline Interpretation](#baseline-interpretation)
-- [Reference Material (load on demand)](#reference-material-load-on-demand)
-- [NGFW Feature Expectations](#ngfw-feature-expectations)
-- [Output Templates](#output-templates)
-- [Common Pitfalls](#common-pitfalls)
-- [Verification Checklist](#verification-checklist)
-
-## Triggers and scope
-
-Former skill description (trigger terms and identifiers for this framework): Map firewall controls, evidence, and gaps to CMMC Level 2 and NIST SP 800-171. Use when assessing CUI boundaries, least privilege, remote access, SSP or POA&M evidence, C3PAO readiness, DFARS 252.204-7012, or requirements such as 3.1.1 and 3.13.1. Parse raw configs first.
+# CMMC / NIST 800-171 NGFW Compliance Research
 
 ## Overview
 
-Use this skill to answer questions like “what does an NGFW need to do for CMMC Level 2?” or “is this firewall design sufficient for NIST 800-171 boundary protection around CUI?” The core answer is: a next-generation firewall is not CMMC compliant by itself. CMMC and NIST SP 800-171 are assessed against the contractor environment, the systems that store, process, or transmit Controlled Unclassified Information (CUI), and the policies, procedures, people, evidence, and technical controls used to protect that CUI.
+CMMC and NIST SP 800-171 are assessed against the contractor environment, the systems that store, process, or transmit Controlled Unclassified Information (CUI), and the policies, procedures, people, evidence, and technical controls used to protect that CUI.
 
 An NGFW can be a major supporting control. It can enforce CUI enclave segmentation, boundary protection, default-deny access, remote-access restrictions, external connection control, secure administrative access, IDS/IPS, threat prevention, logging, and incident response visibility. It only supports CMMC/NIST 800-171 when it is selected through risk and scope decisions, configured according to documented policy, monitored, reviewed, maintained, and tied to System Security Plan (SSP), assessment objective, and remediation evidence.
 
 Treat this as research and assessment guidance, not legal advice and not a C3PAO, assessor, DoD, or contracting-officer determination. When producing formal compliance language, cite NIST SP 800-171 requirement IDs and CMMC practice language where applicable, label assumptions, and defer final interpretation to the organization’s CMMC lead, compliance team, legal counsel, prime/customer, or authorized assessor.
-
-## Scope and routing
-
-Use this skill when findings must map to CMMC or NIST SP 800-171 requirements and CUI evidence.
 
 ## Baseline Interpretation
 
@@ -73,21 +51,9 @@ CMMC Level 2 aligns to the 110 security requirements in NIST SP 800-171 Rev. 2 (
 
 Do not mix Rev. 2 and Rev. 3 IDs without labeling them. Do not claim a Rev. 3 mapping satisfies a CMMC assessment unless the user’s assessment basis says so.
 
-## Reference Material (load on demand)
+## Control mapping scope
 
-Detailed lookup material lives in `references/` to keep this skill lean; read these when you need them:
-
-- `references/cmmc-800-171/control-mapping.md` — Requirement Mapping for NGFW Controls (first-pass matrix of NGFW/firewall-relevant requirements, not all 110 NIST SP 800-171 Rev. 2 requirements).
-- `references/cmmc-800-171/assessment-workflow.md` — step-by-step assessment workflow, config evidence markers, and the evidence request checklist:
-  1. Establish CUI Scope and Architecture
-  2. Build a Firewall-to-Requirement Matrix
-  3. Review Rulebase for CUI Intent
-  4. Add CMMC/CUI Evidence Markers to Firewall Configs
-  5. Validate Access Control and CUI Flow
-  6. Validate Remote Access and External Connections
-  7. Validate Boundary Protection and Public Systems
-  8. Validate Audit Logging and Monitoring
-  9. Validate Configuration Management and Assessment Evidence
+`control-mapping.md` is a first-pass matrix of the NGFW/firewall-relevant requirements, not all 110 NIST SP 800-171 Rev. 2 requirements.
 
 ## NGFW Feature Expectations
 
@@ -164,38 +130,35 @@ Do not include CUI, contract-sensitive detail, secrets, credentials, vulnerabili
 
 ## Common Pitfalls
 
-1. **Saying the firewall is CMMC compliant.** Say it supports CMMC/NIST 800-171 controls when configured and operated as part of the scoped environment.
+1. **Skipping CUI scope.** Firewall conclusions are weak without CUI assets, CUI data flows, SSP boundary, and security protection asset identification.
 
-2. **Skipping CUI scope.** Firewall conclusions are weak without CUI assets, CUI data flows, SSP boundary, and security protection asset identification.
+2. **Mixing NIST 800-171 Rev. 2, Rev. 3, and CMMC Level 2 without labels.** Confirm the assessment basis and cite the right IDs.
 
-3. **Mixing NIST 800-171 Rev. 2, Rev. 3, and CMMC Level 2 without labels.** Confirm the assessment basis and cite the right IDs.
+3. **Treating segmentation labels as evidence.** VLANs, zones, and cloud tags need policy, diagrams, access tests, monitoring, and maintenance evidence.
 
-4. **Treating segmentation labels as evidence.** VLANs, zones, and cloud tags need policy, diagrams, access tests, monitoring, and maintenance evidence.
+4. **Ignoring outbound CUI egress.** CUI exfiltration risk often lives in broad outbound rules, cloud sync tools, unmanaged file transfer, and update/proxy exceptions.
 
-5. **Ignoring outbound CUI egress.** CUI exfiltration risk often lives in broad outbound rules, cloud sync tools, unmanaged file transfer, and update/proxy exceptions.
+5. **Overlooking security protection assets.** Firewalls, VPNs, identity, SIEM, backups, management hosts, vulnerability scanners, and cloud control planes may be in scope because they protect or affect CUI systems.
 
-6. **Overlooking security protection assets.** Firewalls, VPNs, identity, SIEM, backups, management hosts, vulnerability scanners, and cloud control planes may be in scope because they protect or affect CUI systems.
+6. **Ignoring external connections.** Customer, prime, subcontractor, vendor, MSP/MSSP/SOC, cloud, and remote-access paths need authorization, restriction, logging, and review.
 
-7. **Ignoring external connections.** Customer, prime, subcontractor, vendor, MSP/MSSP/SOC, cloud, and remote-access paths need authorization, restriction, logging, and review.
+7. **Putting CUI or sensitive contract detail in descriptions.** Use stable evidence references and control markers, not regulated content, export-controlled details, secrets, or incident details.
 
-8. **Putting CUI or sensitive contract detail in descriptions.** Use stable evidence references and control markers, not regulated content, export-controlled details, secrets, or incident details.
+8. **Logging too little or logging sensitive content carelessly.** Firewall logs should support review and incident response without unnecessarily exposing CUI in URLs, payload captures, or analyst workflows.
 
-9. **Logging too little or logging sensitive content carelessly.** Firewall logs should support review and incident response without unnecessarily exposing CUI in URLs, payload captures, or analyst workflows.
+9. **Assuming VPN equals compliant remote access.** Validate MFA, cryptography, route control, split-tunnel behavior, managed access points, logging, and user/device authorization.
 
-10. **Assuming VPN equals compliant remote access.** Validate MFA, cryptography, route control, split-tunnel behavior, managed access points, logging, and user/device authorization.
+10. **Reviewing only the Internet edge.** Internal segmentation, cloud security groups, wireless, management, backup, logging, public DMZ, and vendor/customer paths matter.
 
-11. **Reviewing only the Internet edge.** Internal segmentation, cloud security groups, wireless, management, backup, logging, public DMZ, and vendor/customer paths matter.
+11. **Treating POA&M-style gaps as closure.** Open gaps need owner, target date, status, risk/compensating controls, and evidence of completion when remediated.
 
-12. **Treating POA&M-style gaps as closure.** Open gaps need owner, target date, status, risk/compensating controls, and evidence of completion when remediated.
-
-13. **Leaving CMMC/CUI-relevant firewall config unmarked.** Where possible, policy, NAT, zone/segment, object, VPN, and security-profile descriptions/tags should carry concise `CMMC:`/`NIST:` evidence markers.
+12. **Leaving CMMC/CUI-relevant firewall config unmarked.** Where possible, policy, NAT, zone/segment, object, VPN, and security-profile descriptions/tags should carry concise `CMMC:`/`NIST:` evidence markers.
 
 ## Verification Checklist
 
 Before finalizing a CMMC/NIST 800-171 NGFW answer:
 
 - [ ] Confirm the assessment basis: CMMC Level 2 / NIST 800-171 Rev. 2, NIST 800-171 Rev. 3, contractual overlay, or other requirement set.
-- [ ] State that compliance applies to the contractor environment/CUI protection program, not the NGFW alone.
 - [ ] Identify CUI systems, CUI data flows, CUI boundary, and relevant security protection assets.
 - [ ] Map claims to NIST 800-171 requirement IDs and CMMC practices/objectives where applicable.
 - [ ] Check inbound, outbound, remote-access, external-connection, admin, logging, and public-system paths separately.

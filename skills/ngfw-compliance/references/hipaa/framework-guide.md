@@ -1,34 +1,12 @@
-# HIPAA NGFW Compliance Research: framework guide
-
-Framework-specific guidance for HIPAA, moved unchanged from the former per-framework skill. Load it with the other files in `references/hipaa/` only when the request is about HIPAA.
-
-## Contents
-
-- [Triggers and scope](#triggers-and-scope)
-- [Overview](#overview)
-- [Scope and routing](#scope-and-routing)
-- [Baseline Interpretation](#baseline-interpretation)
-- [Reference Material (load on demand)](#reference-material-load-on-demand)
-- [NGFW Feature Expectations](#ngfw-feature-expectations)
-- [Output Templates](#output-templates)
-- [Common Pitfalls](#common-pitfalls)
-- [Verification Checklist](#verification-checklist)
-
-## Triggers and scope
-
-Former skill description (trigger terms and identifiers for this framework): Map firewall controls, evidence, and gaps to HIPAA Security Rule safeguards for ePHI. Use when assessing segmentation, access and audit controls, transmission security, risk management, BAA or vendor access, OCR evidence, 45 CFR 164.312, or “HIPPA.” Parse raw configs first.
+# HIPAA NGFW Compliance Research
 
 ## Overview
 
-Use this skill to answer questions like “what does an NGFW need to do to be HIPAA compliant?” or “is this firewall design sufficient for HIPAA Security Rule expectations?” The core answer is: a next-generation firewall is not HIPAA compliant by itself. HIPAA Security Rule compliance is assessed for the covered entity or business associate, the electronic protected health information (ePHI) it creates, receives, maintains, or transmits, and the administrative, physical, and technical safeguards used to protect that ePHI.
+HIPAA Security Rule compliance is assessed for the covered entity or business associate, the electronic protected health information (ePHI) it creates, receives, maintains, or transmits, and the administrative, physical, and technical safeguards used to protect that ePHI.
 
 An NGFW can be an important technical safeguard and evidence source. It can enforce segmentation, access control, encrypted transmission paths, remote-access controls, threat prevention, logging, and monitoring. But it only supports HIPAA when it is selected through risk analysis, configured according to policy, monitored, reviewed, documented, and integrated into incident response and business associate governance.
 
 Treat this as research and assessment guidance, not legal advice and not an OCR determination. When producing final compliance language, cite 45 CFR Part 164 Subpart C sections and defer final interpretation to the entity’s privacy/security officer, counsel, compliance team, or qualified assessor.
-
-## Scope and routing
-
-Use this skill when findings must map to HIPAA safeguards and ePHI evidence.
 
 ## Baseline Interpretation
 
@@ -72,22 +50,6 @@ The HIPAA Security Rule includes required and addressable implementation specifi
 Firewall-related addressable implementation specifications often include encryption/decryption (164.312(a)(2)(iv)), automatic logoff (164.312(a)(2)(iii)), mechanisms to authenticate ePHI (164.312(c)(2)), and the transmission-security implementation specifications — integrity controls (164.312(e)(2)(i)) and encryption (164.312(e)(2)(ii)). Note 164.312(e)(1) is the required standard; its implementation specifications are the addressable items. If the firewall design does not use a common safeguard, require a documented rationale and alternative control mapping.
 
 Status note (verified 2026-07): the HHS NPRM of January 2025 proposes eliminating the required/addressable distinction, but no final rule has issued — the distinction remains current law. Re-check before relying on it in new assessments.
-
-## Reference Material (load on demand)
-
-Detailed lookup material lives in `references/` to keep this skill lean; read these when you need them:
-
-- `references/hipaa/control-mapping.md` — Requirement Mapping for NGFW Controls (first-pass matrix; verify exact wording against the source standard).
-- `references/hipaa/assessment-workflow.md` — step-by-step assessment workflow, config evidence markers, and the evidence request checklist:
-  1. Establish ePHI Scope and Architecture
-  2. Build a Firewall-to-Safeguard Matrix
-  3. Review Rules for Least Privilege and Authorized Access
-  4. Add HIPAA Evidence Markers to Firewall Configs
-  5. Validate Access Control
-  6. Validate Audit Controls and Log Review
-  7. Validate Transmission Security
-  8. Validate Integrity, Threat Prevention, and Incident Response
-  9. Validate Business Associate and Vendor Paths
 
 ## NGFW Feature Expectations
 
@@ -153,25 +115,23 @@ Do not include PHI or patient context in the description. Put detailed business 
 
 ## Common Pitfalls
 
-1. **Saying the firewall is HIPAA compliant.** Say it supports HIPAA safeguards. Compliance belongs to the covered entity/business associate program and evidence.
+1. **Treating “addressable” as optional.** Addressable safeguards require assessment, implementation when reasonable and appropriate, or documented alternative measures.
 
-2. **Treating “addressable” as optional.** Addressable safeguards require assessment, implementation when reasonable and appropriate, or documented alternative measures.
+2. **Skipping risk analysis linkage.** HIPAA firewall conclusions should tie back to risk analysis and risk management, not just best-practice checklists.
 
-3. **Skipping risk analysis linkage.** HIPAA firewall conclusions should tie back to risk analysis and risk management, not just best-practice checklists.
+3. **Overlooking ePHI-adjacent systems.** Identity, logging, backups, monitoring, management, vulnerability scanners, and cloud control planes may affect ePHI security.
 
-4. **Overlooking ePHI-adjacent systems.** Identity, logging, backups, monitoring, management, vulnerability scanners, and cloud control planes may affect ePHI security.
+4. **Ignoring vendor and business associate paths.** Managed firewall providers, MSSPs, cloud providers, telehealth vendors, and support vendors may require BAA/contract evidence and controlled access.
 
-5. **Ignoring vendor and business associate paths.** Managed firewall providers, MSSPs, cloud providers, telehealth vendors, and support vendors may require BAA/contract evidence and controlled access.
+5. **Putting PHI in firewall descriptions.** Descriptions should contain control markers and evidence references, never patient names, medical record numbers, diagnoses, treatment details, claims, or other PHI.
 
-6. **Putting PHI in firewall descriptions.** Descriptions should contain control markers and evidence references, never patient names, medical record numbers, diagnoses, treatment details, claims, or other PHI.
+6. **Logging too little or logging sensitive data carelessly.** Firewall logs should support security review without unnecessarily exposing PHI in URLs, headers, payload captures, or analyst workflows.
 
-7. **Logging too little or logging sensitive data carelessly.** Firewall logs should support security review without unnecessarily exposing PHI in URLs, headers, payload captures, or analyst workflows.
+7. **Broad medical-device network trust.** Biomedical/IoT networks often have legacy constraints. Use segmentation and explicit access paths rather than broad trust.
 
-8. **Broad medical-device network trust.** Biomedical/IoT networks often have legacy constraints. Use segmentation and explicit access paths rather than broad trust.
+8. **Uncontrolled emergency access.** Emergency access is needed, but it still needs documented procedure, approval where possible, logging, review, and cleanup.
 
-9. **Uncontrolled emergency access.** Emergency access is needed, but it still needs documented procedure, approval where possible, logging, review, and cleanup.
-
-10. **Forgetting documentation retention and updates.** HIPAA documentation must be retained and updated; firewall evidence should be organized for retrieval and periodic review.
+9. **Forgetting documentation retention and updates.** HIPAA documentation must be retained and updated; firewall evidence should be organized for retrieval and periodic review.
 
 ## Verification Checklist
 
@@ -189,6 +149,5 @@ Before finalizing a HIPAA NGFW answer:
 - [ ] Logs are forwarded, time-synchronized, protected, retained, and reviewed.
 - [ ] Firewall changes are approved, traceable, backed up, and periodically reviewed.
 - [ ] Risks, exceptions, and alternative measures are documented and assigned owners/dates.
-- [ ] Final output avoids product-compliance claims and frames the NGFW as a supporting safeguard.
 
 Sources: see [source-index.md](source-index.md).

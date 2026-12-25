@@ -1,34 +1,12 @@
-# ISO 27001 NGFW Compliance Research: framework guide
-
-Framework-specific guidance for ISO/IEC 27001, moved unchanged from the former per-framework skill. Load it with the other files in `references/iso-27001/` only when the request is about ISO/IEC 27001.
-
-## Contents
-
-- [Triggers and scope](#triggers-and-scope)
-- [Overview](#overview)
-- [Scope and routing](#scope-and-routing)
-- [Baseline Interpretation](#baseline-interpretation)
-- [Reference Material (load on demand)](#reference-material-load-on-demand)
-- [NGFW Feature Expectations](#ngfw-feature-expectations)
-- [Output Templates](#output-templates)
-- [Common Pitfalls](#common-pitfalls)
-- [Verification Checklist](#verification-checklist)
-
-## Triggers and scope
-
-Former skill description (trigger terms and identifiers for this framework): Map firewall controls, evidence, and gaps to ISO/IEC 27001:2022 and ISO 27002. Use when assessing ISMS scope, Annex A.8.20-A.8.23, secure configuration, logging, supplier access, change or incident evidence, the Statement of Applicability, audits, or corrective actions. Parse raw configs first.
+# ISO 27001 NGFW Compliance Research
 
 ## Overview
 
-Use this skill to answer questions like “how does our firewall support ISO 27001?” or “what NGFW evidence should we collect for an ISO/IEC 27001:2022 audit?” The core answer is: ISO 27001 certification applies to the organization’s Information Security Management System (ISMS) and its defined scope. A firewall or NGFW is not “ISO 27001 compliant” by itself. It is a technical and operational control that can help implement and evidence selected Annex A controls when the ISMS has selected those controls through risk assessment, the Statement of Applicability (SoA), policies, procedures, ownership, monitoring, review, and continual improvement.
+The core answer is: ISO 27001 certification applies to the organization’s Information Security Management System (ISMS) and its defined scope. A firewall or NGFW is not “ISO 27001 compliant” by itself. It is a technical and operational control that can help implement and evidence selected Annex A controls when the ISMS has selected those controls through risk assessment, the Statement of Applicability (SoA), policies, procedures, ownership, monitoring, review, and continual improvement.
 
 Firewall evidence is usually most relevant to Annex A control themes around access control, secure authentication, information access restriction, network security, configuration management, logging, monitoring, supplier/service-provider access, ICT readiness, backup/recovery, change management, incident management, and secure operations. The exact mapping depends on the organization’s ISMS scope and SoA; do not assume every Annex A control is applicable.
 
 Treat this as control-mapping and audit-preparation guidance, not legal advice and not a certification determination. For formal work, cite the organization’s SoA control IDs, audit scope, risk-treatment plan, and internal policy references. Avoid quoting ISO control text verbatim unless the user provides licensed text.
-
-## Scope and routing
-
-Use this skill when findings must map to ISO 27001 controls, ISMS scope, or audit evidence.
 
 ## Baseline Interpretation
 
@@ -59,17 +37,9 @@ Before assessing firewall controls, establish:
 
 If the user does not provide ISMS scope or SoA context, state assumptions and provide a “typical firewall evidence package for an ISO 27001:2022 ISMS,” not a definitive compliance conclusion.
 
-## Reference Material (load on demand)
+## Control mapping scope
 
-Detailed lookup material lives in `references/` to keep this skill lean; read these when you need them:
-
-- `references/iso-27001/control-mapping.md` — ISO 27001 / Annex A practical theme mapping for firewall work (by category, with key 2022 Annex A control IDs).
-- `references/iso-27001/assessment-workflow.md` — step-by-step assessment workflow, config evidence markers, and the evidence request checklist:
-  1. Establish ISMS Context
-  2. Build an ISO Firewall Evidence Matrix
-  3. Review Firewall Policy Against ISMS Intent
-  4. Add ISO Evidence Markers to Firewall Configs
-  5. Validate Operations and Operating Effectiveness
+`control-mapping.md` gives a practical theme mapping for firewall work, by category, with key 2022 Annex A control IDs.
 
 ## NGFW Feature Expectations
 
@@ -115,32 +85,27 @@ For alert-review/monitoring evidence use `ISO:MONITOR SOA:A8.16` instead.
 
 ## Common Pitfalls
 
-1. **Calling a firewall ISO certified.** ISO 27001 certification applies to the scoped ISMS. The firewall supports selected controls.
+1. **Ignoring the SoA.** The SoA is the bridge from risk assessment to selected controls. Do not map firewall evidence to controls the organization has not selected without explaining why.
 
-2. **Ignoring the SoA.** The SoA is the bridge from risk assessment to selected controls. Do not map firewall evidence to controls the organization has not selected without explaining why.
+2. **Treating Annex A as a checklist only.** ISO 27001 is management-system driven. Evidence must show policy, ownership, risk treatment, operation, review, and improvement.
 
-3. **Treating Annex A as a checklist only.** ISO 27001 is management-system driven. Evidence must show policy, ownership, risk treatment, operation, review, and improvement.
+3. **Reviewing only production Internet edge firewalls.** Scoped cloud firewalls, security groups, WAFs, VPN/ZTNA, internal segmentation, admin networks, logging paths, backup paths, and supplier paths can matter.
 
-4. **Reviewing only production Internet edge firewalls.** Scoped cloud firewalls, security groups, WAFs, VPN/ZTNA, internal segmentation, admin networks, logging paths, backup paths, and supplier paths can matter.
+4. **Overlooking operating effectiveness.** Auditors often need samples across the audit period, not just a current config export.
 
-5. **Overlooking operating effectiveness.** Auditors often need samples across the audit period, not just a current config export.
+5. **Leaving firewall changes unlinked to ISMS records.** Rules should tie to tickets, owners, purposes, and risk/control references.
 
-6. **Leaving firewall changes unlinked to ISMS records.** Rules should tie to tickets, owners, purposes, and risk/control references.
+6. **Ignoring provider/inherited controls.** Cloud and managed-service controls need responsibility matrices and provider evidence.
 
-7. **Putting sensitive data in descriptions.** Use stable IDs and short markers only.
+7. **Assuming logging exists because syslog is configured.** Verify delivery, time sync, retention, alerting, review, and incident use.
 
-8. **Ignoring provider/inherited controls.** Cloud and managed-service controls need responsibility matrices and provider evidence.
-
-9. **Assuming logging exists because syslog is configured.** Verify delivery, time sync, retention, alerting, review, and incident use.
-
-10. **Forgetting corrective action.** ISO audits care about nonconformities, corrective actions, management review, and continual improvement.
+8. **Forgetting corrective action.** ISO audits care about nonconformities, corrective actions, management review, and continual improvement.
 
 ## Verification Checklist
 
 Before finalizing an ISO 27001 NGFW answer:
 
 - [ ] Confirm ISMS scope, audit period, and SoA context when possible.
-- [ ] State that ISO 27001 certification applies to the ISMS, not the NGFW product alone.
 - [ ] Identify firewall/security infrastructure assets and whether they are in-scope or supporting scoped services.
 - [ ] Tie firewall claims to SoA/risk-treatment/policy references, not only generic Annex A themes.
 - [ ] Check inbound, outbound, east-west, admin, VPN/ZTNA, supplier, cloud, backup, logging, and public-exposure paths separately.
