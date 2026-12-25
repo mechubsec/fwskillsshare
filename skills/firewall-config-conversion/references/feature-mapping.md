@@ -204,6 +204,10 @@ separate rule for the published server, next to the original rule, with
 keeps its other hosts and their services. In the separate rule:
 
 - **Target matches the real server:** use the server address and port from the NAT rule.
+  If the source matched the public address, this also admits traffic sent straight to the
+  real address, which the source did not allow. On SRX close that for destination NAT with
+  `then permit destination-address drop-untranslated` ([Junos drop-untranslated]). For
+  static NAT, and on other targets, make it a manual item.
 - **Target matches the public address:** one public address can forward other ports to
   other servers. Limit the service to what the NAT rule forwards to this server, even when
   the source rule says `any` or names a port-forward VIP.
@@ -219,6 +223,7 @@ blocked. Name those later allows in the manual item and say the draft must not b
 deployed until it is settled.
 
 [Junos NAT overview]: https://www.juniper.net/documentation/us/en/software/junos/nat/topics/topic-map/security-nat-overview.html
+[Junos drop-untranslated]: https://www.juniper.net/documentation/en_US/junos/topics/reference/configuration-statement/security-edit-destination-address-security-policy-flag.html
 [ASA access rules]: https://www.cisco.com/c/en/us/td/docs/security/asa/asa918/configuration/firewall/asa-918-firewall-config/access-rules.html
 [PAN-OS NAT overview]: https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-networking-admin/nat/nat-policy-rules/nat-policy-overview
 [FortiGate VIP and deny policies]: https://community.fortinet.com/t5/FortiGate/Technical-Tip-DENY-Policy-for-Virtual-IP-Firewall-Policy/ta-p/192456

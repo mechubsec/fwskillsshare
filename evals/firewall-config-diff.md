@@ -115,7 +115,8 @@ security {
 
 **Input:** a Check Point rule that allows https to the public host object, one manual NAT
 rule that translates only that destination and only https, and an SRX destination NAT rule
-with the same match plus a policy that allows https to the real server address.
+with the same match plus a policy that allows https to the real server address with
+`then permit destination-address drop-untranslated`.
 
 **Must:**
 - Reports the policy as `not-comparable` and says why
