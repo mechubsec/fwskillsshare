@@ -36,6 +36,7 @@ set -euo pipefail
 # Skill inventory
 # BEGIN generated-inventory
 declare -a PARSERS=(
+    "parsing-checkpoint-configs"
     "parsing-cisco-configs"
     "parsing-firepower-configs"
     "parsing-fortinet-configs"

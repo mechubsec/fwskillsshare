@@ -17,14 +17,14 @@
 <em>a mechub project — sovereign network-security automation</em></p>
 
 <p align="center">
-  <img alt="skills" src="https://img.shields.io/badge/skills-33-0D9488">
-  <img alt="reviewed" src="https://img.shields.io/badge/reviewed-21%2F33-262B38">
+  <img alt="skills" src="https://img.shields.io/badge/skills-34-0D9488">
+  <img alt="reviewed" src="https://img.shields.io/badge/reviewed-21%2F34-262B38">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-262B38">
   <img alt="vendors" src="https://img.shields.io/badge/vendors-Cisco%20%C2%B7%20Fortinet%20%C2%B7%20Palo%20Alto%20%C2%B7%20Juniper%20%C2%B7%20HPE%20Aruba-262B38">
 </p>
 <!-- brand:header:end -->
 
-Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax, one shared schema across four vendors, and compliance mappings that don't overpromise. Copy the two you need or all 33.
+Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax, one shared schema across four vendors, and compliance mappings that don't overpromise. Copy the two you need or all 34.
 
 <!-- brand:disclaimer:start -->
 > **Unofficial / community project.** Not affiliated with, endorsed by, or supported by Cisco, Fortinet, Palo Alto Networks, Juniper Networks, or HPE. See [License and Provenance](#license-and-provenance) for the full notice and the trademark disclaimer.
@@ -76,7 +76,7 @@ The agent follows [Agent-guided install](./guides/agent-install.md).
 
 ## Reference
 
-**33 skills** across five families, all model-invoked. Call one explicitly with `/srx-nat` (Claude Code, Hermes) or `$srx-nat` (Codex). Versions: v0.x is a draft; v1.0.0 and later has been validated at least once ([details](./CONTRIBUTING.md#skill-versions-and-drafts)). Longer notes on the compliance and SRX playbooks are in [SKILLS.md](./SKILLS.md).
+**34 skills** across five families, all model-invoked. Call one explicitly with `/srx-nat` (Claude Code, Hermes) or `$srx-nat` (Codex). Versions: v0.x is a draft; v1.0.0 and later has been validated at least once ([details](./CONTRIBUTING.md#skill-versions-and-drafts)). Longer notes on the compliance and SRX playbooks are in [SKILLS.md](./SKILLS.md).
 
 ### Config parsers
 
@@ -84,6 +84,7 @@ Normalize a vendor config into the shared schema that everything else builds on.
 
 | Skill | Version | What it does |
 |---|---|---|
+| [parsing-checkpoint-configs](./skills/parsing-checkpoint-configs/SKILL.md) | 0.1.0 draft | Check Point R80+ `show` exports, ShowPolicyPackage and Gaia clish |
 | [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.9 | Cisco ASA and FTD `show running-config` |
 | [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.7 draft | Cisco Secure Firewall FMC/FDM JSON exports |
 | [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.8 | FortiGate / FortiOS `show full-configuration` |
@@ -150,7 +151,7 @@ Install with `--family deployment`.
 
 ## Quality and Review
 
-21 of the 33 packages have passed independent technical review. The exceptions are `parsing-firepower-configs`, `srx-syslog-logging`, `srx-cluster-to-mnha`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, `srx-sse-ipsec-link`, `clearpass-proxmox-deploy`, `csrx-proxmox-deploy`, and `vsrx-kvm-deploy`. Review rounds and live-device runs are in [QUALITY.md](./QUALITY.md).
+21 of the 34 packages have passed independent technical review. The exceptions are `parsing-checkpoint-configs`, `parsing-firepower-configs`, `srx-syslog-logging`, `srx-cluster-to-mnha`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, `srx-sse-ipsec-link`, `clearpass-proxmox-deploy`, `csrx-proxmox-deploy`, and `vsrx-kvm-deploy`. Review rounds and live-device runs are in [QUALITY.md](./QUALITY.md).
 
 These are research, operational and assessment-support skills, not certified products. Check their output against current vendor documentation, live device behavior and, for compliance work, a qualified assessor.
 

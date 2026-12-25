@@ -1,5 +1,10 @@
 [
   {
+    "name": "parsing-checkpoint-configs",
+    "family": "parsers",
+    "reviewed": false
+  },
+  {
     "name": "parsing-cisco-configs",
     "family": "parsers",
     "reviewed": true
