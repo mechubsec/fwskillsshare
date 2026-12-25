@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Families**: `srx-chassis-cluster-proxmox` moved from `srx` to `deployment`, next to the other skills that build guests on a hypervisor. `--family srx` no longer installs it; `--family deployment` and `--all` do. Its name and content are unchanged, and installed copies stay.
 - **Lab names**: skills, evals and test records name lab devices by role (`lab-vsrx-1`) instead of by their real hostnames. Patch bumps for the six skills involved; no guidance changed.
 
 ## 1.16.2 — Installer safety, agent-guided install and release checks
