@@ -1,0 +1,859 @@
+{
+  "zones": [
+    {
+      "name": "LAN",
+      "description": "",
+      "interfaces": [
+        "X0",
+        "X0:V100"
+      ],
+      "zone_type": "layer3",
+      "host_inbound": {
+        "system_services": [
+          "https",
+          "ssh",
+          "ping"
+        ],
+        "protocols": []
+      }
+    },
+    {
+      "name": "WAN",
+      "description": "",
+      "interfaces": [
+        "X1"
+      ],
+      "zone_type": "layer3",
+      "host_inbound": {
+        "system_services": [
+          "ping"
+        ],
+        "protocols": []
+      }
+    },
+    {
+      "name": "DMZ",
+      "description": "",
+      "interfaces": [
+        "X2"
+      ],
+      "zone_type": "layer3",
+      "host_inbound": {
+        "system_services": [],
+        "protocols": []
+      }
+    },
+    {
+      "name": "VPN",
+      "description": "",
+      "interfaces": [],
+      "zone_type": "layer3",
+      "host_inbound": {
+        "system_services": [],
+        "protocols": []
+      }
+    },
+    {
+      "name": "WLAN",
+      "description": "",
+      "interfaces": [],
+      "zone_type": "layer3",
+      "host_inbound": {
+        "system_services": [],
+        "protocols": []
+      }
+    }
+  ],
+  "address_objects": [
+    {
+      "name": "Web Server",
+      "type": "host",
+      "value": "172.16.5.10/32",
+      "description": "",
+      "tags": [
+        "zone:DMZ"
+      ],
+      "ip_version": "v4"
+    },
+    {
+      "name": "Web Server Public",
+      "type": "host",
+      "value": "198.51.100.10/32",
+      "description": "",
+      "tags": [
+        "zone:WAN"
+      ],
+      "ip_version": "v4"
+    },
+    {
+      "name": "HR Network",
+      "type": "subnet",
+      "value": "10.20.0.0/24",
+      "description": "",
+      "tags": [
+        "zone:LAN"
+      ],
+      "ip_version": "v4"
+    },
+    {
+      "name": "Bad Net",
+      "type": "subnet",
+      "value": "198.51.100.128/25",
+      "description": "",
+      "tags": [
+        "zone:WAN"
+      ],
+      "ip_version": "v4"
+    },
+    {
+      "name": "Branch Net",
+      "type": "subnet",
+      "value": "192.0.2.0/24",
+      "description": "",
+      "tags": [
+        "zone:VPN"
+      ],
+      "ip_version": "v4"
+    },
+    {
+      "name": "Front Desk Printer",
+      "type": "dynamic",
+      "value": "sonicwall-mac:00:00:5E:00:53:0A",
+      "description": "",
+      "tags": [
+        "zone:LAN"
+      ],
+      "ip_version": "any",
+      "dynamic_source": {
+        "kind": "unresolved",
+        "selector": [
+          "00:00:5E:00:53:0A"
+        ],
+        "feed_name": "",
+        "feed_url": "",
+        "feed_transport": ""
+      }
+    },
+    {
+      "name": "Update Site",
+      "type": "fqdn",
+      "value": "*.example.com",
+      "description": "",
+      "tags": [
+        "zone:WAN"
+      ],
+      "ip_version": "any"
+    },
+    {
+      "name": "Web Server v6",
+      "type": "host",
+      "value": "2001:db8:5::10/128",
+      "description": "",
+      "tags": [
+        "zone:DMZ"
+      ],
+      "ip_version": "v6"
+    },
+    {
+      "name": "X0 Subnet",
+      "type": "subnet",
+      "value": "10.20.0.0/24",
+      "description": "Derived from interface X0",
+      "tags": [
+        "builtin"
+      ],
+      "ip_version": "v4"
+    },
+    {
+      "name": "WLAN Subnets",
+      "type": "dynamic",
+      "value": "sonicwall-unresolved:WLAN Subnets",
+      "description": "",
+      "tags": [
+        "builtin"
+      ],
+      "ip_version": "any",
+      "dynamic_source": {
+        "kind": "unresolved",
+        "selector": [
+          "WLAN Subnets"
+        ],
+        "feed_name": "",
+        "feed_url": "",
+        "feed_transport": ""
+      }
+    }
+  ],
+  "address_groups": [
+    {
+      "name": "Blocked Sources",
+      "members": [
+        "Bad Net"
+      ],
+      "description": "",
+      "tags": []
+    }
+  ],
+  "service_objects": [
+    {
+      "name": "App 8443",
+      "protocol": "tcp",
+      "port_range": "8443",
+      "source_port": "",
+      "description": ""
+    },
+    {
+      "name": "Tunnel GRE",
+      "protocol": "47",
+      "port_range": "",
+      "source_port": "",
+      "description": ""
+    }
+  ],
+  "service_groups": [
+    {
+      "name": "Web Services",
+      "members": [
+        "HTTPS",
+        "App 8443"
+      ],
+      "description": ""
+    }
+  ],
+  "security_policies": [
+    {
+      "name": "Drop bad sources",
+      "src_zones": [
+        "WAN"
+      ],
+      "dst_zones": [
+        "DMZ"
+      ],
+      "src_addresses": [
+        "Blocked Sources"
+      ],
+      "dst_addresses": [
+        "any"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "any"
+      ],
+      "dynamic_applications": [],
+      "url_categories": [],
+      "app_groups": [],
+      "action": "drop",
+      "log_start": false,
+      "log_end": true,
+      "profile_group": "",
+      "security_profiles": {},
+      "description": "",
+      "tags": [],
+      "disabled": false,
+      "schedule": "",
+      "source_users": [],
+      "unexpressed_conditions": [],
+      "_rule_index": 1,
+      "_implicit": false,
+      "metadata": {
+        "family": "ipv4",
+        "priority": 1
+      }
+    },
+    {
+      "name": "Publish web",
+      "src_zones": [
+        "WAN"
+      ],
+      "dst_zones": [
+        "DMZ"
+      ],
+      "src_addresses": [
+        "any"
+      ],
+      "dst_addresses": [
+        "Web Server Public"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "Web Services"
+      ],
+      "dynamic_applications": [],
+      "url_categories": [],
+      "app_groups": [],
+      "action": "allow",
+      "log_start": false,
+      "log_end": true,
+      "profile_group": "",
+      "security_profiles": {},
+      "description": "",
+      "tags": [],
+      "disabled": false,
+      "schedule": "",
+      "source_users": [],
+      "unexpressed_conditions": [],
+      "_rule_index": 2,
+      "_implicit": false,
+      "metadata": {
+        "family": "ipv4",
+        "priority": 2,
+        "dpi": true
+      }
+    },
+    {
+      "name": "HR out",
+      "src_zones": [
+        "LAN"
+      ],
+      "dst_zones": [
+        "WAN"
+      ],
+      "src_addresses": [
+        "HR Network"
+      ],
+      "dst_addresses": [
+        "any"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "any"
+      ],
+      "dynamic_applications": [],
+      "url_categories": [],
+      "app_groups": [],
+      "action": "allow",
+      "log_start": false,
+      "log_end": true,
+      "profile_group": "",
+      "security_profiles": {},
+      "description": "",
+      "tags": [],
+      "disabled": false,
+      "schedule": "Office Hours",
+      "source_users": [
+        "Staff"
+      ],
+      "unexpressed_conditions": [
+        "geo-ip: filter enabled"
+      ],
+      "_rule_index": 3,
+      "_implicit": false,
+      "metadata": {
+        "family": "ipv4",
+        "priority": 1
+      }
+    },
+    {
+      "name": "Updates",
+      "src_zones": [
+        "LAN"
+      ],
+      "dst_zones": [
+        "WAN"
+      ],
+      "src_addresses": [
+        "HR Network"
+      ],
+      "dst_addresses": [
+        "Update Site"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "any"
+      ],
+      "dynamic_applications": [],
+      "url_categories": [],
+      "app_groups": [],
+      "action": "allow",
+      "log_start": false,
+      "log_end": false,
+      "profile_group": "",
+      "security_profiles": {},
+      "description": "",
+      "tags": [],
+      "disabled": false,
+      "schedule": "",
+      "source_users": [],
+      "unexpressed_conditions": [],
+      "_rule_index": 4,
+      "_implicit": false,
+      "metadata": {
+        "family": "ipv4",
+        "priority": 3
+      }
+    },
+    {
+      "name": "Old printer block",
+      "src_zones": [
+        "LAN"
+      ],
+      "dst_zones": [
+        "WAN"
+      ],
+      "src_addresses": [
+        "Front Desk Printer"
+      ],
+      "dst_addresses": [
+        "any"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "any"
+      ],
+      "dynamic_applications": [],
+      "url_categories": [],
+      "app_groups": [],
+      "action": "reset-both",
+      "log_start": false,
+      "log_end": false,
+      "profile_group": "",
+      "security_profiles": {},
+      "description": "",
+      "tags": [],
+      "disabled": true,
+      "schedule": "",
+      "source_users": [],
+      "unexpressed_conditions": [],
+      "_rule_index": 5,
+      "_implicit": false,
+      "metadata": {
+        "family": "ipv4",
+        "priority": 2
+      }
+    },
+    {
+      "name": "Office to web",
+      "src_zones": [
+        "LAN"
+      ],
+      "dst_zones": [
+        "DMZ"
+      ],
+      "src_addresses": [
+        "X0 Subnet"
+      ],
+      "dst_addresses": [
+        "Web Server"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "App 8443"
+      ],
+      "dynamic_applications": [],
+      "url_categories": [],
+      "app_groups": [],
+      "action": "allow",
+      "log_start": false,
+      "log_end": false,
+      "profile_group": "",
+      "security_profiles": {},
+      "description": "",
+      "tags": [],
+      "disabled": false,
+      "schedule": "",
+      "source_users": [],
+      "unexpressed_conditions": [],
+      "_rule_index": 6,
+      "_implicit": false,
+      "metadata": {
+        "family": "ipv4",
+        "priority": "auto"
+      }
+    },
+    {
+      "name": "No wireless",
+      "src_zones": [
+        "LAN"
+      ],
+      "dst_zones": [
+        "WLAN"
+      ],
+      "src_addresses": [
+        "X0 Subnet"
+      ],
+      "dst_addresses": [
+        "WLAN Subnets"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "any"
+      ],
+      "dynamic_applications": [],
+      "url_categories": [],
+      "app_groups": [],
+      "action": "reset-both",
+      "log_start": false,
+      "log_end": true,
+      "profile_group": "",
+      "security_profiles": {},
+      "description": "",
+      "tags": [],
+      "disabled": false,
+      "schedule": "",
+      "source_users": [],
+      "unexpressed_conditions": [],
+      "_rule_index": 7,
+      "_implicit": false,
+      "metadata": {
+        "family": "ipv4",
+        "priority": 1
+      }
+    },
+    {
+      "name": "Publish web v6",
+      "src_zones": [
+        "WAN"
+      ],
+      "dst_zones": [
+        "DMZ"
+      ],
+      "src_addresses": [
+        "any"
+      ],
+      "dst_addresses": [
+        "Web Server v6"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "App 8443"
+      ],
+      "dynamic_applications": [],
+      "url_categories": [],
+      "app_groups": [],
+      "action": "allow",
+      "log_start": false,
+      "log_end": true,
+      "profile_group": "",
+      "security_profiles": {},
+      "description": "",
+      "tags": [],
+      "disabled": false,
+      "schedule": "",
+      "source_users": [],
+      "unexpressed_conditions": [],
+      "_rule_index": 8,
+      "_implicit": false,
+      "metadata": {
+        "family": "ipv6",
+        "priority": 1
+      }
+    }
+  ],
+  "nat_rules": [
+    {
+      "name": "Inbound web",
+      "type": "destination",
+      "src_zones": [
+        "WAN"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "any"
+      ],
+      "dst_addresses": [
+        "Web Server Public"
+      ],
+      "translated_src": null,
+      "translated_dst": "Web Server",
+      "translated_port": null,
+      "services": [
+        "Web Services"
+      ],
+      "description": "inbound=X1 outbound=any",
+      "disabled": false,
+      "unexpressed_conditions": [],
+      "_rule_index": 1
+    },
+    {
+      "name": "Outbound PAT",
+      "type": "source",
+      "src_zones": [
+        "LAN"
+      ],
+      "dst_zones": [
+        "WAN"
+      ],
+      "src_addresses": [
+        "any"
+      ],
+      "dst_addresses": [
+        "any"
+      ],
+      "translated_src": {
+        "type": "interface",
+        "addresses": []
+      },
+      "translated_dst": null,
+      "translated_port": null,
+      "services": [],
+      "description": "inbound=X0 outbound=X1",
+      "disabled": false,
+      "unexpressed_conditions": [
+        "inbound-interface: X0"
+      ],
+      "_rule_index": 2
+    },
+    {
+      "name": "Old exemption",
+      "type": "source",
+      "src_zones": [
+        "LAN"
+      ],
+      "dst_zones": [
+        "WAN"
+      ],
+      "src_addresses": [
+        "HR Network"
+      ],
+      "dst_addresses": [
+        "Branch Net"
+      ],
+      "translated_src": {
+        "type": "no-nat",
+        "addresses": []
+      },
+      "translated_dst": null,
+      "translated_port": null,
+      "services": [],
+      "description": "inbound=X0 outbound=X1",
+      "disabled": true,
+      "unexpressed_conditions": [
+        "inbound-interface: X0"
+      ],
+      "_rule_index": 3
+    }
+  ],
+  "applications": [],
+  "application_groups": [],
+  "schedules": [
+    {
+      "name": "Office Hours",
+      "type": "recurring",
+      "days": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday"
+      ],
+      "start": "08:00",
+      "end": "18:00"
+    }
+  ],
+  "security_profile_objects": [],
+  "interfaces": [
+    {
+      "name": "X0",
+      "ip": "10.20.0.1/24",
+      "zone": "LAN",
+      "vlan": null,
+      "type": "physical",
+      "description": "",
+      "status": "up"
+    },
+    {
+      "name": "X1",
+      "ip": "203.0.113.2/30",
+      "zone": "WAN",
+      "vlan": null,
+      "type": "physical",
+      "description": "",
+      "status": "up"
+    },
+    {
+      "name": "X2",
+      "ip": "172.16.5.1/24",
+      "zone": "DMZ",
+      "vlan": null,
+      "type": "physical",
+      "description": "",
+      "status": "up"
+    },
+    {
+      "name": "X0:V100",
+      "ip": "10.20.100.1/24",
+      "zone": "LAN",
+      "vlan": 100,
+      "type": "vlan",
+      "description": "",
+      "status": "up",
+      "is_subif": true,
+      "parent_interface": "X0"
+    }
+  ],
+  "static_routes": [
+    {
+      "name": "default",
+      "destination": "0.0.0.0/0",
+      "next_hop": "203.0.113.1",
+      "next_hop_type": "ip",
+      "interface": "X1",
+      "metric": 1,
+      "vrf": ""
+    }
+  ],
+  "virtual_routers": [],
+  "ospf_config": {},
+  "ospf3_config": {},
+  "bgp_config": {},
+  "ha_config": {},
+  "screen_config": [],
+  "vpn_tunnels": [
+    {
+      "name": "Branch",
+      "ike": {
+        "version": "ikev2",
+        "local_address": null,
+        "remote_address": "192.0.2.201",
+        "local_id": null,
+        "remote_id": null,
+        "auth_method": "psk",
+        "psk": "****",
+        "local_cert": null,
+        "ca_profile": null,
+        "proposal": {
+          "encryption": [
+            "aes-256"
+          ],
+          "integrity": [
+            "sha256"
+          ],
+          "dh_group": [
+            14
+          ],
+          "lifetime": 28800
+        }
+      },
+      "ipsec": {
+        "proposal": {
+          "encryption": [
+            "aes-256"
+          ],
+          "integrity": [
+            "sha256"
+          ],
+          "dh_group": [
+            14
+          ],
+          "lifetime": 28800
+        },
+        "mode": "tunnel"
+      },
+      "tunnel_interface": "",
+      "tunnel_ip": "",
+      "vr": "",
+      "routes": [
+        "192.0.2.0/24"
+      ]
+    }
+  ],
+  "syslog_config": [],
+  "dhcp_config": [],
+  "admin_users": [],
+  "system": {
+    "mgmt_services": {
+      "ssh": true,
+      "https": true,
+      "http": false,
+      "snmp": false
+    }
+  },
+  "security_services": {},
+  "routing_contexts": [],
+  "residual_raw": [
+    {
+      "label": "VPN/IPsec",
+      "text": "VPN 'Branch' local network='HR Network' protocol=esp enable=true"
+    },
+    {
+      "label": "Routing Protocols",
+      "text": "Route policy 'HR via ISP': source='HR Network' destination=any service=any interface=X1 gateway=203.0.113.1 metric=5"
+    }
+  ],
+  "metadata": {
+    "source_vendor": "sonicwall",
+    "source_version": "",
+    "mode": "classic",
+    "rule_count": 8,
+    "nat_rule_count": 3,
+    "object_count": 14,
+    "zone_count": 5,
+    "interface_count": 4,
+    "zone_settings": {
+      "LAN": {
+        "security_type": "trusted",
+        "interface_trust": true,
+        "auto_generate_access_rules": {
+          "allow_to_lower": true
+        }
+      },
+      "WAN": {
+        "security_type": "untrusted",
+        "interface_trust": false
+      },
+      "DMZ": {
+        "security_type": "public",
+        "interface_trust": false
+      },
+      "VPN": {
+        "security_type": "encrypted",
+        "interface_trust": false
+      },
+      "WLAN": {
+        "security_type": "wireless",
+        "interface_trust": false
+      }
+    },
+    "interface_management": {
+      "X0:V100": [
+        "ping"
+      ],
+      "X0": [
+        "https",
+        "ssh",
+        "ping"
+      ],
+      "X1": [
+        "ping"
+      ],
+      "X2": []
+    },
+    "warnings": [
+      "No version response: release and mode assumed (SonicOS 7, Classic)",
+      "Not supplied: address-groups ipv6, IPv6 NAT and NAT64 policies, HA",
+      "Zone LAN interfaces differ in management services; host_inbound is their union",
+      "Lower priority number evaluated first is unverified for Classic Mode; compare order with the device rule and NAT tables",
+      "Service 'HTTPS' in group 'Web Services' is not defined in the input; port not assumed",
+      "Built-in 'WLAN Subnets' is unresolved",
+      "MAC object 'Front Desk Printer' has no address form in the schema",
+      "Rule 'HR out': Geo-IP filter not expressed; the rule is narrower than its fields",
+      "Rule 'Office to web': auto priority, position within LAN to DMZ unconfirmed",
+      "Zone LAN has interface trust but no LAN to LAN rule is present; defaults and auto-added rules were not synthesized",
+      "Only these zone pairs have rules: WAN to DMZ, LAN to WAN, LAN to DMZ, LAN to WLAN. Posture of other pairs is unknown from this input",
+      "VPN 'Branch' adds access rules automatically unless suppressed; none for zone VPN are present",
+      "VPN 'Branch' pre-shared key redacted",
+      "NAT policies 'Outbound PAT' and 'Old exemption' are limited to inbound X0, narrower than zone LAN",
+      "NAT policy 'Outbound PAT' is auto priority: order after manual policies is assumed",
+      "NAT policy 'Old exemption' is disabled",
+      "Route policy 'HR via ISP' is policy routing, not a static route"
+    ]
+  }
+}
