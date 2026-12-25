@@ -1,0 +1,4 @@
+interface:
+  display_name: "Parsing SonicWall Configs"
+  short_description: "Parse SonicWall SonicOS API JSON and CLI exports"
+  default_prompt: "Use $parsing-sonicwall-configs to parse this SonicWall export into the shared schema."
