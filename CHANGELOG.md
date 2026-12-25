@@ -4,6 +4,7 @@
 
 - **Families**: `srx-chassis-cluster-proxmox` moved from `srx` to `deployment`, next to the other skills that build guests on a hypervisor. `--family srx` no longer installs it; `--family deployment` and `--all` do. Its name and content are unchanged, and installed copies stay.
 - **Lab names**: skills, evals and test records name lab devices by role (`lab-vsrx-1`) instead of by their real hostnames. Patch bumps for the six skills involved; no guidance changed.
+- **ngfw-compliance** (1.0.0, new): one skill replaces `pci-ngfw-compliance`, `hipaa-ngfw-compliance`, `cmmc-nist-800-171-ngfw-compliance`, `cis-controls-ngfw-compliance`, `iso27001-ngfw-compliance` and `soc2-ngfw-compliance`, which are removed. The shared workflow, runtime intake, evidence rules and checks live in its `SKILL.md`; each framework's guide, control mapping, assessment workflow and sources load on demand from `references/<framework>/`, and the framework text moved unchanged. **The six old skills are deleted from existing installs on the next installer run**; the installer now prints which skill replaces each removed one and the command to install it (unless it is installed in that run or already present), and `--skill <retired name>` fails naming the successor. The removed `srx-idp*` skills now name `srx-ips` the same way. `srx-disa-stig-compliance` (1.0.4) stays separate and now lists the new skill in `related_skills`. `--family compliance` installs two skills instead of seven.
 
 ## 1.16.2 — Installer safety, agent-guided install and release checks
 

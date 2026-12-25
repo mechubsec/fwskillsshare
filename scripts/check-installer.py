@@ -285,7 +285,13 @@ def main() -> int:
                 f"got {sorted(planted)}"
             )
         # Run installer with --all to install current skills
-        run("--all", "-y", "--dir", str(destination))
+        retired_run = run("--all", "-y", "--dir", str(destination))
+        # A retired skill that has a successor names it, and the successor ships.
+        for successor in re.findall(r"replaced by (\S+)\)", retired_run.stdout):
+            if successor not in EXPECTED_ALL:
+                raise SystemExit(
+                    f"retired-skill successor {successor!r} is not in the inventory"
+                )
         # Verify retired skills are gone and current skills are present
         final = installed_names(destination)
         remaining_retired = retired_skills & final

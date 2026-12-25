@@ -383,5 +383,149 @@ class InstallerSafetyTests(FakeRepoCase):
         self.assertIn("--family srx --target all --force", out)
 
 
+class RetiredSkillSuccessorTests(FakeRepoCase):
+    """Retired skills are removed on every run, but never silently."""
+
+    RETIRED = (
+        "pci-ngfw-compliance",
+        "hipaa-ngfw-compliance",
+        "cmmc-nist-800-171-ngfw-compliance",
+        "cis-controls-ngfw-compliance",
+        "iso27001-ngfw-compliance",
+        "soc2-ngfw-compliance",
+    )
+    SUCCESSOR = "ngfw-compliance"
+
+    def _repo_with_successor(self, tmp: Path) -> Path:
+        repo = self._build_fake_repo(tmp)
+        skills_dir = repo / "skills"
+        shutil.copytree(ROOT / "skills" / self.SUCCESSOR, skills_dir / self.SUCCESSOR)
+        subprocess.run(
+            ["python3", str(GEN_CHECKSUMS), "--skills-dir", str(skills_dir)],
+            check=True,
+            capture_output=True,
+        )
+        return repo
+
+    def _plant(self, dest: Path, *names: str) -> None:
+        for name in names:
+            (dest / name).mkdir(parents=True)
+            (dest / name / "SKILL.md").write_text("retired\n")
+
+    def _install_command(self, dest: Path) -> str:
+        return f"./install.sh --skill {self.SUCCESSOR} --dir {dest}"
+
+    def test_removal_names_successor_and_prints_install_command(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            repo = self._repo_with_successor(tmp_path)
+            dest = tmp_path / "dest"
+            self._plant(dest, *self.RETIRED)
+
+            result = self._run_install(repo, dest)
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for name in self.RETIRED:
+                self.assertFalse((dest / name).exists(), name)
+                self.assertIn(f"removed retired skill: {name} (replaced by {self.SUCCESSOR})", result.stdout)
+            self.assertEqual(result.stdout.count(self._install_command(dest)), 1)
+            self.assertFalse((dest / self.SUCCESSOR).exists())
+
+    def test_no_hint_when_successor_is_installed_in_the_same_run(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            repo = self._repo_with_successor(tmp_path)
+            dest = tmp_path / "dest"
+            self._plant(dest, "pci-ngfw-compliance")
+
+            result = subprocess.run(
+                ["./install.sh", "--skill", self.SUCCESSOR, "--dir", str(dest), "-y"],
+                cwd=repo, capture_output=True, text=True,
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse((dest / "pci-ngfw-compliance").exists())
+            self.assertTrue((dest / self.SUCCESSOR / "SKILL.md").is_file())
+            self.assertIn("removed retired skill: pci-ngfw-compliance", result.stdout)
+            self.assertNotIn("./install.sh --skill", result.stdout)
+
+    def test_no_hint_when_successor_is_already_installed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            repo = self._repo_with_successor(tmp_path)
+            dest = tmp_path / "dest"
+            self._plant(dest, "soc2-ngfw-compliance", self.SUCCESSOR)
+
+            result = self._run_install(repo, dest)
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse((dest / "soc2-ngfw-compliance").exists())
+            self.assertTrue((dest / self.SUCCESSOR).is_dir())
+            self.assertNotIn("./install.sh --skill", result.stdout)
+
+    def test_retired_name_is_refused_with_its_successor(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            repo = self._repo_with_successor(tmp_path)
+            dest = tmp_path / "dest"
+
+            result = subprocess.run(
+                ["./install.sh", "--skill", "pci-ngfw-compliance", "--dir", str(dest), "-y"],
+                cwd=repo, capture_output=True, text=True,
+            )
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("pci-ngfw-compliance", result.stderr)
+            self.assertIn("retired", result.stderr)
+            self.assertIn(f"--skill {self.SUCCESSOR}", result.stderr)
+            self.assertNotIn("Unknown skill", result.stderr)
+            self.assertFalse(dest.exists() and any(dest.iterdir()))
+
+    def test_unknown_name_is_still_unknown(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._build_fake_repo(Path(tmp))
+            result = subprocess.run(
+                ["./install.sh", "--skill", "no-such-skill", "--dir", str(Path(tmp) / "d"), "-y"],
+                cwd=repo, capture_output=True, text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Unknown skill 'no-such-skill'", result.stderr)
+
+    def test_uninstalling_a_retired_name_removes_it_and_nothing_else(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            repo = self._repo_with_successor(tmp_path)
+            dest = tmp_path / "dest"
+            self._plant(dest, "pci-ngfw-compliance", SKILL_NAME)
+
+            result = subprocess.run(
+                ["./install.sh", "--uninstall", "--skill", "pci-ngfw-compliance", "--dir", str(dest), "-y"],
+                cwd=repo, capture_output=True, text=True,
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse((dest / "pci-ngfw-compliance").exists())
+            self.assertTrue((dest / SKILL_NAME).is_dir())
+            self.assertNotIn("./install.sh --skill", result.stdout)
+
+    def test_uninstall_of_other_skills_never_suggests_installing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            repo = self._repo_with_successor(tmp_path)
+            dest = tmp_path / "dest"
+            self._plant(dest, "hipaa-ngfw-compliance", SKILL_NAME)
+
+            result = subprocess.run(
+                ["./install.sh", "--uninstall", "--skill", SKILL_NAME, "--dir", str(dest), "-y"],
+                cwd=repo, capture_output=True, text=True,
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse((dest / "hipaa-ngfw-compliance").exists())
+            self.assertFalse((dest / SKILL_NAME).exists())
+            self.assertIn(f"replaced by {self.SUCCESSOR}", result.stdout)
+            self.assertNotIn("./install.sh --skill", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
