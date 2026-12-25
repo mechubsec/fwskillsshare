@@ -1,0 +1,4 @@
+interface:
+  display_name: "Parsing Check Point Configs"
+  short_description: "Parse Check Point R80+ management exports"
+  default_prompt: "Use $parsing-checkpoint-configs to parse this Check Point export into the shared schema."
