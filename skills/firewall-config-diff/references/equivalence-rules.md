@@ -99,7 +99,7 @@ General rules that apply to every section:
   Honor `negate_source`/`negate_destination`. Not `name` and not `_rule_index`.
   `unexpressed_conditions` is part of the match: same vendor and the same strings pair;
   different lists are different rules. Across vendors the strings cannot be compared, so
-  report the rule as `not-comparable`, never `unchanged`. The verdict is then not `EQUIVALENT`.
+  report the rule as `not-comparable`, never `unchanged`. With no other difference the verdict is `INCONCLUSIVE`.
 - **Change-attrs** (same tuple, ≥1 differs → `changed`): `log_start`, `log_end` (logging
   on/off), `security_profiles` (the AV/URL/IDP/etc. map) and `profile_group`, `description`,
   `schedule`, `disabled` (enabled vs disabled), `tags`, `source_users`, `url_categories`.
@@ -116,7 +116,8 @@ General rules that apply to every section:
   the translation result (`translated_src` {type, addresses}, `translated_dst`,
   `translated_port`). Not `name`.
   Treat `unexpressed_conditions` as for security_policies. If one side's parse has no
-  `services` key at all, say the matched service was not compared.
+  `services` key at all (made before the field existed), leave `services` out of the identity,
+  list the matched service as `not-comparable`, and never report `EQUIVALENT`.
 - **Change-attrs:** `disabled`; any difference in `translated_src`/`translated_dst`/`translated_port`
   (e.g. interface-PAT vs a dynamic-ip-pool, or a different pool), or in the matched zones/
   addresses while the rest holds. Type change (source vs static) is an identity change →

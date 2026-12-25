@@ -261,6 +261,7 @@ For each policy extract:
 - **disabled** — true if `deactivate` prefix on the policy path
 - **schedule** — from `scheduler-name`
 - **source_users** — from `match source-identity`
+- **unexpressed_conditions** — other match criteria, with the visible field widened when it would show the wrong traffic (see `references/intermediate-schema.md`, Unexpressed Conditions): `source-end-user-profile`, L3VPN VRF groups, and `then permit tunnel ipsec-vpn` (policy-based VPN)
 - Handle `then count` and `then permit firewall-authentication` as no-ops (do not misinterpret as action modifiers)
 
 ### 7. NAT Rules

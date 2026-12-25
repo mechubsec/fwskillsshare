@@ -110,7 +110,8 @@ skipped-check summary.
 `SEC-NO-DENY-ALL` evaluates each applicable context using `_rule_index`, not
 array order. A qualifying explicit terminal rule uses one of `deny` or `drop`
 (the normalized silent-drop values), match-all source, destination, and
-application/service criteria, no restricting schedule/user/negation, and start
+application/service criteria, no restricting
+schedule/user/negation, empty `unexpressed_conditions`, and start
 or end logging. `reset-both` is a reject action, not a deny alias. On SRX, a
 global logged deny can be a fallback only when the relevant zone-pair phase has
 no earlier catch-all rule that makes global policy unreachable. An implicit
@@ -121,7 +122,9 @@ visibility.
 carry at least part of the intended NAT flow in the same vendor container: its
 source/destination zones and resolved source/destination addresses must overlap
 the NAT rule. A deny-only rule, disabled permit, unrelated zone, or mere textual
-reference does not supply coverage. If address objects cannot be resolved,
+reference does not supply coverage. An allow with `unexpressed_conditions` may
+not apply to the flow, so it leaves coverage unproven: report heuristically and
+quote the condition. A `disabled` NAT rule is not a flow. If address objects cannot be resolved,
 skip/downgrade the conclusion and record the evidence gap.
 
 ## Input Handling
@@ -149,7 +152,8 @@ The audit reads three further fields, because verdicts are wrong without them:
   has that the schema cannot hold (VPN community, negated service, Geo-IP). Also
   a narrowing field: the rule matches less than its other fields show. Compare it
   in `SEC-REDUNDANT`, never accept such a rule as a deny-all, and never report it
-  as shadowing a later rule. Quote the condition in any finding about the rule.
+  as shadowing a later rule. A wide-open allow stays a `SEC-ANY-ANY` finding, but
+  heuristic: the condition may be weak (every port except one). Quote the condition in any finding about the rule.
 - **`address_objects[].type == "dynamic"`** — GeoIP, feed-backed, tag-based, and unresolved
   objects whose membership resolves at runtime. They are **defined objects**:
   `SEC-ORPHAN-REF` must count them as resolved. Their members are unknowable

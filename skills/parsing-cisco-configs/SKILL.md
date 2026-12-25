@@ -213,6 +213,8 @@ Format: `access-list <id> extended <permit|deny> <protocol> <source> <dest> [<se
 - `time-range <name>` → schedule reference
 - `inactive` → disabled
 
+**No schema field:** record a source port, `neq` port, ICMP type or `security-group` tag in `unexpressed_conditions`, with the visible field widened when it would show the wrong traffic (see `references/intermediate-schema.md`, Unexpressed Conditions). For example `tcp ... neq 443` is every TCP port with `["service-not: tcp/443"]`, never `tcp/443`.
+
 ### 9. Access Groups (Binding ACLs to Interfaces/Zones)
 Source: `access-group <acl-name> <in|out> interface <nameif>`
 Also: `access-group <acl-name> global` (applies to all interfaces)
@@ -238,10 +240,16 @@ Found inside `object network` blocks as `nat (<real-iface>,<mapped-iface>) <type
 - `nat (inside,outside) dynamic pat-pool <name>` → dynamic PAT to pool
 
 **Twice NAT (Manual NAT):**
-Top-level: `nat (<real-iface>,<mapped-iface>) [after-auto] [<line>] source <type> <real-src> <mapped-src> [destination <type> <real-dst> <mapped-dst>] [service <real-svc> <mapped-svc>]`
+Top-level: `nat (<real-iface>,<mapped-iface>) [after-auto] [<line>] source <type> <real-src> <mapped-src> [destination static <mapped-dst> <real-dst>] [service <svc-1> <svc-2>]`
 
 Parse `source static|dynamic` and optional `destination static` components.
-Like `src_addresses` → `translated_src`, the NAT service runs real → mapped, here and in object NAT (`service <proto> <real-port> <mapped-port>`): real in `services`, mapped in `translated_port`. For a published server, clients connect to the mapped port. A trailing `inactive` gives `disabled: true`.
+The destination pair is mapped first, then real: clients send to `<mapped-dst>`. A trailing `inactive` gives `disabled: true`.
+
+**NAT services** (`services` is always the port clients connect to):
+- *Object NAT with `service <proto> <real-port> <mapped-port>`*, or twice NAT `source static <server> <public> service <real-svc> <mapped-svc>` whose service objects match a **source** port: this publishes a server. Emit a `destination` rule from the mapped interface: `dst_addresses` = mapped address, `services` = mapped port, `translated_dst` = real address, `translated_port` = real port.
+- *Twice NAT `destination static <mapped-dst> <real-dst> service <mapped-svc> <real-svc>`* whose objects match a **destination** port: `services` = the first (mapped), `translated_port` = the second (real).
+- If the service object's port side is not known, record the raw `service` clause in `unexpressed_conditions` and warn.
+
 The optional numeric token is a line number — the rule's position within its manual NAT section — NOT a section selector. Derive the section from rule form: Section 1 = manual/twice NAT without `after-auto` (evaluated before object/auto NAT); Section 2 = object/auto NAT (rules inside `object network` blocks); Section 3 = manual NAT with the `after-auto` keyword (evaluated after all auto NAT).
 
 ### 11. Time Ranges (Schedules)

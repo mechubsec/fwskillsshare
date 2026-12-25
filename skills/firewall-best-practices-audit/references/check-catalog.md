@@ -71,7 +71,7 @@ schema has no generic phase/origin field, so do not invent one.
 
 ## Security Checks
 
-- SEC-ANY-ANY — enabled explicit permit rule with any source AND any destination AND any service — `enabled_explicit_rules[].{src_addresses, dst_addresses, services, applications, dynamic_applications, action}` — CRITICAL (HIGH if logged) — definitive. A rule counts as unrestricted only when **every narrowing field** is any, empty, or absent: `applications`, `services`, `dynamic_applications`, `url_categories`, `app_groups`, `source_users`, `schedule`, `unexpressed_conditions`. A rule scoped by `dynamic_applications` or `unexpressed_conditions` is not an any/any/any rule. An `any-ipv4` or `any-ipv6` address is any for that family.
+- SEC-ANY-ANY — enabled explicit permit rule with any source AND any destination AND any service — `enabled_explicit_rules[].{src_addresses, dst_addresses, services, applications, dynamic_applications, action}` — CRITICAL (HIGH if logged) — definitive. A rule counts as unrestricted only when **every narrowing field** is any, empty, or absent: `applications`, `services`, `dynamic_applications`, `url_categories`, `app_groups`, `source_users`, `schedule`, `unexpressed_conditions`. A rule scoped by `dynamic_applications` is not an any/any/any rule. If `unexpressed_conditions` is the **only** thing narrowing the rule, still report it: HIGH, heuristic, quoting the condition (it may exclude almost nothing, such as one port or country). For this check only, an `any-ipv4` or `any-ipv6` address counts as any; for SEC-NO-DENY-ALL it does not.
 
 - SEC-ANY-SVC — enabled explicit permit rule with any/any-service but specific src+dst — `enabled_explicit_rules[].{services, applications, action}` — MEDIUM — definitive
 
@@ -121,7 +121,7 @@ schema has no generic phase/origin field, so do not invent one.
 
 - SEC-SERVICES-UNREFERENCED — a configured security service is attached to no enabled explicit policy (inert security stack) — `security_services` vs `enabled_explicit_rules[].security_profiles` — HIGH — heuristic (depends on profile capture)
 
-- SEC-ZONES-NAT-NO-POLICY — a NAT flow has no enabled explicit `action: allow` capable of carrying it in the same vendor context, proven by source/destination zone overlap and resolved source/destination address overlap; deny-only, disabled, unrelated-zone, or textual-reference-only policy does not count, and a `disabled` NAT rule is not a flow — `zones`, `nat_rules`, `enabled_explicit_rules` — HIGH — heuristic (unresolved objects require an evidence-gap warning and skip/downgrade)
+- SEC-ZONES-NAT-NO-POLICY — a NAT flow has no enabled explicit `action: allow` capable of carrying it in the same vendor context, proven by source/destination zone overlap and resolved source/destination address overlap; deny-only, disabled, unrelated-zone, or textual-reference-only policy does not count, an allow with `unexpressed_conditions` leaves coverage unproven, and a `disabled` NAT rule is not a flow — `zones`, `nat_rules`, `enabled_explicit_rules` — HIGH — heuristic (unresolved objects require an evidence-gap warning and skip/downgrade)
 
 - SEC-EMPTY-POLICYSET — `explicit_rules` is empty after excluding `_implicit: true`: emit a coverage warning rather than staying silent; distinguish default-deny-by-design from partial config / logical-system / tenant — `explicit_rules`, `implicit_rules`, `_logical_system`/`_tenant` markers — MEDIUM — definitive
 

@@ -173,6 +173,7 @@ For each rule extract:
 - **dst_addresses** — `<destination><member>` list
 - **negate_source** — `<negate-source>yes</negate-source>` → true
 - **negate_destination** — `<negate-destination>yes</negate-destination>` → true
+- **unexpressed_conditions** — HIP profile and device (`source-device`, `destination-device`) matches, and Panorama `target` limits, with the visible field widened when it would show the wrong traffic (see `references/intermediate-schema.md`, Unexpressed Conditions)
 - **applications** — `<application><member>` list
 - **services** — `<service><member>` list (often "application-default")
 - **action** — `<action>` child element name: allow, deny, drop, reset-client, reset-server, reset-both

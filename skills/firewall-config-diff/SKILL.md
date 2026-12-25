@@ -31,7 +31,7 @@ Use this skill to compare two firewall or NGFW configurations and report how the
 
 The comparison is always semantic, never textual. Items are paired by what they mean — an address object by its value, a policy by its match-and-action tuple — so a rename, a reorder, or a different vendor's syntax does not register as a difference. A plain `diff` of two config files would flag every cosmetic and ordering change and miss the fact that two differently-named objects describe the same subnet; it would add nothing here and actively mislead. This skill compares meaning; it does not emit a target config (that is `firewall-config-conversion`) and does not judge the rulebase against best practice (that is `firewall-best-practices-audit`).
 
-The output is always two parts: a per-section report listing what was added, removed, and changed, followed by a single parity verdict (`EQUIVALENT` or `DIFFERENCES FOUND`). Where a feature on one side has no equivalent on the other — common in cross-vendor comparisons — it is flagged `not-comparable` and excluded from the diff rather than reported as a false difference. The report never claims more than the schema supports and always lists what could not be compared.
+The output is always two parts: a per-section report listing what was added, removed, and changed, followed by a single parity verdict (`EQUIVALENT`, `DIFFERENCES FOUND` or `INCONCLUSIVE`). Where a feature on one side has no equivalent on the other — common in cross-vendor comparisons — it is flagged `not-comparable` and excluded from the diff rather than reported as a false difference. The report never claims more than the schema supports and always lists what could not be compared.
 
 ## Scope and routing
 
@@ -102,13 +102,15 @@ Section: <name>   unchanged <n>  added <n>  removed <n>  changed <n>[  | order: 
   - [A] <removed item — semantic summary>
   ~ [A→B] <identity>: <attribute change, e.g. logging off → on>
 Not comparable: <sections/features with no cross-vendor equivalent>
-Parity verdict: <EQUIVALENT | DIFFERENCES FOUND (<n>)>  (A=<vendor>, B=<vendor>)
+Parity verdict: <EQUIVALENT | DIFFERENCES FOUND (<n>) | INCONCLUSIVE (<reason>)>  (A=<vendor>, B=<vendor>)
 ```
 
 The per-section report comes first; the single `Parity verdict:` line is always last (the
 worked examples follow this order). `<n>` in the verdict equals the total
 added + removed + changed across all sections (comparable items only — `not-comparable`
-entries are listed but never counted).
+entries are listed but never counted). Use `INCONCLUSIVE` when `<n>` is 0 but a policy or
+NAT rule could not be compared: its `unexpressed_conditions` have no counterpart in the other
+vendor's terms, or one parse has no NAT `services`. Never call that `EQUIVALENT`.
 
 Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → equivalent?) — same mechanism. Never claim more than the schema supports; always list what could not be compared.
 

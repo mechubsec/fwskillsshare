@@ -213,7 +213,8 @@ Extract:
 - `negate_source`, `negate_destination` — from FMC boolean fields
 - `applications` — preserve vendor-specific names as-is
 - `apps` — resolve to canonical entries (see Application Objects above)
-- `services` — resolve `sourcePorts` and `destinationPorts` references
+- `services` — resolve `destinationPorts` references
+- `unexpressed_conditions` — `sourcePorts`, VLAN tags and security group tags, with the visible field widened when it would show the wrong traffic (see `references/intermediate-schema.md`, Unexpressed Conditions)
 - `action` — map per `references/parsing-patterns.md` "Action mapping"
 - `log_start`, `log_end` — from FMC `logBegin`/`logEnd` or FDM `eventLogAction`
 - `security_profiles` — extract IPS, file-blocking, malware, URL-filtering profile references
@@ -248,8 +249,10 @@ Extract:
 - `src_zones`, `dst_zones` — resolve from zone references
 - `src_addresses`, `dst_addresses`
 - `translated_src`, `translated_dst`, `translated_port`
-- `services` — the original (pre-translation) port objects, when the rule has them
-- `disabled` — true when the rule's `enabled` is false
+- `services` — the destination port clients connect to:
+  - Manual NAT: `originalDestinationPort`; `translatedDestinationPort` is `translated_port`. Source ports go in `unexpressed_conditions`.
+  - Auto NAT: `serviceProtocol` with `originalPort` (the real server's port) and `translatedPort` (the public one). This publishes a server: emit a `destination` rule with `dst_addresses` = translated address, `services` = `translatedPort`, `translated_dst` = original address, `translated_port` = `originalPort`.
+- `disabled` — true when a manual rule's `enabled` is false; auto NAT rules have no such field
 - `description`
 - `_rule_index`
 

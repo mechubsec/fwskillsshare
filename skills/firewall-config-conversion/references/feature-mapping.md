@@ -126,7 +126,8 @@ must be made explicit.
 A security or NAT rule whose `unexpressed_conditions` is not empty matches less than
 its fields show. Classify it **manual**, never converted.
 
-- Emit it commented out, with `# CAVEAT: source condition not converted: <condition>`.
+- Emit it commented out, with `# CAVEAT: source condition not converted: <condition>`
+  (use the target's comment character, `!` on ASA).
   Never emit it active without the condition.
 - For a deny, leaving it out can let a later allow pass traffic the source blocked. Name
   those later allows in the manual item and say the draft must not be deployed until the
@@ -145,7 +146,12 @@ its fields show. Classify it **manual**, never converted.
 
 Always emit `services` (the pre-translation protocol and port) as the rule's match; a
 port forward without it forwards every port. If the parse has no `services` key, say the
-matched service is unknown and make the rule a manual item. Emit a `disabled` rule inactive.
+matched service is unknown and make the rule a manual item.
+
+- **Several services:** PAN-OS takes one service or service group per NAT rule, a FortiGate
+  VIP one protocol and port range, ASA one service pair. Emit a group or one rule each.
+- **`disabled: true`:** SRX `deactivate` on the rule; PAN-OS `disabled yes`; ASA twice NAT
+  `inactive`; where the target has no such switch (ASA object NAT), comment the rule out.
 
 Mapping: the three NAT intents (source/dest/static) exist on all four, so the **intent**
 maps, but the **rule container differs sharply** — FortiGate folds dest-NAT into a VIP
