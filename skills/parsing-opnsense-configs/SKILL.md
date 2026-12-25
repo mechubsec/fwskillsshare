@@ -131,11 +131,13 @@ zone, with a warning that they can overlap assigned interfaces.
 
 `<OPNsense><Firewall><Alias><aliases><alias>`; `content` entries are separated
 by newlines and may name other aliases. Emit every address alias; port aliases
-become service groups where a rule uses them. GeoIP, URL, URL
-table, ASN, MAC, dynamic IPv6, OpenVPN group, external and internal aliases are
-`dynamic` address objects. So is any host or network alias containing a `!`
-exclusion. A dynamic object counts as **defined**. A disabled alias loads as an
-empty table: it matches nothing.
+become service groups where a rule uses them. GeoIP aliases are `dynamic`
+objects of kind `geoip`, URL and URL table aliases kind `feed`. Anything else
+whose addresses the backup does not hold (ASN, MAC, dynamic IPv6, OpenVPN
+group, external, internal, built-ins, `(self)`, DHCP interface networks, host or
+network aliases with a `!` exclusion) is `dynamic` with kind `unresolved`. A
+dynamic object counts as **defined**. A disabled alias loads as an empty table:
+it matches nothing.
 
 ### 4. Services
 
@@ -169,40 +171,45 @@ all others are. Automatic rules are quick except the default deny.
 The schema is read as first match. This order gives the same verdict as pf:
 
 1. Destination NAT rules with `pass` set to `pass` (they skip filtering).
-2. Direction-`out` block and reject rules, as egress vetoes.
-3. All other quick rules, in evaluation order.
-4. All non-quick rules, in **reverse** evaluation order.
-5. The default deny, `_implicit: true`.
+2. All quick rules, in evaluation order.
+3. All non-quick rules, in **reverse** evaluation order.
+4. The default deny, `_implicit: true`.
 
-Direction: `in` gives `src_zones` = the interfaces, `dst_zones: ["any"]`.
-`out` blocks give `src_zones: ["any"]`, `dst_zones` = the interfaces. A user
-`out` **pass** rule is not emitted as a policy (it would read as permitting
-every source zone); keep it in `residual_raw` with a warning. When one exists,
-do not lift the vetoes either: keep them in `residual_raw` and warn that the
-policy list overstates reachability. `any` direction splits into both halves.
-Disabled rules stay, `disabled: true`, at their position.
+Direction. An `in` rule gives `src_zones` = its interfaces, `dst_zones:
+["any"]`. An `out` rule, pass or block, gives `src_zones: ["any"]`, `dst_zones`
+= its interfaces, and `unexpressed_conditions: ["direction: out"]`. It keeps its
+place in the order above. `any` direction emits both halves.
 
-`_rule_index` is this order. `tags` keeps the origin, `quick` state and original
-position, so nothing is lost.
+pf checks `in` and `out` separately and a forwarded packet must pass both. The
+list is the `in` decision; an `out` entry only restricts it further. Read an
+`out` deny as "may also block", never as proof that a later allow is dead, and
+an `out` allow as granting nothing that the `in` entries refuse. Forwarded
+traffic otherwise leaves by the automatic "let out anything" rule.
+
+Disabled rules stay, `disabled: true`, at their position. `_rule_index` is this
+order. `tags` keeps the origin, `quick` state and original position.
 
 ### 7. Matches
 
 - `any`, `(self)`, `<name>` (that interface's networks) and `<name>ip` (its
-  addresses) are macros, not aliases.
+  addresses) are macros, not aliases. Each gets an address object.
 - IPv4-only or IPv6-only rules never use `any`: use `any-ipv4` or `any-ipv6`.
-- Inversion (`source_not`, legacy `source/not`) sets `negate_source`;
-  `interfacenot` expands to the other interfaces. `!any` is `any` in pf.
-- A match with no schema field (TCP flags, `tagged`, OS, ICMP type, TOS,
-  priority, packet rate, inverted received-on, an inverted list) adds
-  `dynamic_applications: ["unexpressed:<what>"]`, so no consumer reads the rule
-  as unrestricted or as a catch-all. This is a convention of this skill, not an
-  application match.
-- A rule naming an unknown alias or interface, or a gateway of the other address
-  family, is not loaded by pf: emit `disabled: true` with a warning.
+- The visible fields must cover **at least** what the rule matches. What they
+  cannot hold goes to `unexpressed_conditions` as `"<condition>: <value>"`,
+  and nowhere else (never `dynamic_applications`).
+- Inversion (`source_not`, legacy `source/not`) of one value sets
+  `negate_source`. An inverted **list** becomes `any` plus a condition.
+  `interfacenot` becomes `any` plus a condition. `!any` is `any` in pf.
+- TCP flags, `tagged`, OS, ICMP type, TOS, priority, packet rate, source port
+  you cannot express and inverted received-on are conditions.
+- In a full backup, a rule naming an unknown alias or interface, or a gateway of
+  the other address family, is not loaded by pf: emit `disabled: true`, a
+  condition saying why, and a warning. In a partial input the name may simply be
+  missing: keep the rule's state and emit an `unresolved` object.
 - `log` sets `log_start` (pf logs the matching packet); `log_end` stays false.
 - `pass` is `allow`, `block` is `deny`, `reject` is `reset-both`.
 - `sched` goes to `schedule`. Gateway, reply-to, shaper, state options and tags
-  set by a rule have no field: `residual_raw` plus a warning.
+  set by a rule do not narrow the match: `residual_raw` plus a warning.
 
 ### 8. Automatic rules
 
@@ -221,8 +228,11 @@ every other automatic rule in `residual_raw`. Conditions and contents:
 - One-to-one and NPTv6: `Filter/onetoone/rule` and `Filter/npt/rule`. Older
   `<nat><onetoone>` and `<nat><npt>` elements mean an unmigrated, old backup.
 
-`nat_rules` has no protocol or port match field. Put the matched port in
-`description` and warn: the entry otherwise reads as forwarding every port.
+Each NAT rule carries the matched protocol and port in `services`
+(`"tcp/8443"`), the port after translation in `translated_port`, `disabled`, and
+in `unexpressed_conditions` whatever else limits it. Never leave `services`
+empty for a rule limited to a port. Inactive manual rules are emitted with
+`disabled: true`.
 
 ### 10. Everything else
 
@@ -249,8 +259,9 @@ still apply to any answer.
 6. **State preservation** — disabled rules, descriptions, categories, logging.
 7. **Residual capture** — nothing dropped silently.
 8. **Warnings** — use the warning texts in `references/parsing-patterns.md`.
-9. **Conversion readiness** — say that reordering, direction, policy routing and
-   NAT ports need human review before any target configuration.
+9. **Conversion readiness** — every entry with `unexpressed_conditions`, and
+   the reordering and policy routing, need human review before any target
+   configuration.
 
 ## Secret Handling
 
@@ -283,9 +294,10 @@ name suggests a password, key, secret, token or community as secret.
   it is not attached to rules).
 - Out of scope: traffic shaper internals, captive portal rules, Unbound,
   routing daemons, `<filter><scrub>`, plugin anchors, pfSense, encrypted backups.
-- Weak spots: there is no schema field for direction, quick, address family on
-  `any`, unexpressed conditions or NAT ports. The conventions above are
-  workarounds that other skills do not know about; check their output against them.
+- Weak spots: the schema has no direction or quick field. Direction is a
+  condition string and quick is folded into the order, so a consumer cannot
+  tell which `out` rule wins against an `in` rule, and reordering is lost if a
+  later tool re-sorts the list.
 
 ## Reference Files
 

@@ -65,20 +65,18 @@ usually is: say so as a finding, not as a parsing error.
 - Zone = assigned interface key. `any` in `src_zones`/`dst_zones` for an
   unbound side.
 - Floating with several interfaces: list them. With none: `["any"]`.
-  `interfacenot`: every other assigned interface; warn that unassigned and
-  dynamic interfaces (VPN) may also match.
+  `interfacenot`: `["any"]` and `interface-not: <names>`, because unassigned and
+  dynamic interfaces (VPN) also match.
 - Group: expand `members`, tag `group:<name>`.
 - `direction`: `in` (default when absent in legacy rules), `out`, `any`.
-  `any` produces an `in` policy (suffix ` (in)`) and, for block or reject, an
-  `out` veto (suffix ` (out)`).
-- `out` block/reject: `src_zones ["any"]`, `dst_zones` = interfaces, placed in
-  the veto step. `received-on` on such a rule becomes `src_zones`;
-  `received-on-not` is unexpressed.
-- `out` pass written by a user: `residual_raw`, label `Other`. When any user
-  `out` pass exists, put the `out` blocks in `residual_raw` too, and warn: a
-  quick veto lifted above that pass could deny traffic pf allows.
-- Automatic `out` pass rules (the firewall's own traffic) are residual and do
-  not count as user `out` passes.
+  `any` produces an `in` policy (suffix ` (in)`) and an `out` one (suffix
+  ` (out)`).
+- `out` rules: `src_zones ["any"]`, `dst_zones` = interfaces,
+  `unexpressed_conditions: ["direction: out"]`, same ordering as `in` rules.
+  `received-on` becomes `src_zones`; `received-on-not` is a condition.
+- Automatic `out` pass rules (forwarded and firewall-originated traffic) are
+  residual, not policies.
+- `<interfaces>` entries with `<type>group</type>` are groups, not zones.
 
 ## Address matches
 
@@ -87,7 +85,7 @@ Resolution follows `src/opnsense/mvc/app/library/OPNsense/Firewall/Rule.php`.
 | Source value | Meaning | Emit |
 |---|---|---|
 | `any` or empty | any | `any` (`any-ipv4` / `any-ipv6` if the rule is one family) |
-| `(self)` | all firewall addresses | dynamic object `(self)`, `value: "tag:(self)"` |
+| `(self)` | all firewall addresses | dynamic object `(self)`, kind `unresolved` |
 | `<if>` (e.g. `lan`) | networks on that interface | object `__<if>_network` |
 | `<if>ip` (e.g. `wanip`) | that interface's addresses; `wan`, `lan`, `opt<n>` only | object `<if>ip` |
 | alias name | the alias | the name |
@@ -97,13 +95,15 @@ Resolution follows `src/opnsense/mvc/app/library/OPNsense/Firewall/Rule.php`.
 `__<if>_network` and `<if>ip` are `subnet` / `host` objects when the interface
 has a static address (`subnet` is the prefix length). With `dhcp`, `dhcp6`,
 `pppoe`, `slaac`, `track6` or similar they are `dynamic` objects,
-`dynamic_source.kind: "tag"`, `selector: ["<if>:network"]` or `["<if>ip"]`.
+`dynamic_source.kind: "unresolved"`, `selector` = the object name,
+`value: "unresolved:<name>"`.
 Virtual IPs also belong to `<if>ip`; add them if present and warn. IPv6 rules
 on an interface network also match `fe80::/10`.
 
-`inet46` rules use `any`. Inversion applies per element, so an inverted list
-matches more than "not in the union": set `negate_*` and add
-`unexpressed:inverted-list`. An inverted `any` is `any`.
+`inet46` rules use `any`. pf applies inversion per element, so an inverted list
+matches more than "not in the union": emit `any`, `negate_*: false` and
+`source-not-any-of: <values>` (or `destination-not-any-of`). The same applies to
+an inverted disabled alias, which matches everything. An inverted `any` is `any`.
 
 ## Aliases
 
@@ -114,18 +114,18 @@ Types in `Alias.xml`; loading behaviour in `firewall.rst`, `aliases.rst` and
 |---|---|
 | `host`, `network` | one object per entry named `<alias>_<n>` (host, subnet, range, fqdn, wildcard) plus an address group `<alias>`; a single entry is one object named `<alias>` |
 | entry naming another alias | group member (nesting) |
-| entry starting `!` | whole alias becomes `dynamic` (kind `tag`), warning |
+| entry starting `!` | whole alias becomes `dynamic` (kind `unresolved`), warning |
 | `networkgroup` | address group of the named aliases |
 | `geoip` | dynamic, `kind: "geoip"`, `selector` = country codes |
 | `url`, `urltable`, `urljson` | dynamic, `kind: "feed"`, `feed_url` = URL with any credentials, query token and userinfo removed |
-| `asn`, `mac`, `dynipv6host`, `authgroup`, `external`, `internal`, `interface` set | dynamic, `kind: "tag"`, `selector` = the entries, warning |
+| `asn`, `mac`, `dynipv6host`, `authgroup`, `external`, `internal`, `interface` set | dynamic, `kind: "unresolved"`, `selector` = the entries or the name, warning |
 | `port` | service group per protocol that uses it (see Services) |
 
 Names are case-sensitive. `enabled` `0`: the table loads empty, so emit
-`dynamic` with `value: "tag:disabled-alias"` and warn that the rule matches
-nothing (an inverted match then matches everything). Built-in names (`bogons`,
-`bogonsv6`, `virusprot`, `sshlockout`, `__<if>_network`) need no definition in
-the backup.
+`dynamic`, kind `unresolved`, `value: "unresolved:disabled-alias"`, add
+`alias-disabled: <name>` to the rules that use it and warn that they match
+nothing. Built-in names (`bogons`, `bogonsv6`, `virusprot`, `sshlockout`,
+`__<if>_network`) need no definition in the backup, but still get an object.
 
 ## Services
 
@@ -138,9 +138,10 @@ the backup.
   member objects. An unused port alias goes to `residual_raw`.
 - Named ports (`https`) keep the name in the object name; use the number when
   it is certain, otherwise warn.
-- Protocol without ports (`icmp`, `esp`, `gre`, ...): object named for the
-  protocol, `protocol` `icmp`, `icmpv6` or `ip`, `port_range: ""`. A protocol
-  the schema cannot name (`ip`) also needs `unexpressed:protocol`.
+- `icmp` and `icmpv6`: object named for the protocol, `port_range: ""`.
+- Protocols the schema cannot name (`esp`, `gre`, ...): `services: ["any"]`
+  and `protocol: <name>`.
+- Inverted protocol or port: `["any"]` plus a condition.
 - Protocol `any`: `services: ["any"]`.
 
 ## Actions, logging and names
@@ -162,14 +163,16 @@ the backup.
 
 ## Conditions without a field
 
-Add `unexpressed:<what>` to `dynamic_applications` for: `tcpflags1`/`2`/`any`,
-`icmptype`, `icmp6type`, `tagged`, `os`, `tos`, `prio`, `max-pkt-rate-*`,
-`received-on-not`, inverted list, unnameable protocol. Also warn, with the
-original value. Consumers then cannot treat the rule as any/any/any.
+Add `"<condition>: <value>"` to `unexpressed_conditions` for: `direction: out`,
+`tcpflags1`/`2`/`any`, `icmptype`, `icmp6type`, `tagged`, `os`, `tos`, `prio`,
+`max-pkt-rate-*`, `received-on-not`, `interface-not`, inverted lists,
+unnameable protocols, a disabled alias, a rule pf does not load, and a schedule
+that does not fit `schedules`. Keep the rule's real `disabled` value unless pf
+does not load it.
 
-Do not add it for limits that do not change which packets match (`max`,
+Not conditions, because they do not change which packets match: `max`,
 `max-src-*`, `statetimeout`, `set-prio`, `shaper1/2`, `tag`, `allowopts`,
-`nosync`, `statetype`, `gateway`, `reply-to`); those are `residual_raw` with a
+`nosync`, `statetype`, `gateway`, `reply-to`. Those are `residual_raw` with a
 warning. `gateway` matters: the rule **policy routes**, so the routing table
 does not decide the egress interface.
 
@@ -200,13 +203,24 @@ more rules that no backup shows.
 pf applies destination NAT before filtering, so filter rules see the
 translated destination (`nat.rst`).
 
+Every NAT rule has `services`, `disabled` and `unexpressed_conditions`:
+
+- `services`: the pre-translation match as `"<proto>/<port>"` or
+  `"<proto>/<a>-<b>"`; `tcp/udp` gives two entries; a protocol without a port is
+  `"tcp/1-65535"`; a port alias is its service group. Empty only when the rule
+  matches every protocol. A protocol the literal cannot name: `["any"]` plus
+  `protocol: <name>`.
+- Conditions: `source-port: <n>`, `source-not: <value>`,
+  `destination-not: <value>` (address set to `any`), `interface-not`, `tagged`.
+
 **Destination NAT** (`nat/rule`; `DNat.xml`): fields `interface`, `protocol`,
 `source`, `destination`, `target`, `local-port`, `nordr`, `disabled`, `pass`,
 `sequence`. Emit `type: "destination"`, `src_zones` = interfaces,
 `dst_zones ["any"]`, `dst_addresses` = the original destination,
-`translated_dst` = target object name, `translated_port` = `local-port` or
-null. `nordr` means exclusion: `translated_dst: null`, warn. Disabled, or no
-target without `nordr`: `residual_raw`, not `nat_rules`.
+`translated_dst` = target object name, `translated_port` = `local-port` (a
+range starts there and keeps its length) or null to keep the port. `nordr` means
+exclusion: `translated_dst: null` and `no-rdr: exclusion`. No target without
+`nordr`: `disabled: true` and a condition.
 
 | `pass` | Filter effect |
 |---|---|
@@ -220,26 +234,27 @@ An `associated-rule-id` is a leftover: the filter rule it names is ordinary.
 
 | Mode | Manual rules (MVC, then legacy) | Automatic rules |
 |---|---|---|
-| `automatic` | ignored (`residual_raw`, warn) | yes |
+| `automatic` | emitted `disabled: true`, warn | yes |
 | `hybrid` | yes, first | yes |
 | `advanced` (Manual) | yes | no |
-| `disabled` | no | no |
+| `disabled` | emitted `disabled: true` | no |
 
-Emit `type: "source"`, `translated_src: {"type": "interface"}` for an empty
-target, `{"type": "no-nat"}` for `nonat`, otherwise `"dynamic-ip-pool"` with
-`addresses`. Automatic rules apply on each interface that has a gateway, for
-IPv4 from the networks of the other interfaces (and 127.0.0.0/8 and plugin
-networks): emit one `automatic-outbound-<wan>` rule per such interface with the
-known static networks, marked derived in `description`.
+Emit `type: "source"`, `dst_zones` = the interface, `translated_src:
+{"type": "interface"}` for an empty target, `{"type": "no-nat"}` for `nonat`,
+otherwise `"dynamic-ip-pool"` with `addresses`. Automatic rules apply on each
+interface that has a gateway, for IPv4 from the networks of the other
+interfaces (and 127.0.0.0/8 and plugin networks): emit one
+`automatic-outbound-<wan>` rule per such interface with the known static
+networks, marked derived in `description`. They keep source port 500 static for
+IKE; note that in `residual_raw`.
 
 **One-to-one**: `type: "static"`, `interface` (default `wan`), `source_net` is
-the internal side, `external` the public address; `type` `nat` is one-way
-source NAT. **NPTv6**: `type: "static"`, internal and external prefixes.
+the internal side, `external` the public address, `destination_net` in
+`dst_addresses`; `type` `nat` is one-way source NAT. **NPTv6**:
+`type: "static"`, internal and external prefixes.
 
-**NAT match gaps.** `nat_rules` has no protocol, match port, negation or
-disabled field. State protocol and matched port in `description`
-(`"match tcp dst port 8443"`), warn, and send inverted or disabled entries to
-`residual_raw`.
+The anti-lockout ports are also excluded from port forwarding on the primary
+interface; say so in `residual_raw`.
 
 ## Other sections
 
@@ -273,8 +288,8 @@ Use these, filling the brackets.
 - `Rule "<name>" policy routes through gateway <gw>.`
 - `Rule "<name>" has a condition the schema cannot express: <what>=<value>.`
 - `Rule "<name>" refers to unknown <alias|interface|schedule> "<x>"; pf does not load it.`
-- `Outbound pass rule "<name>" kept in residual_raw; policy list may overstate or omit egress filtering.`
-- `NAT rule "<name>": protocol and matched port have no schema field.`
+- `Rule "<name>" filters outbound on <interface>; it applies in addition to the inbound decision.`
+- `Manual NAT rule "<name>" is inactive in outbound mode <mode>.`
 - `Alias "<name>" content is resolved at runtime and is not in this input.`
 - `Automatic rules are derived from settings, not read from the backup.`
 - `Default route derived from gateway <name>.`

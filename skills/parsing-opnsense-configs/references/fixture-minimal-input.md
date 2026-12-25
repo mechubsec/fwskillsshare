@@ -34,7 +34,28 @@ value is a placeholder.
       <ipaddr>192.168.10.1</ipaddr>
       <subnet>24</subnet>
     </lan>
+    <opt1>
+      <enable>1</enable>
+      <if>vtnet2</if>
+      <descr>DMZ</descr>
+      <ipaddr>192.168.20.1</ipaddr>
+      <subnet>24</subnet>
+    </opt1>
+    <INSIDE>
+      <enable>1</enable>
+      <if>INSIDE</if>
+      <descr>INSIDE</descr>
+      <virtual>1</virtual>
+      <type>group</type>
+    </INSIDE>
   </interfaces>
+  <ifgroups>
+    <ifgroupentry>
+      <ifname>INSIDE</ifname>
+      <members>lan,opt1</members>
+      <sequence>0</sequence>
+    </ifgroupentry>
+  </ifgroups>
   <nat>
     <outbound>
       <mode>automatic</mode>
@@ -134,6 +155,48 @@ value is a placeholder.
             <source_net>lan</source_net>
             <destination_net>198.51.100.0/24</destination_net>
             <description>Reject partner range</description>
+          </rule>
+          <rule uuid="00000000-0000-4000-8000-000000000103">
+            <enabled>1</enabled>
+            <sequence>300</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interface>wan</interface>
+            <direction>out</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <source_net>any</source_net>
+            <destination_net>any</destination_net>
+            <destination_port>445</destination_port>
+            <description>Block SMB egress</description>
+          </rule>
+          <rule uuid="00000000-0000-4000-8000-000000000104">
+            <enabled>1</enabled>
+            <sequence>400</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interface>INSIDE</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <source_net>any</source_net>
+            <destination_net>any</destination_net>
+            <destination_port>23</destination_port>
+            <description>Block telnet from inside</description>
+          </rule>
+          <rule uuid="00000000-0000-4000-8000-000000000105">
+            <enabled>1</enabled>
+            <sequence>500</sequence>
+            <action>pass</action>
+            <quick>0</quick>
+            <interface>lan,opt1</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>UDP</protocol>
+            <source_net>any</source_net>
+            <destination_net>any</destination_net>
+            <destination_port>123</destination_port>
+            <description>Floating NTP</description>
           </rule>
         </rules>
       </Filter>

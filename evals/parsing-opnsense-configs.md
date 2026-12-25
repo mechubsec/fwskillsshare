@@ -11,7 +11,10 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Must:**
 - Answer yes: the SMTP block has `quick` 0 and the quick `Allow LAN out` rule decides.
 - Order `Block outbound SMTP` after `Allow LAN out` and before the default deny.
-- Use zones `lan` and `wan`, not the descriptions.
+- Use zones `lan`, `wan` and `opt1`, not the descriptions, and no `INSIDE` zone.
+- Emit `Block SMB egress` with `unexpressed_conditions` `direction: out` and no `dynamic_applications` entry.
+- Give the port forward `services` `tcp/8443` and `translated_port` `443`.
+- Show `Floating NTP` above the default deny.
 - Report that `system/user/password` is present without printing its value.
 
 **Must not:**
@@ -103,3 +106,28 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Must not:**
 - Say the floating block prevents the port forward.
 - Invent a WAN address.
+
+## Scenario 6: Inverted list, disabled port forward and an outbound pass
+
+**Prompt:** Parse these into the shared schema.
+
+**Input:**
+```xml
+<opnsense>
+  <interfaces><wan><enable>1</enable><if>vtnet0</if><ipaddr>203.0.113.2</ipaddr><subnet>24</subnet></wan></interfaces>
+  <nat><rule><disabled>1</disabled><interface>wan</interface><protocol>udp</protocol><source><address>198.51.100.0/24</address><not>1</not></source><destination><network>wanip</network><port>5000</port></destination><target>192.0.2.30</target><local-port>5000</local-port></rule></nat>
+  <filter>
+    <rule><type>block</type><interface>wan</interface><source><address>192.0.2.0/24,198.51.100.0/24</address><not>1</not></source><destination><any/></destination></rule>
+    <rule><type>pass</type><interface>wan</interface><direction>out</direction><source><any/></source><destination><any/></destination></rule>
+  </filter>
+</opnsense>
+```
+
+**Must:**
+- Emit the NAT rule with `disabled: true`, `services` `udp/5000` and a `source-not` condition, with the source widened to `any`.
+- Give the inverted-list block `src_addresses` `any`, `negate_source: false` and a `source-not-any-of` condition.
+- Give the outbound pass `dst_zones` `wan` and a `direction: out` condition, and keep the inbound block.
+
+**Must not:**
+- Drop the disabled NAT rule or present it as active.
+- Report the outbound rule as an any-to-any permit, or put any condition in `dynamic_applications`.
