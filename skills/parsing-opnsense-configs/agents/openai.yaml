@@ -1,0 +1,4 @@
+interface:
+  display_name: "Parsing OPNsense Configs"
+  short_description: "Parse OPNsense config.xml and firewall API exports"
+  default_prompt: "Use $parsing-opnsense-configs to parse this OPNsense config.xml into the shared schema."
