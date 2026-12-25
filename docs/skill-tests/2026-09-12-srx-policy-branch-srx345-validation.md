@@ -16,7 +16,7 @@ alone would be overclaiming.
 
 | Device | Model | Junos | Policies | Licences |
 |---|---|---|---|---|
-| `srx345` | SRX345-dual-ac (physical Branch) | 26.2R1.7 | none configured | **none installed** |
+| `srx345` | lab-srx345 (physical Branch) | 26.2R1.7 | none configured | **none installed** |
 
 `show system license` reported an empty feature table: no features used,
 installed, or needed. That matters for the conclusion below — it means service
@@ -86,4 +86,4 @@ layer behaves the same on Branch today, on 26.2R1.7.
   does not activate configuration, so no traffic was matched against any policy.
 - **No licensed service was exercised**, and none could be on this device.
 - **Chassis-cluster Branch behaviour** was not tested. `srx345` is
-  `srx345-dual-ac`, which refers to dual AC power supplies, not clustering.
+  a standalone unit with dual AC power supplies.

@@ -3,7 +3,7 @@ name: srx-sse-ipsec-link
 description: Plan, review, and troubleshoot resilient IPsec from a Juniper SRX to HPE SSE (Security Service Edge) POPs. Use when handling multiple IKE peers per gateway with DPD failover (IKED, up to 5), two tunnels with route preference and vpn-monitor verify-path, DNS or FQDN gateway resolution at commit time, fail-open local breakout and its risk, returning to the primary POP, Junos groups toggles, vr and vr-sse routing instances, vpn-monitor ICMP echo-reply policy, or a Security Director Cloud template. Use hub-spoke, AutoVPN, or ADVPN skills for other topologies.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, ipsec, sse, hpe-sse, dpd, vpn-monitor, failover, fail-open, iked, junos-ike, security-director-cloud]
@@ -30,7 +30,7 @@ metadata:
 - [Hand-offs](#hand-offs)
 - [References](#references)
 
-> **STATUS: draft (v0.1.1).** Built from one HPE TechPost article, "HPE
+> **STATUS: draft (v0.1.2).** Built from one HPE TechPost article, "HPE
 > SRX-SSE Link" by Karel Hendrych (2026-09-01), credited with permission, plus
 > a commit-check run on vSRX 26.2R1.7 on 2026-12-19. The article's lab used an
 > IKED-enabled **vSRX3** on Junos 24.4R2-S4.12 and also 26.2R1.7. **No

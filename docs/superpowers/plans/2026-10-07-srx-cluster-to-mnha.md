@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship a Markdown-only skill that converts an SRX chassis-cluster config into two node-local MNHA configs, a fidelity report, and a cutover runbook via an architect-style interview — then prove it on the lab cluster `vsrx-fw01-n0/n1`.
+**Goal:** Ship a Markdown-only skill that converts an SRX chassis-cluster config into two node-local MNHA configs, a fidelity report, and a cutover runbook via an architect-style interview — then prove it on the lab cluster `lab-vsrx-4-n0/n1`.
 
 **Architecture:** New package `skills/srx-cluster-to-mnha/` (SKILL.md + references + a synthetic `.set` fixture). Offline only; device execution is handed off to `srx-mnha-builder`. MNHA concept depth is delegated to `srx-mnha` by name, not duplicated.
 
@@ -203,12 +203,12 @@ interface:
 - [ ] **Step 3:** Commit `feat(srx-mnha, srx-mnha-builder): hand off cluster conversion to srx-cluster-to-mnha`.
 - [ ] **Step 4:** Offer Codex gate (`FWSKILLS_ALLOW_CODEX_REVIEW=1 scripts/codex-review.sh`, load `codex-review-gate` skill first) per commit — only on user opt-in.
 
-### Task 9: Lab prep — snapshot vsrx-fw01-n0/n1 (APPROVAL GATE)
+### Task 9: Lab prep — snapshot lab-vsrx-4-n0/n1 (APPROVAL GATE)
 
 Lab test agreed 2026-10-07: convert the real lab cluster in place, snapshot first so it can be restored and retested.
 
-- [ ] **Step 1: Resolve guests.** Re-run the protected-tag query and `pvesh get /cluster/resources --type vm`; confirm VMID 221 = `vsrx-fw01-n0`, 222 = `vsrx-fw01-n1`, node pve3, not tagged `protected`. Print both `qm config`. (As of 2026-10-07 both stopped, no tags.)
-- [ ] **Step 2: Snapshot (needs user approval).** With guests stopped (consistent disk state), on pve3: `qm snapshot 221 pre-mnha-2026-10-07 --description "cluster baseline before srx-cluster-to-mnha lab test"` and same for 222. Verify with `qm listsnapshot 221` / `222`. Restore later with `qm rollback <vmid> pre-mnha-2026-10-07`.
+- [ ] **Step 1: Resolve guests.** Re-run the protected-tag query and `pvesh get /cluster/resources --type vm`; confirm VMID 221 = `lab-vsrx-4-n0`, 222 = `lab-vsrx-4-n1`, node pve-node-b, not tagged `protected`. Print both `qm config`. (As of 2026-10-07 both stopped, no tags.)
+- [ ] **Step 2: Snapshot (needs user approval).** With guests stopped (consistent disk state), on pve-node-b: `qm snapshot 221 pre-mnha-2026-10-07 --description "cluster baseline before srx-cluster-to-mnha lab test"` and same for 222. Verify with `qm listsnapshot 221` / `222`. Restore later with `qm rollback <vmid> pre-mnha-2026-10-07`.
 - [ ] **Step 3: ICL/VIP addressing.** Any new address (ICL, VIPs, per-node revenue IPs that replace reth IPs) is picked from `~/homelab/ipam/homelab.md` (and checked against `/etc/jmcp/devices.json` on LXC 950, guest configs, DNS, DHCP pool) and recorded there in the same change. Prefer isolated lab-bridge subnets for ICL. fxp0 addresses stay unchanged.
 - [ ] **Step 4: Bring up the cluster (needs approval):** `qm start 221; qm start 222`; confirm via Junos MCP (`get_device_list`, `get_chassis_cluster_status`) that the pair is in inventory and healthy. If not in the MCP inventory, use `ssh` via fxp0 or console and ask the user before adding a device.
 
@@ -218,13 +218,13 @@ Lab test agreed 2026-10-07: convert the real lab cluster in place, snapshot firs
 - [ ] **Step 2:** In a fresh subagent with only the skill loaded, run the full skill: inventory → interview (user answers the architect questions live) → decision record → `node0.set`, `node1.set`, fidelity report, runbook. Record every place the skill was unclear, wrong or missing a construct.
 - [ ] **Step 3:** `commit_check_config` is not meaningful while clustered — defer syntax validation to Task 11 Phase 2.
 
-### Task 11: Lab run — execute the runbook on vsrx-fw01 (APPROVAL GATE PER PHASE)
+### Task 11: Lab run — execute the runbook on lab-vsrx-4 (APPROVAL GATE PER PHASE)
 
 - [ ] **Step 1:** Walk the generated runbook phase by phase. Before each phase: show the exact commands/config, the rollback, and get explicit user approval. Use `create_junos_change_set` / `commit confirmed` (via MCP change-set flow) for config loads; reboots via `reload_devices` only with approval.
 - [ ] **Step 2:** Post-phase verification from the runbook; capture outputs to scratchpad.
 - [ ] **Step 3:** Final: `show chassis high-availability information`, SRG status on both nodes, session sync counters, one controlled failover test (approval).
 - [ ] **Step 4:** If anything fails: stop, diagnose (`superpowers:systematic-debugging`), fix the skill references, and `qm rollback 221|222 pre-mnha-2026-10-07` to retest (approval; stop guests first).
-- [ ] **Step 5:** Feed findings back: update references/evals (new eval scenario for each real defect found), bump to `0.1.1` if changed, regenerate checksums, full gate, commit `fix(srx-cluster-to-mnha): lab findings from vsrx-fw01`. Record lab evidence summary (no configs) in `worked-example.md` "Lab validation" note with date.
+- [ ] **Step 5:** Feed findings back: update references/evals (new eval scenario for each real defect found), bump to `0.1.1` if changed, regenerate checksums, full gate, commit `fix(srx-cluster-to-mnha): lab findings from lab-vsrx-4`. Record lab evidence summary (no configs) in `worked-example.md` "Lab validation" note with date.
 - [ ] **Step 6:** Ask user whether to leave fw01 as MNHA or roll back to the cluster snapshot; whether to delete the snapshot.
 
 ### Task 12: Handoff

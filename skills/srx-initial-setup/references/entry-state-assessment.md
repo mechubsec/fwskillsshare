@@ -172,7 +172,7 @@ Presence of vendor-shipped configuration elements. For **Branch platforms only**
 - Per-interface host-inbound-traffic under `untrust` permitting HTTPS/DHCP/TFTP (**not** SSH — SSH is not permitted from untrust in the factory default)
 - DHCP pools named `junosDHCPPool1` / `junosDHCPPool2` under `access address-assignment`
 
-**Hardware-verified on SRX345** (`srx345-dual-ac`, Junos 21.2R3-S6.11, 2026-08-25). Do not read `untrust` host-inbound-traffic at the zone level — the factory default configures it per-interface, and the zone-level path does not exist.
+**Hardware-verified on SRX345** (`lab-srx345`, Junos 21.2R3-S6.11, 2026-08-25). Do not read `untrust` host-inbound-traffic at the zone level — the factory default configures it per-interface, and the zone-level path does not exist.
 
 **Campus and datacenter platforms** (SRX1600, SRX4120, SRX4300, SRX4700, SRX5000 series) do **not** ship this configuration. On those platforms, `factory-default` means a different shipped state; consult platform-specific documentation or classify as `bare` if zeroized.
 

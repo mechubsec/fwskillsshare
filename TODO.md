@@ -104,7 +104,7 @@ counts, and `just lint` runs it.
   and policy-heavy SRX devices](https://github.com/mechubsec/fwskillsshare/issues/15)
   defines the read-only test scope, safety boundary, evidence to collect, and
   acceptance criteria. The prior result is documented in
-  [the 2026-06-29 vSRX production audit](docs/skill-tests/2026-06-29-vsrx-production-audit.md).
+  [the 2026-06-29 vSRX production audit](docs/skill-tests/2026-06-29-live-vsrx-audit.md).
   The live-device rerun was completed on 2026-07-31 —
   [live SRX audit](docs/skill-tests/2026-07-31-firewall-best-practices-audit-live-srx.md).
   It closed the outstanding acceptance item and surfaced four follow-ups.
@@ -120,7 +120,7 @@ every `[unverified]` item is checked on a vSRX with an IDP license and a current
 attack database. Read-only commands and non-activating `commit check` only,
 unless a write is separately approved.
 
-**Partial validation completed 2026-09-23** across two runs on `vsrx-ci` (vSRX
+**Partial validation completed 2026-09-23** across two runs on `lab-vsrx-2` (vSRX
 26.2R1.7, IDP-SIG license not installed, attack database N/A) and `infra-vsrx`
 (vSRX 26.2R1.7, IDP-SIG licensed through 2027-07-29, attack database 3929/23 Jul
 2026, detector 12.6.180260106). **Six items closed and four falsifications**
@@ -173,7 +173,7 @@ operational commands, non-activating `commit check`, and actual policy loads
 - [x] `commit confirmed` with IDP configured, on vSRX and one Branch SRX
   (Juniper KB21334 reports it unsupported on Branch SRX with IDP) — **vSRX half:
   confirmed working.** A confirmed commit carrying a custom-attack IDP policy was
-  accepted and auto-rolled back on both `vsrx-ci` (5-minute window) and
+  accepted and auto-rolled back on both `lab-vsrx-2` (5-minute window) and
   `infra-vsrx` (1-minute window). `infra-vsrx` logged `UI_COMMIT_NOT_CONFIRMED:
   Commit was not confirmed; automatic rollback complete` and the configuration
   reverted cleanly. **Operational detail:** the rollback fires roughly 30–45
@@ -184,7 +184,7 @@ operational commands, non-activating `commit check`, and actual policy loads
   unsupported on Branch SRX with IDP is still unverified.
 
 - [x] `show security idp policy-commit-status` output before, during, and after
-  a policy load — **Falsified.** Captured across a real policy load on `vsrx-ci`:
+  a policy load — **Falsified.** Captured across a real policy load on `lab-vsrx-2`:
   before the load it reported `Active policy not configured or Active policy not
   modified`; during and after it reported `Reading set file for compilation` and
   stayed there for the entire life of the loaded policy, minutes after the compile
@@ -217,7 +217,7 @@ operational commands, non-activating `commit check`, and actual policy loads
   this MCP path. The archive must be done over a direct CLI/SSH session, or the log
   left uncleared.
 
-**Custom attacks need neither a licence nor an attack database.** On `vsrx-ci`,
+**Custom attacks need neither a licence nor an attack database.** On `lab-vsrx-2`,
 which has `IDP-SIG license not installed` and attack database `N/A`, a
 custom-attack IDP policy compiled and loaded successfully (`IDP_COMMIT_COMPLETED`).
 Custom signatures are authored locally, so neither the signature database nor the

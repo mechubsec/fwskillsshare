@@ -76,7 +76,7 @@ The article puts the common VRRP lines in a Junos group with wildcards
 `apply-groups`; each node keeps its own interface address and the VIP is shared.
 Give each node a distinct interface address (article: .11 and .12 with VIP .10).
 
-Commit-checked on vSRX 26.2R1.7, 2026-12-18 (`bench-vsrx-inet`, commit check
+Commit-checked on vSRX 26.2R1.7, 2026-12-18 (`lab-vsrx-1`, commit check
 only, never committed):
 
 - VALID: `protocols vrrp version-3`; dual-stack `vrrp-group` /
