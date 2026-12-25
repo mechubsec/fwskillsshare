@@ -41,6 +41,7 @@ declare -a PARSERS=(
     "parsing-firepower-configs"
     "parsing-fortinet-configs"
     "parsing-palo-configs"
+    "parsing-sonicwall-configs"
     "parsing-srx-configs"
 )
 

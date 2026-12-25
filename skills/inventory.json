@@ -25,6 +25,11 @@
     "reviewed": true
   },
   {
+    "name": "parsing-sonicwall-configs",
+    "family": "parsers",
+    "reviewed": false
+  },
+  {
     "name": "parsing-srx-configs",
     "family": "parsers",
     "reviewed": true
