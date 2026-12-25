@@ -9,9 +9,11 @@ Parses **Check Point R80+** management exports into the shared firewall schema.
 - Management API `show` JSON (access and NAT rulebases, objects, gateway,
   global properties), ShowPolicyPackage archives, Gaia clish interfaces/routes
 - UID resolution, paging and completeness checks
-- Inline and ordered layers without widening; fail-closed handling of
-  conditions the schema cannot hold
-- Automatic and manual NAT, secret redaction
+- Inline layers flattened without widening; small ordered layers composed,
+  large ones reported separately
+- Conditions the schema cannot hold recorded in `unexpressed_conditions`
+- Automatic and manual NAT (services, port forwards, disabled rows), secret
+  redaction
 
 Not covered: R77 and older, `.C` files; Threat Prevention, HTTPS Inspection and
 VPN communities are recorded but not parsed.

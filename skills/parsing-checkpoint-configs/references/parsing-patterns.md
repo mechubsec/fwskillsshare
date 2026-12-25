@@ -3,7 +3,7 @@
 ## Contents
 
 - [Sources](#sources)
-- [Fail closed](#fail-closed)
+- [Unexpressed conditions](#unexpressed-conditions)
 - [Actions and track](#actions-and-track)
 - [Cells](#cells)
 - [Address objects](#address-objects)
@@ -29,35 +29,39 @@
 - NATMAN: <https://sc1.checkpoint.com/documents/R81/WebAdminGuides/EN/CP_R81_SecurityManagement_AdminGuide/Topics-SECMG/Working_with_Manual_NAT_Rules.htm>
 - APPS: <https://sc1.checkpoint.com/documents/R81/WebAdminGuides/EN/CP_R81_SecurityManagement_AdminGuide/Topics-SECMG/Creating-Application-Control-and-URL-Filtering-Rules.htm>
 
-## Fail closed
+## Unexpressed conditions
 
-The shared schema cannot state every Check Point condition. A rule must never
-look broader than it is.
+When a rule has a match condition the schema has no field for, keep its real
+`disabled` value, make the visible fields cover **at least** everything it
+matches, and add a string to `unexpressed_conditions` (see
+`intermediate-schema.md`). Never disable a rule for this. `disabled: true`
+means only: disabled in the source, or not installed on the gateway in question
+(one exception: unresolved action, below).
 
-**Unexpressible rule:** when any condition below applies, emit the rule with
-`disabled: true`, add a warning naming rule number and reason, and copy the raw
-rule to `residual_raw` (label `Other`):
+| Source | Visible fields | Condition string |
+|---|---|---|
+| `service-negate` | `services: ["any"]`, no applications/categories | `service-not: <name>` (one per member) |
+| `vpn` other than Any | as written | `vpn-community: <name>` (directional: `vpn: <names>`) |
+| `content` other than Any | as written | `content: <name> (<direction>)`, or `content-not: <name>` |
+| `service-resource` set | as written | `service-resource: <name>` |
+| Ask, Inform | `action: allow` | `user-check: ask` / `user-check: inform` |
+| User Auth, Client Auth | `action: allow` | `authentication: user-auth` / `client-auth` |
+| destination access role | the role's `networks`, else `any` | `destination-access-role: <name>` |
+| access role with machine or client limits, or no details | `source_users: [role]` | `access-role-machines: <name>`, `access-role-client: <name>`, `access-role-details: <name>` |
+| negated access role | `any` | `source-access-role-not: <name>` |
+| negated zone | zones `[]` | `source-zone-not: <name>` / `destination-zone-not: <name>` |
+| negated Any (matches nothing) | `any`, negate flag false | `source-not: any` (likewise destination, service) |
+| `service-other` with `match` | keep the service | `service-match: <name>` |
+| unresolved UID in a service cell | `services: ["any"]` | `service-unresolved: <uid>` |
+| gateway-specific `install-on`, gateway unknown | as written | `install-on: <names>` |
 
-- `service-negate: true` on a cell other than Any
-- `vpn` other than Any
-- `content` other than Any (also `content-negate`), or `service-resource` set
-- action other than Accept, Drop, Reject (see below)
-- destination access role; access role with a machine or remote-client
-  restriction, or whose details are missing
-- an object that cannot be resolved **inside a negated cell**, or as the action
-- a service-other object with a `match` expression
-- a parent/child or layer/layer intersection that cannot be computed
-- a `time`, `install-on` or `inline-layer` case that says so below
+An unresolved UID in a source or destination cell needs no string: it becomes a
+`dynamic` object with `dynamic_source.kind: "unresolved"` (below), negated or
+not, plus a warning. It never becomes `any`.
 
-**A disabled deny widens the policy.** When an enabled Drop or Reject rule is
-forced to `disabled: true` for these reasons, also disable every later Accept
-rule (cleanups included) whose source, destination and service could overlap
-it. When overlap cannot be ruled out, it overlaps. Say this in the first lines
-of the answer: the parsed policy permits less than the gateway may, and the
-listed rules need manual review.
-
-A rule with `enabled: false` is just `disabled: true`; it triggers none of
-this. A cell that is negated Any matches nothing: disabled.
+A rule with conditions matches less than shown: an allow permits no more than
+its fields, a deny blocks less, so a later allow may still apply. List these
+rules first in the answer.
 
 ## Actions and track
 
@@ -66,10 +70,15 @@ this. A cell that is negated Any matches nothing: disabled.
 | Accept | `allow` | `action-settings.limit`: bandwidth cap, warn. `enable-identity-captive-portal`: warn |
 | Drop | `deny` | |
 | Reject | `reset-both` | sends RST (SMG) |
-| Ask, Inform | `allow`, disabled | UserCheck: the user may continue or cancel (SMG). Interactive condition |
-| User Auth, Client Auth | `allow`, disabled | authentication condition |
+| Ask, Inform | `allow` + condition | UserCheck: the user may continue or cancel (SMG) |
+| User Auth, Client Auth | `allow` + condition | authentication |
 | Inner Layer (Apply Layer) | not emitted | see Inline layers |
-| unresolved / other | `deny`, disabled | never guess allow |
+| unresolved / other | `deny`, `disabled: true` | see below |
+
+An unresolved action is the one parser-forced disable. An action is not a match
+condition, so `unexpressed_conditions` cannot say "unknown"; an active allow or
+deny would be a guess. Warn that no conclusion holds for the traffic it
+matches.
 
 Track type None: `log_start: false`, `log_end: false`. Log, Detailed Log,
 Extended Log: `log_end: true`, `log_start: false`. The schema cannot say "per
@@ -91,10 +100,11 @@ field group (same action, name suffixed `-a`, `-b`, warn):
   groups → `applications`; URL categories → `url_categories`
 
 Putting a role and a host in the same entry turns "role OR host" into "role
-AND host". Splitting is not possible for a negated mixed cell: unexpressible.
+AND host". A negated cell is not split: NOT(a OR b) is NOT a AND NOT b, so all
+negations stay in one entry.
 
 `source-negate` → `negate_source`, `destination-negate` →
-`negate_destination`. `service-negate` has no field: unexpressible.
+`negate_destination`. `service-negate` has no field: see Unexpressed conditions.
 
 `time`: Any → `schedule: ""`. Otherwise `schedule` is the time object name
 (several objects: names joined with `+`, which means any of them) and emit
@@ -118,9 +128,10 @@ blocks only part of the time; consumers must not treat it as permanent.
 | `dns-domain` | `fqdn` |
 | `security-zone` | a zone, not an address |
 | `updatable-object` | `dynamic`, `dynamic_source.kind: "feed"`, `feed_name` = `name-in-updatable-objects-repository`. Contents update on the gateway without policy install; never list members |
-| `dynamic-object` | `dynamic`, kind `"tag"`. Resolved per gateway with the `dynamic_objects` command (R81.20 Dynamic Objects page) |
-| `Internet` object | `dynamic`, kind `"tag"`, value `checkpoint:internet`. It means traffic to DMZ and external interfaces by topology (APPS). **Never `any`** |
+| `dynamic-object` | `dynamic`, kind `"unresolved"`, `selector` [name]. Resolved per gateway with the `dynamic_objects` command (R81.20 Dynamic Objects page) |
+| `Internet` object | `dynamic`, kind `"unresolved"`, `selector` ["Internet"]. It means traffic to DMZ and external interfaces by topology (APPS). **Never `any`** |
 | gateway, cluster, `CpmiHostCkp` and similar | `host` if it has one address, else unresolved; warn that a gateway object may stand for several interfaces |
+| unresolved UID, or any type whose members the export does not give | `dynamic`, name and value = UID or name, kind `"unresolved"`, `selector` [it] |
 
 **Domain objects** (names start with a dot). With FQDN selected
 (`is-sub-domain: false`, API field; mapping to the checkbox is inferred) only
@@ -132,7 +143,10 @@ the leading dot and warn that a plain FQDN target would be narrower.
 alone. If both reduce to hosts, networks and ranges, compute the difference and
 emit it as `range`/`subnet` objects in a group under the original name. If
 `include` is Any and it is the only member of the cell, emit `except` and
-invert that cell's negate flag. Otherwise unexpressible.
+invert that cell's negate flag. Otherwise list `include` and add
+`source-exclude: <except name>` (likewise destination); in a negated cell use
+`any` with negate false and `source-not: <group name>`, since negating
+`include` would show less than the rule matches.
 
 **Access roles** (`show access-role`: `users`, `machines`, `networks`,
 `remote-access-client`): the source role name goes to `source_users`; a
@@ -146,7 +160,7 @@ users, machines: see the R81.20 Access Roles page,
 |---|---|
 | `service-tcp` / `service-udp` / `service-sctp` | protocol, `port` → `port_range`, `source-port` → `source_port`. `>N` → `(N+1)-65535`, `<N` → `1-(N-1)` (operator forms unverified; if anything else, keep verbatim and warn) |
 | `service-icmp` / `service-icmp6` | `icmp` / `icmpv6`, `port_range` `type` or `type/code` |
-| `service-other` | `protocol` `"ip"`, `port_range` = the `ip-protocol` number; `match` set → unexpressible |
+| `service-other` | `protocol` `"ip"`, `port_range` = the `ip-protocol` number; `match` set → `service-match` condition |
 | `service-group` | `service_groups`; recurse |
 | `application-site`, `application-site-group` | `applications` |
 | `application-site-category` | `url_categories` |
@@ -178,19 +192,24 @@ applies (LAYERS). Do not emit the parent. In its place, in order:
   disjoint, so keep each narrower member that sits inside a member of the other
   side. Intersect ports by protocol and range. Empty result → the child can
   never match: omit it and warn
+- both negated → negate the union of the two lists (exact)
 - a zone on one side and addresses on the other → both (`src_zones` and
-  `src_addresses` are ANDed)
-- `source_users`/`schedule` present on one side → keep it; on both and
-  different → unexpressible
-- anything else (two negations, ranges or dynamic/FQDN objects that are not
-  identical) → unexpressible
+  `src_addresses` are ANDed); likewise ports and applications
+- otherwise (cannot compute: one negated, non-identical ranges or dynamic/FQDN
+  objects, different zones, `source_users` or `schedule`) → keep the child's
+  field (the positive one if only one side is negated) and record the other:
+  `parent-source: <names>`, `parent-destination:`, `parent-service:`,
+  `parent-zone:`, `parent-user:`, `parent-schedule:`, or `source-not:` /
+  `destination-not:` for a dropped negation. Either side alone covers the
+  intersection, so this never narrows wrongly
 
-A disabled parent disables all its entries. An unexpressible parent makes all
-its entries unexpressible, **including the cleanup**. Nested inline layers:
-apply recursively, innermost first. A missing inline rulebase: emit one
-disabled placeholder named `"<parent>: MISSING LAYER <uid>"` with the parent
-match, mark the parse INCOMPLETE, apply the disabled-deny rule (assume the
-layer drops), and append no cleanup.
+Every entry, **the cleanup included**, inherits the parent's
+`unexpressed_conditions`; a child entry also has its own. A disabled parent
+disables all its entries. Nested inline layers: apply recursively, innermost
+first. A missing inline rulebase is an unresolved action: emit one entry
+`"<parent>: MISSING LAYER <uid>"` with the parent match, `deny`,
+`disabled: true`, condition `inline-layer-missing: <uid>`, no cleanup, and mark
+the parse INCOMPLETE.
 
 ## Ordered layers
 
@@ -201,16 +220,23 @@ wrong**: layer 1 accepts would hide layer 2 drops.
 
 One layer: emit it, then its implicit cleanup.
 
-Several layers: compose them into one first-match list. For each rule `a` of
-layer 1 (implicit cleanup included): if `a` drops, emit `a`; if `a` accepts,
-emit `a AND b` for each rule `b` of layer 2 in order (implicit included),
-with `b`'s action, log_end true if either logs. Intersect as above; omit empty
-ones. Repeat with the next layer. Name entries `a.name / b.name`.
+**Compose exactly** when every layer is complete and the result is small enough
+to check: entries = layer 1 drops + (layer 1 accepts x layer 2 entries),
+repeated per further layer. This skill's working limit is 200 entries (a
+choice, not a vendor figure). A later layer that is only an accept-all adds
+nothing: skip it. For each entry `a` of layer 1 (cleanup included): if `a`
+drops, emit `a`; if it accepts, emit `a AND b` for each entry `b` of layer 2 in
+order, with `b`'s action, conditions of both, disabled if either is, log_end
+true if either logs. Intersect as above (`a` is the parent). Name entries
+`a.name / b.name`.
 
-If composing would be too large or many pairs cannot be intersected, emit one
-document per layer instead, put first in each `metadata.warnings`: "Layer N of
-M. An allow here is necessary, not sufficient. Do not convert." Ask before
-feeding any of them to conversion.
+**Over the limit, do not flatten.** Report each layer as its own document and
+say first: **no permit conclusion is valid from one layer alone**. Add to every
+allow entry `unexpressed_conditions`
+`"ordered-layer: also needs accept in <other layers>"`, so consumers treat it
+as an upper bound and never convert it as active. Drops stand on their own: a
+drop in any layer is final. To answer "is X allowed", evaluate X through every
+layer in order.
 
 `place-holder` rules and Multi-Domain global layers are not composed: record
 them, mark INCOMPLETE.
@@ -242,9 +268,8 @@ clish for the member and warn. `ip` is `address/length`; `type` `vlan` for
 Targets or All: no restriction. Otherwise:
 
 - target gateway known and listed: keep
-- known and not listed: `disabled: true`, warning "not installed on X". This
-  one does not trigger the disabled-deny rule: the rule really is absent there
-- target gateway unknown: unexpressible
+- known and not listed: `disabled: true`, warning "not installed on X"
+- target gateway unknown: keep enabled, condition `install-on: <names>`
 
 ## Implied rules
 
@@ -263,20 +288,32 @@ Unknown action: `deny`, warn that it is assumed (R80.10+ default is Drop, SMG).
 
 ## NAT
 
-Keep rulebase order; `_rule_index` = `rule-number`; name = rule `name`, else
-`nat-<rule-number>`. Cells are single objects. `Original` in a translated
-column means unchanged. `src_zones`/`dst_zones` come only from zone objects.
-Any → `["any"]`.
+Every row goes into `nat_rules`, in rulebase order; `_rule_index` numbers
+emitted rows from 1; name = rule `name`, else `nat-<rule-number>`. Cells are
+single objects. `Original` in a translated column means unchanged.
+`src_zones`/`dst_zones` come only from zone objects. Any → `["any"]`.
 
 | Row | `type` | translation |
 |---|---|---|
 | all translated Original | `source` | `translated_src` `{type:"no-nat",addresses:[]}` (automatic intranet rows, NATAUTO) |
 | hide, translated-source | `source` | gateway → `{type:"interface",addresses:[]}`; address/range → `{type:"dynamic-ip-pool",...}` |
 | static, translated-source only | `source` | `translated_src` `{type:"static",addresses:[...]}` |
-| translated-destination only | `destination` | `translated_dst` `{type:"static",addresses:[...]}` |
-| both | `source-and-destination` | both |
+| translated-destination, or only translated-service | `destination` | `translated_dst` `{type:"static",addresses:[...]}`, or `null` |
+| both addresses | `source-and-destination` | both |
 
-Unused `translated_src`/`translated_dst`/`translated_port` are `null`.
+- `original-service` → `services` (object name; emit the object); Any → `[]`.
+  Unresolved: keep the UID in `services` (never empty) and add
+  `service-unresolved: <uid>`
+- `translated-service`, a single TCP/UDP port → `translated_port` (string).
+  Anything else: `null`, condition `translated-service: <name>`, raw row in
+  `residual_raw`
+- `enabled: false` → `disabled: true`
+- a negated original cell, if a row carries one (unverified that replies do):
+  `["any"]` plus `source-not:` / `destination-not:` / `service-not:`
+- `install-on` → as in Install On above
+- `nat64`/`nat46`/`cgnat` → condition `nat-method: <method>`, raw row also in
+  `residual_raw`
+- Unused `translated_src`/`translated_dst`/`translated_port` are `null`
 
 **Automatic rules** (`auto-generated: true`) often show the object **itself**
 in the translated column (the API reference's hide example does). The real
@@ -288,24 +325,18 @@ translation is in that object's `nat-settings` (`method`, `hide-behind`
 - an address that has no object of its own is emitted as an address object
   `anon-N-host` (description names the source object), and referenced by that
   name in `dst_addresses` or `translated_*.addresses`
-- static rows: the row translating the source gives the object →
-  NAT address. The inbound row is `destination`, with `dst_addresses` = the NAT
-  address and `translated_dst` = the object's own address. (That the inbound
-  row references the same object is inferred; if it names separate objects,
-  use them as written.)
+- static rows: the row translating the source gives the object → NAT address.
+  The inbound row is `destination`, with `dst_addresses` = the NAT address and
+  `translated_dst` = the object's own address. (That the inbound row references
+  the same object is inferred; if it names separate objects, use them as
+  written.)
 - static NAT on a network or range maps to a block whose size the settings do
-  not state here: do not guess the prefix; put both rows in `residual_raw`
-- `nat-settings` missing: omit the row, `residual_raw`, warn
+  not state, and missing `nat-settings` leaves the address unknown: emit the
+  row with `addresses: []`, condition `translation-unknown: <object>`, and copy
+  the raw row to `residual_raw`. Never guess a prefix
 
 Emit each row separately; do not merge static pairs into one bidirectional
 rule.
-
-**Not representable → omit from `nat_rules`** (the NAT schema has no
-disabled flag or service match), copy to `residual_raw`, warn: disabled rows,
-`original-service` not Any, translated service not Original, negated cells,
-`nat64`/`nat46`/`cgnat`, unresolved objects, `install-on` excluding (or, with
-no known target, naming) specific gateways. Warn that later NAT rows may look
-as if they match traffic an omitted earlier row takes.
 
 **Order and matching:** the first matching manual rule wins; a connection can
 match two automatic rules, one for source and one for destination (SMG),

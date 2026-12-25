@@ -57,23 +57,23 @@ platform or framework basis, evidence quality, then output preference.
         },
         {
           "label": "No single gateway",
-          "description": "Disable gateway-specific rules as unexpressible and take no zones or interfaces."
+          "description": "Record Install On as an unexpressed condition and take no zones or interfaces."
         }
       ]
     },
     {
       "id": "checkpoint_layers",
-      "ask_when": "The package has several ordered layers and composing them would be very large or largely impossible.",
+      "ask_when": "The package has several ordered layers and the composed list would exceed the working limit.",
       "header": "Layers",
       "question": "How should several ordered layers be represented?",
       "options": [
         {
-          "label": "Compose into one list (Recommended)",
-          "description": "One first-match list; pairs that cannot be intersected are disabled."
+          "label": "Report layers separately (Recommended)",
+          "description": "One document per layer; no permit conclusion from one layer alone."
         },
         {
-          "label": "One document per layer",
-          "description": "Each marked necessary-but-not-sufficient and not for conversion."
+          "label": "Compose one question's traffic",
+          "description": "Compose only the rules relevant to a named source, destination or service."
         }
       ]
     },

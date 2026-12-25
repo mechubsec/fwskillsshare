@@ -9,9 +9,8 @@
 ## Coverage
 
 Synthetic. One ordered layer with a section, an inline layer without a cleanup
-rule, a negated destination, a VPN-community rule that must fail closed,
-automatic static and hide NAT, a port-restricted manual NAT rule the schema
-cannot hold, one implied rule, and an SNMP community that must not be copied.
+rule, a negated destination, a VPN-community rule (unexpressed condition),
+automatic static and hide NAT, a manual port forward, one implied rule, and an SNMP community that must not be copied.
 UIDs are shortened for reading.
 
 ## Management API responses

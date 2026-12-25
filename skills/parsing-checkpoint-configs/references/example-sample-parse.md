@@ -1,8 +1,8 @@
 # Example: ordered layers, a mixed cell and group-with-exclusion
 
-Synthetic, abbreviated: defaults are omitted from the JSON shown here but are
-present in a real parse. See `fixture-minimal-input.md` for inline layers, NAT
-and fail-closed handling.
+Synthetic, abbreviated: defaults (including empty `unexpressed_conditions`) are
+omitted from the JSON shown here but are present in a real parse. See `fixture-minimal-input.md` for inline layers, NAT
+and unexpressed conditions.
 
 ## Input
 
@@ -26,7 +26,12 @@ Package `access-layers`: `Network`, then `Apps`. UIDs already resolved:
    `Apps` entry, in order. Concatenating would let `web-out` reach the servers
    that `Apps` drops.
 3. The exclusion is computed, not dropped.
-4. The zone is used in a rule, so it is emitted; no gateway data, so it has no
+4. The result is 5 entries, far below the composing limit. A large package
+   would instead get one document per layer, with
+   `ordered-layer: also needs accept in Apps` on each `Network` allow.
+5. Had `no-servers` had a negated service, its composed deny entries would keep
+   `services: ["https"]`, carry `service-not: <name>` and stay enabled.
+6. The zone is used in a rule, so it is emitted; no gateway data, so it has no
    interfaces.
 
 ## Output

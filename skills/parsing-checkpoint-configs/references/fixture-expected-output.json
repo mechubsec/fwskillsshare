@@ -26,6 +26,14 @@
       "ip_version": "v4"
     },
     {
+      "name": "web-alt-public",
+      "type": "host",
+      "value": "203.0.113.11/32",
+      "description": "",
+      "tags": [],
+      "ip_version": "v4"
+    },
+    {
       "name": "anon-1-host",
       "type": "host",
       "value": "203.0.113.10/32",
@@ -82,6 +90,7 @@
       "disabled": false,
       "schedule": "",
       "source_users": [],
+      "unexpressed_conditions": [],
       "_rule_index": 1,
       "_implicit": false
     },
@@ -114,6 +123,7 @@
       "disabled": false,
       "schedule": "",
       "source_users": [],
+      "unexpressed_conditions": [],
       "_rule_index": 2,
       "_implicit": false
     },
@@ -146,6 +156,7 @@
       "disabled": false,
       "schedule": "",
       "source_users": [],
+      "unexpressed_conditions": [],
       "_rule_index": 3,
       "_implicit": true
     },
@@ -178,6 +189,7 @@
       "disabled": false,
       "schedule": "",
       "source_users": [],
+      "unexpressed_conditions": [],
       "_rule_index": 4,
       "_implicit": false
     },
@@ -207,9 +219,12 @@
       "security_profiles": {},
       "description": "",
       "tags": [],
-      "disabled": true,
+      "disabled": false,
       "schedule": "",
       "source_users": [],
+      "unexpressed_conditions": [
+        "vpn-community: Branch-Community"
+      ],
       "_rule_index": 5,
       "_implicit": false
     },
@@ -242,6 +257,7 @@
       "disabled": false,
       "schedule": "",
       "source_users": [],
+      "unexpressed_conditions": [],
       "_rule_index": 6,
       "_implicit": false
     },
@@ -274,11 +290,39 @@
       "disabled": false,
       "schedule": "",
       "source_users": [],
+      "unexpressed_conditions": [],
       "_rule_index": 7,
       "_implicit": true
     }
   ],
   "nat_rules": [
+    {
+      "name": "alt-port-forward",
+      "type": "destination",
+      "src_zones": [],
+      "dst_zones": [],
+      "src_addresses": [
+        "any"
+      ],
+      "dst_addresses": [
+        "web-alt-public"
+      ],
+      "translated_src": null,
+      "translated_dst": {
+        "type": "static",
+        "addresses": [
+          "web-srv"
+        ]
+      },
+      "services": [
+        "https"
+      ],
+      "translated_port": "8443",
+      "disabled": false,
+      "unexpressed_conditions": [],
+      "description": "",
+      "_rule_index": 1
+    },
     {
       "name": "nat-2",
       "type": "source",
@@ -297,7 +341,10 @@
         ]
       },
       "translated_dst": null,
+      "services": [],
       "translated_port": null,
+      "disabled": false,
+      "unexpressed_conditions": [],
       "description": "",
       "_rule_index": 2
     },
@@ -319,7 +366,10 @@
           "web-srv"
         ]
       },
+      "services": [],
       "translated_port": null,
+      "disabled": false,
+      "unexpressed_conditions": [],
       "description": "",
       "_rule_index": 3
     },
@@ -339,7 +389,10 @@
         "addresses": []
       },
       "translated_dst": null,
+      "services": [],
       "translated_port": null,
+      "disabled": false,
+      "unexpressed_conditions": [],
       "description": "",
       "_rule_index": 4
     },
@@ -359,7 +412,10 @@
         "addresses": []
       },
       "translated_dst": null,
+      "services": [],
       "translated_port": null,
+      "disabled": false,
+      "unexpressed_conditions": [],
       "description": "",
       "_rule_index": 5
     }
@@ -426,14 +482,6 @@
   "residual_raw": [
     {
       "label": "Other",
-      "text": "{\"uid\":\"r-branch-access\",\"type\":\"access-rule\",\"rule-number\":3,\"name\":\"Branch access\",\"enabled\":true,\"source\":[\"u-lan\"],\"source-negate\":false,\"destination\":[\"u-any\"],\"destination-negate\":false,\"service\":[\"u-any\"],\"service-negate\":false,\"vpn\":[\"u-vpn\"],\"content\":[\"u-any\"],\"time\":[\"u-any\"],\"action\":\"u-accept\",\"track\":{\"type\":\"u-log\"},\"install-on\":[\"u-targets\"],\"comments\":\"\"}"
-    },
-    {
-      "label": "Other",
-      "text": "{\"uid\":\"n-1\",\"type\":\"nat-rule\",\"rule-number\":1,\"enabled\":true,\"auto-generated\":false,\"method\":\"static\",\"original-source\":\"u-any\",\"original-destination\":\"u-pub\",\"original-service\":\"u-https\",\"translated-source\":\"u-orig\",\"translated-destination\":\"u-web\",\"translated-service\":\"u-alt\",\"install-on\":[\"u-targets\"],\"name\":\"alt-port-forward\"}"
-    },
-    {
-      "label": "Other",
       "text": "global-properties firewall.accept-control-connections=true position=first"
     },
     {
@@ -446,16 +494,15 @@
     "source_version": "",
     "export_date": "",
     "rule_count": 7,
-    "nat_rule_count": 4,
-    "object_count": 6,
+    "nat_rule_count": 5,
+    "object_count": 7,
     "zone_count": 0,
     "interface_count": 3,
     "ha_enabled": false,
     "warnings": [
-      "Rule 3 'Branch access' disabled: VPN community cannot be expressed. The parsed policy permits less than the gateway may; review it.",
+      "Rule 3 'Branch access' has an unexpressed condition (VPN community): it permits only traffic in Branch-Community, less than its fields show.",
       "Rule map: entries 1-2 = CP rules 1.1-1.2, entry 3 = inline layer cleanup of rule 1, entries 4-6 = CP rules 2-4, entry 7 = implicit cleanup of layer Network.",
       "Implied rules are not in the policy: accept-control-connections (first). The gateway accepts traffic these entries do not show.",
-      "NAT rule 1 'alt-port-forward' omitted: original and translated service cannot be expressed. Later NAT entries may appear to match traffic it takes.",
       "allow-bi-directional-nat is true: one automatic source rule and one automatic destination rule can both apply.",
       "No gateway object supplied: no zones, anti-spoofing or topology. Version unknown.",
       "SNMP community redacted."

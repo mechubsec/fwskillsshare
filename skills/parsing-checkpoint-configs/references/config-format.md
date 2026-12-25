@@ -100,11 +100,17 @@ in the first line of the answer, list the gaps in `metadata.warnings`, and do
 not claim shadowing, unused-object, or default-deny conclusions.
 
 1. Pages for one UID cover 1 through `total` with no gap (`from`/`to`), with
-   the same `total` on each page.
+   the same `total` on each page. That `total`, `from` and `to` count rules and
+   not sections is **unverified** (the reference says "elements"); if the
+   numbers only fit when sections are counted, report that.
 2. Rule numbers are contiguous from 1 through `total` (inline layers number and
    count separately).
 3. Every `inline-layer` UID has its own rulebase.
 4. Every package `access-layers` entry has a rulebase.
+
+The reply for an empty rulebase is **unverified** (expected `total: 0`, with
+`from`/`to` possibly absent). Accept it as empty only if `total` is 0; a
+missing `total` is incomplete, not empty.
 
 A section cut by a page boundary reappears with the same `uid`: merge it, as
 SPP does. A missing page at the end removes the cleanup rule, so never

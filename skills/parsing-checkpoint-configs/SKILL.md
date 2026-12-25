@@ -55,7 +55,8 @@ archives, and Gaia clish for interfaces and static routes. Hand off Junos to
 **Out of scope:** R77.x and older and raw `.C`/`.fws` database files (refuse;
 ask for R80+ `show` output). Threat Prevention, HTTPS Inspection and VPN
 community exports are noted, not parsed. **Partial:** Multi-Domain global
-layers, access roles, time objects, NAT beyond the shared schema, ClusterXL
+layers, access roles, time objects, NAT64/NAT46/CGNAT, static NAT of
+whole networks, ClusterXL
 (HA), dynamic routing. This skill reads files; it never contacts a device.
 
 ## Runtime intake
@@ -96,7 +97,8 @@ The exact read-only commands, packaging forms and completeness rules are in
    actions, track types, Original, Policy Targets) are not objects.
 4. **Security policies:** walk sections in order (sections are only labels).
    For each rule: resolve cells, split mixed cells, apply negate flags, map
-   action and track, apply schedule, Install On, then the fail-closed test.
+   action and track, apply schedule and Install On, record unexpressed
+   conditions.
 5. **Layers:** expand inline layers in place (parent AND child, then the
    layer's cleanup), compose ordered layers, append the implicit cleanup.
 6. **NAT:** map each row; take automatic translations from `nat-settings`.
@@ -108,14 +110,17 @@ The exact read-only commands, packaging forms and completeness rules are in
 Step 4-7 rules are in `references/parsing-patterns.md`. Read it before
 parsing. The rules that matter most:
 
-- **Fail closed.** `service-negate`, VPN communities, content/data types,
-  Ask/Inform/authentication actions and similar cannot be expressed: emit the
-  rule disabled, keep it in `residual_raw`. If it was a Drop, also disable the
-  later Accepts it could overlap.
+- **Unexpressed conditions.** `service-negate`, VPN communities, content,
+  Ask/Inform/authentication and similar have no schema field: keep the rule's
+  real enabled state, widen the visible fields to cover it (a negated service
+  is `services: ["any"]`), and record it in `unexpressed_conditions`.
+- **Unknown is never `any` silently.** Unresolved addresses become `dynamic`
+  objects of kind `unresolved`.
 - **A cell is an OR; schema fields are AND.** Split zones, access roles and
   addresses (or services, applications, URL categories) into separate entries.
 - **Inline layers** narrow by the parent and end with their own cleanup.
-- **Ordered layers** all have to accept. Never concatenate them.
+- **Ordered layers** all have to accept. Never concatenate them; when too large
+  to compose, report them separately.
 
 ## Output
 
@@ -130,23 +135,26 @@ service objects and groups.
 
 For a single question about a live policy you may reason from the export
 without emitting the full JSON; emit it when conversion or diff will use it.
-The completeness, fail-closed and layer rules still apply.
+The completeness, unexpressed-condition and layer rules still apply.
 
 ## Quality gates
 
 Report with every parse:
 
 1. Format, sources supplied and missing, API version, complete or INCOMPLETE.
-2. Counts: zones, interfaces, objects, policies (split, composed, disabled by
-   fail-closed), NAT, routes, residual blocks.
-3. Rules disabled by the parser, with reasons, **first**, not buried.
+2. Counts: zones, interfaces, objects, policies (split, composed, with
+   unexpressed conditions), NAT, routes, residual blocks.
+3. Rules with `unexpressed_conditions` (and any unresolved action), **first**,
+   not buried.
 4. Unresolved UIDs with rule numbers.
 5. Implied rules, implicit cleanup and Install On assumptions.
 6. Parsed facts kept apart from any migration proposal.
 
 Verification checklist:
 
-- [ ] No unresolved or unexpressible cell became `any`
+- [ ] No unresolved cell became `any` without an `unexpressed_conditions` entry
+- [ ] No rule is disabled unless the source disables it, it is not installed on
+      the gateway, or its action is unresolved
 - [ ] Every parent's cleanup entry is present; no parent emitted as `allow`
 - [ ] No zone appears that no Check Point zone object supplied
 - [ ] Automatic NAT addresses came from `nat-settings`, not the object's own IP
