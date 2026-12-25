@@ -40,6 +40,7 @@ declare -a PARSERS=(
     "parsing-cisco-configs"
     "parsing-firepower-configs"
     "parsing-fortinet-configs"
+    "parsing-opnsense-configs"
     "parsing-palo-configs"
     "parsing-sonicwall-configs"
     "parsing-srx-configs"

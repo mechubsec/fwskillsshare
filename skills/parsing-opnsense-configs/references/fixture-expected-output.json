@@ -1,0 +1,808 @@
+{
+  "zones": [
+    {
+      "name": "wan",
+      "description": "WAN",
+      "interfaces": [
+        "vtnet0"
+      ]
+    },
+    {
+      "name": "lan",
+      "description": "LAN",
+      "interfaces": [
+        "vtnet1"
+      ]
+    },
+    {
+      "name": "opt1",
+      "description": "DMZ",
+      "interfaces": [
+        "vtnet2"
+      ]
+    },
+    {
+      "name": "opt2",
+      "description": "SPARE",
+      "interfaces": [
+        "vtnet3"
+      ]
+    }
+  ],
+  "address_objects": [
+    {
+      "name": "web_server",
+      "type": "host",
+      "value": "192.168.10.20/32",
+      "ip_version": "v4"
+    },
+    {
+      "name": "__lan_network",
+      "type": "subnet",
+      "value": "192.168.10.0/24",
+      "ip_version": "v4"
+    },
+    {
+      "name": "__opt1_network",
+      "type": "subnet",
+      "value": "192.168.20.0/24",
+      "ip_version": "v4"
+    },
+    {
+      "name": "wanip",
+      "type": "host",
+      "value": "203.0.113.2/32",
+      "ip_version": "v4"
+    },
+    {
+      "name": "198.51.100.0/24",
+      "type": "subnet",
+      "value": "198.51.100.0/24",
+      "ip_version": "v4"
+    },
+    {
+      "name": "10.0.0.0/8",
+      "type": "subnet",
+      "value": "10.0.0.0/8",
+      "ip_version": "v4"
+    },
+    {
+      "name": "172.16.0.0/12",
+      "type": "subnet",
+      "value": "172.16.0.0/12",
+      "ip_version": "v4"
+    },
+    {
+      "name": "192.168.0.0/16",
+      "type": "subnet",
+      "value": "192.168.0.0/16",
+      "ip_version": "v4"
+    },
+    {
+      "name": "100.64.0.0/10",
+      "type": "subnet",
+      "value": "100.64.0.0/10",
+      "ip_version": "v4"
+    },
+    {
+      "name": "169.254.0.0/16",
+      "type": "subnet",
+      "value": "169.254.0.0/16",
+      "ip_version": "v4"
+    },
+    {
+      "name": "fd00::/8",
+      "type": "subnet",
+      "value": "fd00::/8",
+      "ip_version": "v6"
+    },
+    {
+      "name": "fe80::/10",
+      "type": "subnet",
+      "value": "fe80::/10",
+      "ip_version": "v6"
+    },
+    {
+      "name": "(self)",
+      "type": "dynamic",
+      "value": "unresolved:(self)",
+      "ip_version": "any",
+      "dynamic_source": {
+        "kind": "unresolved",
+        "selector": [
+          "(self)"
+        ],
+        "feed_name": "",
+        "feed_url": "",
+        "feed_transport": ""
+      }
+    },
+    {
+      "name": "bogons",
+      "type": "dynamic",
+      "value": "unresolved:bogons",
+      "ip_version": "v4",
+      "dynamic_source": {
+        "kind": "unresolved",
+        "selector": [
+          "bogons"
+        ],
+        "feed_name": "",
+        "feed_url": "",
+        "feed_transport": ""
+      }
+    },
+    {
+      "name": "bogonsv6",
+      "type": "dynamic",
+      "value": "unresolved:bogonsv6",
+      "ip_version": "v6",
+      "dynamic_source": {
+        "kind": "unresolved",
+        "selector": [
+          "bogonsv6"
+        ],
+        "feed_name": "",
+        "feed_url": "",
+        "feed_transport": ""
+      }
+    }
+  ],
+  "address_groups": [],
+  "service_objects": [
+    {
+      "name": "tcp-23",
+      "protocol": "tcp",
+      "port_range": "23"
+    },
+    {
+      "name": "tcp-25",
+      "protocol": "tcp",
+      "port_range": "25"
+    },
+    {
+      "name": "tcp-80",
+      "protocol": "tcp",
+      "port_range": "80"
+    },
+    {
+      "name": "tcp-443",
+      "protocol": "tcp",
+      "port_range": "443"
+    },
+    {
+      "name": "tcp-445",
+      "protocol": "tcp",
+      "port_range": "445"
+    },
+    {
+      "name": "udp-123",
+      "protocol": "udp",
+      "port_range": "123"
+    }
+  ],
+  "service_groups": [
+    {
+      "name": "web_ports-tcp",
+      "members": [
+        "tcp-80",
+        "tcp-443"
+      ]
+    }
+  ],
+  "security_policies": [
+    {
+      "name": "block-bogons-wan",
+      "src_zones": [
+        "wan"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "bogons",
+        "bogonsv6"
+      ],
+      "dst_addresses": [
+        "any"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "any"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "deny",
+      "log_start": true,
+      "log_end": false,
+      "description": "",
+      "tags": [
+        "origin:automatic",
+        "quick",
+        "priority:5"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 1,
+      "_implicit": true
+    },
+    {
+      "name": "block-private-wan",
+      "src_zones": [
+        "wan"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "100.64.0.0/10",
+        "169.254.0.0/16",
+        "fd00::/8",
+        "fe80::/10"
+      ],
+      "dst_addresses": [
+        "any"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "any"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "deny",
+      "log_start": true,
+      "log_end": false,
+      "description": "",
+      "tags": [
+        "origin:automatic",
+        "quick",
+        "priority:5"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 2,
+      "_implicit": true
+    },
+    {
+      "name": "anti-lockout",
+      "src_zones": [
+        "lan"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "any"
+      ],
+      "dst_addresses": [
+        "(self)"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "tcp-443",
+        "tcp-80"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "allow",
+      "log_start": true,
+      "log_end": false,
+      "description": "",
+      "tags": [
+        "origin:automatic",
+        "quick",
+        "priority:5"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 3,
+      "_implicit": true
+    },
+    {
+      "name": "Block telnet from inside",
+      "src_zones": [
+        "lan",
+        "opt1"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "any-ipv4"
+      ],
+      "dst_addresses": [
+        "any-ipv4"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "tcp-23"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "deny",
+      "log_start": false,
+      "log_end": false,
+      "description": "Block telnet from inside",
+      "tags": [
+        "origin:mvc",
+        "quick",
+        "priority:300000",
+        "source-position:400",
+        "group:INSIDE"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 4,
+      "_implicit": false
+    },
+    {
+      "name": "Reject partner range",
+      "src_zones": [
+        "lan"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "__lan_network"
+      ],
+      "dst_addresses": [
+        "198.51.100.0/24"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "any"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "reset-both",
+      "log_start": false,
+      "log_end": false,
+      "description": "Reject partner range",
+      "tags": [
+        "origin:mvc",
+        "quick",
+        "priority:400000",
+        "source-position:200"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 5,
+      "_implicit": false
+    },
+    {
+      "name": "Block SMB egress",
+      "src_zones": [
+        "any"
+      ],
+      "dst_zones": [
+        "wan"
+      ],
+      "src_addresses": [
+        "any-ipv4"
+      ],
+      "dst_addresses": [
+        "any-ipv4"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "tcp-445"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [
+        "direction: out",
+        "exception: outbound pass Allow archive SMB egress"
+      ],
+      "action": "deny",
+      "log_start": false,
+      "log_end": false,
+      "description": "Block SMB egress",
+      "tags": [
+        "origin:mvc",
+        "quick",
+        "priority:400000",
+        "source-position:300"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 6,
+      "_implicit": false
+    },
+    {
+      "name": "Allow LAN out",
+      "src_zones": [
+        "lan"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "__lan_network"
+      ],
+      "dst_addresses": [
+        "any-ipv4"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "any"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "allow",
+      "log_start": false,
+      "log_end": false,
+      "description": "Allow LAN out",
+      "tags": [
+        "origin:legacy",
+        "quick",
+        "priority:400000",
+        "source-position:1"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 7,
+      "_implicit": false
+    },
+    {
+      "name": "Old direct web access",
+      "src_zones": [
+        "wan"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "any-ipv4"
+      ],
+      "dst_addresses": [
+        "web_server"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "web_ports-tcp"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "allow",
+      "log_start": false,
+      "log_end": false,
+      "description": "Old direct web access",
+      "tags": [
+        "origin:legacy",
+        "quick",
+        "priority:400000",
+        "source-position:2"
+      ],
+      "disabled": true,
+      "schedule": "",
+      "_rule_index": 8,
+      "_implicit": false
+    },
+    {
+      "name": "Publish web server",
+      "src_zones": [
+        "wan"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "any-ipv4"
+      ],
+      "dst_addresses": [
+        "web_server"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "tcp-443"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "allow",
+      "log_start": false,
+      "log_end": false,
+      "description": "Publish web server",
+      "tags": [
+        "origin:nat",
+        "quick",
+        "priority:500000",
+        "source-position:1"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 9,
+      "_implicit": false
+    },
+    {
+      "name": "Block outbound SMTP",
+      "src_zones": [
+        "lan"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "__lan_network"
+      ],
+      "dst_addresses": [
+        "any-ipv4"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "tcp-25"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "deny",
+      "log_start": true,
+      "log_end": false,
+      "description": "Block outbound SMTP",
+      "tags": [
+        "origin:mvc",
+        "last-match",
+        "priority:400000",
+        "source-position:100"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 10,
+      "_implicit": false
+    },
+    {
+      "name": "Floating NTP",
+      "src_zones": [
+        "lan",
+        "opt1"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "any-ipv4"
+      ],
+      "dst_addresses": [
+        "any-ipv4"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "udp-123"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "allow",
+      "log_start": false,
+      "log_end": false,
+      "description": "Floating NTP",
+      "tags": [
+        "origin:mvc",
+        "last-match",
+        "priority:200000",
+        "source-position:500"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 11,
+      "_implicit": false
+    },
+    {
+      "name": "default-deny",
+      "src_zones": [
+        "any"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "any"
+      ],
+      "dst_addresses": [
+        "any"
+      ],
+      "negate_source": false,
+      "negate_destination": false,
+      "applications": [],
+      "services": [
+        "any"
+      ],
+      "dynamic_applications": [],
+      "unexpressed_conditions": [],
+      "action": "deny",
+      "log_start": true,
+      "log_end": false,
+      "description": "",
+      "tags": [
+        "origin:automatic",
+        "last-match",
+        "priority:1"
+      ],
+      "disabled": false,
+      "schedule": "",
+      "_rule_index": 12,
+      "_implicit": true
+    }
+  ],
+  "nat_rules": [
+    {
+      "name": "Publish web server",
+      "type": "destination",
+      "src_zones": [
+        "wan"
+      ],
+      "dst_zones": [
+        "any"
+      ],
+      "src_addresses": [
+        "any-ipv4"
+      ],
+      "dst_addresses": [
+        "wanip"
+      ],
+      "translated_src": null,
+      "translated_dst": "web_server",
+      "translated_port": "443",
+      "services": [
+        "tcp/8443"
+      ],
+      "disabled": false,
+      "unexpressed_conditions": [],
+      "description": "Publish web server",
+      "_rule_index": 1
+    },
+    {
+      "name": "automatic-outbound-wan",
+      "type": "source",
+      "services": [],
+      "disabled": false,
+      "unexpressed_conditions": [],
+      "src_zones": [
+        "lan",
+        "opt1"
+      ],
+      "dst_zones": [
+        "wan"
+      ],
+      "src_addresses": [
+        "__lan_network",
+        "__opt1_network"
+      ],
+      "dst_addresses": [
+        "any-ipv4"
+      ],
+      "translated_src": {
+        "type": "interface",
+        "addresses": []
+      },
+      "translated_dst": null,
+      "translated_port": null,
+      "description": "Derived from automatic outbound NAT mode",
+      "_rule_index": 2
+    }
+  ],
+  "applications": [],
+  "application_groups": [],
+  "schedules": [],
+  "security_profile_objects": [],
+  "interfaces": [
+    {
+      "name": "vtnet0",
+      "zone": "wan",
+      "ip": "203.0.113.2/24",
+      "type": "physical",
+      "description": "WAN",
+      "dhcp_client": false
+    },
+    {
+      "name": "vtnet1",
+      "zone": "lan",
+      "ip": "192.168.10.1/24",
+      "type": "physical",
+      "description": "LAN",
+      "dhcp_client": false
+    },
+    {
+      "name": "vtnet2",
+      "zone": "opt1",
+      "ip": "192.168.20.1/24",
+      "type": "physical",
+      "description": "DMZ",
+      "dhcp_client": false
+    },
+    {
+      "name": "vtnet3",
+      "zone": "opt2",
+      "ip": "192.168.30.1/24",
+      "type": "physical",
+      "description": "SPARE",
+      "dhcp_client": false,
+      "status": "down"
+    }
+  ],
+  "static_routes": [
+    {
+      "name": "WAN_GW",
+      "destination": "0.0.0.0/0",
+      "next_hop": "203.0.113.1",
+      "next_hop_type": "ip",
+      "interface": "vtnet0"
+    }
+  ],
+  "virtual_routers": [],
+  "ospf_config": {},
+  "ospf3_config": {},
+  "bgp_config": {},
+  "ha_config": {},
+  "screen_config": [],
+  "vpn_tunnels": [],
+  "syslog_config": [],
+  "dhcp_config": [],
+  "admin_users": [
+    {
+      "name": "root",
+      "source_vendor": "opnsense"
+    }
+  ],
+  "system": {
+    "hostname": "fw-example",
+    "domain_name": "example.com"
+  },
+  "security_services": {},
+  "routing_contexts": [],
+  "residual_raw": [
+    {
+      "label": "Other",
+      "text": "Outbound pass rule Allow archive SMB egress: quick pass out on wan, inet tcp to 192.0.2.9 port 445 (MVC sequence 250)."
+    },
+    {
+      "label": "Other",
+      "text": "Automatic rules not listed as policies: ICMPv6 (RFC 4890) passes, port 0 block, sshlockout and virusprot blocks, outbound passes (let out anything), anti-lockout exclusion from port forwarding, static source port 500 on automatic outbound NAT."
+    }
+  ],
+  "metadata": {
+    "source_vendor": "opnsense",
+    "source_version": "",
+    "export_date": "",
+    "rule_count": 12,
+    "nat_rule_count": 2,
+    "object_count": 22,
+    "zone_count": 4,
+    "interface_count": 4,
+    "ha_enabled": false,
+    "warnings": [
+      "Rules reordered to first-match form; original position and quick state are in tags.",
+      "Rule \"Reject partner range\" refers to unknown or disabled alias \"retired_hosts\"; that part is not loaded.",
+      "Rule \"Floating NTP\" refers to unknown or disabled interface \"opt2\"; that part is not loaded.",
+      "Outbound pass rule \"Allow archive SMB egress\" is in residual_raw, not in the policy list.",
+      "Rule \"Block outbound SMTP\" is last-match (not quick): it applies only where no quick rule matches.",
+      "Rule \"Block SMB egress\" filters outbound on wan; it applies in addition to the inbound decision.",
+      "Rule \"Floating NTP\" is last-match (not quick): it applies only where no quick rule matches.",
+      "Automatic rules are derived from settings, not read from the backup.",
+      "Default route derived from gateway WAN_GW.",
+      "Secrets present at system/user/password were not copied. A raw backup is a full credential dump."
+    ]
+  }
+}
