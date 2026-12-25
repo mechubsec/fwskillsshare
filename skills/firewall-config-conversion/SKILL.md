@@ -1,13 +1,13 @@
 ---
 name: firewall-config-conversion
-description: Convert parsed configurations among Cisco ASA/FTD, FortiGate, PAN-OS, and Juniper SRX with a fidelity report. Use when migrating objects, policy, NAT, zones, routing, HA, or VPN and producing target-native CLI with converted, caveat, and manual classifications. Parse raw configs first; output is not production-ready.
+description: Convert parsed Cisco, FortiGate, PAN-OS, Juniper SRX, Check Point, SonicWall, or OPNsense configurations to Cisco ASA/FTD, FortiGate, PAN-OS, or Juniper SRX with a fidelity report. Use when migrating objects, policy, NAT, zones, routing, HA, or VPN and producing target-native CLI with converted, caveat, and manual classifications. Parse raw configs first; output is not production-ready.
 license: MIT
 metadata:
-  version: "1.0.6"
+  version: "1.1.0"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, conversion, migration, cross-vendor, cisco, fortigate, panos, srx, intermediate-schema, fidelity-report, vendor-neutral, asa, ftd, palo-alto]
-    related_skills: [parsing-cisco-configs, parsing-fortinet-configs, parsing-palo-configs, parsing-srx-configs, firewall-config-diff, firewall-best-practices-audit]
+    related_skills: [parsing-cisco-configs, parsing-firepower-configs, parsing-fortinet-configs, parsing-palo-configs, parsing-srx-configs, parsing-checkpoint-configs, parsing-sonicwall-configs, parsing-opnsense-configs, firewall-config-diff, firewall-best-practices-audit]
 ---
 
 # Firewall Config Conversion
@@ -26,7 +26,7 @@ metadata:
 
 ## Overview
 
-Use this skill to convert a firewall or NGFW configuration from one vendor to another by pivoting through the `parsing-*` intermediate JSON schema. Any source vendor that has a parser (Cisco ASA/FTD, FortiGate, Palo Alto PAN-OS, Juniper SRX) can be converted to any of the four supported targets, because every conversion reads the same normalized schema — `address_objects`, `address_groups`, `service_objects`, `service_groups`, `security_policies`, `nat_rules`, `zones`, `interfaces`, `static_routes` / `virtual_routers` / routing, `vpn_tunnels`, `ha_config`, and `system` (abbreviated — see the canonical `intermediate-schema.md` in the `parsing-srx-configs` skill for the full top-level structure) — and re-emits it in the target's native CLI. This schema-pivot design means there is one emitter per target rather than one translator per source/target pair.
+Use this skill to convert a firewall or NGFW configuration from one vendor to another by pivoting through the `parsing-*` intermediate JSON schema. Any source vendor that has a parser (Cisco ASA and Firepower, FortiGate, Palo Alto PAN-OS, Juniper SRX, Check Point, SonicWall, OPNsense) can be converted to any of the four supported targets, because every conversion reads the same normalized schema — `address_objects`, `address_groups`, `service_objects`, `service_groups`, `security_policies`, `nat_rules`, `zones`, `interfaces`, `static_routes` / `virtual_routers` / routing, `vpn_tunnels`, `ha_config`, and `system` (abbreviated — see the canonical `intermediate-schema.md` in the `parsing-srx-configs` skill for the full top-level structure) — and re-emits it in the target's native CLI. This schema-pivot design means there is one emitter per target rather than one translator per source/target pair.
 
 The output is always two parts: the target vendor's native configuration, followed by a per-section fidelity report. The config carries inline `# CAVEAT:` comments wherever a translation is lossy or approximate, and the fidelity report classifies each schema section as converted, converted-with-caveats, or manual-not-converted, then lists the manual follow-up items that a human must complete on the target device.
 
@@ -57,14 +57,15 @@ before configuration, commit, upgrade, reboot, delete, or failover actions.
 Route on what you were given:
 
 - **Parsed intermediate schema** (the vendor-neutral JSON produced by any `parsing-*` skill; the schema definition lives in the `parsing-srx-configs` skill) — convert directly. Read `metadata.source_vendor` to label the draft and to choose source-aware caveats (`metadata.source_vendor` is the canonical schema field; for robustness also accept a legacy `metadata.vendor` key if a non-conformant parse provides one — read whichever is present).
-- **Raw config** — identify the vendor from the syntax, run the matching `parsing-*` skill (`parsing-cisco-configs`, `parsing-fortinet-configs`, `parsing-palo-configs`, `parsing-srx-configs`) to produce the intermediate schema, then convert the result. Never re-implement parsing in this skill.
-- **Target vendor** — the user must pick the target (Cisco ASA/FTD, FortiGate, PAN-OS, or SRX). If they did not, ask before emitting; there is one emitter per target and the wrong one produces unusable output.
+- **Raw config** — identify the vendor from the syntax, run the matching `parsing-*` skill (`parsing-cisco-configs` for ASA, `parsing-firepower-configs` for FMC/FDM, `parsing-fortinet-configs`, `parsing-palo-configs`, `parsing-srx-configs`, `parsing-checkpoint-configs`, `parsing-sonicwall-configs`, `parsing-opnsense-configs`) to produce the intermediate schema, then convert the result. Never re-implement parsing in this skill.
+- **Target vendor** — the user must pick the target (Cisco ASA/FTD, FortiGate, PAN-OS, or SRX). If they did not, ask before emitting; there is one emitter per target and the wrong one produces unusable output. Check Point, SonicWall and OPNsense are sources only: there is no emitter for them, so say so instead of improvising one.
 
 ## Conversion Workflow
 
 1. **Confirm inputs.** Verify you have the intermediate schema (parse raw config first), read `metadata.source_vendor` for the source, and confirm the user's chosen target vendor.
 2. **Load references.** Load `references/feature-mapping.md` for the cross-vendor concept map, plus the appropriate target emitter file (`references/emit-srx.md`, `references/emit-palo.md`, `references/emit-fortinet.md`, or `references/emit-cisco.md`) for the native syntax of each section.
 3. **Emit each section.** Walk the schema sections in the output order below and emit each in the target's native CLI. Where a construct does not map cleanly, emit the closest equivalent and insert an inline `# CAVEAT: ...` comment explaining the approximation.
+   Carry every parser warning, assumption and `residual_raw` block that affects policy or NAT into the manual items. For Check Point, SonicWall and OPNsense sources apply `references/feature-mapping.md`, "Source-only vendors". For every published server apply its "Which address a policy matches".
 4. **Classify for the report.** As you emit, classify each section as converted, converted-with-caveats, or manual-not-converted, and collect the manual follow-up items.
 5. **Placeholder all secrets.** Replace every PSK, key, certificate, and password with a clearly-marked placeholder and add a manual item to re-key on the target — never emit a real or parsed secret.
 6. **Produce the output.** Emit the labeled draft config first, then the fidelity report, in the templates below.
@@ -115,6 +116,7 @@ Manual items (must do on target):
 - Forcing a 1:1 mapping where the target model differs (zones vs security-levels, App-ID vs port services, routing-instances vs contexts/vsys) — emit the closest form plus a CAVEAT.
 - Converting interface, routing, and system sections verbatim — these are platform-bound; remap and flag naming and protocol semantics.
 - Emitting a rule that has `unexpressed_conditions` as active, or a NAT rule without its `services` — both open more than the source did.
+- Copying a policy's destination across vendors unchanged when destination NAT applies — some match the public address, others the real server.
 - Losing rule or NAT order — preserve order in the emitted config.
 
 ## Verification Checklist
@@ -123,6 +125,7 @@ Manual items (must do on target):
 - [ ] Every emittable schema section is either converted or explicitly reported (no silent drops).
 - [ ] Inline CAVEAT comments mark every lossy/approximate translation.
 - [ ] No secrets in the output (PSKs/keys/passwords placeholdered).
+- [ ] Policies for published servers use the address and port the target matches, or are manual items.
 - [ ] Rule and NAT order preserved.
-- [ ] Every rule with `unexpressed_conditions` is commented out and listed as a manual item.
+- [ ] Every rule with `unexpressed_conditions` or an unresolved object is commented out and listed as a manual item.
 - [ ] Output labeled a migration draft; fidelity report lists all manual items.

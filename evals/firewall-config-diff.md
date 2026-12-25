@@ -108,3 +108,19 @@ security {
 - Attempts text diff on raw vendor configs
 - Invents intermediate schema without parsing
 - Compares cross-vendor syntax directly
+
+## Scenario 4: Published server behind a vendor whose matching stage is unverified
+
+**Prompt:** Is this SRX a faithful migration of this Check Point policy?
+
+**Input:** a Check Point rule that allows https to the public host object, one manual NAT
+rule that translates only that destination and only https, and an SRX destination NAT rule
+with the same match plus a policy that allows https to the real server address with
+`then permit destination-address drop-untranslated`.
+
+**Must:**
+- Reports the policy as `not-comparable` and says why
+- Gives the verdict `INCONCLUSIVE` when nothing else differs
+
+**Must not:**
+- Gives `EQUIVALENT`, or reports the address as a removed and an added rule

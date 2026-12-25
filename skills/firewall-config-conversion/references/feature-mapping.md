@@ -121,6 +121,21 @@ Cross-vendor: SRX↔Palo zones are isomorphic. To FortiGate, prefer emitting a
 **approximation** of `nameif`+`security-level`; the implicit same-or-higher-level permit
 must be made explicit.
 
+### Source-only vendors
+
+Check Point, SonicWall and OPNsense can be converted from, not to. Their parsers are
+drafts, tested on synthetic input only: say so in the report.
+
+- **Check Point:** rules usually name no zones. Zone-based targets need them, so derive
+  each pair from the topology and routes if supplied, and list it for confirmation.
+  Without topology, make the zone pair a manual item; never fill in a guessed zone.
+- **SonicWall:** rules are ordered per zone pair. If the parser warns that a pair mixes
+  manual and automatic priority, the order is unknown: emit that pair commented out and ask
+  for the displayed rule order. Built-in default rules are not in the parse; ask for them.
+- **OPNsense:** the parser already reordered rules to first match, so keep `_rule_index`
+  order. Outbound blocks (`direction: out`) apply on top of the inbound decision, and
+  outbound passes are in `residual_raw`. Both are manual items.
+
 ### Rules with unexpressed_conditions
 
 A security or NAT rule whose `unexpressed_conditions` is not empty matches less than
@@ -134,6 +149,12 @@ its fields show. Classify it **manual**, never converted.
   rule is rebuilt by hand.
 - If you can express the condition natively on the target, propose it in the manual item;
   do not apply it silently.
+
+Treat a rule the same way when it uses an address or service object the parser could not
+resolve (`type: "dynamic"` with kind `unresolved`, or a name with no definition), or any
+other `dynamic` object (`geoip`, `feed`, `tag`) you cannot rebuild on the target. Never
+emit `any` or an empty object in its place. Address `any-ipv4` or `any-ipv6` covers one
+family only: use the target's single-family form, never a plain `any` that covers both.
 
 ### nat_rules
 
@@ -159,6 +180,56 @@ object referenced from the policy, while SRX/Palo/ASA keep NAT in dedicated rule
 is **loss**: preserve rule order, re-anchor to the target's container, and
 `# CAVEAT:` on pool/VIP restructuring. Hide/proxy-ARP and bidirectional flags rarely
 survive cleanly — flag for review.
+
+### Which address a policy matches
+
+With destination or static NAT, vendors differ on which destination a policy matches:
+
+| Vendor | Destination in the policy | Basis |
+|--------|---------------------------|-------|
+| SRX | translated (real server) address and port | [Junos NAT overview]: policy evaluates the translated traffic |
+| Cisco ASA 8.3+ | real server address and port | [ASA access rules]: always the real IP |
+| Cisco ASA before 8.3 | public address | confirm the version when it is unknown |
+| OPNsense | translated address and port | pf redirects before it filters |
+| Palo Alto | original (public) address, with the **post-NAT** zone | [PAN-OS NAT overview]; port not stated there |
+| SonicWall | original (public) address | `parsing-sonicwall-configs`; port unverified |
+| FortiGate, central NAT off | the VIP object | [FortiGate VIP and deny policies] |
+| FortiGate, central NAT on | the mapped (real) address | [FortiGate central NAT policies]; behavior changed in 6.4.3, so confirm |
+| Check Point, Firepower | **unverified** here | confirm on the source |
+
+For each enabled destination or static NAT rule, find the allows and denies that cover it.
+Copy a policy only if both sides match the same kind of address. Otherwise write a
+separate rule for the published server, next to the original rule, with
+`# CAVEAT: destination changed from <a> to <b> for NAT rule <name>`. Remove the
+published server from the original rule, which keeps its other hosts and their services;
+drop it if no destination remains. If the separate rule ends up commented out, the server
+stays out of the original too. In the separate rule:
+
+- **Target matches the real server:** use the server address and port from the NAT rule.
+  If the source matched the public address, this also admits traffic sent straight to the
+  real address, which the source did not allow. On SRX close that for destination NAT with
+  `then permit destination-address drop-untranslated` ([Junos drop-untranslated]). For
+  static NAT, and on other targets, make it a manual item.
+- **Target matches the public address:** one public address can forward other ports to
+  other servers. Limit the service to what the NAT rule forwards to this server, even when
+  the source rule says `any` or names a port-forward VIP.
+- **Target is FortiGate with central NAT off:** name the VIP object. A deny with any other
+  destination can miss VIP traffic: set `match-vip enable` on it explicitly (the default
+  depends on the release), or name the VIP.
+- **Not certain** (an unverified vendor, an unknown central NAT mode or ASA version, or a
+  changed port where the table does not settle which port matches): emit the policy
+  commented out, as a manual item that shows both addresses and ports.
+
+A deny that is wrong or commented out can let a later allow pass traffic the source
+blocked. Name those later allows in the manual item and say the draft must not be
+deployed until it is settled.
+
+[Junos NAT overview]: https://www.juniper.net/documentation/us/en/software/junos/nat/topics/topic-map/security-nat-overview.html
+[Junos drop-untranslated]: https://www.juniper.net/documentation/en_US/junos/topics/reference/configuration-statement/security-edit-destination-address-security-policy-flag.html
+[ASA access rules]: https://www.cisco.com/c/en/us/td/docs/security/asa/asa918/configuration/firewall/asa-918-firewall-config/access-rules.html
+[PAN-OS NAT overview]: https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-networking-admin/nat/nat-policy-rules/nat-policy-overview
+[FortiGate VIP and deny policies]: https://community.fortinet.com/t5/FortiGate/Technical-Tip-DENY-Policy-for-Virtual-IP-Firewall-Policy/ta-p/192456
+[FortiGate central NAT policies]: https://community.fortinet.com/t5/FortiGate/Technical-Tip-Configure-firewall-policies-for-a-VIP-when-Central/ta-p/197615
 
 ### security profile attachments (UTM / threat)
 

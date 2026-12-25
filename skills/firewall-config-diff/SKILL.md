@@ -3,11 +3,11 @@ name: firewall-config-diff
 description: Compare two parsed firewall configurations by semantic intent rather than text. Use when checking drift, HA parity, pre/post-change results, migration fidelity, or round-trip conversion. Parse raw configs first; use a text diff for literal line changes.
 license: MIT
 metadata:
-  version: "1.0.7"
+  version: "1.1.0"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, diff, compare, drift, parity, ha-pair, migration-validation, round-trip, cross-vendor, intermediate-schema, semantic-diff]
-    related_skills: [parsing-cisco-configs, parsing-fortinet-configs, parsing-palo-configs, parsing-srx-configs, firewall-config-conversion, firewall-best-practices-audit]
+    related_skills: [parsing-cisco-configs, parsing-firepower-configs, parsing-fortinet-configs, parsing-palo-configs, parsing-srx-configs, parsing-checkpoint-configs, parsing-sonicwall-configs, parsing-opnsense-configs, firewall-config-conversion, firewall-best-practices-audit]
 ---
 
 # Firewall Config Diff
@@ -58,7 +58,7 @@ before configuration, commit, upgrade, reboot, delete, or failover actions.
 There are two inputs, **A** and **B**. Route each side independently on what you were given:
 
 - **Parsed intermediate schema** (the vendor-neutral JSON produced by any `parsing-*` skill; the schema definition lives in the `parsing-srx-configs` skill) — diff directly. Read each side's source vendor from `metadata.source_vendor` (the canonical schema field); for robustness also accept a legacy `metadata.vendor` key if a non-conformant parse provides one — read whichever is present, and label the two sides A and B by their vendors.
-- **Raw config** — identify the vendor from the syntax, run the matching `parsing-*` skill (`parsing-cisco-configs`, `parsing-fortinet-configs`, `parsing-palo-configs`, `parsing-srx-configs`) to produce the intermediate schema, then diff the result. Never re-implement parsing in this skill.
+- **Raw config** — identify the vendor from the syntax, run the matching `parsing-*` skill (`parsing-cisco-configs` for ASA, `parsing-firepower-configs` for FMC/FDM, `parsing-fortinet-configs`, `parsing-palo-configs`, `parsing-srx-configs`, `parsing-checkpoint-configs`, `parsing-sonicwall-configs`, `parsing-opnsense-configs`) to produce the intermediate schema, then diff the result. Never re-implement parsing in this skill.
 
 A and B may be the same vendor (drift, HA-pair, pre/post-change) or different vendors (migration parity, round-trip). The two sides may arrive in different forms — one parsed schema and one raw config — in which case parse the raw side first so both are schema before any comparison begins.
 
@@ -110,7 +110,15 @@ worked examples follow this order). `<n>` in the verdict equals the total
 added + removed + changed across all sections (comparable items only — `not-comparable`
 entries are listed but never counted). Use `INCONCLUSIVE` when `<n>` is 0 but a policy or
 NAT rule could not be compared: its `unexpressed_conditions` have no counterpart in the other
-vendor's terms, or one parse has no NAT `services`. Never call that `EQUIVALENT`.
+vendor's terms, one parse has no NAT `services`, or it is unknown which address a published
+server's policy matches. Never call that `EQUIVALENT`.
+
+**Published servers on Check Point or Firepower:** whether their policy matches the address
+before or after destination NAT is not verified in these skills. In a cross-vendor diff,
+list each policy for a server behind destination or static NAT under `Not comparable` with
+that reason, even when the addresses line up through the NAT rule. The verdict is then
+`INCONCLUSIVE` unless something else differs. Say what would settle it: a log entry or
+packet capture for one connection.
 
 Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → equivalent?) — same mechanism. Never claim more than the schema supports; always list what could not be compared.
 
@@ -133,6 +141,7 @@ Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → e
 ## Verification Checklist
 
 - [ ] Confirm both inputs are intermediate schema (parse raw first); note each side's vendor.
+- [ ] Cross-vendor with Check Point or Firepower: policies for published servers are `Not comparable`, and the verdict is not `EQUIVALENT`.
 - [ ] Items paired by semantic identity (value/tuple), not name or order.
 - [ ] Each section reports unchanged/added/removed/changed; rule-order changes reported separately.
 - [ ] Cross-vendor non-isomorphic features flagged not-comparable, not as false diffs.

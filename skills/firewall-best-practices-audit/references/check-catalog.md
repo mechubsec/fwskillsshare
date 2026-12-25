@@ -87,7 +87,7 @@ schema has no generic phase/origin field, so do not invent one.
 
 - SEC-OVERLAP — overlapping enabled explicit rules with differing actions (ordering risk) in the same vendor evaluation population — `enabled_explicit_rules` ordered by `_rule_index` — MEDIUM — heuristic
 
-- SEC-ORPHAN-REF — explicit rule (enabled or disabled) references a missing/undefined object — `explicit_rules` vs `address_objects`, `service_objects`, `applications` — MEDIUM — definitive. **Dynamic address objects (`address_objects[].type == "dynamic"` — GeoIP categories, feed-backed and tag-based entries) are defined objects and must count as resolved.** Treating them as missing produced false findings on every rule using one. If the parser did not populate dynamic objects at all, the reference is unverifiable rather than undefined: downgrade to heuristic or skip, and say so.
+- SEC-ORPHAN-REF — explicit rule (enabled or disabled) references a missing/undefined object — `explicit_rules` vs `address_objects`, `service_objects`, `applications` — MEDIUM — definitive. **Dynamic address objects (`address_objects[].type == "dynamic"` — GeoIP categories, feed-backed and tag-based entries) are defined objects and must count as resolved.** Treating them as missing produced false findings on every rule using one. A literal in an address list (IP, CIDR, `begin-end` range, FQDN) or service list (`tcp/443`) is a value, not a missing object. If the parser did not populate dynamic objects at all, the reference is unverifiable rather than undefined: downgrade to heuristic or skip, and say so.
 
 - SEC-DISABLED — disabled-but-present explicit rule (cleanup) — `disabled_explicit_rules` — INFO — definitive
 
@@ -121,7 +121,7 @@ schema has no generic phase/origin field, so do not invent one.
 
 - SEC-SERVICES-UNREFERENCED — a configured security service is attached to no enabled explicit policy (inert security stack) — `security_services` vs `enabled_explicit_rules[].security_profiles` — HIGH — heuristic (depends on profile capture)
 
-- SEC-ZONES-NAT-NO-POLICY — a NAT flow has no enabled explicit `action: allow` capable of carrying it in the same vendor context, proven by source/destination zone overlap and resolved source/destination address overlap; deny-only, disabled, unrelated-zone, or textual-reference-only policy does not count, an allow with `unexpressed_conditions` leaves coverage unproven, and a `disabled` NAT rule is not a flow — `zones`, `nat_rules`, `enabled_explicit_rules` — HIGH — heuristic (unresolved objects require an evidence-gap warning and skip/downgrade)
+- SEC-ZONES-NAT-NO-POLICY — a NAT flow has no enabled explicit `action: allow` capable of carrying it in the same vendor context, proven by source/destination zone overlap and resolved source/destination address overlap (at the NAT stage the vendor's policy matches, see SKILL.md); deny-only, disabled, unrelated-zone, or textual-reference-only policy does not count, an allow with `unexpressed_conditions` leaves coverage unproven, and a `disabled` NAT rule is not a flow — `zones`, `nat_rules`, `enabled_explicit_rules` — HIGH — heuristic (unresolved objects require an evidence-gap warning and skip/downgrade)
 
 - SEC-EMPTY-POLICYSET — `explicit_rules` is empty after excluding `_implicit: true`: emit a coverage warning rather than staying silent; distinguish default-deny-by-design from partial config / logical-system / tenant — `explicit_rules`, `implicit_rules`, `_logical_system`/`_tenant` markers — MEDIUM — definitive
 
