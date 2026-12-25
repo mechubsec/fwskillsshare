@@ -156,7 +156,8 @@ invert that cell's negate flag. Otherwise list `include` and add
 `include` would show less than the rule matches.
 
 **Access roles** (`show access-role`: `users`, `machines`, `networks`,
-`remote-access-client`): one entry per role (see Cells). The source role name
+`remote-access-client`): one entry per role in a non-negated cell (see Cells);
+a negated role adds no networks. The source role name
 goes to `source_users`; its own `networks`, if specific, to `src_addresses`
 (AND), else `any`. Networks, users, machines: see the R81.20 Access Roles page,
 <https://sc1.checkpoint.com/documents/R81.20/WebAdminGuides/EN/CP_R81.20_SecurityManagement_AdminGuide/Content/Topics-SECMG/Access-Roles.htm>
@@ -279,8 +280,8 @@ Targets or All: no restriction. Otherwise expand gateway groups (recursively),
 then:
 
 - target gateway known and listed: keep
-- known and not listed: `disabled: true`, warning "not installed on X"
-- target gateway unknown, or a group's membership cannot be resolved: keep
+- known, not listed, and every entry resolved: `disabled: true`, warning "not installed on X"
+- target gateway unknown, or any entry or group membership unresolved: keep
   enabled, condition `install-on: <name>`
 
 ## Implied rules
@@ -318,7 +319,7 @@ single objects. `Original` in a translated column means unchanged.
   `service-unresolved: <uid>`. `services` is the destination port clients
   connect to; a service's `source-port` is a condition `source-port: <port>`
 - `translated-service`, a single TCP/UDP port → `translated_port` (string; its
-  service object is not emitted).
+  service object is not emitted for this use alone).
   Anything else: `null`, condition `translated-service: <name>`, raw row in
   `residual_raw`
 - `enabled: false` → `disabled: true`

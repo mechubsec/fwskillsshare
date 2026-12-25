@@ -97,7 +97,7 @@ The exact read-only commands, packaging forms and completeness rules are in
    actions, track types, Original, Policy Targets) are not objects.
 4. **Security policies:** walk sections in order (sections are only labels).
    For each rule: resolve cells, split mixed cells (one entry per access
-   role), set negate flags (false if only zones or roles were negated), map
+   role, non-negated cells only), set negate flags (false if only zones or roles were negated), map
    action and track, apply schedule and Install On, record unexpressed
    conditions.
 5. **Layers:** expand inline layers in place (parent AND child, then the
