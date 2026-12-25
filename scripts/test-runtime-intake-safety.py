@@ -26,7 +26,7 @@ SPEC.loader.exec_module(SAFETY)
 
 CATALOG_RE = re.compile(r"```json\n(?P<payload>.*?)\n```", re.DOTALL)
 DESIRED_SEMANTICS = {
-    ("cis-controls-ngfw-compliance", "cis_version"): (
+    ("ngfw-compliance", "cis_version"): (
         "How should an unspecified governing CIS Controls version be resolved?",
         (
             "Confirm version first (Recommended)",
@@ -34,7 +34,7 @@ DESIRED_SEMANTICS = {
             "Use supplied CIS v8",
         ),
     ),
-    ("cis-controls-ngfw-compliance", "cis_scope"): (
+    ("ngfw-compliance", "cis_scope"): (
         "How should an unspecified firewall estate scope be resolved?",
         (
             "Inventory estate first (Recommended)",
@@ -42,7 +42,7 @@ DESIRED_SEMANTICS = {
             "Use supplied named boundary",
         ),
     ),
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_basis"): (
+    ("ngfw-compliance", "cmmc_basis"): (
         "How should an unspecified assessment framework be resolved?",
         (
             "Confirm framework first (Recommended)",
@@ -50,7 +50,7 @@ DESIRED_SEMANTICS = {
             "Use supplied NIST revision",
         ),
     ),
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_overlay"): (
+    ("ngfw-compliance", "cmmc_overlay"): (
         "How should an unspecified contractual overlay be handled?",
         (
             "Inventory overlays first (Recommended)",
@@ -58,7 +58,7 @@ DESIRED_SEMANTICS = {
             "Standard only",
         ),
     ),
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_assets"): (
+    ("ngfw-compliance", "cmmc_assets"): (
         "How should an unspecified CUI asset scope be resolved?",
         (
             "Inventory assets first (Recommended)",
@@ -66,7 +66,7 @@ DESIRED_SEMANTICS = {
             "Use supplied enterprise scope",
         ),
     ),
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_stage"): (
+    ("ngfw-compliance", "cmmc_stage"): (
         "How should an unspecified assessment stage be resolved?",
         (
             "Confirm stage first (Recommended)",
@@ -106,7 +106,7 @@ DESIRED_SEMANTICS = {
             "Use supplied machine-readable",
         ),
     ),
-    ("hipaa-ngfw-compliance", "hipaa_vendor"): (
+    ("ngfw-compliance", "hipaa_vendor"): (
         "How should unresolved third-party ePHI path scope be handled?",
         (
             "Inventory paths first (Recommended)",
@@ -146,7 +146,7 @@ DESIRED_SEMANTICS = {
             "Use focused extraction",
         ),
     ),
-    ("pci-ngfw-compliance", "pci_version"): (
+    ("ngfw-compliance", "pci_version"): (
         "How should an unspecified PCI DSS version be resolved?",
         (
             "Confirm version first (Recommended)",
@@ -154,7 +154,7 @@ DESIRED_SEMANTICS = {
             "Use supplied other version",
         ),
     ),
-    ("pci-ngfw-compliance", "pci_overlay"): (
+    ("ngfw-compliance", "pci_overlay"): (
         "How should an unspecified assessment overlay be handled?",
         (
             "Inventory overlays first (Recommended)",
@@ -321,7 +321,7 @@ DESIRED_SEMANTICS = {
             "Use supplied zone-pair policy",
         ),
     ),
-    ("hipaa-ngfw-compliance", "hipaa_role"): (
+    ("ngfw-compliance", "hipaa_role"): (
         "How should an unspecified HIPAA responsibility be handled?",
         (
             "Confirm responsibility (Recommended)",
@@ -329,7 +329,7 @@ DESIRED_SEMANTICS = {
             "Use supplied combined scope",
         ),
     ),
-    ("soc2-ngfw-compliance", "soc2_vendor"): (
+    ("ngfw-compliance", "soc2_vendor"): (
         "How should uncertain subservice-organization treatment be handled?",
         (
             "Inventory vendors first (Recommended)",
@@ -393,7 +393,7 @@ DESIRED_SEMANTICS = {
             "Use supplied convergence priority",
         ),
     ),
-    ("soc2-ngfw-compliance", "soc2_tsc"): (
+    ("ngfw-compliance", "soc2_tsc"): (
         "How should unspecified Trust Services categories be resolved?",
         (
             "Confirm categories first (Recommended)",
@@ -427,7 +427,7 @@ DESIRED_SEMANTICS = {
     ),
 }
 FINAL_CORPUS_EXPECTED_QUESTIONS = {
-    ("cis-controls-ngfw-compliance", "cis_version"): {
+    ("ngfw-compliance", "cis_version"): {
         "ask_when": "The governing CIS Controls version is absent.",
         "question":
             "How should an unspecified governing CIS Controls version be "
@@ -482,25 +482,25 @@ FINAL_CORPUS_EXPECTED_QUESTIONS = {
 }
 TASK_30_SEMANTIC_KEYS = frozenset(
     {
-        ("cis-controls-ngfw-compliance", "cis_scope"),
-        ("cmmc-nist-800-171-ngfw-compliance", "cmmc_basis"),
-        ("cmmc-nist-800-171-ngfw-compliance", "cmmc_overlay"),
-        ("cmmc-nist-800-171-ngfw-compliance", "cmmc_assets"),
+        ("ngfw-compliance", "cis_scope"),
+        ("ngfw-compliance", "cmmc_basis"),
+        ("ngfw-compliance", "cmmc_overlay"),
+        ("ngfw-compliance", "cmmc_assets"),
         ("firewall-config-diff", "diff_ignore"),
-        ("hipaa-ngfw-compliance", "hipaa_vendor"),
+        ("ngfw-compliance", "hipaa_vendor"),
         ("parsing-cisco-configs", "cisco_goal"),
         ("parsing-fortinet-configs", "forti_goal"),
         ("parsing-palo-configs", "palo_goal"),
         ("parsing-srx-configs", "srxp_goal"),
-        ("pci-ngfw-compliance", "pci_version"),
-        ("pci-ngfw-compliance", "pci_overlay"),
+        ("ngfw-compliance", "pci_version"),
+        ("ngfw-compliance", "pci_overlay"),
         ("sd-onprem-proxmox-deploy", "sd_transfer"),
         ("srx-dynamic-ip-feed", "dif_tls"),
     }
 )
 TASK_31_SEMANTIC_KEYS = frozenset(
     {
-        ("cmmc-nist-800-171-ngfw-compliance", "cmmc_stage"),
+        ("ngfw-compliance", "cmmc_stage"),
         ("firewall-best-practices-audit", "audit_depth"),
         ("firewall-config-diff", "diff_output"),
         ("firewall-config-diff", "diff_format"),
@@ -524,7 +524,7 @@ TASK_32_SEMANTIC_KEYS = frozenset(
         ("parsing-srx-configs", "srxp_format"),
         ("srx-advpn", "advpn_gateway"),
         ("srx-mnha", "mnha_objective"),
-        ("soc2-ngfw-compliance", "soc2_tsc"),
+        ("ngfw-compliance", "soc2_tsc"),
         ("firewall-best-practices-audit", "audit_scope"),
         ("firewall-best-practices-audit", "audit_boundary"),
     }
@@ -545,7 +545,7 @@ TASK_32_EXPECTED_ASK_WHEN = {
         "Release-specific gateway support is unresolved.",
     ("srx-mnha", "mnha_objective"):
         "Resilience priority is absent.",
-    ("soc2-ngfw-compliance", "soc2_tsc"):
+    ("ngfw-compliance", "soc2_tsc"):
         "Trust Services categories are absent.",
     ("firewall-best-practices-audit", "audit_scope"):
         "Audit component coverage is unclear.",
@@ -555,21 +555,21 @@ TASK_32_EXPECTED_ASK_WHEN = {
 FINAL_REVIEW_SEMANTIC_KEYS = frozenset(
     {
         ("firewall-config-conversion", "convert_source"),
-        ("cis-controls-ngfw-compliance", "cis_version"),
+        ("ngfw-compliance", "cis_version"),
         ("srx-autovpn-full-tunnel", "autovpn_auth"),
     }
 )
 FINAL_REVIEW_EXPECTED_ASK_WHEN = {
     ("firewall-config-conversion", "convert_source"):
         "The source platform cannot be determined confidently.",
-    ("cis-controls-ngfw-compliance", "cis_version"):
+    ("ngfw-compliance", "cis_version"):
         "The governing CIS Controls version is absent.",
     ("srx-autovpn-full-tunnel", "autovpn_auth"):
         "The target peer-authentication model is absent and affects the design.",
 }
-EXPECTED_FINAL_QUESTION_COUNT = 186
-EXPECTED_FINAL_SAFE_LABEL_COUNT = 121
-EXPECTED_FINAL_EXACT_TUPLE_COUNT = 67
+EXPECTED_FINAL_QUESTION_COUNT = 187
+EXPECTED_FINAL_SAFE_LABEL_COUNT = 122
+EXPECTED_FINAL_EXACT_TUPLE_COUNT = 68
 EXPECTED_FINAL_SEMANTIC_ID_COUNT = 50
 
 
@@ -704,7 +704,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self.use_temp_catalogs()
         text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
         match = re.search(
-            r"^### A\.1 `cis-controls-ngfw-compliance`\n.*?"
+            r"^### A\.1 `firewall-best-practices-audit`\n.*?"
             r"(?=^### A\.2 )",
             text,
             re.MULTILINE | re.DOTALL,
@@ -721,22 +721,22 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self.use_temp_catalogs()
         text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
         text = text.replace(
-            "### A.1 `cis-controls-ngfw-compliance`",
-            "````markdown\n### A.1 `cis-controls-ngfw-compliance`",
+            "### A.1 `firewall-best-practices-audit`",
+            "````markdown\n### A.1 `firewall-best-practices-audit`",
             1,
         )
         SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
         with self.assertRaisesRegex(
             ValueError,
-            "expected exactly 27 Appendix A sections, found 0",
+            "expected exactly 22 Appendix A sections, found 0",
         ):
             SAFETY.parse_plan_catalogs()
 
     def test_noncanonical_appendix_heading_is_detected(self) -> None:
         cases = (
-            "### A.01 `cis-controls-ngfw-compliance` ###",
-            "### A.1 `cis-controls-ngfw-compliance` ###",
-            "### A.01 cis-controls-ngfw-compliance",
+            "### A.01 `firewall-best-practices-audit` ###",
+            "### A.1 `firewall-best-practices-audit` ###",
+            "### A.01 firewall-best-practices-audit",
             "### A.1",
         )
         for replacement in cases:
@@ -744,7 +744,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
                     replacement,
                     1,
                 )
@@ -760,7 +760,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
     def test_trailing_extra_appendix_duplicate_is_rejected(self) -> None:
         self.use_temp_catalogs()
         text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
-        duplicate = "### A.1 `cis-controls-ngfw-compliance` extra"
+        duplicate = "### A.1 `firewall-best-practices-audit` extra"
         SAFETY.PLAN_PATH.write_text(
             text.rstrip() + f"\n\n{duplicate}\n",
             encoding="utf-8",
@@ -792,7 +792,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
     def test_closing_hash_appendix_duplicate_is_rejected(self) -> None:
         self.use_temp_catalogs()
         text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
-        duplicate = "### A.1 `cis-controls-ngfw-compliance` ###"
+        duplicate = "### A.1 `firewall-best-practices-audit` ###"
         SAFETY.PLAN_PATH.write_text(
             text.rstrip() + f"\n\n{duplicate}\n",
             encoding="utf-8",
@@ -806,10 +806,10 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
     def test_fenced_and_commented_appendix_decoys_are_inactive(self) -> None:
         decoys = (
             "````markdown\n"
-            "### A.1 `cis-controls-ngfw-compliance`\n"
+            "### A.1 `firewall-best-practices-audit`\n"
             "````\n",
             "<!--\n"
-            "### A.1 `cis-controls-ngfw-compliance`\n"
+            "### A.1 `firewall-best-practices-audit`\n"
             "-->\n",
         )
         for decoy in decoys:
@@ -817,8 +817,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    decoy + "### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    decoy + "### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -833,7 +833,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         containers = ("top-level", "quote", "list")
         probes = {
             "marker": SAFETY.APPENDIX_MARKER,
-            "section": "### A.1 `cis-controls-ngfw-compliance`",
+            "section": "### A.1 `firewall-best-practices-audit`",
             "row": (
                 "- `inline_comment_probe`; header `Probe`; ask when a probe is "
                 "needed; question `Run the probe?`; options: "
@@ -868,7 +868,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                     anchor = (
                         SAFETY.APPENDIX_MARKER
                         if probe == "marker"
-                        else "### A.1 `cis-controls-ngfw-compliance`"
+                        else "### A.1 `firewall-best-practices-audit`"
                     )
                     replacement = (
                         anchor + "\n" + insertion
@@ -901,11 +901,11 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 duplicate = (
-                    f"{prefix}### A.1 `cis-controls-ngfw-compliance`\n\n"
+                    f"{prefix}### A.1 `firewall-best-practices-audit`\n\n"
                 )
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    duplicate + "### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    duplicate + "### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -921,9 +921,9 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self.use_temp_catalogs()
         text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
         text = text.replace(
-            "### A.1 `cis-controls-ngfw-compliance`",
+            "### A.1 `firewall-best-practices-audit`",
             "> ### A.01 malformed\n\n"
-            "### A.1 `cis-controls-ngfw-compliance`",
+            "### A.1 `firewall-best-practices-audit`",
             1,
         )
         SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -937,8 +937,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self.use_temp_catalogs()
         text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
         text = text.replace(
-            "### A.1 `cis-controls-ngfw-compliance`",
-            "- <div>\n\n### A.1 `cis-controls-ngfw-compliance`",
+            "### A.1 `firewall-best-practices-audit`",
+            "- <div>\n\n### A.1 `firewall-best-practices-audit`",
             1,
         )
         SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -952,7 +952,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         cases = (
             (
                 "10. item\n"
-                "    ### A.1 `cis-controls-ngfw-compliance`\n",
+                "    ### A.1 `firewall-best-practices-audit`\n",
                 "duplicate Appendix A skill section",
             ),
             (
@@ -968,7 +968,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
             (
                 "- outer\n\n"
                 "  10. inner\n"
-                "      ### A.1 `cis-controls-ngfw-compliance`\n",
+                "      ### A.1 `firewall-best-practices-audit`\n",
                 "duplicate Appendix A skill section",
             ),
         )
@@ -977,8 +977,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -991,7 +991,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         cases = (
             (
                 "-\titem\n"
-                "\t### A.1 `cis-controls-ngfw-compliance`\n",
+                "\t### A.1 `firewall-best-practices-audit`\n",
                 "duplicate Appendix A skill section",
             ),
             (
@@ -1010,8 +1010,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1024,7 +1024,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         cases = (
             (
                 "10.\n"
-                "    ### A.1 `cis-controls-ngfw-compliance`\n",
+                "    ### A.1 `firewall-best-practices-audit`\n",
                 "duplicate Appendix A skill section",
             ),
             (
@@ -1043,8 +1043,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1058,7 +1058,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
     ) -> None:
         accepted = (
             "A paragraph\n10.\n"
-            "    ### A.1 `cis-controls-ngfw-compliance`\n",
+            "    ### A.1 `firewall-best-practices-audit`\n",
             "A paragraph\n123456789)\t \n"
             "           <div>\n",
         )
@@ -1067,8 +1067,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1083,7 +1083,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         decoys = (
             "10.\t \r\n"
             "    ````markdown\r\n"
-            "    ### A.1 `cis-controls-ngfw-compliance`\r\n"
+            "    ### A.1 `firewall-best-practices-audit`\r\n"
             "    <div>\r\n"
             "    ````\r\n",
             "10.   \n"
@@ -1098,8 +1098,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    decoy + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    decoy + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1112,7 +1112,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self,
     ) -> None:
         accepted = (
-            "A paragraph\n2.\t### A.1 `cis-controls-ngfw-compliance`\n",
+            "A paragraph\n2.\t### A.1 `firewall-best-practices-audit`\n",
             "A paragraph\n2.\t<div>\n",
         )
         for insertion in accepted:
@@ -1120,8 +1120,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1134,9 +1134,9 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self,
     ) -> None:
         accepted = (
-            "A paragraph\n2. ### A.1 `cis-controls-ngfw-compliance`\n",
+            "A paragraph\n2. ### A.1 `firewall-best-practices-audit`\n",
             "A paragraph\n2. <div>\n",
-            "- A paragraph\n  9) ### A.1 `cis-controls-ngfw-compliance`\n",
+            "- A paragraph\n  9) ### A.1 `firewall-best-practices-audit`\n",
             "- A paragraph\n  9) <div>\n",
         )
         for insertion in accepted:
@@ -1144,8 +1144,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1155,16 +1155,16 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.setUp()
 
         rejected = (
-            "A paragraph\n\n2. ### A.1 `cis-controls-ngfw-compliance`\n",
-            "A paragraph\n1. ### A.1 `cis-controls-ngfw-compliance`\n",
+            "A paragraph\n\n2. ### A.1 `firewall-best-practices-audit`\n",
+            "A paragraph\n1. ### A.1 `firewall-best-practices-audit`\n",
         )
         for insertion in rejected:
             with self.subTest(outcome="rejected", insertion=insertion):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1180,7 +1180,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         cases = (
             (
                 "A paragraph\n***\n"
-                "2. ### A.1 `cis-controls-ngfw-compliance`\n",
+                "2. ### A.1 `firewall-best-practices-audit`\n",
                 "duplicate Appendix A skill section",
             ),
             (
@@ -1190,7 +1190,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
             ),
             (
                 "> A paragraph\n> * * *\n"
-                "> 2. ### A.1 `cis-controls-ngfw-compliance`\n",
+                "> 2. ### A.1 `firewall-best-practices-audit`\n",
                 "duplicate Appendix A skill section",
             ),
             (
@@ -1208,8 +1208,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1227,8 +1227,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1244,7 +1244,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         cases = (
             (
                 "1. first\n"
-                "2. ### A.1 `cis-controls-ngfw-compliance`\n",
+                "2. ### A.1 `firewall-best-practices-audit`\n",
                 "duplicate Appendix A skill section",
             ),
             (
@@ -1254,7 +1254,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
             ),
             (
                 "1. first\n"
-                "2) ### A.1 `cis-controls-ngfw-compliance`\n",
+                "2) ### A.1 `firewall-best-practices-audit`\n",
                 "duplicate Appendix A skill section",
             ),
             (
@@ -1268,8 +1268,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1280,10 +1280,10 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
 
         controls = (
             "- first\n"
-            "  2. ### A.1 `cis-controls-ngfw-compliance`\n",
+            "  2. ### A.1 `firewall-best-practices-audit`\n",
             "1. first\n"
             "2) ````markdown\n"
-            "   ### A.1 `cis-controls-ngfw-compliance`\n"
+            "   ### A.1 `firewall-best-practices-audit`\n"
             "   <div>\n"
             "   ````\n",
         )
@@ -1292,8 +1292,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1308,7 +1308,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         wrappers = (
             (
                 "> ````markdown\n"
-                "> ### A.1 `cis-controls-ngfw-compliance`\n"
+                "> ### A.1 `firewall-best-practices-audit`\n"
                 "> <div>\n"
                 "> ````\n"
             ),
@@ -1324,8 +1324,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    wrapper + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    wrapper + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1563,7 +1563,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
             with self.subTest(decoy=decoy.splitlines()[0]):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
-                following_row = "- `cis_version`;"
+                following_row = "- `audit_scope`;"
                 text = text.replace(
                     following_row,
                     decoy + following_row,
@@ -1572,8 +1572,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
                 catalogs = SAFETY.parse_plan_catalogs()
                 self.assertEqual(
-                    catalogs["cis-controls-ngfw-compliance"][0]["id"],
-                    "cis_goal",
+                    catalogs["firewall-best-practices-audit"][0]["id"],
+                    "audit_goal",
                 )
                 self.tearDown()
                 self.setUp()
@@ -1584,7 +1584,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         cases = (
             (
                 "> <!--\n"
-                "### A.1 `cis-controls-ngfw-compliance`\n",
+                "### A.1 `firewall-best-practices-audit`\n",
                 "duplicate Appendix A skill section",
             ),
             (
@@ -1600,7 +1600,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
             (
                 "> <!--\n"
                 "-->\n"
-                "### A.1 `cis-controls-ngfw-compliance`\n",
+                "### A.1 `firewall-best-practices-audit`\n",
                 "duplicate Appendix A skill section",
             ),
         )
@@ -1609,8 +1609,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1623,17 +1623,17 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self.use_temp_catalogs()
         text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
         text = text.replace(
-            "### A.1 `cis-controls-ngfw-compliance`",
+            "### A.1 `firewall-best-practices-audit`",
             "<!--\n"
             "### A.01 malformed\n"
             "<div>\n"
-            "### A.1 `cis-controls-ngfw-compliance`",
+            "### A.1 `firewall-best-practices-audit`",
             1,
         )
         SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
         with self.assertRaisesRegex(
             ValueError,
-            "expected exactly 27 Appendix A sections, found 0",
+            "expected exactly 22 Appendix A sections, found 0",
         ):
             SAFETY.parse_plan_catalogs()
 
@@ -1648,8 +1648,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "### A.1 `cis-controls-ngfw-compliance`",
-                    insertion + "\n### A.1 `cis-controls-ngfw-compliance`",
+                    "### A.1 `firewall-best-practices-audit`",
+                    insertion + "\n### A.1 `firewall-best-practices-audit`",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1676,23 +1676,24 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
                 self.use_temp_catalogs()
                 text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
                 text = text.replace(
-                    "- `cis_scope`;",
-                    wrapper + "- `cis_scope`;",
+                    "- `audit_scope`;",
+                    wrapper + "- `audit_scope`;",
                     1,
                 )
                 SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
                 catalogs = SAFETY.parse_plan_catalogs()
                 self.assertEqual(
                     [question["id"] for question in catalogs[
-                        "cis-controls-ngfw-compliance"
+                        "firewall-best-practices-audit"
                     ]],
                     [
-                        "cis_goal",
-                        "cis_version",
-                        "cis_ig",
-                        "cis_scope",
-                        "cis_evidence",
-                        "cis_output",
+                        "audit_goal",
+                        "audit_scope",
+                        "audit_boundary",
+                        "audit_evidence",
+                        "audit_context",
+                        "audit_depth",
+                        "audit_remed",
                     ],
                 )
                 self.tearDown()
@@ -1702,8 +1703,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self.use_temp_catalogs()
         text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
         text = text.replace(
-            "### A.2 `cmmc-nist-800-171-ngfw-compliance`",
-            "### A.9 `cmmc-nist-800-171-ngfw-compliance`",
+            "### A.2 `firewall-config-conversion`",
+            "### A.9 `firewall-config-conversion`",
             1,
         )
         SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1714,8 +1715,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self.use_temp_catalogs()
         text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
         text = text.replace(
-            "### A.1 `cis-controls-ngfw-compliance`",
-            "### A.01 `cis-controls-ngfw-compliance`",
+            "### A.1 `firewall-best-practices-audit`",
+            "### A.01 `firewall-best-practices-audit`",
             1,
         )
         SAFETY.PLAN_PATH.write_text(text, encoding="utf-8")
@@ -1726,14 +1727,14 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self.use_temp_catalogs()
         path = (
             SAFETY.SKILLS_DIR
-            / "cis-controls-ngfw-compliance"
+            / "firewall-best-practices-audit"
             / "references"
             / "runtime-intake.md"
         )
         text = path.read_text(encoding="utf-8")
         text = text.replace(
-            '"id": "cis_goal",',
-            '"id": "cis_goal",\n      "id": "cis_goal",',
+            '"id": "audit_goal",',
+            '"id": "audit_goal",\n      "id": "audit_goal",',
             1,
         )
         path.write_text(text, encoding="utf-8")
@@ -1744,7 +1745,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self.use_temp_catalogs()
         path = (
             SAFETY.SKILLS_DIR
-            / "cis-controls-ngfw-compliance"
+            / "firewall-best-practices-audit"
             / "references"
             / "runtime-intake.md"
         )
@@ -1767,8 +1768,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
     def test_same_line_doubled_field_whitespace_is_rejected(self) -> None:
         replacements = (
             (
-                "What outcome should this CIS assessment produce?",
-                "What  outcome should this CIS assessment produce?",
+                "How should an unspecified audit boundary be resolved?",
+                "How should  an unspecified audit boundary be resolved?",
                 "question",
             ),
             (
@@ -1804,7 +1805,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
             [
                 sys.executable,
                 str(SAFETY_PATH),
-                "cis-controls-ngfw-compliance",
+                "firewall-best-practices-audit",
             ],
             cwd=ROOT,
             check=False,
@@ -1815,8 +1816,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertEqual(
             completed.stdout.strip(),
-            "OK: 1 selected plan/reference catalog; parsed all 27 catalogs and "
-            "resolved all manifest keys; 3 safe defaults; 2 exact option tuples",
+            "OK: 1 selected plan/reference catalog; parsed all 22 catalogs and "
+            "resolved all manifest keys; 4 safe defaults; 4 exact option tuples",
         )
 
     def test_digest_manifest_covers_every_catalog(self) -> None:
@@ -1830,8 +1831,8 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
 
     def test_synchronized_content_mutation_fails_digest_gate(self) -> None:
         self.use_temp_catalogs()
-        old = "What outcome should this CIS assessment produce?"
-        new = "What different outcome should this CIS assessment produce?"
+        old = "How should an unspecified audit boundary be resolved?"
+        new = "How should a different unspecified audit boundary be resolved?"
         plan_text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
         self.assertIn(old, plan_text)
         SAFETY.PLAN_PATH.write_text(
@@ -1840,7 +1841,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         )
         reference = (
             SAFETY.SKILLS_DIR
-            / "cis-controls-ngfw-compliance"
+            / "firewall-best-practices-audit"
             / "references"
             / "runtime-intake.md"
         )
@@ -1850,7 +1851,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
             reference_text.replace(old, new, 1),
             encoding="utf-8",
         )
-        result, output = self.run_main("cis-controls-ngfw-compliance")
+        result, output = self.run_main("firewall-best-practices-audit")
         self.assertEqual(result, 1, output)
         self.assertIn("canonical catalog digest mismatch", output)
 
@@ -1858,7 +1859,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
         self.use_temp_catalogs()
         plan_text = SAFETY.PLAN_PATH.read_text(encoding="utf-8")
         section_match = re.search(
-            r"(?P<head>^### A\.1 `cis-controls-ngfw-compliance`\n\n)"
+            r"(?P<head>^### A\.1 `firewall-best-practices-audit`\n\n)"
             r"(?P<body>.*?)(?=^### A\.2 )",
             plan_text,
             re.MULTILINE | re.DOTALL,
@@ -1884,7 +1885,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
 
         reference = (
             SAFETY.SKILLS_DIR
-            / "cis-controls-ngfw-compliance"
+            / "firewall-best-practices-audit"
             / "references"
             / "runtime-intake.md"
         )
@@ -1903,7 +1904,7 @@ class RuntimeIntakeSafetyTests(unittest.TestCase):
             + reference_text[catalog_match.end("payload") :],
             encoding="utf-8",
         )
-        result, output = self.run_main("cis-controls-ngfw-compliance")
+        result, output = self.run_main("firewall-best-practices-audit")
         self.assertEqual(result, 1, output)
         self.assertIn("canonical catalog digest mismatch", output)
 
