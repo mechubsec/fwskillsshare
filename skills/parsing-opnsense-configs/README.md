@@ -1,8 +1,8 @@
 # parsing-opnsense-configs
 
-Draft (v0.1.0) skill that turns OPNsense `config.xml` backups and firewall REST
-API JSON into the shared firewall schema. Verified against OPNsense core source
-at tag 26.7.11, not against a running firewall.
+**Draft, untested apart from one small lab firewall** (read-only, 26.7.5). Turns
+OPNsense `config.xml` backups and firewall REST API JSON into the shared firewall
+schema. Written from OPNsense core source at tag 26.7.11.
 
 ## What it handles
 

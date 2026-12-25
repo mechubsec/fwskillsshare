@@ -1,6 +1,6 @@
 # parsing-checkpoint-configs
 
-**Draft (0.1.0):** not yet validated against a real Check Point export.
+**Draft, untested on real Check Point exports.**
 
 Parses **Check Point R80+** management exports into the shared firewall schema.
 

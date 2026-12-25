@@ -24,7 +24,7 @@
 </p>
 <!-- brand:header:end -->
 
-Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax (Check Point and SonicWall are still untested), one shared schema across seven vendors, and compliance mappings that don't overpromise. Copy the two you need or all 36.
+Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax (the Check Point, SonicWall and OPNsense parsers are untested drafts), one shared schema across seven vendors, and compliance mappings that don't overpromise. Copy the two you need or all 36.
 
 <!-- brand:disclaimer:start -->
 > **Unofficial / community project.** Not affiliated with, endorsed by, or supported by Cisco, Fortinet, Palo Alto Networks, Juniper Networks, Check Point, SonicWall, OPNsense, or HPE. See [License and Provenance](#license-and-provenance) for the full notice and the trademark disclaimer.
@@ -36,7 +36,7 @@ Agent skills for real firewall work: parsing, auditing, converting, running Juni
 
 ## Migrating firewall configs between vendors after Palo Alto Expedition
 
-Palo Alto stopped supporting Expedition in January 2025. It moved other vendors' configs onto PAN-OS. If you are moving **to PAN-OS, FortiGate, Cisco ASA/FTD or Juniper SRX**, the `firewall-config-conversion` skill here drafts the target config with a fidelity report. The source can be any of those four, or Check Point, SonicWall or OPNsense (draft parsers; the Check Point and SonicWall ones are untested on real exports). It needs an AI agent such as Claude Code or Codex. If you are moving **to Juniper SRX only**, from a wider set of sources (also Huawei USG, AWS, Azure, GCP), see [firewallintentconverter](https://github.com/mechubsec/firewallintentconverter), a browser tool that outputs SRX and nothing else. Both produce drafts for review, not production configs.
+Palo Alto stopped supporting Expedition in January 2025. It moved other vendors' configs onto PAN-OS. If you are moving **to PAN-OS, FortiGate, Cisco ASA/FTD or Juniper SRX**, the `firewall-config-conversion` skill here drafts the target config with a fidelity report. The source can be any of those four, or Check Point, SonicWall or OPNsense (untested draft parsers; only the OPNsense one was checked, on one lab firewall). It needs an AI agent such as Claude Code or Codex. If you are moving **to Juniper SRX only**, from a wider set of sources (also Huawei USG, AWS, Azure, GCP), see [firewallintentconverter](https://github.com/mechubsec/firewallintentconverter), a browser tool that outputs SRX and nothing else. Both produce drafts for review, not production configs.
 
 **Steps**
 
@@ -55,7 +55,7 @@ Palo Alto stopped supporting Expedition in January 2025. It moved other vendors'
 Read [Before you install](./guides/before-you-install.md) first: skills are instructions your agent follows, and pasted configs are untrusted input.
 
 ```bash
-git clone --branch v1.16.2 --depth 1 https://github.com/mechubsec/fwskillsshare.git
+git clone --branch v1.17.0 --depth 1 https://github.com/mechubsec/fwskillsshare.git
 cd fwskillsshare
 ./install.sh --family srx --target claude   # a family: parsers | srx | tooling | compliance | deployment
 ```
@@ -84,13 +84,13 @@ Normalize a vendor config into the shared schema that everything else builds on.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [parsing-checkpoint-configs](./skills/parsing-checkpoint-configs/SKILL.md) | 0.1.1 draft | Check Point R80+ `show` exports, ShowPolicyPackage and Gaia clish. **Untested on real exports** |
+| [parsing-checkpoint-configs](./skills/parsing-checkpoint-configs/SKILL.md) | 0.1.2 draft | Check Point R80+ `show` exports, ShowPolicyPackage and Gaia clish. **Untested on real exports** |
 | [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.9 | Cisco ASA and FTD `show running-config` |
 | [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.7 draft | Cisco Secure Firewall FMC/FDM JSON exports |
 | [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.8 | FortiGate / FortiOS `show full-configuration` |
-| [parsing-opnsense-configs](./skills/parsing-opnsense-configs/SKILL.md) | 0.1.1 draft | OPNsense `config.xml` and firewall REST API JSON |
+| [parsing-opnsense-configs](./skills/parsing-opnsense-configs/SKILL.md) | 0.1.2 draft | OPNsense `config.xml` and firewall REST API JSON. **Untested apart from one lab firewall** |
 | [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) | 1.1.8 | PAN-OS and Panorama, XML or set format |
-| [parsing-sonicwall-configs](./skills/parsing-sonicwall-configs/SKILL.md) | 0.1.1 draft | SonicWall SonicOS 7 API JSON and CLI exports. **Untested on real exports** |
+| [parsing-sonicwall-configs](./skills/parsing-sonicwall-configs/SKILL.md) | 0.1.2 draft | SonicWall SonicOS 7 API JSON and CLI exports. **Untested on real exports** |
 | [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md) | 1.4.4 | Juniper SRX / Junos, `display set` or hierarchical |
 
 ### SRX operational playbooks
