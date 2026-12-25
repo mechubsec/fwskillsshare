@@ -1794,6 +1794,77 @@ def validate_catalog(path: Path, text: str) -> list[str]:
     return errors
 
 
+# Skills whose references/ holds one runtime-intake catalog per framework
+# directory instead of a single flat catalog. Every subdirectory of
+# references/ must then carry its own catalog.
+PER_DIRECTORY_CATALOG_SKILLS = frozenset({"ngfw-compliance"})
+
+
+def nested_catalog_paths(skill_dir: Path) -> list[Path]:
+    """Every runtime-intake catalog below references/, at any depth."""
+    top_level = skill_dir / "references" / "runtime-intake.md"
+    return sorted(
+        path
+        for path in (skill_dir / "references").rglob("runtime-intake.md")
+        if path != top_level
+    )
+
+
+def catalog_question_ids(path: Path) -> list[str]:
+    """Question ids of one catalog; empty when it cannot be parsed."""
+    text = normalize_line_endings(path.read_text(encoding="utf-8"))
+    matches = active_top_level_catalog_matches(text)
+    if len(matches) != 1:
+        return []
+    try:
+        payload = json.loads(
+            matches[0].group("payload"),
+            object_pairs_hook=object_with_unique_keys,
+        )
+    except (DuplicateJSONKeyError, json.JSONDecodeError):
+        return []
+    questions = payload.get("questions") if isinstance(payload, dict) else None
+    if not isinstance(questions, list):
+        return []
+    return [
+        question["id"]
+        for question in questions
+        if isinstance(question, dict) and isinstance(question.get("id"), str)
+    ]
+
+
+def validate_nested_catalogs(skill_dir: Path) -> list[str]:
+    """Check nested catalogs with the top-level rules, plus cross-file rules."""
+    errors: list[str] = []
+    references = skill_dir / "references"
+    nested = nested_catalog_paths(skill_dir)
+    for path in nested:
+        errors.extend(
+            validate_catalog(path, path.read_text(encoding="utf-8"))
+        )
+    if skill_dir.name in PER_DIRECTORY_CATALOG_SKILLS and references.is_dir():
+        for directory in sorted(
+            entry for entry in references.iterdir() if entry.is_dir()
+        ):
+            if not (directory / "runtime-intake.md").is_file():
+                errors.append(
+                    f"{directory}: framework directory lacks runtime-intake.md"
+                )
+    owners: dict[str, Path] = {}
+    top_level = references / "runtime-intake.md"
+    catalogs = ([top_level] if top_level.is_file() else []) + nested
+    for path in catalogs:
+        for question_id in catalog_question_ids(path):
+            if question_id in owners:
+                errors.append(
+                    f"{path}: question id {question_id!r} also appears in "
+                    f"{owners[question_id]}"
+                )
+            else:
+                owners[question_id] = path
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("skill", nargs="?")
@@ -1813,6 +1884,7 @@ def main() -> int:
             errors.append(f"{reference}: missing runtime-intake reference")
             continue
         errors.extend(validate_catalog(reference, reference.read_text(encoding="utf-8")))
+        errors.extend(validate_nested_catalogs(skill_file.parent))
 
     for error in errors:
         print(f"ERROR: {error}")

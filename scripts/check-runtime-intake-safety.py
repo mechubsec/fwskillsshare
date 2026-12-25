@@ -49,20 +49,15 @@ PLAN_OPTION_RE = re.compile(
     r"(?=; `[^`]+` — |\Z)"
 )
 EXPECTED_SKILLS = (
-    "cis-controls-ngfw-compliance",
-    "cmmc-nist-800-171-ngfw-compliance",
     "firewall-best-practices-audit",
     "firewall-config-conversion",
     "firewall-config-diff",
-    "hipaa-ngfw-compliance",
-    "iso27001-ngfw-compliance",
+    "ngfw-compliance",
     "parsing-cisco-configs",
     "parsing-fortinet-configs",
     "parsing-palo-configs",
     "parsing-srx-configs",
-    "pci-ngfw-compliance",
     "sd-onprem-proxmox-deploy",
-    "soc2-ngfw-compliance",
     "srx-advpn",
     "srx-autovpn-full-tunnel",
     "srx-chassis-cluster-proxmox",
@@ -87,20 +82,14 @@ if STRUCTURAL_SPEC is None or STRUCTURAL_SPEC.loader is None:
 STRUCTURAL_VALIDATOR = importlib.util.module_from_spec(STRUCTURAL_SPEC)
 STRUCTURAL_SPEC.loader.exec_module(STRUCTURAL_VALIDATOR)
 EXPECTED_CATALOG_SHA256 = {
-    "cis-controls-ngfw-compliance":
-        "02375cf9ac6fffdf7a276435310e04b11e41df31261a632ec50dbce44aabb0dd",
-    "cmmc-nist-800-171-ngfw-compliance":
-        "97cdac86336fb74c1f1d85d8b3875d9379d16369094b91b5e7f26a7957bf2b20",
     "firewall-best-practices-audit":
         "058e2866ad8aa6189084615ec87dd2fa339bbf61eb30e7b5b87fe481bfb80e64",
     "firewall-config-conversion":
         "a1f7e7f944013530edc2ba39a2e793226d11ded129b576f43d80e25718d6b33b",
     "firewall-config-diff":
         "3b80ffa9d28736ced888b50e187d3a33d64729b74d85aba5896cbc70ae0ef560",
-    "hipaa-ngfw-compliance":
-        "8d55b564d3dc9c3838c0184124d2937e7778c99cf461b65aaab0fdecff25d390",
-    "iso27001-ngfw-compliance":
-        "0fb97b6ad0948a71824d9dcb198ca1e18230d6a7d8de7242a7068866b5c2ceaf",
+    "ngfw-compliance":
+        "a16d8d3d823cd26d436fd3b88b2e342601f85a7881d965c2ddb58fbd10c16dc5",
     "parsing-cisco-configs":
         "35cf017fe80deb5ded5f55650848d4c0bbd2a98c1ecdcffaea4e83cf9ea24ead",
     "parsing-fortinet-configs":
@@ -109,12 +98,8 @@ EXPECTED_CATALOG_SHA256 = {
         "d1803d5257c303a739d497f3cb395f960cb9f9f642844db97ef38ccb599b2cb1",
     "parsing-srx-configs":
         "4e9e76b0be58716039c92b2d0897ec249660b1d60d20ecff3273c312face5fd2",
-    "pci-ngfw-compliance":
-        "be8aa6f3d7d9f9cc0b2bd83df41d8fe085bf82ca1f8b26a05b2a973408a1b3ff",
     "sd-onprem-proxmox-deploy":
         "8bb5379c013fbc560bc2069f5a5a332541c189436ab8a704f4bc3859ee658bf9",
-    "soc2-ngfw-compliance":
-        "47399ea9790b92e78f57058bc6da1ca7d35728744ec84542b97dd228027cb3d1",
     "srx-advpn":
         "a5e9c9dc1be96a5b7700ba280d6bdcf199b6cbc6e6a106f4d7613b2b95b310e3",
     "srx-autovpn-full-tunnel":
@@ -157,8 +142,8 @@ PLAN_ASK_WHEN_THE_IDS = {
     ("parsing-fortinet-configs", "forti_goal"),
     ("parsing-palo-configs", "palo_goal"),
     ("parsing-srx-configs", "srxp_goal"),
-    ("pci-ngfw-compliance", "pci_stage"),
-    ("pci-ngfw-compliance", "pci_output"),
+    ("ngfw-compliance", "pci_stage"),
+    ("ngfw-compliance", "pci_output"),
     ("sd-onprem-proxmox-deploy", "sd_stage"),
     ("sd-onprem-proxmox-deploy", "sd_release"),
     ("sd-onprem-proxmox-deploy", "sd_size"),
@@ -199,21 +184,21 @@ SAFE_FIRST_LABELS = {
         "Inspect the guests first (Recommended)",
     ("srx-chassis-cluster-proxmox", "cc_cluster_id"):
         "Enumerate existing clusters first (Recommended)",
-    ("cis-controls-ngfw-compliance", "cis_version"):
+    ("ngfw-compliance", "cis_version"):
         "Confirm version first (Recommended)",
-    ("cis-controls-ngfw-compliance", "cis_scope"):
+    ("ngfw-compliance", "cis_scope"):
         "Inventory estate first (Recommended)",
-    ("cis-controls-ngfw-compliance", "cis_evidence"):
+    ("ngfw-compliance", "cis_evidence"):
         "Inventory evidence (Recommended)",
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_basis"):
+    ("ngfw-compliance", "cmmc_basis"):
         "Confirm framework first (Recommended)",
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_overlay"):
+    ("ngfw-compliance", "cmmc_overlay"):
         "Inventory overlays first (Recommended)",
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_assets"):
+    ("ngfw-compliance", "cmmc_assets"):
         "Inventory assets first (Recommended)",
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_boundary"):
+    ("ngfw-compliance", "cmmc_boundary"):
         "Map boundary first (Recommended)",
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_evidence"):
+    ("ngfw-compliance", "cmmc_evidence"):
         "Inventory evidence (Recommended)",
     ("firewall-best-practices-audit", "audit_evidence"):
         "Inventory evidence (Recommended)",
@@ -225,21 +210,21 @@ SAFE_FIRST_LABELS = {
         "Establish baseline first (Recommended)",
     ("firewall-config-diff", "diff_ignore"):
         "Stop pending allowlist (Recommended)",
-    ("hipaa-ngfw-compliance", "hipaa_role"):
+    ("ngfw-compliance", "hipaa_role"):
         "Confirm responsibility (Recommended)",
-    ("hipaa-ngfw-compliance", "hipaa_scope"):
+    ("ngfw-compliance", "hipaa_scope"):
         "Map ePHI scope (Recommended)",
-    ("hipaa-ngfw-compliance", "hipaa_vendor"):
+    ("ngfw-compliance", "hipaa_vendor"):
         "Inventory paths first (Recommended)",
-    ("hipaa-ngfw-compliance", "hipaa_evidence"):
+    ("ngfw-compliance", "hipaa_evidence"):
         "Inventory evidence (Recommended)",
-    ("iso27001-ngfw-compliance", "iso_scope"):
+    ("ngfw-compliance", "iso_scope"):
         "Map ISMS scope (Recommended)",
-    ("iso27001-ngfw-compliance", "iso_soa"):
+    ("ngfw-compliance", "iso_soa"):
         "Inventory SoA first (Recommended)",
-    ("iso27001-ngfw-compliance", "iso_basis"):
+    ("ngfw-compliance", "iso_basis"):
         "Confirm basis first (Recommended)",
-    ("iso27001-ngfw-compliance", "iso_period"):
+    ("ngfw-compliance", "iso_period"):
         "Confirm period first (Recommended)",
     ("parsing-cisco-configs", "cisco_goal"):
         "Confirm depth first (Recommended)",
@@ -257,15 +242,17 @@ SAFE_FIRST_LABELS = {
         "Confirm depth first (Recommended)",
     ("parsing-srx-configs", "srxp_coverage"):
         "Verify first (Recommended)",
-    ("pci-ngfw-compliance", "pci_version"):
+    ("ngfw-compliance", "ngfw_framework"):
+        "Confirm framework first (Recommended)",
+    ("ngfw-compliance", "pci_version"):
         "Confirm version first (Recommended)",
-    ("pci-ngfw-compliance", "pci_overlay"):
+    ("ngfw-compliance", "pci_overlay"):
         "Inventory overlays first (Recommended)",
-    ("pci-ngfw-compliance", "pci_scope"):
+    ("ngfw-compliance", "pci_scope"):
         "Map CDE scope (Recommended)",
-    ("pci-ngfw-compliance", "pci_segment"):
+    ("ngfw-compliance", "pci_segment"):
         "Verify segmentation (Recommended)",
-    ("pci-ngfw-compliance", "pci_evidence"):
+    ("ngfw-compliance", "pci_evidence"):
         "Inventory evidence (Recommended)",
     ("sd-onprem-proxmox-deploy", "sd_release"):
         "Discover first (Recommended)",
@@ -279,11 +266,11 @@ SAFE_FIRST_LABELS = {
         "Verify services first (Recommended)",
     ("sd-onprem-proxmox-deploy", "sd_transfer"):
         "Confirm method first (Recommended)",
-    ("soc2-ngfw-compliance", "soc2_period"):
+    ("ngfw-compliance", "soc2_period"):
         "Confirm period first (Recommended)",
-    ("soc2-ngfw-compliance", "soc2_system"):
+    ("ngfw-compliance", "soc2_system"):
         "Map system first (Recommended)",
-    ("soc2-ngfw-compliance", "soc2_vendor"):
+    ("ngfw-compliance", "soc2_vendor"):
         "Inventory vendors first (Recommended)",
     ("srx-advpn", "advpn_release"):
         "Discover first (Recommended)",
@@ -383,7 +370,7 @@ SAFE_FIRST_LABELS = {
         "Map flow first (Recommended)",
     ("srx-policy", "policy_nat"):
         "Trace first (Recommended)",
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_stage"):
+    ("ngfw-compliance", "cmmc_stage"):
         "Confirm stage first (Recommended)",
     ("firewall-best-practices-audit", "audit_depth"):
         "Confirm detail first (Recommended)",
@@ -425,7 +412,7 @@ SAFE_FIRST_LABELS = {
         "Verify support first (Recommended)",
     ("srx-mnha", "mnha_objective"):
         "Confirm objective first (Recommended)",
-    ("soc2-ngfw-compliance", "soc2_tsc"):
+    ("ngfw-compliance", "soc2_tsc"):
         "Confirm categories first (Recommended)",
     ("firewall-best-practices-audit", "audit_scope"):
         "Inventory components first (Recommended)",
@@ -460,27 +447,27 @@ EXACT_OPTION_LABELS = {
         "Enumerate existing clusters first (Recommended)",
         "Use the supplied identifier",
     ),
-    ("cis-controls-ngfw-compliance", "cis_version"): (
+    ("ngfw-compliance", "cis_version"): (
         "Confirm version first (Recommended)",
         "Use supplied CIS v8.1",
         "Use supplied CIS v8",
     ),
-    ("cis-controls-ngfw-compliance", "cis_scope"): (
+    ("ngfw-compliance", "cis_scope"): (
         "Inventory estate first (Recommended)",
         "Use supplied full estate",
         "Use supplied named boundary",
     ),
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_basis"): (
+    ("ngfw-compliance", "cmmc_basis"): (
         "Confirm framework first (Recommended)",
         "Use supplied CMMC Level 2",
         "Use supplied NIST revision",
     ),
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_overlay"): (
+    ("ngfw-compliance", "cmmc_overlay"): (
         "Inventory overlays first (Recommended)",
         "Use supplied overlay",
         "Standard only",
     ),
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_assets"): (
+    ("ngfw-compliance", "cmmc_assets"): (
         "Inventory assets first (Recommended)",
         "Use supplied CUI boundary",
         "Use supplied enterprise scope",
@@ -495,7 +482,7 @@ EXACT_OPTION_LABELS = {
         "Use supplied complete allowlist",
         "Use no exclusions",
     ),
-    ("hipaa-ngfw-compliance", "hipaa_vendor"): (
+    ("ngfw-compliance", "hipaa_vendor"): (
         "Inventory paths first (Recommended)",
         "Use supplied all paths",
         "Use supplied named paths",
@@ -520,12 +507,17 @@ EXACT_OPTION_LABELS = {
         "Use full normalization",
         "Use focused extraction",
     ),
-    ("pci-ngfw-compliance", "pci_version"): (
+    ("ngfw-compliance", "ngfw_framework"): (
+        "Confirm framework first (Recommended)",
+        "Use supplied single framework",
+        "Use supplied multiple frameworks",
+    ),
+    ("ngfw-compliance", "pci_version"): (
         "Confirm version first (Recommended)",
         "Use supplied PCI DSS 4.0.1",
         "Use supplied other version",
     ),
-    ("pci-ngfw-compliance", "pci_overlay"): (
+    ("ngfw-compliance", "pci_overlay"): (
         "Inventory overlays first (Recommended)",
         "Use supplied overlay",
         "Standard only",
@@ -635,17 +627,17 @@ EXACT_OPTION_LABELS = {
         "Clear targeted sessions",
         "Maintenance-window reset",
     ),
-    ("hipaa-ngfw-compliance", "hipaa_role"): (
+    ("ngfw-compliance", "hipaa_role"): (
         "Confirm responsibility (Recommended)",
         "Use supplied single-role scope",
         "Use supplied combined scope",
     ),
-    ("soc2-ngfw-compliance", "soc2_vendor"): (
+    ("ngfw-compliance", "soc2_vendor"): (
         "Inventory vendors first (Recommended)",
         "Use supplied uniform treatment",
         "Use supplied mixed treatment",
     ),
-    ("cmmc-nist-800-171-ngfw-compliance", "cmmc_stage"): (
+    ("ngfw-compliance", "cmmc_stage"): (
         "Confirm stage first (Recommended)",
         "Use supplied pre-assessment",
         "Use supplied formal assessment",
@@ -748,7 +740,7 @@ EXACT_OPTION_LABELS = {
         "Use supplied continuity priority",
         "Use supplied convergence priority",
     ),
-    ("soc2-ngfw-compliance", "soc2_tsc"): (
+    ("ngfw-compliance", "soc2_tsc"): (
         "Confirm categories first (Recommended)",
         "Use supplied security-only scope",
         "Use supplied expanded scope",
@@ -968,29 +960,48 @@ def parse_plan_catalogs() -> dict[str, list[dict[str, object]]]:
     return catalogs
 
 
+def parse_catalog_file(path: Path) -> list[dict[str, object]]:
+    """Validate one catalog file structurally and return its questions."""
+    text = path.read_text(encoding="utf-8")
+    structural_errors = STRUCTURAL_VALIDATOR.validate_catalog(path, text)
+    if structural_errors:
+        raise ValueError("; ".join(structural_errors))
+    matches = STRUCTURAL_VALIDATOR.active_top_level_catalog_matches(text)
+    try:
+        payload = json.loads(
+            matches[0].group("payload"),
+            object_pairs_hook=object_with_unique_keys,
+        )
+    except DuplicateJSONKeyError as exc:
+        raise ValueError(
+            f"{path}: duplicate JSON object key {exc.key!r}"
+        ) from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{path}: invalid JSON catalog: {exc}") from exc
+    questions = payload.get("questions") if isinstance(payload, dict) else None
+    if not isinstance(questions, list):
+        raise ValueError(f"{path}: questions must be a list")
+    return questions
+
+
 def parse_reference_catalogs() -> dict[str, list[dict[str, object]]]:
+    """A skill's catalog is its top-level file, then every nested file by path.
+
+    Nested catalogs (one per framework directory) get exactly the checks a
+    top-level catalog gets, and the skill-level rules (a catalog in every
+    framework directory, no id twice) are enforced as well.
+    """
     catalogs: dict[str, list[dict[str, object]]] = {}
     for skill in EXPECTED_SKILLS:
-        path = SKILLS_DIR / skill / "references" / "runtime-intake.md"
-        text = path.read_text(encoding="utf-8")
-        structural_errors = STRUCTURAL_VALIDATOR.validate_catalog(path, text)
-        if structural_errors:
-            raise ValueError("; ".join(structural_errors))
-        matches = STRUCTURAL_VALIDATOR.active_top_level_catalog_matches(text)
-        try:
-            payload = json.loads(
-                matches[0].group("payload"),
-                object_pairs_hook=object_with_unique_keys,
-            )
-        except DuplicateJSONKeyError as exc:
-            raise ValueError(
-                f"{path}: duplicate JSON object key {exc.key!r}"
-            ) from exc
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"{path}: invalid JSON catalog: {exc}") from exc
-        questions = payload.get("questions") if isinstance(payload, dict) else None
-        if not isinstance(questions, list):
-            raise ValueError(f"{path}: questions must be a list")
+        skill_dir = SKILLS_DIR / skill
+        questions = parse_catalog_file(
+            skill_dir / "references" / "runtime-intake.md"
+        )
+        for nested in STRUCTURAL_VALIDATOR.nested_catalog_paths(skill_dir):
+            questions = questions + parse_catalog_file(nested)
+        skill_errors = STRUCTURAL_VALIDATOR.validate_nested_catalogs(skill_dir)
+        if skill_errors:
+            raise ValueError("; ".join(skill_errors))
         catalogs[skill] = questions
     return catalogs
 

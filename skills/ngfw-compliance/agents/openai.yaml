@@ -1,0 +1,4 @@
+interface:
+  display_name: "NGFW Compliance Mapping"
+  short_description: "Map firewall evidence to compliance frameworks"
+  default_prompt: "Use $ngfw-compliance to map this firewall evidence to the requested compliance framework."

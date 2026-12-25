@@ -130,32 +130,7 @@
     "reviewed": true
   },
   {
-    "name": "pci-ngfw-compliance",
-    "family": "compliance",
-    "reviewed": true
-  },
-  {
-    "name": "hipaa-ngfw-compliance",
-    "family": "compliance",
-    "reviewed": true
-  },
-  {
-    "name": "cmmc-nist-800-171-ngfw-compliance",
-    "family": "compliance",
-    "reviewed": true
-  },
-  {
-    "name": "cis-controls-ngfw-compliance",
-    "family": "compliance",
-    "reviewed": true
-  },
-  {
-    "name": "iso27001-ngfw-compliance",
-    "family": "compliance",
-    "reviewed": true
-  },
-  {
-    "name": "soc2-ngfw-compliance",
+    "name": "ngfw-compliance",
     "family": "compliance",
     "reviewed": true
   },

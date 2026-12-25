@@ -2,7 +2,7 @@
 
 Round-by-round review history for the skills in this repository. Summary and caveat live in the [README](./README.md#quality-and-review).
 
-**26 of the 38 skills** have passed independent technical review. The exceptions
+**21 of the 33 skills** have passed independent technical review. The exceptions
 are `parsing-firepower-configs`, `clearpass-proxmox-deploy`, `csrx-proxmox-deploy`, `vsrx-kvm-deploy`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, and `srx-sse-ipsec-link`, which ship as drafts,
 while `srx-syslog-logging` and `srx-cluster-to-mnha` have not yet been through the
 two-stage review described below. The original 21
@@ -27,10 +27,12 @@ The 26th skill, `srx-initial-setup`, was validated on 2026-08-25 by execution ra
 |--------|-------:|:--------:|
 | Config parsers | 5 | 4 / 5 |
 | SRX operational playbooks | 18 | 10 / 18 |
-| NGFW compliance and STIG playbooks | 7 | 7 / 7 |
+| NGFW compliance and STIG playbooks | 2 | 2 / 2 |
 | Cross-vendor tooling (audit · convert · diff) | 3 | 3 / 3 |
 | Deployment on hypervisors | 5 | 2 / 5 |
-| **Total** | **38** | **26 / 38** |
+| **Total** | **33** | **21 / 33** |
+
+`ngfw-compliance` merges the six per-framework compliance skills that had each passed this review. It completed its own two-stage review on 2026-12-24: an independent content comparison against the six old skills (by a fresh Claude session, not Codex), then 26 application tests in isolated sessions. Graded blind, it passed 15 of 18 inherited scenarios where the old skills passed 10. Method, open miss and limits: [the merge record](./docs/skill-tests/2026-12-24-ngfw-compliance-merge.md).
 
 The later `srx-disa-stig-compliance` addition completed an independent review on
 2026-07-22. That review verified the NIST checklist 657 / DISA Y25M01 artifact,

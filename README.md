@@ -17,14 +17,14 @@
 <em>a mechub project — sovereign network-security automation</em></p>
 
 <p align="center">
-  <img alt="skills" src="https://img.shields.io/badge/skills-38-0D9488">
-  <img alt="reviewed" src="https://img.shields.io/badge/reviewed-26%2F38-262B38">
+  <img alt="skills" src="https://img.shields.io/badge/skills-33-0D9488">
+  <img alt="reviewed" src="https://img.shields.io/badge/reviewed-21%2F33-262B38">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-262B38">
   <img alt="vendors" src="https://img.shields.io/badge/vendors-Cisco%20%C2%B7%20Fortinet%20%C2%B7%20Palo%20Alto%20%C2%B7%20Juniper%20%C2%B7%20HPE%20Aruba-262B38">
 </p>
 <!-- brand:header:end -->
 
-Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax, one shared schema across four vendors, and compliance mappings that don't overpromise. Copy the two you need or all 38.
+Agent skills for real firewall work: parsing, auditing, converting, running Juniper SRX, and deploying Security Director On-Prem and ClearPass. They pin the agent to device-checked vendor syntax, one shared schema across four vendors, and compliance mappings that don't overpromise. Copy the two you need or all 33.
 
 <!-- brand:disclaimer:start -->
 > **Unofficial / community project.** Not affiliated with, endorsed by, or supported by Cisco, Fortinet, Palo Alto Networks, Juniper Networks, or HPE. See [License and Provenance](#license-and-provenance) for the full notice and the trademark disclaimer.
@@ -32,7 +32,7 @@ Agent skills for real firewall work: parsing, auditing, converting, running Juni
 
 <a id="compliance-notice"></a>
 > [!WARNING]
-> **Compliance skills are review aids, NOT audits.** The seven compliance skills (PCI DSS, HIPAA, CMMC / NIST SP 800-171, CIS Controls, ISO/IEC 27001, SOC 2, DISA STIG) help you map firewall configuration to controls, spot gaps and organize evidence. They are **not** a compliance audit, assessment, certification or attestation, and **not legal advice**. Their output does not show that any system is compliant. Only a qualified assessor (QSA, C3PAO, CPA firm, certification body, Authorizing Official) or your legal/compliance counsel can decide that, and they assess the whole environment, not one firewall. Have a qualified person review the output before you rely on it or give it to an auditor, customer or regulator.
+> **Compliance skills are review aids, NOT audits.** The two compliance skills (`ngfw-compliance` for PCI DSS, HIPAA, CMMC / NIST SP 800-171, CIS Controls, ISO/IEC 27001 and SOC 2, and `srx-disa-stig-compliance` for DISA STIG) help you map firewall configuration to controls, spot gaps and organize evidence. They are **not** a compliance audit, assessment, certification or attestation, and **not legal advice**. Their output does not show that any system is compliant. Only a qualified assessor (QSA, C3PAO, CPA firm, certification body, Authorizing Official) or your legal/compliance counsel can decide that, and they assess the whole environment, not one firewall. Have a qualified person review the output before you rely on it or give it to an auditor, customer or regulator.
 
 ## Migrating firewall configs between vendors after Palo Alto Expedition
 
@@ -57,10 +57,12 @@ Read [Before you install](./guides/before-you-install.md) first: skills are inst
 ```bash
 git clone --branch v1.16.2 --depth 1 https://github.com/mechubsec/fwskillsshare.git
 cd fwskillsshare
-./install.sh
+./install.sh --family srx --target claude   # a family: parsers | srx | tooling | compliance | deployment
 ```
 
-The installer checks every file against `skills/CHECKSUMS.sha256` and only runs from a release tag. Pick your skills and a target — Claude Code, Codex, Hermes, or all three — then paste a config or name a vendor and the right skill loads itself. Flags, manual install, tips and uninstall: [Installation and usage](./guides/installation-and-usage.md).
+Install only what you need: a whole family as above (repeat `--family`), single skills with `--skill NAME`, or everything with `--all`. Run `./install.sh` with no arguments to pick interactively.
+
+The installer checks every file against `skills/CHECKSUMS.sha256` and only runs from a release tag. Choose a target — Claude Code, Codex, Hermes, or all three — then paste a config or name a vendor and the right skill loads itself. Flags, manual install, tips and uninstall: [Installation and usage](./guides/installation-and-usage.md).
 
 ### Install with your agent
 
@@ -74,7 +76,7 @@ The agent follows [Agent-guided install](./guides/agent-install.md).
 
 ## Reference
 
-**38 skills** across five families, all model-invoked. Call one explicitly with `/srx-nat` (Claude Code, Hermes) or `$srx-nat` (Codex). Versions: v0.x is a draft; v1.0.0 and later has been validated at least once ([details](./CONTRIBUTING.md#skill-versions-and-drafts)). Longer notes on the compliance and SRX playbooks are in [SKILLS.md](./SKILLS.md).
+**33 skills** across five families, all model-invoked. Call one explicitly with `/srx-nat` (Claude Code, Hermes) or `$srx-nat` (Codex). Versions: v0.x is a draft; v1.0.0 and later has been validated at least once ([details](./CONTRIBUTING.md#skill-versions-and-drafts)). Longer notes on the compliance and SRX playbooks are in [SKILLS.md](./SKILLS.md).
 
 ### Config parsers
 
@@ -127,15 +129,12 @@ Vendor-neutral, driven off the parsed schema.
 
 Map firewall config to controls, evidence and gaps. Review aids only — see the [compliance notice](#compliance-notice).
 
+`ngfw-compliance` replaces the six per-framework skills (`pci-ngfw-compliance`, `hipaa-ngfw-compliance`, `cmmc-nist-800-171-ngfw-compliance`, `cis-controls-ngfw-compliance`, `iso27001-ngfw-compliance`, `soc2-ngfw-compliance`). The installer removes those from existing installs on its next run and prints the command to install the new skill.
+
 | Skill | Version | What it does |
 |---|---|---|
-| [pci-ngfw-compliance](./skills/pci-ngfw-compliance/SKILL.md) | 1.0.2 | PCI DSS v4.0.1 |
-| [hipaa-ngfw-compliance](./skills/hipaa-ngfw-compliance/SKILL.md) | 1.0.2 | HIPAA Security Rule |
-| [cmmc-nist-800-171-ngfw-compliance](./skills/cmmc-nist-800-171-ngfw-compliance/SKILL.md) | 1.0.2 | CMMC Level 2 / NIST SP 800-171 |
-| [cis-controls-ngfw-compliance](./skills/cis-controls-ngfw-compliance/SKILL.md) | 1.0.2 | CIS Controls v8/v8.1 |
-| [iso27001-ngfw-compliance](./skills/iso27001-ngfw-compliance/SKILL.md) | 1.0.2 | ISO/IEC 27001:2022 |
-| [soc2-ngfw-compliance](./skills/soc2-ngfw-compliance/SKILL.md) | 1.0.2 | SOC 2 Trust Services Criteria |
-| [srx-disa-stig-compliance](./skills/srx-disa-stig-compliance/SKILL.md) | 1.0.3 | DISA STIG for Juniper SRX |
+| [ngfw-compliance](./skills/ngfw-compliance/SKILL.md) | 1.0.0 | PCI DSS v4.0.1, HIPAA Security Rule, CMMC Level 2 / NIST SP 800-171, CIS Controls v8/v8.1, ISO/IEC 27001:2022, SOC 2 Trust Services Criteria |
+| [srx-disa-stig-compliance](./skills/srx-disa-stig-compliance/SKILL.md) | 1.0.4 | DISA STIG for Juniper SRX |
 
 ### Deployment on hypervisors
 
@@ -151,7 +150,7 @@ Install with `--family deployment`.
 
 ## Quality and Review
 
-26 of the 38 packages have passed independent technical review. The exceptions are `parsing-firepower-configs`, `srx-syslog-logging`, `srx-cluster-to-mnha`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, `srx-sse-ipsec-link`, `clearpass-proxmox-deploy`, `csrx-proxmox-deploy`, and `vsrx-kvm-deploy`. Review rounds and live-device runs are in [QUALITY.md](./QUALITY.md).
+21 of the 33 packages have passed independent technical review. The exceptions are `parsing-firepower-configs`, `srx-syslog-logging`, `srx-cluster-to-mnha`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, `srx-sse-ipsec-link`, `clearpass-proxmox-deploy`, `csrx-proxmox-deploy`, and `vsrx-kvm-deploy`. Review rounds and live-device runs are in [QUALITY.md](./QUALITY.md).
 
 These are research, operational and assessment-support skills, not certified products. Check their output against current vendor documentation, live device behavior and, for compliance work, a qualified assessor.
 

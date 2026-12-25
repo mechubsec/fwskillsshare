@@ -1413,8 +1413,145 @@ Update each Appendix row and its package JSON object together, then require
 both focused validators to pass before moving to the next independently
 installable skill.
 
-### A.1 `cis-controls-ngfw-compliance`
+### A.1 `firewall-best-practices-audit`
 
+- `audit_goal`; header `Goal`; ask when audit purpose is absent; question `What
+  is the primary reason for this firewall audit?`; options: `Baseline hygiene
+  (Recommended)` — Review the complete rulebase against general practices;
+  `Pre-change review` — Focus on planned-change risk; `Incident focus` —
+  Prioritize a suspected attack path.
+- `audit_scope`; header `Components`; ask when audit component coverage is
+  unclear; question `How should unspecified audit component coverage be
+  resolved?`; options: `Inventory components first (Recommended)` — Inventory
+  policy, NAT, objects, zones, routing, and logging before selecting coverage;
+  `Use supplied full-component scope` — Audit the complete supplied component
+  set; `Use supplied limited-component scope` — Audit only the supplied
+  component subset specified through Other.
+- `audit_boundary`; header `Boundary`; ask when audit boundary breadth is
+  unclear; question `How should an unspecified audit boundary be resolved?`;
+  options: `Map boundary first (Recommended)` — Map every device context and
+  trust boundary before selecting breadth; `Use supplied all-context boundary`
+  — Audit every context in the supplied boundary; `Use supplied named-context
+  boundary` — Audit only the supplied named-context subset specified through
+  Other.
+- `audit_evidence`; header `Evidence`; ask when operational evidence
+  availability is unclear; question `How should uncertain operational evidence
+  be handled?`; options: `Inventory evidence (Recommended)` — Identify
+  available configuration and telemetry coverage before analysis; `Use
+  supplied artifacts` — Analyze only supplied artifacts and label runtime
+  dependencies; `Approved live collection` — Collect targeted read-only device
+  evidence with approval.
+- `audit_context`; header `Context`; ask when business criticality and trust
+  context are absent; question `How should business and trust context be
+  established?`; options: `Provide key context (Recommended)` — Use identified
+  assets, trust levels, and required flows; `Infer cautiously` — Label inferred
+  boundaries; `Generic severity` — Avoid environment-specific impact claims.
+- `audit_depth`; header `Depth`; ask when finding detail is not specified;
+  question `How should an unspecified finding-detail tier be resolved?`;
+  options: `Confirm detail first (Recommended)` — Confirm the required
+  finding-detail tier before producing findings; `Use supplied full detail` —
+  Return every in-scope finding with complete supporting detail; `Use supplied
+  material-only detail` — Return only material findings with supporting detail.
+- `audit_remed`; header `Fix Format`; ask when remediation format is absent;
+  question `How should remediation be presented?`; options: `Guidance and CLI
+  (Recommended)` — Include candidate syntax and verification; `Guidance only`
+  — Explain intent without syntax; `Findings only` — Report risk without fixes.
+
+### A.2 `firewall-config-conversion`
+
+- `convert_source`; header `Source`; ask when the source platform cannot be
+  determined confidently; question `How should an ambiguous source platform
+  be handled?`; options: `Confirm platform first (Recommended)` — Confirm the
+  vendor and platform before platform-specific conversion; `Use supplied exact
+  platform` — Use the exact platform supplied through `Other`; `Analyze as
+  unknown source` — Parse conservatively, report ambiguity, and avoid
+  implementation-ready conversion.
+- `convert_target`; header `Target`; ask when the exact target is absent;
+  question `What exact target vendor and platform should receive the
+  conversion?`; options: `Specify target (Recommended)` — Supply the exact
+  target through Other; `Family only` — Generate conservative family-level
+  output; `Undecided` — Produce feasibility analysis only.
+- `convert_release`; header `Release`; ask when target model or release affects
+  syntax or support and is absent; question `How should missing target model or
+  release details be handled?`; options: `Discover first (Recommended)` —
+  Identify the exact target model and release before conversion; `Exact details
+  supplied` — Apply capabilities for the supplied target; `Infer
+  conservatively` — Limit output to family-safe syntax and disclose
+  uncertainty.
+- `convert_scope`; header `Scope`; ask when conversion components are absent;
+  question `What should be converted?`; options: `Full migration
+  (Recommended)` — Convert all supported components; `Policy and NAT` — Limit
+  work to objects, policy, and NAT; `Named sections` — Convert components named
+  through Other.
+- `convert_base`; header `Baseline`; ask when existing target state is unknown;
+  question `How should uncertain target baseline state be handled?`; options:
+  `Inspect target first (Recommended)` — Determine whether target state exists
+  before generating configuration; `Use supplied clean target` — Generate for a
+  supplied empty target baseline; `Use supplied merge target` — Account for a
+  supplied existing target configuration.
+- `convert_loss`; header `Fidelity`; ask when unsupported behavior needs a
+  disposition; question `How should unsupported source behavior be handled?`;
+  options: `Caveat and map (Recommended)` — Use the closest safe behavior and
+  document loss; `Manual placeholder` — Emit an engineer-resolved placeholder;
+  `Stop on loss` — Stop dependent output after material loss.
+- `convert_output`; header `Output`; ask when deliverable format is absent;
+  question `What conversion deliverable is required?`; options: `Config and
+  report (Recommended)` — Produce candidate configuration and fidelity report;
+  `Fidelity report` — Analyze without configuration; `Config only` — Produce
+  syntax with compact caveats.
+
+### A.3 `firewall-config-diff`
+
+- `diff_goal`; header `Goal`; ask when comparison intent is absent; question
+  `What relationship should the comparison test?`; options: `Planned drift
+  (Recommended)` — Treat A as baseline and B as candidate; `HA parity` — Find
+  unintended peer differences; `Migration parity` — Compare intent across
+  vendors.
+- `diff_direction`; header `Direction`; ask when input roles are ambiguous;
+  question `How should ambiguous input roles be resolved?`; options: `Establish
+  baseline first (Recommended)` — Determine the authoritative baseline and
+  comparison direction before classifying changes; `Use supplied A-to-B` —
+  Treat supplied A as baseline and B as new; `Compare as peers` — Treat inputs
+  as unordered and report symmetric differences.
+- `diff_scope`; header `Scope`; ask when compared components are absent;
+  question `Which configuration areas should be compared?`; options: `All
+  sections (Recommended)` — Compare every supported component; `Policy and NAT`
+  — Focus on traffic behavior; `Named sections` — Restrict comparison through
+  Other.
+- `diff_identity`; header `Identity`; ask when rename matching policy affects
+  results; question `How should renamed elements be matched?`; options:
+  `Semantic matching (Recommended)` — Match resolved meaning before names;
+  `Stable names` — Use names as primary identity; `Strict values` — Report every
+  name or value difference.
+- `diff_ignore`; header `Exceptions`; ask when difference allowlist is absent;
+  question `How should an unspecified difference allowlist be handled?`;
+  options: `Stop pending allowlist (Recommended)` — Stop filtering decisions
+  until intentional and generated exceptions are confirmed; `Use supplied
+  complete allowlist` — Exclude every intentional or generated exception in
+  the supplied complete allowlist; `Use no exclusions` — Report all material
+  differences without an allowlist.
+- `diff_output`; header `Output`; ask when result detail is absent; question
+  `How should an unspecified result-detail tier be resolved?`; options:
+  `Confirm detail first (Recommended)` — Confirm the result-detail tier before
+  producing the comparison; `Use supplied full report` — Return the complete
+  comparison with all supported difference detail; `Use supplied material
+  summary` — Return only material differences and their risk.
+- `diff_format`; header `Format`; ask when result format is absent; question
+  `How should an unspecified result format be resolved?`; options: `Confirm
+  format first (Recommended)` — Confirm the required result format before
+  rendering the comparison; `Use supplied human-readable` — Render the result
+  in the supplied human-readable format; `Use supplied machine-readable` —
+  Render the result in the supplied machine-readable format.
+
+### A.4 `ngfw-compliance`
+
+- `ngfw_framework`; header `Framework`; ask when the compliance framework is
+  absent; question `Which compliance framework should this assessment use?`;
+  options: `Confirm framework first (Recommended)` — Confirm the governing
+  framework before loading any framework material; `Use supplied single
+  framework` — Assess against the one exact framework supplied through Other;
+  `Use supplied multiple frameworks` — Assess against each exact framework
+  supplied through Other without merging their requirements.
 - `cis_goal`; header `Goal`; ask when the requested assessment outcome is
   absent; question `What outcome should this CIS assessment produce?`; options:
   `Gap assessment (Recommended)` — Identify safeguards, evidence gaps, and
@@ -1451,9 +1588,6 @@ installable skill.
   (Recommended)` — Produce the safeguard matrix, gaps, and remediation plan;
   `Evidence request` — Emphasize missing assessment artifacts; `Executive
   summary` — Emphasize risk, coverage, and top actions.
-
-### A.2 `cmmc-nist-800-171-ngfw-compliance`
-
 - `cmmc_basis`; header `Basis`; ask when the governing framework or revision is
   absent; question `How should an unspecified assessment framework be
   resolved?`; options: `Confirm framework first (Recommended)` — Confirm the
@@ -1499,139 +1633,6 @@ installable skill.
   (Recommended)` — Provide mappings, evidence, gaps, and remediation; `SSP
   narrative` — Emphasize implementer-ready SSP language; `POAM actions` —
   Emphasize owners, milestones, and residual risk.
-
-### A.3 `firewall-best-practices-audit`
-
-- `audit_goal`; header `Goal`; ask when audit purpose is absent; question `What
-  is the primary reason for this firewall audit?`; options: `Baseline hygiene
-  (Recommended)` — Review the complete rulebase against general practices;
-  `Pre-change review` — Focus on planned-change risk; `Incident focus` —
-  Prioritize a suspected attack path.
-- `audit_scope`; header `Components`; ask when audit component coverage is
-  unclear; question `How should unspecified audit component coverage be
-  resolved?`; options: `Inventory components first (Recommended)` — Inventory
-  policy, NAT, objects, zones, routing, and logging before selecting coverage;
-  `Use supplied full-component scope` — Audit the complete supplied component
-  set; `Use supplied limited-component scope` — Audit only the supplied
-  component subset specified through Other.
-- `audit_boundary`; header `Boundary`; ask when audit boundary breadth is
-  unclear; question `How should an unspecified audit boundary be resolved?`;
-  options: `Map boundary first (Recommended)` — Map every device context and
-  trust boundary before selecting breadth; `Use supplied all-context boundary`
-  — Audit every context in the supplied boundary; `Use supplied named-context
-  boundary` — Audit only the supplied named-context subset specified through
-  Other.
-- `audit_evidence`; header `Evidence`; ask when operational evidence
-  availability is unclear; question `How should uncertain operational evidence
-  be handled?`; options: `Inventory evidence (Recommended)` — Identify
-  available configuration and telemetry coverage before analysis; `Use
-  supplied artifacts` — Analyze only supplied artifacts and label runtime
-  dependencies; `Approved live collection` — Collect targeted read-only device
-  evidence with approval.
-- `audit_context`; header `Context`; ask when business criticality and trust
-  context are absent; question `How should business and trust context be
-  established?`; options: `Provide key context (Recommended)` — Use identified
-  assets, trust levels, and required flows; `Infer cautiously` — Label inferred
-  boundaries; `Generic severity` — Avoid environment-specific impact claims.
-- `audit_depth`; header `Depth`; ask when finding detail is not specified;
-  question `How should an unspecified finding-detail tier be resolved?`;
-  options: `Confirm detail first (Recommended)` — Confirm the required
-  finding-detail tier before producing findings; `Use supplied full detail` —
-  Return every in-scope finding with complete supporting detail; `Use supplied
-  material-only detail` — Return only material findings with supporting detail.
-- `audit_remed`; header `Fix Format`; ask when remediation format is absent;
-  question `How should remediation be presented?`; options: `Guidance and CLI
-  (Recommended)` — Include candidate syntax and verification; `Guidance only`
-  — Explain intent without syntax; `Findings only` — Report risk without fixes.
-
-### A.4 `firewall-config-conversion`
-
-- `convert_source`; header `Source`; ask when the source platform cannot be
-  determined confidently; question `How should an ambiguous source platform
-  be handled?`; options: `Confirm platform first (Recommended)` — Confirm the
-  vendor and platform before platform-specific conversion; `Use supplied exact
-  platform` — Use the exact platform supplied through `Other`; `Analyze as
-  unknown source` — Parse conservatively, report ambiguity, and avoid
-  implementation-ready conversion.
-- `convert_target`; header `Target`; ask when the exact target is absent;
-  question `What exact target vendor and platform should receive the
-  conversion?`; options: `Specify target (Recommended)` — Supply the exact
-  target through Other; `Family only` — Generate conservative family-level
-  output; `Undecided` — Produce feasibility analysis only.
-- `convert_release`; header `Release`; ask when target model or release affects
-  syntax or support and is absent; question `How should missing target model or
-  release details be handled?`; options: `Discover first (Recommended)` —
-  Identify the exact target model and release before conversion; `Exact details
-  supplied` — Apply capabilities for the supplied target; `Infer
-  conservatively` — Limit output to family-safe syntax and disclose
-  uncertainty.
-- `convert_scope`; header `Scope`; ask when conversion components are absent;
-  question `What should be converted?`; options: `Full migration
-  (Recommended)` — Convert all supported components; `Policy and NAT` — Limit
-  work to objects, policy, and NAT; `Named sections` — Convert components named
-  through Other.
-- `convert_base`; header `Baseline`; ask when existing target state is unknown;
-  question `How should uncertain target baseline state be handled?`; options:
-  `Inspect target first (Recommended)` — Determine whether target state exists
-  before generating configuration; `Use supplied clean target` — Generate for a
-  supplied empty target baseline; `Use supplied merge target` — Account for a
-  supplied existing target configuration.
-- `convert_loss`; header `Fidelity`; ask when unsupported behavior needs a
-  disposition; question `How should unsupported source behavior be handled?`;
-  options: `Caveat and map (Recommended)` — Use the closest safe behavior and
-  document loss; `Manual placeholder` — Emit an engineer-resolved placeholder;
-  `Stop on loss` — Stop dependent output after material loss.
-- `convert_output`; header `Output`; ask when deliverable format is absent;
-  question `What conversion deliverable is required?`; options: `Config and
-  report (Recommended)` — Produce candidate configuration and fidelity report;
-  `Fidelity report` — Analyze without configuration; `Config only` — Produce
-  syntax with compact caveats.
-
-### A.5 `firewall-config-diff`
-
-- `diff_goal`; header `Goal`; ask when comparison intent is absent; question
-  `What relationship should the comparison test?`; options: `Planned drift
-  (Recommended)` — Treat A as baseline and B as candidate; `HA parity` — Find
-  unintended peer differences; `Migration parity` — Compare intent across
-  vendors.
-- `diff_direction`; header `Direction`; ask when input roles are ambiguous;
-  question `How should ambiguous input roles be resolved?`; options: `Establish
-  baseline first (Recommended)` — Determine the authoritative baseline and
-  comparison direction before classifying changes; `Use supplied A-to-B` —
-  Treat supplied A as baseline and B as new; `Compare as peers` — Treat inputs
-  as unordered and report symmetric differences.
-- `diff_scope`; header `Scope`; ask when compared components are absent;
-  question `Which configuration areas should be compared?`; options: `All
-  sections (Recommended)` — Compare every supported component; `Policy and NAT`
-  — Focus on traffic behavior; `Named sections` — Restrict comparison through
-  Other.
-- `diff_identity`; header `Identity`; ask when rename matching policy affects
-  results; question `How should renamed elements be matched?`; options:
-  `Semantic matching (Recommended)` — Match resolved meaning before names;
-  `Stable names` — Use names as primary identity; `Strict values` — Report every
-  name or value difference.
-- `diff_ignore`; header `Exceptions`; ask when difference allowlist is absent;
-  question `How should an unspecified difference allowlist be handled?`;
-  options: `Stop pending allowlist (Recommended)` — Stop filtering decisions
-  until intentional and generated exceptions are confirmed; `Use supplied
-  complete allowlist` — Exclude every intentional or generated exception in
-  the supplied complete allowlist; `Use no exclusions` — Report all material
-  differences without an allowlist.
-- `diff_output`; header `Output`; ask when result detail is absent; question
-  `How should an unspecified result-detail tier be resolved?`; options:
-  `Confirm detail first (Recommended)` — Confirm the result-detail tier before
-  producing the comparison; `Use supplied full report` — Return the complete
-  comparison with all supported difference detail; `Use supplied material
-  summary` — Return only material differences and their risk.
-- `diff_format`; header `Format`; ask when result format is absent; question
-  `How should an unspecified result format be resolved?`; options: `Confirm
-  format first (Recommended)` — Confirm the required result format before
-  rendering the comparison; `Use supplied human-readable` — Render the result
-  in the supplied human-readable format; `Use supplied machine-readable` —
-  Render the result in the supplied machine-readable format.
-
-### A.6 `hipaa-ngfw-compliance`
-
 - `hipaa_role`; header `Org Role`; ask when HIPAA organizational role is
   absent; question `How should an unspecified HIPAA responsibility be
   handled?`; options: `Confirm responsibility (Recommended)` — Establish the
@@ -1668,9 +1669,6 @@ installable skill.
   (Recommended)` — Map evidence, gaps, risk, and remediation; `Risk register` —
   Emphasize likelihood, impact, owners, and treatment; `Executive brief` —
   Summarize exposure and top actions.
-
-### A.7 `iso27001-ngfw-compliance`
-
 - `iso_goal`; header `Audit Goal`; ask when engagement type is absent; question
   `What kind of ISO 27001 activity is this?`; options: `Internal readiness
   (Recommended)` — Identify evidence and operation gaps; `Certification audit`
@@ -1706,137 +1704,6 @@ installable skill.
   deliverable is needed?`; options: `Control matrix (Recommended)` — Provide
   mapping, evidence, gaps, and actions; `Audit evidence` — Emphasize traceable
   artifacts; `Risk treatment` — Emphasize treatment and residual risk.
-
-### A.8 `parsing-cisco-configs`
-
-- `cisco_goal`; header `Parse Depth`; ask when required parsing depth is absent;
-  question `How should unspecified parsing depth be resolved?`; options:
-  `Confirm depth first (Recommended)` — Confirm whether full normalization or
-  focused extraction is required; `Use full normalization` — Populate the
-  complete shared schema and run all quality gates; `Use focused extraction` —
-  Extract only the sections required for the supplied investigation.
-- `cisco_platform`; header `Platform`; ask when ASA versus FTD remains
-  ambiguous after artifact inspection; question `How should an ambiguous Cisco
-  platform be resolved?`; options: `Confirm platform first (Recommended)` —
-  Confirm ASA versus FTD before applying platform-specific parsing assumptions;
-  `Use supplied Cisco ASA` — Apply Cisco ASA parsing behavior from the supplied
-  platform identity; `Use supplied Cisco FTD` — Apply Cisco FTD parsing
-  behavior from the supplied platform identity.
-- `cisco_coverage`; header `Coverage`; ask when export completeness is unclear;
-  question `How should uncertain Cisco export completeness be handled?`;
-  options: `Verify first (Recommended)` — Check expected sections and
-  truncation before making completeness claims; `Full artifact supplied` —
-  Treat the supplied running configuration as complete; `Partial artifact
-  supplied` — Mark omitted sections unknown.
-- `cisco_scope`; header `Scope`; ask when requested normalized components are
-  absent; question `Which components should be normalized?`; options: `All
-  sections (Recommended)` — Include all supported components; `Policy and NAT`
-  — Focus on traffic selection; `Named sections` — Restrict parsing through
-  Other.
-- `cisco_output`; header `Output`; ask when output form is absent; question
-  `What output should be returned?`; options: `JSON and gates (Recommended)` —
-  Return normalized JSON and quality gates; `Normalized JSON` — Return the
-  schema only; `Quality report` — Return coverage and ambiguity only.
-
-### A.9 `parsing-fortinet-configs`
-
-- `forti_goal`; header `Parse Depth`; ask when required parsing depth is absent;
-  question `How should unspecified parsing depth be resolved?`; options:
-  `Confirm depth first (Recommended)` — Confirm whether full normalization or
-  focused extraction is required; `Use full normalization` — Populate the
-  complete shared schema and run all quality gates; `Use focused extraction` —
-  Extract only the sections required for the supplied investigation.
-- `forti_coverage`; header `Coverage`; ask when export completeness is unclear;
-  question `How should uncertain FortiGate export completeness be handled?`;
-  options: `Verify first (Recommended)` — Check expected tables, defaults, and
-  truncation before making completeness claims; `Full artifact supplied` —
-  Treat the supplied FortiGate backup as complete; `Partial artifact supplied`
-  — Mark omitted tables and defaults unknown.
-- `forti_vdom`; header `VDOM Scope`; ask when included VDOMs are unclear;
-  question `Which VDOM scope should be included?`; options: `All detected
-  (Recommended)` — Parse global state and every VDOM; `Named VDOMs` — Limit
-  parsing through Other; `Global only` — Exclude VDOM policy.
-- `forti_scope`; header `Sections`; ask when included configuration tables are
-  absent; question `Which configuration areas should be normalized?`; options:
-  `All sections (Recommended)` — Include all supported components; `Policy and
-  NAT` — Focus on policy and translation; `Named sections` — Restrict parsing
-  through Other.
-- `forti_output`; header `Output`; ask when output form is absent; question
-  `What output should be returned?`; options: `JSON and gates (Recommended)` —
-  Return normalized JSON and quality results; `Normalized JSON` — Return the
-  schema only; `Quality report` — Emphasize unresolved references and defaults.
-
-### A.10 `parsing-palo-configs`
-
-- `palo_goal`; header `Parse Depth`; ask when required parsing depth is absent;
-  question `How should unspecified parsing depth be resolved?`; options:
-  `Confirm depth first (Recommended)` — Confirm whether full normalization or
-  focused extraction is required; `Use full normalization` — Populate the
-  complete shared schema and run all quality gates; `Use focused extraction` —
-  Extract only the sections required for the supplied investigation.
-- `palo_format`; header `Format`; ask when XML versus set format remains
-  ambiguous after artifact inspection; question `How should an ambiguous
-  PAN-OS format be resolved?`; options: `Confirm format first (Recommended)` —
-  Confirm XML versus set format before selecting a parser; `Use supplied
-  PAN-OS XML` — Parse the supplied PAN-OS XML hierarchy; `Use supplied set
-  format` — Parse the supplied PAN-OS set statements.
-- `palo_scope`; header `Context`; ask when PAN-OS configuration-context
-  selection is unclear; question `How should an unspecified PAN-OS context
-  scope be resolved?`; options: `Confirm context first (Recommended)` — Confirm
-  the complete configuration-context selection before parsing; `Use supplied
-  all-context scope` — Parse every configuration context in the supplied
-  artifact; `Use supplied named-context scope` — Parse only the supplied named
-  contexts specified through Other.
-- `palo_inheritance`; header `Inheritance`; ask when inheritance treatment is
-  unclear; question `How should unspecified PAN-OS inheritance treatment be
-  resolved?`; options: `Confirm inheritance first (Recommended)` — Confirm
-  inheritance treatment before making effective-configuration claims; `Use
-  supplied effective resolution` — Resolve the supplied shared, device-group,
-  template, and local inheritance; `Use supplied local-only treatment` — Treat
-  only supplied local values and avoid inherited-state claims.
-- `palo_coverage`; header `Coverage`; ask when export completeness is unclear;
-  question `How should uncertain PAN-OS export completeness be handled?`;
-  options: `Verify first (Recommended)` — Check expected hierarchy and
-  references before making completeness claims; `Full artifact supplied` —
-  Treat the supplied PAN-OS configuration as complete; `Partial artifact
-  supplied` — Mark omitted hierarchy and references unknown.
-- `palo_output`; header `Output`; ask when output form is absent; question `What
-  output should be returned?`; options: `JSON and gates (Recommended)` — Return
-  normalized JSON and quality results; `Normalized JSON` — Return the schema
-  only; `Quality report` — Emphasize inheritance and reference ambiguity.
-
-### A.11 `parsing-srx-configs`
-
-- `srxp_goal`; header `Parse Depth`; ask when required parsing depth is absent;
-  question `How should unspecified parsing depth be resolved?`; options:
-  `Confirm depth first (Recommended)` — Confirm whether full normalization or
-  focused extraction is required; `Use full normalization` — Populate the
-  complete shared schema and run all quality gates; `Use focused extraction` —
-  Extract only the sections required for the supplied investigation.
-- `srxp_format`; header `Format`; ask when display-set versus hierarchical
-  syntax remains ambiguous after artifact inspection; question `How should an
-  ambiguous Junos format be resolved?`; options: `Confirm format first
-  (Recommended)` — Confirm display-set versus hierarchical syntax before
-  selecting a parser; `Use supplied display set` — Parse the supplied
-  line-oriented display-set commands; `Use supplied hierarchical` — Parse the
-  supplied brace-delimited hierarchical configuration.
-- `srxp_scope`; header `Context`; ask when logical-system scope is unclear;
-  question `Which Junos contexts should be included?`; options: `All detected
-  (Recommended)` — Parse main and detected logical contexts; `Named context` —
-  Limit parsing through Other; `Main only` — Ignore logical systems.
-- `srxp_coverage`; header `Coverage`; ask when export completeness is unclear;
-  question `How should uncertain Junos export completeness be handled?`;
-  options: `Verify first (Recommended)` — Check expected groups, inheritance,
-  and sections before making completeness claims; `Full artifact supplied` —
-  Treat the supplied Junos configuration as complete; `Partial artifact
-  supplied` — Mark missing groups, inheritance, and policy unknown.
-- `srxp_output`; header `Output`; ask when output form is absent; question `What
-  output should be returned?`; options: `JSON and gates (Recommended)` — Return
-  normalized JSON and quality results; `Normalized JSON` — Return the schema
-  only; `Quality report` — Emphasize groups, references, and unsupported syntax.
-
-### A.12 `pci-ngfw-compliance`
-
 - `pci_version`; header `PCI Version`; ask when the governing PCI version is
   absent; question `How should an unspecified PCI DSS version be resolved?`;
   options: `Confirm version first (Recommended)` — Confirm the governing PCI
@@ -1876,8 +1743,173 @@ installable skill.
   deliverable is needed?`; options: `Requirement matrix (Recommended)` — Map
   evidence, gaps, and remediation; `Segmentation report` — Emphasize CDE
   isolation; `Executive brief` — Emphasize scope risk and top actions.
+- `soc2_type`; header `Report Type`; ask when engagement type is absent;
+  question `What SOC 2 engagement is being supported?`; options: `Readiness
+  review (Recommended)` — Identify gaps before examination; `Type I` — Assess a
+  point in time; `Type II` — Assess operation over a period.
+- `soc2_tsc`; header `TSC Scope`; ask when Trust Services categories are absent;
+  question `How should unspecified Trust Services categories be resolved?`;
+  options: `Confirm categories first (Recommended)` — Confirm every applicable
+  Trust Services category before mapping criteria; `Use supplied security-only
+  scope` — Assess only the supplied Security category scope; `Use supplied
+  expanded scope` — Assess Security plus the exact supplied additional
+  categories specified through Other.
+- `soc2_period`; header `Period`; ask when evidence period is absent; question
+  `How should an unspecified SOC 2 evidence period be handled?`; options:
+  `Confirm period first (Recommended)` — Establish dates and available samples
+  before operating-period conclusions; `Assess point in time` — Limit
+  conclusions to current control design and state; `Build evidence plan` —
+  Identify retention and sampling needs without grading operation.
+- `soc2_system`; header `System Docs`; ask when system description or control
+  matrix availability is unclear; question `How should incomplete
+  system-boundary evidence be handled?`; options: `Map system first
+  (Recommended)` — Identify services, infrastructure, people, data, and control
+  ownership before grading; `Use supplied documents` — Assess the supplied
+  system description and control matrix while disclosing gaps; `Build discovery
+  request` — List missing boundary and ownership evidence without grading.
+- `soc2_vendor`; header `Providers`; ask when subservice organization treatment
+  is unclear; question `How should uncertain subservice-organization treatment
+  be handled?`; options: `Inventory vendors first (Recommended)` — Identify
+  subservice organizations and per-vendor governance decisions before
+  assessment; `Use supplied uniform treatment` — Apply one supplied carve-out or
+  inclusive method consistently across all vendors; `Use supplied mixed
+  treatment` — Apply supplied per-vendor carve-out and inclusive treatments and
+  document each boundary.
+- `soc2_output`; header `Output`; ask when deliverable is absent; question `What
+  deliverable should be emphasized?`; options: `Control matrix (Recommended)` —
+  Provide criteria mapping, evidence, gaps, and remediation; `Evidence request`
+  — Emphasize period artifacts and samples; `Management brief` — Summarize
+  exceptions and top actions.
 
-### A.13 `sd-onprem-proxmox-deploy`
+### A.5 `parsing-cisco-configs`
+
+- `cisco_goal`; header `Parse Depth`; ask when required parsing depth is absent;
+  question `How should unspecified parsing depth be resolved?`; options:
+  `Confirm depth first (Recommended)` — Confirm whether full normalization or
+  focused extraction is required; `Use full normalization` — Populate the
+  complete shared schema and run all quality gates; `Use focused extraction` —
+  Extract only the sections required for the supplied investigation.
+- `cisco_platform`; header `Platform`; ask when ASA versus FTD remains
+  ambiguous after artifact inspection; question `How should an ambiguous Cisco
+  platform be resolved?`; options: `Confirm platform first (Recommended)` —
+  Confirm ASA versus FTD before applying platform-specific parsing assumptions;
+  `Use supplied Cisco ASA` — Apply Cisco ASA parsing behavior from the supplied
+  platform identity; `Use supplied Cisco FTD` — Apply Cisco FTD parsing
+  behavior from the supplied platform identity.
+- `cisco_coverage`; header `Coverage`; ask when export completeness is unclear;
+  question `How should uncertain Cisco export completeness be handled?`;
+  options: `Verify first (Recommended)` — Check expected sections and
+  truncation before making completeness claims; `Full artifact supplied` —
+  Treat the supplied running configuration as complete; `Partial artifact
+  supplied` — Mark omitted sections unknown.
+- `cisco_scope`; header `Scope`; ask when requested normalized components are
+  absent; question `Which components should be normalized?`; options: `All
+  sections (Recommended)` — Include all supported components; `Policy and NAT`
+  — Focus on traffic selection; `Named sections` — Restrict parsing through
+  Other.
+- `cisco_output`; header `Output`; ask when output form is absent; question
+  `What output should be returned?`; options: `JSON and gates (Recommended)` —
+  Return normalized JSON and quality gates; `Normalized JSON` — Return the
+  schema only; `Quality report` — Return coverage and ambiguity only.
+
+### A.6 `parsing-fortinet-configs`
+
+- `forti_goal`; header `Parse Depth`; ask when required parsing depth is absent;
+  question `How should unspecified parsing depth be resolved?`; options:
+  `Confirm depth first (Recommended)` — Confirm whether full normalization or
+  focused extraction is required; `Use full normalization` — Populate the
+  complete shared schema and run all quality gates; `Use focused extraction` —
+  Extract only the sections required for the supplied investigation.
+- `forti_coverage`; header `Coverage`; ask when export completeness is unclear;
+  question `How should uncertain FortiGate export completeness be handled?`;
+  options: `Verify first (Recommended)` — Check expected tables, defaults, and
+  truncation before making completeness claims; `Full artifact supplied` —
+  Treat the supplied FortiGate backup as complete; `Partial artifact supplied`
+  — Mark omitted tables and defaults unknown.
+- `forti_vdom`; header `VDOM Scope`; ask when included VDOMs are unclear;
+  question `Which VDOM scope should be included?`; options: `All detected
+  (Recommended)` — Parse global state and every VDOM; `Named VDOMs` — Limit
+  parsing through Other; `Global only` — Exclude VDOM policy.
+- `forti_scope`; header `Sections`; ask when included configuration tables are
+  absent; question `Which configuration areas should be normalized?`; options:
+  `All sections (Recommended)` — Include all supported components; `Policy and
+  NAT` — Focus on policy and translation; `Named sections` — Restrict parsing
+  through Other.
+- `forti_output`; header `Output`; ask when output form is absent; question
+  `What output should be returned?`; options: `JSON and gates (Recommended)` —
+  Return normalized JSON and quality results; `Normalized JSON` — Return the
+  schema only; `Quality report` — Emphasize unresolved references and defaults.
+
+### A.7 `parsing-palo-configs`
+
+- `palo_goal`; header `Parse Depth`; ask when required parsing depth is absent;
+  question `How should unspecified parsing depth be resolved?`; options:
+  `Confirm depth first (Recommended)` — Confirm whether full normalization or
+  focused extraction is required; `Use full normalization` — Populate the
+  complete shared schema and run all quality gates; `Use focused extraction` —
+  Extract only the sections required for the supplied investigation.
+- `palo_format`; header `Format`; ask when XML versus set format remains
+  ambiguous after artifact inspection; question `How should an ambiguous
+  PAN-OS format be resolved?`; options: `Confirm format first (Recommended)` —
+  Confirm XML versus set format before selecting a parser; `Use supplied
+  PAN-OS XML` — Parse the supplied PAN-OS XML hierarchy; `Use supplied set
+  format` — Parse the supplied PAN-OS set statements.
+- `palo_scope`; header `Context`; ask when PAN-OS configuration-context
+  selection is unclear; question `How should an unspecified PAN-OS context
+  scope be resolved?`; options: `Confirm context first (Recommended)` — Confirm
+  the complete configuration-context selection before parsing; `Use supplied
+  all-context scope` — Parse every configuration context in the supplied
+  artifact; `Use supplied named-context scope` — Parse only the supplied named
+  contexts specified through Other.
+- `palo_inheritance`; header `Inheritance`; ask when inheritance treatment is
+  unclear; question `How should unspecified PAN-OS inheritance treatment be
+  resolved?`; options: `Confirm inheritance first (Recommended)` — Confirm
+  inheritance treatment before making effective-configuration claims; `Use
+  supplied effective resolution` — Resolve the supplied shared, device-group,
+  template, and local inheritance; `Use supplied local-only treatment` — Treat
+  only supplied local values and avoid inherited-state claims.
+- `palo_coverage`; header `Coverage`; ask when export completeness is unclear;
+  question `How should uncertain PAN-OS export completeness be handled?`;
+  options: `Verify first (Recommended)` — Check expected hierarchy and
+  references before making completeness claims; `Full artifact supplied` —
+  Treat the supplied PAN-OS configuration as complete; `Partial artifact
+  supplied` — Mark omitted hierarchy and references unknown.
+- `palo_output`; header `Output`; ask when output form is absent; question `What
+  output should be returned?`; options: `JSON and gates (Recommended)` — Return
+  normalized JSON and quality results; `Normalized JSON` — Return the schema
+  only; `Quality report` — Emphasize inheritance and reference ambiguity.
+
+### A.8 `parsing-srx-configs`
+
+- `srxp_goal`; header `Parse Depth`; ask when required parsing depth is absent;
+  question `How should unspecified parsing depth be resolved?`; options:
+  `Confirm depth first (Recommended)` — Confirm whether full normalization or
+  focused extraction is required; `Use full normalization` — Populate the
+  complete shared schema and run all quality gates; `Use focused extraction` —
+  Extract only the sections required for the supplied investigation.
+- `srxp_format`; header `Format`; ask when display-set versus hierarchical
+  syntax remains ambiguous after artifact inspection; question `How should an
+  ambiguous Junos format be resolved?`; options: `Confirm format first
+  (Recommended)` — Confirm display-set versus hierarchical syntax before
+  selecting a parser; `Use supplied display set` — Parse the supplied
+  line-oriented display-set commands; `Use supplied hierarchical` — Parse the
+  supplied brace-delimited hierarchical configuration.
+- `srxp_scope`; header `Context`; ask when logical-system scope is unclear;
+  question `Which Junos contexts should be included?`; options: `All detected
+  (Recommended)` — Parse main and detected logical contexts; `Named context` —
+  Limit parsing through Other; `Main only` — Ignore logical systems.
+- `srxp_coverage`; header `Coverage`; ask when export completeness is unclear;
+  question `How should uncertain Junos export completeness be handled?`;
+  options: `Verify first (Recommended)` — Check expected groups, inheritance,
+  and sections before making completeness claims; `Full artifact supplied` —
+  Treat the supplied Junos configuration as complete; `Partial artifact
+  supplied` — Mark missing groups, inheritance, and policy unknown.
+- `srxp_output`; header `Output`; ask when output form is absent; question `What
+  output should be returned?`; options: `JSON and gates (Recommended)` — Return
+  normalized JSON and quality results; `Normalized JSON` — Return the schema
+  only; `Quality report` — Emphasize groups, references, and unsupported syntax.
+
+### A.9 `sd-onprem-proxmox-deploy`
 
 - `sd_stage`; header `Stage`; ask when deployment stage is absent; question
   `How should an unspecified deployment stage be resolved?`; options: `Inspect
@@ -1941,47 +1973,7 @@ installable skill.
   onboarding; `Device onboarding` — Include approved device connectivity;
   `Full operations` — Include logging, licensing, backup, and monitoring.
 
-### A.14 `soc2-ngfw-compliance`
-
-- `soc2_type`; header `Report Type`; ask when engagement type is absent;
-  question `What SOC 2 engagement is being supported?`; options: `Readiness
-  review (Recommended)` — Identify gaps before examination; `Type I` — Assess a
-  point in time; `Type II` — Assess operation over a period.
-- `soc2_tsc`; header `TSC Scope`; ask when Trust Services categories are absent;
-  question `How should unspecified Trust Services categories be resolved?`;
-  options: `Confirm categories first (Recommended)` — Confirm every applicable
-  Trust Services category before mapping criteria; `Use supplied security-only
-  scope` — Assess only the supplied Security category scope; `Use supplied
-  expanded scope` — Assess Security plus the exact supplied additional
-  categories specified through Other.
-- `soc2_period`; header `Period`; ask when evidence period is absent; question
-  `How should an unspecified SOC 2 evidence period be handled?`; options:
-  `Confirm period first (Recommended)` — Establish dates and available samples
-  before operating-period conclusions; `Assess point in time` — Limit
-  conclusions to current control design and state; `Build evidence plan` —
-  Identify retention and sampling needs without grading operation.
-- `soc2_system`; header `System Docs`; ask when system description or control
-  matrix availability is unclear; question `How should incomplete
-  system-boundary evidence be handled?`; options: `Map system first
-  (Recommended)` — Identify services, infrastructure, people, data, and control
-  ownership before grading; `Use supplied documents` — Assess the supplied
-  system description and control matrix while disclosing gaps; `Build discovery
-  request` — List missing boundary and ownership evidence without grading.
-- `soc2_vendor`; header `Providers`; ask when subservice organization treatment
-  is unclear; question `How should uncertain subservice-organization treatment
-  be handled?`; options: `Inventory vendors first (Recommended)` — Identify
-  subservice organizations and per-vendor governance decisions before
-  assessment; `Use supplied uniform treatment` — Apply one supplied carve-out or
-  inclusive method consistently across all vendors; `Use supplied mixed
-  treatment` — Apply supplied per-vendor carve-out and inclusive treatments and
-  document each boundary.
-- `soc2_output`; header `Output`; ask when deliverable is absent; question `What
-  deliverable should be emphasized?`; options: `Control matrix (Recommended)` —
-  Provide criteria mapping, evidence, gaps, and remediation; `Evidence request`
-  — Emphasize period artifacts and samples; `Management brief` — Summarize
-  exceptions and top actions.
-
-### A.15 `srx-advpn`
+### A.10 `srx-advpn`
 
 - `advpn_task`; header `Task`; ask when the requested activity is absent;
   question `What should this ADVPN run accomplish?`; options: `Design or review
@@ -2032,7 +2024,7 @@ installable skill.
   conclusions; `Approved live collection` — Collect targeted read-only device
   evidence with approval.
 
-### A.16 `srx-autovpn-full-tunnel`
+### A.11 `srx-autovpn-full-tunnel`
 
 - `autovpn_task`; header `Task`; ask when requested activity is absent; question
   `What should this AutoVPN run accomplish?`; options: `Design or review
@@ -2085,7 +2077,7 @@ installable skill.
   conclusions; `Approved live collection` — Collect targeted read-only device
   evidence with approval.
 
-### A.17 `srx-chassis-cluster-proxmox`
+### A.12 `srx-chassis-cluster-proxmox`
 
 - `cc_change_authority`; header `Authority`; ask when hypervisor or device
   change authority is absent; question `How should hypervisor and device changes
@@ -2120,7 +2112,7 @@ installable skill.
   identifier; `Use the supplied identifier` — Apply the value provided and
   verify it is unique before boot.
 
-### A.18 `srx-disa-stig-compliance`
+### A.13 `srx-disa-stig-compliance`
 
 - `stig_goal`; header `Goal`; ask when the requested assessment outcome is
   absent; question `What outcome should this SRX STIG assessment produce?`;
@@ -2162,7 +2154,7 @@ installable skill.
   text; `Executive summary` — Emphasize severity distribution, coverage, and top
   actions.
 
-### A.19 `srx-dynamic-ip-feed`
+### A.14 `srx-dynamic-ip-feed`
 
 - `dif_task`; header `Task`; ask when requested activity is absent; question
   `What should this dynamic-feed run accomplish?`; options: `Design or review
@@ -2224,7 +2216,7 @@ installable skill.
   Use the supplied custom interval after validating load and reliability.
 
 
-### A.20 `srx-initial-setup`
+### A.15 `srx-initial-setup`
 
 - `sis_entry_state`; header `Entry state`; ask when the device entry state is
   unknown and no read-only assessment output was supplied; question `What state
@@ -2266,7 +2258,7 @@ installable skill.
   default unless an exception is explicitly selected; `Global policy` — Generate
   the baseline as global policies, expressing zones as match from-zone and match
   to-zone fields; `Zone-pair by exception` — Route the policy stage for zone-pair design under a named exception documented in baseline-policy.md (srx-policy, which covers Branch and non-Branch platforms); the caller states which exception applies and why.
-### A.21 `srx-ipsec-hub-spoke`
+### A.16 `srx-ipsec-hub-spoke`
 
 - `hsvpn_task`; header `Task`; ask when requested activity is absent; question
   `What should this hub-and-spoke run accomplish?`; options: `Design or review
@@ -2311,7 +2303,7 @@ installable skill.
   conclusions; `Approved live collection` — Collect targeted read-only device
   evidence with approval.
 
-### A.22 `srx-license-signature-maintenance`
+### A.17 `srx-license-signature-maintenance`
 
 - `lsm_mode`; header `Mode`; ask when requested maintenance mode is absent;
   question `What should this maintenance run accomplish?`; options: `Audit only
@@ -2363,7 +2355,7 @@ installable skill.
   per-device summary already requested; `Exceptions only` — Report only devices
   that failed or need follow-up.
 
-### A.23 `srx-mnha`
+### A.18 `srx-mnha`
 
 - `mnha_task`; header `Task`; ask when requested activity is absent; question
   `What should this MNHA run accomplish?`; options: `Design or review
@@ -2419,7 +2411,7 @@ installable skill.
   failures` — Test specified cases; `One failure` — Reproduce the reported case
   safely.
 
-### A.24 `srx-mpls-in-flow`
+### A.19 `srx-mpls-in-flow`
 
 - `mpls_task`; header `Task`; ask when requested activity is absent; question
   `What should this MPLS-in-flow run accomplish?`; options: `Design or review
@@ -2469,7 +2461,7 @@ installable skill.
   supplied application, NAT, and inspection list after license and capacity
   validation.
 
-### A.25 `srx-nat`
+### A.20 `srx-nat`
 
 - `nat_task`; header `Task`; ask when requested activity is absent; question
   `What should this NAT run accomplish?`; options: `Design or review
@@ -2524,7 +2516,7 @@ installable skill.
   runtime conclusions; `Approved live collection` — Collect targeted read-only
   device evidence with approval.
 
-### A.26 `srx-policy`
+### A.21 `srx-policy`
 
 - `policy_task`; header `Task`; ask when requested activity is absent; question
   `What should this policy run accomplish?`; options: `Design or review
@@ -2579,7 +2571,7 @@ installable skill.
   `Maintenance-window reset` — Reset broader session state only under separate
   maintenance approval with rollback.
 
-### A.27 `srx-syslog-logging`
+### A.22 `srx-syslog-logging`
 
 - `syslog_task`; header `Task`; ask when the requested activity is absent;
   question `What should this logging run accomplish?`; options: `Design or
