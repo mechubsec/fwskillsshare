@@ -7,8 +7,8 @@ Author: fastrevmd-lab, Claude.
 ## Purpose
 
 Close the coverage gaps in `firewall-best-practices-audit` v1.0 surfaced by the
-real-device test in `docs/skill-tests/2026-06-29-vsrx-production-audit.md`: on a
-control-plane-hardened but policy-light SRX (`vSRX-Production`, Junos 25.4R1), the
+real-device test in `docs/skill-tests/2026-06-29-live-vsrx-audit.md`: on a
+control-plane-hardened but policy-light SRX (`lab-vsrx-3`, Junos 25.4R1), the
 audit produced **1 finding from 30 checks** because the skill — and the shared
 `parsing-*` intermediate schema it consumes — model only a *stateful policy
 rulebase*. SRX security also lives in zones / host-inbound-traffic, stateless
@@ -40,7 +40,7 @@ One coherent release, built schema-first:
 2. Extend the `parsing-srx-configs` parser to populate them.
 3. Add the new checks to `firewall-best-practices-audit`.
 4. Rebuild the worked example to demonstrate the new checks firing.
-5. Re-run the live `vSRX-Production` audit via `rust-junosmcp` to confirm the
+5. Re-run the live `lab-vsrx-3` audit via `rust-junosmcp` to confirm the
    regression is closed (catalog now exercises many checks, not 1).
 
 ## 1. Schema extensions (generic, vendor-neutral)
@@ -140,11 +140,11 @@ without immediately populating them (their checks skip).
 ## 5. Worked example + live regression test
 
 - Rebuild `references/example-audit.md` (or add a second worked example) from a
-  `vSRX-Production`-shaped schema so the example demonstrates the new checks firing
+  `lab-vsrx-3`-shaped schema so the example demonstrates the new checks firing
   (at minimum SEC-SSH-ROOT-LOGIN, SEC-SERVICES-UNREFERENCED,
   SEC-ZONES-NAT-NO-POLICY, SEC-EMPTY-POLICYSET, SEC-NO-SCREEN). Every finding id
   must exist in the catalog; no fabricated data.
-- Final plan step: re-run the live `vSRX-Production` audit through
+- Final plan step: re-run the live `lab-vsrx-3` audit through
   `rust-junosmcp` (`get_junos_config` → `parsing-srx-configs` →
   `firewall-best-practices-audit`) and confirm the catalog now produces multiple
   findings (the regression the test write-up requires). Capture the result; secrets

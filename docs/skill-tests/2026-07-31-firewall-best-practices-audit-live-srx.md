@@ -53,7 +53,7 @@ and are marked as such.
 
 | Field | Value |
 |---|---|
-| Device | `vsrx-prod` (the target the 2026-06-29 audit called `vSRX-Production`) |
+| Device | `lab-vsrx-3` (the target of the 2026-06-29 audit) |
 | Model / release | vSRX, Junos **25.4R1.12** — same release as the 2026-06-29 baseline |
 | Topology | standalone (no chassis cluster) |
 | Last config commit on device | 2026-07-22 |
@@ -151,7 +151,7 @@ Every one of these except the deny-all was an uncredited control in the
 
 ### Case 1b: a genuinely empty device
 
-Five devices in the inventory (`vsrx-br07`, `-br09`, `-br10`, `-br11`, `-br12`)
+Five devices in the inventory (`lab-vsrx-10` to `lab-vsrx-14`)
 have zero `security policies` **and** zero `security zones`. Auditing one of
 these does exercise `SEC-EMPTY-POLICYSET` and produces the intended explicit
 coverage warning rather than silence. It is a weaker test than the 2026-06-29
@@ -166,7 +166,7 @@ is no longer available live.
 
 | Field | Value |
 |---|---|
-| Device | `vsrx-fw01` |
+| Device | `lab-vsrx-4` |
 | Model / release | vSRX, Junos **24.4R1.9**, both nodes |
 | Topology | chassis cluster ID 2 — node0 primary (priority 100), node1 secondary |
 | Zone interfaces | `reth0.0`–`reth4.0` across 5 zones |
@@ -296,9 +296,9 @@ Reproduced on both devices:
 
 | Device | Policy | Reference | Actually defined at |
 |---|---|---|---|
-| `vsrx-fw01` | `Block_Countries_inbound` | `Bad_Countries` | `security dynamic-address address-name Bad_Countries profile category GeoIP` |
-| `vsrx-prod` | `Block_Country_dst` / `Block_Country_src` | `Banned_countries` | `security dynamic-address address-name Banned_countries profile category GeoIP` |
-| `vsrx-prod` | `deny-feed-blocklist` | `wilddns-blocklist` | `security dynamic-address address-name wilddns-blocklist profile feed-name blocklist` |
+| `lab-vsrx-4` | `Block_Countries_inbound` | `Bad_Countries` | `security dynamic-address address-name Bad_Countries profile category GeoIP` |
+| `lab-vsrx-3` | `Block_Country_dst` / `Block_Country_src` | `Banned_countries` | `security dynamic-address address-name Banned_countries profile category GeoIP` |
+| `lab-vsrx-3` | `deny-feed-blocklist` | `wilddns-blocklist` | `security dynamic-address address-name wilddns-blocklist profile feed-name blocklist` |
 
 Impact: **false-positive `SEC-ORPHAN-REF` findings**, and — more damaging —
 these objects are invisible to `OPS-UNUSED-OBJ` and to any reasoning about what
@@ -309,7 +309,7 @@ in product knowledge.
 ### Defect 2 — `match dynamic-application` is dropped, collapsing distinct rules
 
 §6 extracts `match application` but not `match dynamic-application`. Two
-consequences appeared on `vsrx-fw01`, which uses AppID-scoped policies:
+consequences appeared on `lab-vsrx-4`, which uses AppID-scoped policies:
 
 **False-positive `SEC-REDUNDANT`.** These two rules are reported as duplicates
 because the only field distinguishing them is discarded:
@@ -325,17 +325,17 @@ policy Unsactioned_DNS                    ... match application any
 **False-negative `SEC-NO-DENY-ALL`.** The tail rule of the 101-policy set is
 `Unsactioned_DNS`, which the audit reads as an any/any/any logged deny and
 therefore accepts as a terminal deny-all. It is not — it is an AppID-scoped DNS
-deny. `vsrx-fw01` has **no** explicit terminal deny-all, and the check that
+deny. `lab-vsrx-4` has **no** explicit terminal deny-all, and the check that
 exists to catch that stayed silent.
 
 The mirror risk also exists: a rule narrowed only by `dynamic-application` will
 present as any/any/any and can produce a false-positive `SEC-ANY-ANY`. On
-`vsrx-prod` this did not change any verdict, because the three rules using
+`lab-vsrx-3` this did not change any verdict, because the three rules using
 `dynamic-application` there all specify `any`.
 
 ### Gap 3 — no check for a rule name that contradicts its action
 
-Eleven `vsrx-fw01` rules whose names contain deny/block are configured
+Eleven `lab-vsrx-4` rules whose names contain deny/block are configured
 `then permit`; five of those are unlogged any/any/any permits across trust
 boundaries. The catalog has no check for this. The nearest, `OPS-NAMING`, is
 INFO severity and framed as naming-convention hygiene, which badly understates
@@ -344,7 +344,7 @@ cheap to detect and high signal.
 
 ### Gap 4 — no check for plaintext threat-feed transport
 
-`vsrx-prod` fetches its dynamic-address feed bundle over plaintext HTTP
+`lab-vsrx-3` fetches its dynamic-address feed bundle over plaintext HTTP
 (`security dynamic-address feed-server ... url http://<host>/bundle.tgz`). A
 feed that drives deny decisions, retrieved without TLS or authentication, is
 tamperable on the wire. No catalog check covers feed transport.
@@ -373,7 +373,7 @@ Items 3–5 remain open and warrant their own issues.
 
 ### Verification of the Defect 1 and 2 fixes
 
-Re-running the replay script against the same unmodified `vsrx-fw01` capture,
+Re-running the replay script against the same unmodified `lab-vsrx-4` capture,
 before and after the parser and catalog changes:
 
 | Check | Before | After | Why |

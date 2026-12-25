@@ -12,7 +12,7 @@
 > the workflow, the Finding template, and the Audit Summary. All findings below
 > are grounded in the fixture's actual content — no invented rules or objects.
 >
-> **Note:** this example is a **point-in-time snapshot** of `vSRX-Production`
+> **Note:** this example is a **point-in-time snapshot** of `lab-vsrx-3`
 > (the policy-light state captured 2026-06-26). The live device is actively
 > managed and its policy set has since changed; this artifact is a stable
 > teaching example, not a live report.
@@ -22,7 +22,7 @@
 
 ## Input
 
-- **Source:** `vSRX-Production`, Junos **25.4R1**, parsed via `parsing-srx-configs`.
+- **Source:** `lab-vsrx-3`, Junos **25.4R1**, parsed via `parsing-srx-configs`.
 - **Source vendor:** `metadata.source_vendor: srx` → remediation snippets use **Juniper SRX** syntax.
 
 This is the parsed intermediate schema produced by the `parsing-srx-configs`
@@ -90,7 +90,7 @@ the audit stays silent rather than manufacturing a finding:
 [SEC-EMPTY-POLICYSET] MEDIUM (definitive) — Security policy set is empty (coverage warning)
 Category: security / coverage
 Affected: security_policies (empty — only `policies { policy-rematch }`); no _logical_system / _tenant markers present
-Why it matters: vSRX-Production has zero security policies, so the device falls back to its implicit default-deny — no inter-zone traffic is permitted and, just as important, nothing is logged or inspected. This is a coverage warning rather than a verdict: an empty set can be default-deny-by-design, a partial/in-progress config, or a logical-system/tenant whose policies live elsewhere. Here there are no logical-system or tenant markers and the device has live zones and NAT, so an empty set most likely means the intended permit policies were never applied. Confidence is definitive — the set is observably empty.
+Why it matters: lab-vsrx-3 has zero security policies, so the device falls back to its implicit default-deny — no inter-zone traffic is permitted and, just as important, nothing is logged or inspected. This is a coverage warning rather than a verdict: an empty set can be default-deny-by-design, a partial/in-progress config, or a logical-system/tenant whose policies live elsewhere. Here there are no logical-system or tenant markers and the device has live zones and NAT, so an empty set most likely means the intended permit policies were never applied. Confidence is definitive — the set is observably empty.
 Remediation: Confirm whether this device is intended to pass inter-zone traffic. If so, add explicit permit policies for each intended flow (with logging and the relevant security services) and close the set with a final logged global deny. If it is truly default-deny-by-design, document that intent so future reviewers do not read it as a misconfiguration.
 Fix (SRX):
   set security policies global policy 100-USERS-WEB match from-zone trust
@@ -136,7 +136,7 @@ Fix (SRX):
 [SEC-SERVICES-UNREFERENCED] HIGH (heuristic) — Configured security services attached to no policy (inert security stack)
 Category: security / inspection
 Affected: security_services app_id, idp, secintel, aamw, utm (all present) vs security_policies[].security_profiles (none — policy set empty)
-Why it matters: vSRX-Production has the full inspection stack configured — AppID, IDP, SecIntel, Advanced Anti-Malware (AAMW), and UTM — but because the policy set is empty, none of these services is bound to a permit rule. An inspection profile that is attached to no policy inspects nothing: the licensed/configured security value is paying no dividend, and operators may wrongly believe the device is enforcing IPS/anti-malware/web-filtering. Confidence is heuristic because the determination depends on the parser having captured per-policy `application-services`; here there are simply no policies to bind to.
+Why it matters: lab-vsrx-3 has the full inspection stack configured — AppID, IDP, SecIntel, Advanced Anti-Malware (AAMW), and UTM — but because the policy set is empty, none of these services is bound to a permit rule. An inspection profile that is attached to no policy inspects nothing: the licensed/configured security value is paying no dividend, and operators may wrongly believe the device is enforcing IPS/anti-malware/web-filtering. Confidence is heuristic because the determination depends on the parser having captured per-policy `application-services`; here there are simply no policies to bind to.
 Remediation: Once intended permit policies exist (see SEC-EMPTY-POLICYSET / SEC-ZONES-NAT-NO-POLICY), bind the relevant services to them under `then permit application-services` — e.g. IDP, UTM, and SecIntel on the trust→untrust and IoT→untrust egress policies. Delete any service that has no intended consumer.
 Fix (SRX):
   set security policies global policy 200-TRUST-EGRESS then permit application-services idp-policy IDP-DEFAULT

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Lab names**: skills, evals and test records name lab devices by role (`lab-vsrx-1`) instead of by their real hostnames. Patch bumps for the six skills involved; no guidance changed.
+
 ## 1.16.2 — Installer safety, agent-guided install and release checks
 
 - **All 38 skills**: patch version bump. The unattended runtime-intake clause (#157) and the feed-precedence note in `srx-dynamic-ip-feed` (#159) had landed without one, so two different contents shared each version number.
@@ -247,7 +251,7 @@ NAT, host-inbound-traffic, and only then the daemon.
 **The statement's absence is not the same as `disable`, and the skills no longer
 gate on its presence.** The validation run set out to confirm that Junos 24 and
 later require it, and did not reproduce that: `srx345` on 24.2R2-S5.3 and
-`vsrx-ci` on 24.4R1.9 carry no `system processes` configuration at all, run
+`lab-vsrx-2` on 24.4R1.9 carry no `system processes` configuration at all, run
 `ntpd`, and hold a selected peer at `reach 377` with sub-millisecond offset.
 Three 24.4 devices that were *not* synchronizing looked like corroboration until
 the path was checked — all three had no default route and returned
@@ -338,7 +342,7 @@ Emits the existing shared schema unchanged. Firepower's Prefilter → Mandatory 
 - **`.sfo` bundles and PDF policy reports are refused, not half-parsed** — undocumented for third-party parsing, so support cannot be claimed under the repository's evidence rule.
 - Ships **outside** the two-stage review, disclosed in README and QUALITY.md. Roughly 30% of the endpoint material carries inline `[unverified]` markers: cisco.com returned HTTP 403 to automated access, so sourcing fell back to DevNet and community documentation, and the reference separates what was attempted from what was actually consulted.
 
-**srx-initial-setup** reclassified as reviewed — **26 of 29** skills, up from 25. Validation was by execution rather than document review, on the precedent already set by `srx-chassis-cluster-proxmox`: an end-to-end run against a live SRX345 (`srx345-dual-ac`, Junos 21.2R3-S6.11, 2026-08-25) exercising both read and write paths, which found 23 defects and promoted the skill 1.1.0 → 1.3.0. Rollback-on-verification-failure, the other Branch SKUs, and all campus and datacenter platforms remain unvalidated on hardware. The catalog had still been describing the skill at 1.0.0 with no device validation performed.
+**srx-initial-setup** reclassified as reviewed — **26 of 29** skills, up from 25. Validation was by execution rather than document review, on the precedent already set by `srx-chassis-cluster-proxmox`: an end-to-end run against a live SRX345 (`lab-srx345`, Junos 21.2R3-S6.11, 2026-08-25) exercising both read and write paths, which found 23 defects and promoted the skill 1.1.0 → 1.3.0. Rollback-on-verification-failure, the other Branch SKUs, and all campus and datacenter platforms remain unvalidated on hardware. The catalog had still been describing the skill at 1.0.0 with no device validation performed.
 
 Catalog accuracy: skill counts corrected to the measured 29 across README, SKILLS.md, QUALITY.md, and a hardcoded literal in `scripts/check-installer.py` that reported a count it never computed. A second README count statement was contradicting the first, and its exceptions list had been understating what has not been reviewed.
 

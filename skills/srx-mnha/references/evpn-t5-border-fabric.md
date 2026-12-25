@@ -161,7 +161,7 @@ show security packet-drop records
 
 ## Lab validation
 
-Commit-checked on vSRX 26.2R1.7, 2026-12-18 (`bench-vsrx-inet`, commit check
+Commit-checked on vSRX 26.2R1.7, 2026-12-18 (`lab-vsrx-1`, commit check
 only, never committed). The vSRX is not an EVPN fabric or MNHA node, so this
 checks syntax only.
 

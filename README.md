@@ -94,19 +94,19 @@ Junos commands, design guidance, verification and troubleshooting.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.5 | First-time bring-up of a new or factory-reset SRX |
-| [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.1 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
+| [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.6 | First-time bring-up of a new or factory-reset SRX |
+| [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.2 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
 | [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.8 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
 | [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.10 draft | IDP detection triage and custom signatures via a Junos MCP server |
-| [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.1 | Multi-Node High Availability design and troubleshooting |
+| [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.2 | Multi-Node High Availability design and troubleshooting |
 | [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.11 draft | Build a new MNHA pair end to end via a Junos MCP server |
 | [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.6 | Convert a chassis-cluster config to MNHA (offline) |
 | [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.8 draft | Route-based IPsec from an MNHA hub to a spoke |
 | [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.1 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
 | [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.1 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
-| [srx-sse-ipsec-link](./skills/srx-sse-ipsec-link/SKILL.md) | 0.1.1 draft | Resilient IPsec from an SRX to HPE SSE POPs: DPD, dual tunnels, fail-open |
+| [srx-sse-ipsec-link](./skills/srx-sse-ipsec-link/SKILL.md) | 0.1.2 draft | Resilient IPsec from an SRX to HPE SSE POPs: DPD, dual tunnels, fail-open |
 | [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.7 | ADVPN spoke-to-spoke shortcuts |
-| [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.2 | AutoVPN hub-and-spoke full-tunnel backhaul |
+| [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.3 | AutoVPN hub-and-spoke full-tunnel backhaul |
 | [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.7 | Static route-based IPsec hub-and-spoke |
 | [srx-chassis-cluster-proxmox](./skills/srx-chassis-cluster-proxmox/SKILL.md) | 1.2.3 | Chassis cluster with nodes as Proxmox VE guests |
 | [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.9 | MPLS L3VPN in flow mode (secure PE/CPE) |
@@ -120,7 +120,7 @@ Vendor-neutral, driven off the parsed schema.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.3.3 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
+| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.3.4 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
 | [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.0.5 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
 | [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.0.6 | Compare two configs by meaning: drift, HA parity, migration checks |
 

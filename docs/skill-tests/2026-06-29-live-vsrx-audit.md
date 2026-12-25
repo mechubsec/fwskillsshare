@@ -1,8 +1,8 @@
-# Skill Test: firewall-best-practices-audit v1.0 on vSRX-Production
+# Skill Test: firewall-best-practices-audit v1.0 on lab-vsrx-3
 
 - **Date:** 2026-06-29
 - **Skill under test:** `firewall-best-practices-audit` v1.0 (30-check catalog)
-- **Target:** `vSRX-Production`, Junos OS **25.4R1.12**, live device via `rust-junosmcp`
+- **Target:** `lab-vsrx-3`, Junos OS **25.4R1.12**, live device via `rust-junosmcp`
 - **Flow:** raw config (MCP `get_junos_config`) → `parsing-srx-configs` → intermediate schema → `firewall-best-practices-audit`
 - **Result:** **1 finding from 30 checks** — a deliberate stress test that exposed real coverage gaps. Secrets in the source config are redacted throughout.
 
@@ -114,5 +114,5 @@ See the
 for an offline replay of the preserved policy-light worked-example projection
 and a secret-free policy-heavy synthetic SRX fixture. No Junos connector was
 available for that session, so the follow-up does not claim a new live
-`vSRX-Production` collection and records current-device recollection as the
+`lab-vsrx-3` collection and records current-device recollection as the
 remaining acceptance gap.

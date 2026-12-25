@@ -29,7 +29,7 @@ Two security zones exist:
 | `untrust` | `ge-0/0/0.0`, `ge-0/0/15.0`, `dl0.0` | `ge-0/0/0` and `ge-0/0/15` are DHCP clients; `dl0` is the dialer interface |
 | `trust` | `irb.0` only | `irb.0` carries VLAN `vlan-trust`, whose members are `ge-0/0/1.0`–`ge-0/0/14.0` |
 
-**Hardware-verified (SRX345, `srx345-dual-ac`, Junos 21.2R3-S6.11, 2026-08-25):** `untrust` binds **three** interfaces, not one. `ge-0/0/15` is a second DHCP-client WAN port and `dl0` is the dialer. `trust` binds only `irb.0`; the LAN ports reach it through the VLAN, and `ge-0/0/15` is **not** a LAN port despite sitting in the middle of the LAN port block.
+**Hardware-verified (SRX345, `lab-srx345`, Junos 21.2R3-S6.11, 2026-08-25):** `untrust` binds **three** interfaces, not one. `ge-0/0/15` is a second DHCP-client WAN port and `dl0` is the dialer. `trust` binds only `irb.0`; the LAN ports reach it through the VLAN, and `ge-0/0/15` is **not** a LAN port despite sitting in the middle of the LAN port block.
 
 ### VLAN configuration
 
@@ -335,7 +335,7 @@ These gaps populate the `factory.*` namespace. All have `lockout_risk: true` and
 
 This file documents factory-default configuration observed and documented for **SRX300 and SRX400 series** Branch platforms. The Juniper guided setup documentation specifically covers SRX300 Line models (SRX320, SRX340, SRX345, SRX380).
 
-**SRX345: hardware-validated 2026-08-25.** Validated against a live SRX345 (`srx345-dual-ac`, Junos 21.2R3-S6.11) in factory-default state. Corrections applied from that run:
+**SRX345: hardware-validated 2026-08-25.** Validated against a live SRX345 (`lab-srx345`, Junos 21.2R3-S6.11) in factory-default state. Corrections applied from that run:
 
 | Claim | Pre-validation | Hardware result |
 |---|---|---|

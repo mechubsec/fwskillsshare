@@ -13,12 +13,12 @@ premise**, which asserted something the devices do not do.
 
 | Device | Model | Junos | Security log config |
 |---|---|---|---|
-| `srx345` | SRX345-dual-ac (physical Branch) | 26.2R1.7 | none |
-| `vsrx-ci` | vSRX | 24.4R1.9 | `mode stream`, `source-interface ge-0/0/0.0`, UDP + TLS streams |
-| `vsrx-prod` | vSRX | 25.4R1.12 | `mode stream`, `source-address 192.168.1.240`, UDP 514 |
-| `vsrx-br01` | vSRX | 24.4R1.9 | `mode stream`, `source-address 192.168.1.228` |
+| `srx345` | lab-srx345 (physical Branch) | 26.2R1.7 | none |
+| `lab-vsrx-2` | vSRX | 24.4R1.9 | `mode stream`, `source-interface ge-0/0/0.0`, UDP + TLS streams |
+| `lab-vsrx-3` | vSRX | 25.4R1.12 | `mode stream`, `source-address 192.168.1.240`, UDP 514 |
+| `lab-vsrx-5` | vSRX | 24.4R1.9 | `mode stream`, `source-address 192.168.1.228` |
 | `core-fw` | vSRX | 26.2R1.7 | `mode stream`, `source-interface ge-0/0/2.0`, TLS 6514 |
-| `vsrx-dc` | vSRX | — | unreachable, `No route to host` |
+| `lab-vsrx-9` | vSRX | — | unreachable, `No route to host` |
 
 Branch coverage is `srx345`, which is the lab's only physical SRX.
 
@@ -41,7 +41,7 @@ set security log source-interface fxp0.0
   only revenue port is allowed
 ```
 
-Measured on `srx345` (26.2R1.7) and `vsrx-ci` (24.4R1.9). The `mode event`
+Measured on `srx345` (26.2R1.7) and `lab-vsrx-2` (24.4R1.9). The `mode event`
 statement was present in the same candidate in both cases and made no
 difference to the rejection.
 
@@ -66,7 +66,7 @@ they could source `mode event` security logs from fxp0. The CLI refuses that.
 |---|---|---|
 | `mode event` | `srx345` | valid |
 | `mode event` + `source-interface fxp0.0` | `srx345` | rejected, revenue port only |
-| `mode event` + `source-interface fxp0.0` | `vsrx-ci` | rejected, revenue port only |
+| `mode event` + `source-interface fxp0.0` | `lab-vsrx-2` | rejected, revenue port only |
 | `mode stream-event` + `source-interface ge-0/0/1.0` | `srx345` | valid |
 
 Junos documents the three modes as: `event` — "Process security logs in the
@@ -78,9 +78,9 @@ plane."
 
 | Configuration | Device | Result |
 |---|---|---|
-| `transport protocol udp` | `vsrx-ci` | valid |
-| `transport protocol tcp` | `vsrx-ci` | valid |
-| `transport protocol tls` + undefined `tls-profile` | `vsrx-ci` | rejected: `SSL profile must be defined under [services ssl initiation profile]` |
+| `transport protocol udp` | `lab-vsrx-2` | valid |
+| `transport protocol tcp` | `lab-vsrx-2` | valid |
+| `transport protocol tls` + undefined `tls-profile` | `lab-vsrx-2` | rejected: `SSL profile must be defined under [services ssl initiation profile]` |
 
 The TLS profile is an **SSL initiation** profile — the device is the client
 connecting outward. Live TLS streams in the set use `transport protocol tls`,
@@ -90,14 +90,14 @@ Security Director Cloud.
 A combined UDP/TCP/TLS candidate on `srx345` returned **no verdict** — the
 NETCONF reply could not be parsed (`unknown element directly inside rpc-error`).
 That is recorded as neither pass nor fail. The individual protocol results above
-are from `vsrx-ci`, where verdicts were returned cleanly.
+are from `lab-vsrx-2`, where verdicts were returned cleanly.
 
 ## `show security log transport` — version gate and a caveat
 
 | Device | Junos | Result |
 |---|---|---|
-| `vsrx-ci` | 24.4R1.9 | `syntax error, expecting <command>` |
-| `vsrx-prod` | 25.4R1.12 | accepted |
+| `lab-vsrx-2` | 24.4R1.9 | `syntax error, expecting <command>` |
+| `lab-vsrx-3` | 25.4R1.12 | accepted |
 | `core-fw` | 26.2R1.7 | accepted |
 | `srx345` | 26.2R1.7 | accepted |
 
@@ -107,7 +107,7 @@ hardware.
 **But the command returned empty on every device that accepted it**, including
 the `statistics` and `status` forms, while those devices were in `mode stream`
 and generating logs. `show security log statistics` on the same devices did
-return data — `vsrx-prod` reported `SCREEN 111913` generated, `FLOW 3275`,
+return data — `lab-vsrx-3` reported `SCREEN 111913` generated, `FLOW 3275`,
 zero discarded.
 
 So the skill recommends `show security log statistics` to establish generation,
@@ -119,7 +119,7 @@ documentation that explains the counter's scope or an activated `mode event`
 configuration, which was outside this task's authorization.
 
 `show security log report` is a syntax error on 24.4R1.9, 25.4R1.12 and
-26.2R1.7 — including on `vsrx-prod`, which has `set security log report`
+26.2R1.7 — including on `lab-vsrx-3`, which has `set security log report`
 configured. The configuration statement and the operational command are not a
 pair.
 
@@ -133,4 +133,4 @@ pair.
   only their syntactic validity is measured.
 - **Why `show security log transport` is empty under `mode stream`** is
   unexplained, as above.
-- `vsrx-dc` was unreachable and contributed nothing.
+- `lab-vsrx-9` was unreachable and contributed nothing.

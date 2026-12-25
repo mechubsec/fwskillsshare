@@ -1,7 +1,7 @@
 # vSRX commit-check results, 2026-12-19
 
 First-party evidence for `srx-sse-ipsec-link`. Commit-check results on **vSRX
-26.2R1.7** (disposable lab device `bench-vsrx-inet`) taken on 2026-12-19 through
+26.2R1.7** (disposable lab device `lab-vsrx-1`) taken on 2026-12-19 through
 the Junos MCP `commit_check_config` tool, which loads a candidate, runs
 commit-check and discards it. **Nothing was committed.** Addresses are
 documentation ranges, secrets are placeholders, and statements were sent in

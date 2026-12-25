@@ -22,7 +22,7 @@
 | Model, release, date, completeness, findings, false positives, unsupported cases, and residuals recorded | **Pass with stated gaps** | Exact current device model/release/config and the historical policy-light residual count cannot be recovered without a live pull or retained raw artifact. |
 | Collection remains read-only | **Pass** | No device connector was callable; all work used repository artifacts and a synthetic local fixture. |
 
-This follow-up does **not** claim that `vSRX-Production` was contacted or that its
+This follow-up does **not** claim that `lab-vsrx-3` was contacted or that its
 2026-07-22 state matches the historical projection.
 
 ## Method and evidence
@@ -56,16 +56,16 @@ Juniper's current primary documentation:
 - [Security Zones](https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/topic-map/security-zone-configuration.html)
   documents zone bindings, host-inbound traffic, and screen attachment.
 
-## Case 1: policy-light vSRX-Production projection
+## Case 1: policy-light lab-vsrx-3 projection
 
 ### Provenance and completeness
 
 This input is an **offline replay of the worked-example projection** in
 `skills/firewall-best-practices-audit/references/example-audit.md`, not a
 preserved machine-readable normalized snapshot and not a live rerun. That file
-labels its source as a `vSRX-Production` point-in-time state captured
+labels its source as a `lab-vsrx-3` point-in-time state captured
 **2026-06-26**, Junos **25.4R1**, parsed through `parsing-srx-configs`. The earlier
-test note records a later `vSRX-Production` pull on 2026-06-29 as Junos
+test note records a later `lab-vsrx-3` pull on 2026-06-29 as Junos
 **25.4R1.12**, but also records that the device gained policies that day and was
 no longer policy-light.
 
@@ -269,7 +269,7 @@ line is silently dropped under the current parser instructions.
    therefore demonstrate a possible false-negative area even though the
    absence-only `SEC-NO-CONTROL-PLANE-PROTECTION` check correctly stays quiet.
 6. **Live acceptance remains incomplete.** The exact current
-   `vSRX-Production` model, release, config drift, parser warnings/residuals, and
+   `lab-vsrx-3` model, release, config drift, parser warnings/residuals, and
    live v1.1 finding set were not recollected because this session exposed no
    read-only Junos connector. Re-running `get_junos_config` (read-only) through
    the parser/audit remains necessary when an authorized connector is available.

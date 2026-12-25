@@ -4,7 +4,7 @@
 
 **Goal:** Extend the shared intermediate schema + the SRX parser with generic management/control-plane/auth/security-service fields, and add 9 new checks to `firewall-best-practices-audit` so it sees the SRX security surface beyond the stateful policy rulebase.
 
-**Architecture:** Documentation skills (Markdown). Schema-first: extend the shared `intermediate-schema.md` (canonical = parsing-srx-configs, propagated byte-identical to the other 3 parsers), then teach the SRX parser to populate the new fields, then add the checks that consume them, then a worked example from the real `vSRX-Production` parse, then a live re-audit regression. New fields are additive/optional — parsers that don't populate them leave the dependent checks to skip gracefully.
+**Architecture:** Documentation skills (Markdown). Schema-first: extend the shared `intermediate-schema.md` (canonical = parsing-srx-configs, propagated byte-identical to the other 3 parsers), then teach the SRX parser to populate the new fields, then add the checks that consume them, then a worked example from the real `lab-vsrx-3` parse, then a live re-audit regression. New fields are additive/optional — parsers that don't populate them leave the dependent checks to skip gracefully.
 
 **Tech Stack:** Markdown + YAML frontmatter + JSON schema docs. Verification is structural (Python one-liners for schema sync, frontmatter, catalog-id coverage — same as v1.0) plus a controller-run live MCP re-audit. No pytest.
 
@@ -261,7 +261,7 @@ git commit -m "feat(audit): wire v1.1 checks into body + per-vendor remediation"
 
 ---
 
-### Task 5: Rebuild the worked example from the real vSRX-Production parse
+### Task 5: Rebuild the worked example from the real lab-vsrx-3 parse
 
 **Files:**
 - Modify: `skills/firewall-best-practices-audit/references/example-audit.md`
@@ -269,7 +269,7 @@ git commit -m "feat(audit): wire v1.1 checks into body + per-vendor remediation"
 **Interfaces:**
 - Consumes: the 9 check IDs (Task 3); the Finding/Summary templates in the audit body.
 
-**Ground-truth facts about `vSRX-Production` (Junos 25.4R1), to base the example on — do NOT fabricate beyond these:**
+**Ground-truth facts about `lab-vsrx-3` (Junos 25.4R1), to base the example on — do NOT fabricate beyond these:**
 - `security_policies`: **empty** (only `policies { policy-rematch }`).
 - `zones`: `trust` (ge-0/0/1.0, ge-0/0/3.0; host_inbound dhcp/ping/dns), `untrust` (ge-0/0/0.0; **screen `untrust-screen` bound**; host_inbound ping only), `IoT` (ge-0/0/2.0; host_inbound dhcp/ping/dns).
 - `nat_rules`: source `trust→untrust` (0.0.0.0/0 → interface), source `IoT→untrust` (0.0.0.0/0 → interface).
@@ -280,7 +280,7 @@ git commit -m "feat(audit): wire v1.1 checks into body + per-vendor remediation"
 - security log stream to 192.168.1.150:514 present → OPS-LOG-COMPLETENESS does NOT fire.
 - ge-0/0/0 has an inet6 address; no v6 policy.
 
-- [ ] **Step 1: Rewrite `example-audit.md`** as a worked audit of this vSRX-Production-shaped schema. Name the source (`vSRX-Production`, Junos 25.4R1, parsed via parsing-srx-configs). Emit findings using the exact Finding template for the checks that GENUINELY fire: `SEC-EMPTY-POLICYSET`, `SEC-ZONES-NAT-NO-POLICY`, `SEC-SERVICES-UNREFERENCED`, `SEC-SSH-ROOT-LOGIN`, `SEC-NO-DENY-ALL`, and `SEC-IPV6-POSTURE` (Low). Explicitly note in prose that SEC-NO-SCREEN, SEC-AUTH-HARDENING, and OPS-LOG-COMPLETENESS do **not** fire because those controls are present (demonstrates findings-only: present control → no finding). End with the Audit Summary template (posture line, severity tally, skipped checks like SEC-WEAK-IKE/OPS-ZERO-HIT, top fixes). Every id must exist in the catalog; SRX remediation snippets only; redact secrets.
+- [ ] **Step 1: Rewrite `example-audit.md`** as a worked audit of this lab-vsrx-3-shaped schema. Name the source (`lab-vsrx-3`, Junos 25.4R1, parsed via parsing-srx-configs). Emit findings using the exact Finding template for the checks that GENUINELY fire: `SEC-EMPTY-POLICYSET`, `SEC-ZONES-NAT-NO-POLICY`, `SEC-SERVICES-UNREFERENCED`, `SEC-SSH-ROOT-LOGIN`, `SEC-NO-DENY-ALL`, and `SEC-IPV6-POSTURE` (Low). Explicitly note in prose that SEC-NO-SCREEN, SEC-AUTH-HARDENING, and OPS-LOG-COMPLETENESS do **not** fire because those controls are present (demonstrates findings-only: present control → no finding). End with the Audit Summary template (posture line, severity tally, skipped checks like SEC-WEAK-IKE/OPS-ZERO-HIT, top fixes). Every id must exist in the catalog; SRX remediation snippets only; redact secrets.
 
 - [ ] **Step 2: Verify the example uses only catalog ids, shows the v1.1 checks, and avoids the present-control false positives.**
 
@@ -295,7 +295,7 @@ used=set(re.findall(r'\[((?:SEC|OPS)-[A-Z0-9-]+)\]', ex))
 assert used <= cat, f"unknown ids: {used-cat}"
 for must in ["SEC-EMPTY-POLICYSET","SEC-SERVICES-UNREFERENCED","SEC-SSH-ROOT-LOGIN"]:
     assert must in used, f"example should fire {must}"
-assert "vSRX-Production" in ex and "Posture:" in ex
+assert "lab-vsrx-3" in ex and "Posture:" in ex
 # present controls must NOT be flagged as findings
 assert "[SEC-NO-SCREEN]" not in ex, "SEC-NO-SCREEN must not fire (untrust screen present)"
 assert "[SEC-AUTH-HARDENING]" not in ex, "auth is hardened; must not fire"
@@ -309,7 +309,7 @@ Expected: `OK example fires [...]` including the three required ids, without SEC
 ```bash
 cd /home/mharman/fwskillsshare
 git add skills/firewall-best-practices-audit/references/example-audit.md
-git commit -m "feat(audit): rebuild worked example from real vSRX-Production parse (v1.1 checks)"
+git commit -m "feat(audit): rebuild worked example from real lab-vsrx-3 parse (v1.1 checks)"
 ```
 
 ---
@@ -367,7 +367,7 @@ git commit -m "docs: tick v1.1 TODO items, note audit v1.1 / parser v1.2.0 in RE
 ## Controller-run final regression (not a subagent task)
 
 After Task 6, the controller re-runs the live test through `rust-junosmcp`:
-`get_junos_config(vSRX-Production)` → apply `parsing-srx-configs` (now v1.2.0) → apply `firewall-best-practices-audit` (now v1.1). Confirm the catalog now produces multiple findings (target: SEC-EMPTY-POLICYSET, SEC-ZONES-NAT-NO-POLICY, SEC-SERVICES-UNREFERENCED, SEC-SSH-ROOT-LOGIN, SEC-NO-DENY-ALL, SEC-IPV6-POSTURE) vs. the single finding in v1.0 — closing the regression the test write-up requires. Record the result (secrets redacted); optionally append to `docs/skill-tests/2026-06-29-vsrx-production-audit.md` as a v1.1 re-test note.
+`get_junos_config(lab-vsrx-3)` → apply `parsing-srx-configs` (now v1.2.0) → apply `firewall-best-practices-audit` (now v1.1). Confirm the catalog now produces multiple findings (target: SEC-EMPTY-POLICYSET, SEC-ZONES-NAT-NO-POLICY, SEC-SERVICES-UNREFERENCED, SEC-SSH-ROOT-LOGIN, SEC-NO-DENY-ALL, SEC-IPV6-POSTURE) vs. the single finding in v1.0 — closing the regression the test write-up requires. Record the result (secrets redacted); optionally append to `docs/skill-tests/2026-06-29-live-vsrx-audit.md` as a v1.1 re-test note.
 
 ## Notes for the executor
 

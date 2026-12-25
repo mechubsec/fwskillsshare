@@ -323,7 +323,7 @@ git commit -m "docs: register firewall-config-conversion (README, TODO, cross-li
 
 ## Controller-run final validation (not a subagent task)
 
-After Task 8, the controller validates the worked example's emitted SRX config **live and non-destructively** on a TEST vSRX (e.g. `vSRX-test1` / `vSRX-CI-tester` — NOT vSRX-Production) via `rust-junosmcp`: load the emitted `set` config into the candidate and run `commit check` (validation only), then `rollback 0` — confirming the emitted SRX syntax actually parses on a real device. Use `junos_config_diff` to show the candidate delta. No `commit`. Record the result (secrets redacted); optionally add a `docs/skill-tests/` note.
+After Task 8, the controller validates the worked example's emitted SRX config **live and non-destructively** on a TEST vSRX (e.g. `lab-vsrx-15` — NOT lab-vsrx-3) via `rust-junosmcp`: load the emitted `set` config into the candidate and run `commit check` (validation only), then `rollback 0` — confirming the emitted SRX syntax actually parses on a real device. Use `junos_config_diff` to show the candidate delta. No `commit`. Record the result (secrets redacted); optionally add a `docs/skill-tests/` note.
 
 ## Notes for the executor
 

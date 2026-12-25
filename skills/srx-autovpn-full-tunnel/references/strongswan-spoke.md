@@ -127,7 +127,7 @@ commits on 24.4R1+ is [unverified]: see the lab check.
 
 ## Lab check
 
-commit-checked on vSRX 26.2R1.7, 2026-12-18 (device `bench-vsrx-inet`, commit
+commit-checked on vSRX 26.2R1.7, 2026-12-18 (device `lab-vsrx-1`, commit
 check only, nothing committed, placeholder secrets):
 
 | Item | Result |

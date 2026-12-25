@@ -108,7 +108,7 @@ who has not re-authenticated falls through to the next rule; test that fall-thro
 
 ## Evidence
 
-Commit-checked on vSRX 26.2R1.7, 2026-12-18 (device `bench-vsrx-inet`, commit check
+Commit-checked on vSRX 26.2R1.7, 2026-12-18 (device `lab-vsrx-1`, commit check
 only, nothing committed):
 
 - `authentication-source aruba-clearpass` entry timeout and priority 160: valid.
