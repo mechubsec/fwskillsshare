@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.18.0 — Deployment skills renamed
 
 - **Breaking, deployment skills renamed** to `deploy-<what>-<where>`, so they sort together and the name says what goes where. Only names, versions and cross-references changed, not the guidance:
   - `sd-onprem-proxmox-deploy` → `deploy-sd-onprem-proxmox` (1.2.5)
