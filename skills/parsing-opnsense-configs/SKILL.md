@@ -1,9 +1,9 @@
 ---
 name: parsing-opnsense-configs
-description: Parse OPNsense config.xml backups and firewall REST API JSON into the shared firewall schema. Use when input has an opnsense XML root, OPNsense Firewall Filter or Alias nodes, filter rule or nat outbound elements, source_net, destination_net, sort_order, or list_opnsense_ output, including audit, conversion, diff, summary, and explanation tasks.
+description: (Draft, untested apart from one lab firewall.) Parse OPNsense config.xml backups and firewall REST API JSON into the shared firewall schema. Use when input has an opnsense XML root, OPNsense Firewall Filter or Alias nodes, filter rule or nat outbound elements, source_net, destination_net, sort_order, or list_opnsense_ output, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -28,12 +28,14 @@ metadata:
 
 # Parsing OPNsense Configurations
 
-> **STATUS: draft (v0.1.1).** Written from OPNsense source (core tag 26.7.11) and
-> documentation. Checked read-only against **one** small lab firewall on 26.7.5:
-> rule order and six allow/deny questions were right from its API output and from
-> its redacted backup. Not covered there: floating and group rules, user rules
-> without `quick`, 1:1 NAT, nested or disabled aliases, and real packets. Confirm
-> findings on the device before acting on them.
+> **STATUS: draft (v0.1.2), UNTESTED apart from one small lab firewall.** Written
+> from OPNsense source (core tag 26.7.11) and documentation. The one check was
+> read-only, on 26.7.5: rule order and six allow/deny questions were right from its
+> API output and from its redacted backup. Not covered there: floating and group
+> rules, user rules without `quick`, 1:1 NAT, nested or disabled aliases, and real
+> packets. No production configuration has been parsed. Confirm findings on the
+> device before acting on them. Say this in every result: "This parser is a draft,
+> checked against one small lab OPNsense firewall only."
 
 ## Contents
 

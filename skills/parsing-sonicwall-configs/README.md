@@ -1,7 +1,7 @@
 # parsing-sonicwall-configs
 
-Draft (0.1.0) skill that parses **SonicWall SonicOS** API JSON and CLI text into
-the shared firewall intermediate schema.
+**Draft, untested on real SonicWall exports.** Parses **SonicWall SonicOS** API
+JSON and CLI text into the shared firewall intermediate schema.
 
 ## What it does
 
