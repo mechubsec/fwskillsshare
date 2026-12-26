@@ -80,10 +80,23 @@ The decision between fxp0 (dedicated out-of-band management interface) and a rev
   set system name-server 8.8.4.4
   ```
 
+  **With a management instance:** run `show configuration system management-instance` first. If it is configured and the name servers are reached through the management interface (`fxp0`, or `re0:mgmt-0` on Junos OS Evolved), name the instance on each one. The plain statement also commits without error, but names then do not resolve:
+
+  ```text
+  set system name-server <dns-server> routing-instance mgmt_junos
+  ```
+
+  Check with `show host <name> routing-instance mgmt_junos`. A bare `show host` uses the default instance and fails even when DNS works.
+
+  **Juniper's documentation and lab results disagree on this option.** The DNS guide says: "This management routing instance option is not supported for SRX Series Firewalls." In the lab it resolved names on SRX1600 (25.4R1.12), SRX440 (25.4X300-D40.2-EVO) and vSRX (26.2R1.7), and failed on SRX345 (24.2R2-S5.3 and 25.4R1-S2.3), where no DNS packets left `fxp0`. Treat it as unsupported by the vendor and prove it on the device. Where it fails, use name servers reachable from the default instance; adding or removing `management-instance` instead moves the management interface to another routing table and is a lockout-risk change.
+
   As a best practice, configure access to multiple name servers, up to a maximum of three. The system uses only the first three configured name servers even if additional servers are configured.
 
   **Source:** Juniper Networks, "name-server (System Services)" (Junos OS CLI Reference), retrieved 2026-08-20.
   URL: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/name-server-edit-system.html
+
+  **Sources for the management instance:** Juniper Networks, "Understanding and Configuring DNS" (the SRX note quoted above) and "name-server (System Services)" (`routing-instance` option, Junos OS 19.2R1 and Junos OS Evolved 20.1R1), retrieved 2026-12-25. Lab: [rust-junosmcp tested platforms](https://github.com/mechubsec/rustjunosmcp/blob/main/docs/TESTED-PLATFORMS.md) for SRX1600, vSRX and SRX345; SRX440 from graded runs in the same lab, 2026-12-22 to 2026-12-25.
+  URL: https://www.juniper.net/documentation/us/en/software/junos/junos-getting-started/topics/topic-map/dns-system-management.html
 
   Replace `8.8.8.8` and `8.8.4.4` with the organization's preferred DNS servers. Public DNS (Google, Cloudflare, Quad9) is shown here as an example; enterprise deployments should use internal DNS servers when available.
 
@@ -110,6 +123,14 @@ The decision between fxp0 (dedicated out-of-band management interface) and a rev
   set system ntp server 216.239.35.4
   ```
 
+  **With a management instance:** when the servers are reached through the management interface, name the instance on each one:
+
+  ```text
+  set system ntp server <ntp-server> routing-instance mgmt_junos
+  ```
+
+  Juniper documents this for NTP from Junos OS 18.1R1, without an SRX exception, and adds a condition: at least one physical or logical interface in the **default** routing instance must have an IP address and be up. This has not been tested on an SRX in the lab, so confirm it with `show ntp associations`.
+
   Configure at least two NTP servers for redundancy. If DNS is configured, domain names can be used instead of IP addresses.
 
   **This gap is absent configuration only.** A device that already has servers configured but is not synchronizing is **not** `mgmt.ntp-absent`, and must not be "fixed" by adding public pool servers on top of an enterprise NTP configuration — that changes the time source instead of repairing the path to it. Synchronization failure on a configured device is a Stage 2 verification failure; work it through "NTP configured but never synchronizes" below.
@@ -121,6 +142,9 @@ The decision between fxp0 (dedicated out-of-band management interface) and a rev
 
   **Additional source:** Juniper Networks, "server (NTP)" (Junos OS CLI Reference), retrieved 2026-08-20.
   URL: https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/server-edit-system-ntp.html
+
+  **Source for the management instance:** the same "server (NTP)" page, and Juniper Networks, "Management Interface in a Dedicated Instance" (Junos OS Getting Started), retrieved 2026-12-25.
+  URL: https://www.juniper.net/documentation/us/en/software/junos/junos-getting-started/topics/topic-map/management-interface-in-non-default-instance.html
 
   The documentation states: "To configure NTP, use the `set server` command with either a name or IP-address at the [edit system ntp] hierarchy level."
 
@@ -149,7 +173,7 @@ Read the configured state as follows:
 `show ntp associations` showing every peer at `.INIT.` with `reach 0`, alongside `show system uptime` reporting `Time Source: LOCAL CLOCK`, means no NTP packet has ever completed a round trip. Work the path before suspecting the daemon — in every observed case in the 2026-08-27 survey the cause was reachability, not configuration:
 
 1. **Route.** `show route <ntp-server>`. Three lab devices returned no route at all to their configured servers, having no default route present. That is `mgmt.default-route-absent`, not an NTP fault, and it must be closed first.
-2. **Reachability.** `ping <ntp-server>`. `ping: sendto: No route to host` confirms the same condition.
+2. **Reachability.** `ping <ntp-server>`, with `routing-instance mgmt_junos` when the servers use the management instance. `ping: sendto: No route to host` confirms the same condition.
 3. **Return path.** UDP/123 must survive in both directions. When the device sources NTP from a loopback behind a transit firewall performing source NAT, that loopback prefix must appear in the NAT **source** match. The NTP servers' own addresses are destinations and do not belong in a source-address match — a frequent misconfiguration that silently breaks only the return path.
 4. **Host-inbound-traffic.** The zone carrying the NTP path must accept the traffic; see `references/stages/interfaces-and-zones.md`.
 5. **Daemon.** `show system processes extensive | match " ntpd"`. Only when `ntpd` is genuinely absent, or `set system processes ntp disable` is present in the configuration, is the process statement itself the fault.
@@ -389,6 +413,8 @@ After this stage closes, verify:
    show configuration system name-server
    ping pool.ntp.org
    ```
+
+   With the name servers in `mgmt_junos`, use `show host pool.ntp.org routing-instance mgmt_junos` instead of the ping.
 
    Expect the configured DNS servers in the configuration, and successful DNS resolution of `pool.ntp.org` (or another known domain).
 
