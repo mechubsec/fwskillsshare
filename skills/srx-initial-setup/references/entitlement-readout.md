@@ -66,7 +66,7 @@ When a gap is identified in a feature area that this skill does not configure, r
 | ATP Cloud | `srx-atp-cloud` |
 | NAT | `srx-nat` |
 | Logging to a collector or SIEM | `srx-syslog-logging` |
-| Chassis cluster / MNHA | `srx-chassis-cluster-proxmox`, `srx-mnha` |
+| Chassis cluster / MNHA | `deploy-srx-chassis-cluster-proxmox`, `srx-mnha` |
 | IPsec VPN | `srx-ipsec-hub-spoke`, `srx-autovpn-full-tunnel`, `srx-advpn` |
 
 **Note:** `srx-atp-cloud` is a planned second package and does not exist yet. Reference it in the routing table as the planned owner, but do not add it to `related_skills` in `SKILL.md` frontmatter until it ships.

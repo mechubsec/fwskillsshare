@@ -1,13 +1,13 @@
 ---
-name: vsrx-kvm-deploy
+name: deploy-vsrx-kvm
 description: Plan and validate a Juniper vSRX virtual firewall on a generic Linux KVM/libvirt host or an HPE hypervisor server, not Proxmox. Use when sizing vCPU, RAM and the RE/PFE core split, pinning and isolating CPUs, choosing Linux bridges versus SR-IOV or passthrough, mapping NICs to ge-0/0/x, scaling a vSRX on an HPE ProLiant with 100GE NICs, building a rugged fanless edge box with a watchdog, rescue-config redeploy, a 4G/5G modem and host firewall, finding licensing pointers, or running day-1 checks such as show chassis fpc pic-status. Throughput figures are lab results, not guarantees.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [vsrx, juniper, kvm, libvirt, linux-bridge, sr-iov, cpu-pinning, hugepages, hpe-hypervisor, edge, wwan, watchdog, deployment]
-    related_skills: [srx-chassis-cluster-proxmox, csrx-proxmox-deploy, srx-initial-setup, srx-license-signature-maintenance, srx-syslog-logging]
+    related_skills: [deploy-srx-chassis-cluster-proxmox, deploy-csrx-proxmox, srx-initial-setup, srx-license-signature-maintenance, srx-syslog-logging]
 ---
 
 # Deploying vSRX on Linux KVM and HPE Hypervisor Hosts
@@ -30,7 +30,7 @@ metadata:
 - [Hand-offs and rollback](#hand-offs-and-rollback)
 - [References](#references)
 
-> **STATUS: draft (v0.1.1).** Paraphrased from three HPE TechPost articles by
+> **STATUS: draft (v0.1.2).** Paraphrased from three HPE TechPost articles by
 > Karel Hendrych, credited with permission: "vSRX on mini-PC with Linux/KVM"
 > (2024-04-21), "Industrial SRX mk1 (Project Taco)" (2025-05-22) and "vSRX on
 > HPE ProLiant DL110 Gen12 and HPE Hypervisor" (2026-12-07). Every host-side
@@ -54,11 +54,11 @@ and PFE get and whether they are isolated, how guest NICs reach the wire
 decisions for **generic Linux KVM/libvirt** (the sources use Debian) and the
 **HPE HVM hypervisor** (Ubuntu-derived, managed by HPE Morpheus).
 
-Family: **deployment**, alongside `csrx-proxmox-deploy`, `clearpass-proxmox-deploy`
-and `sd-onprem-proxmox-deploy`, because it builds the platform a firewall runs
+Family: **deployment**, alongside `deploy-csrx-proxmox`, `deploy-clearpass-proxmox`
+and `deploy-sd-onprem-proxmox`, because it builds the platform a firewall runs
 on rather than configuring SRX policy.
 
-Not for Proxmox VE: use `srx-chassis-cluster-proxmox` for Proxmox bridges,
+Not for Proxmox VE: use `deploy-srx-chassis-cluster-proxmox` for Proxmox bridges,
 vSRX NIC order and clusters. Use `srx-initial-setup` for Junos Day-0 and
 `srx-license-signature-maintenance` for entitlement and signatures.
 
@@ -173,7 +173,7 @@ for management. Keep alternative access while changing bridges.
 - Put the adjacent bridge and physical NIC or VLAN in each Junos interface
   `description`; the author calls this very handy.
 - For Proxmox-specific NIC order and cluster `em0` and `fab` behaviour, use
-  `srx-chassis-cluster-proxmox`, which documents it for that platform.
+  `deploy-srx-chassis-cluster-proxmox`, which documents it for that platform.
 
 ## Scaled-up vSRX on an HPE server
 
@@ -327,11 +327,11 @@ Full tables and test criteria: `references/hpe-server-4x100ge.md`.
 
 ## Hand-offs and rollback
 
-- Proxmox VE hosts: `srx-chassis-cluster-proxmox`.
+- Proxmox VE hosts: `deploy-srx-chassis-cluster-proxmox`.
 - Junos Day-0, zones and screens: `srx-initial-setup`.
 - Policy and NAT: `srx-policy`, `srx-nat`. Logging to a collector:
   `srx-syslog-logging`.
-- Container firewall instead of a VM: `csrx-proxmox-deploy`.
+- Container firewall instead of a VM: `deploy-csrx-proxmox`.
 
 Rollback summary: keep the old bootloader config, the old libvirt XML, a
 qcow2 copy and a saved Junos rescue configuration before any change; revert in

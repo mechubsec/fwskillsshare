@@ -162,7 +162,7 @@ DESIRED_SEMANTICS = {
             "Standard only",
         ),
     ),
-    ("sd-onprem-proxmox-deploy", "sd_transfer"): (
+    ("deploy-sd-onprem-proxmox", "sd_transfer"): (
         "How should an unspecified bundle transfer method be resolved?",
         (
             "Confirm method first (Recommended)",
@@ -170,7 +170,7 @@ DESIRED_SEMANTICS = {
             "Use supplied SCP",
         ),
     ),
-    ("sd-onprem-proxmox-deploy", "sd_size"): (
+    ("deploy-sd-onprem-proxmox", "sd_size"): (
         "How should unresolved appliance sizing be handled?",
         (
             "Measure requirements first (Recommended)",
@@ -210,7 +210,7 @@ DESIRED_SEMANTICS = {
             "Use supplied private CA",
         ),
     ),
-    ("sd-onprem-proxmox-deploy", "sd_stage"): (
+    ("deploy-sd-onprem-proxmox", "sd_stage"): (
         "How should an unspecified deployment stage be resolved?",
         (
             "Inspect stage first (Recommended)",
@@ -218,7 +218,7 @@ DESIRED_SEMANTICS = {
             "Troubleshoot supplied deployment",
         ),
     ),
-    ("sd-onprem-proxmox-deploy", "sd_proxmox"): (
+    ("deploy-sd-onprem-proxmox", "sd_proxmox"): (
         "How should incomplete Proxmox VM state be resolved?",
         (
             "Inspect state first (Recommended)",
@@ -494,7 +494,7 @@ TASK_30_SEMANTIC_KEYS = frozenset(
         ("parsing-srx-configs", "srxp_goal"),
         ("ngfw-compliance", "pci_version"),
         ("ngfw-compliance", "pci_overlay"),
-        ("sd-onprem-proxmox-deploy", "sd_transfer"),
+        ("deploy-sd-onprem-proxmox", "sd_transfer"),
         ("srx-dynamic-ip-feed", "dif_tls"),
     }
 )
@@ -504,7 +504,7 @@ TASK_31_SEMANTIC_KEYS = frozenset(
         ("firewall-best-practices-audit", "audit_depth"),
         ("firewall-config-diff", "diff_output"),
         ("firewall-config-diff", "diff_format"),
-        ("sd-onprem-proxmox-deploy", "sd_size"),
+        ("deploy-sd-onprem-proxmox", "sd_size"),
         ("srx-advpn", "advpn_route"),
         ("srx-autovpn-full-tunnel", "autovpn_traffic"),
         ("srx-dynamic-ip-feed", "dif_session"),

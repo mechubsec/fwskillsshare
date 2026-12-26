@@ -55,7 +55,7 @@ Palo Alto stopped supporting Expedition in January 2025. It moved other vendors'
 Read [Before you install](./guides/before-you-install.md) first: skills are instructions your agent follows, and pasted configs are untrusted input.
 
 ```bash
-git clone --branch v1.17.0 --depth 1 https://github.com/mechubsec/fwskillsshare.git
+git clone --branch v1.18.0 --depth 1 https://github.com/mechubsec/fwskillsshare.git
 cd fwskillsshare
 ./install.sh --family srx --target claude   # a family: parsers | srx | tooling | compliance | deployment
 ```
@@ -99,13 +99,13 @@ Junos commands, design guidance, verification and troubleshooting.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.6 | First-time bring-up of a new or factory-reset SRX |
-| [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.2 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
+| [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.7 | First-time bring-up of a new or factory-reset SRX |
+| [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.3 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
 | [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.8 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
 | [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.10 draft | IDP detection triage and custom signatures via a Junos MCP server |
 | [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.2 | Multi-Node High Availability design and troubleshooting |
 | [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.11 draft | Build a new MNHA pair end to end via a Junos MCP server |
-| [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.6 | Convert a chassis-cluster config to MNHA (offline) |
+| [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.7 | Convert a chassis-cluster config to MNHA (offline) |
 | [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.8 draft | Route-based IPsec from an MNHA hub to a spoke |
 | [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.1 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
 | [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.1 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
@@ -116,7 +116,7 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.9 | MPLS L3VPN in flow mode (secure PE/CPE) |
 | [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.3 | Dynamic IP objects from HTTPS feeds |
 | [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.3 | AppID and IDP licensing and offline signature updates |
-| [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.4 | External syslog and SIEM delivery |
+| [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.5 | External syslog and SIEM delivery |
 
 ### Cross-vendor tooling
 
@@ -141,19 +141,19 @@ Map firewall config to controls, evidence and gaps. Review aids only — see the
 
 ### Deployment on hypervisors
 
-Install with `--family deployment`.
+Install with `--family deployment`. Names follow `deploy-<what>-<where>`; the next installer run removes copies installed under the old names (such as `sd-onprem-proxmox-deploy`) and names the replacement.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [sd-onprem-proxmox-deploy](./skills/sd-onprem-proxmox-deploy/SKILL.md) | 1.2.4 | Juniper Security Director On-Prem on Proxmox VE |
-| [clearpass-proxmox-deploy](./skills/clearpass-proxmox-deploy/SKILL.md) | 0.2.7 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
-| [csrx-proxmox-deploy](./skills/csrx-proxmox-deploy/SKILL.md) | 0.1.5 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
-| [vsrx-kvm-deploy](./skills/vsrx-kvm-deploy/SKILL.md) | 0.1.1 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
-| [srx-chassis-cluster-proxmox](./skills/srx-chassis-cluster-proxmox/SKILL.md) | 1.2.3 | Chassis cluster with nodes as Proxmox VE guests |
+| [deploy-sd-onprem-proxmox](./skills/deploy-sd-onprem-proxmox/SKILL.md) | 1.2.5 | Juniper Security Director On-Prem on Proxmox VE |
+| [deploy-clearpass-proxmox](./skills/deploy-clearpass-proxmox/SKILL.md) | 0.2.8 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
+| [deploy-csrx-proxmox](./skills/deploy-csrx-proxmox/SKILL.md) | 0.1.6 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
+| [deploy-vsrx-kvm](./skills/deploy-vsrx-kvm/SKILL.md) | 0.1.2 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
+| [deploy-srx-chassis-cluster-proxmox](./skills/deploy-srx-chassis-cluster-proxmox/SKILL.md) | 1.2.4 | Chassis cluster with nodes as Proxmox VE guests |
 
 ## Quality and Review
 
-21 of the 36 packages have passed independent technical review. The exceptions are `parsing-opnsense-configs`, `parsing-sonicwall-configs`, `parsing-checkpoint-configs`, `parsing-firepower-configs`, `srx-syslog-logging`, `srx-cluster-to-mnha`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, `srx-sse-ipsec-link`, `clearpass-proxmox-deploy`, `csrx-proxmox-deploy`, and `vsrx-kvm-deploy`. Review rounds and live-device runs are in [QUALITY.md](./QUALITY.md).
+21 of the 36 packages have passed independent technical review. The exceptions are `parsing-opnsense-configs`, `parsing-sonicwall-configs`, `parsing-checkpoint-configs`, `parsing-firepower-configs`, `srx-syslog-logging`, `srx-cluster-to-mnha`, `srx-ips`, `srx-mnha-builder`, `srx-mnha-ipsec-builder`, `srx-inline-ipsec`, `srx-remote-access-ikev2`, `srx-sse-ipsec-link`, `deploy-clearpass-proxmox`, `deploy-csrx-proxmox`, and `deploy-vsrx-kvm`. Review rounds and live-device runs are in [QUALITY.md](./QUALITY.md).
 
 These are research, operational and assessment-support skills, not certified products. Check their output against current vendor documentation, live device behavior and, for compliance work, a qualified assessor.
 

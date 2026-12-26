@@ -49,7 +49,7 @@ show chassis cluster status
 
 **Source:** Verified live in `skills/srx-license-signature-maintenance/references/licensing.md` (this repository).
 
-Establishes whether the device is part of a cluster. If cluster membership is found, this skill stops and routes to `srx-chassis-cluster-proxmox` or `srx-mnha`.
+Establishes whether the device is part of a cluster. If cluster membership is found, this skill stops and routes to `deploy-srx-chassis-cluster-proxmox` or `srx-mnha`.
 
 ### Phone-home ZTP (auto-image-upgrade)
 
@@ -221,7 +221,7 @@ When a device shows **both** factory-default remnants **and** operator configura
 If `show chassis cluster status` reports cluster membership, **stop**. Cluster formation is out of scope for this skill.
 
 Route to:
-- `srx-chassis-cluster-proxmox` for Proxmox-hosted lab clusters
+- `deploy-srx-chassis-cluster-proxmox` for Proxmox-hosted lab clusters
 - `srx-mnha` for Multi-Node High Availability in production environments
 
 This skill covers the **single-node case** and the **pre-cluster baseline only**. A device already in a cluster requires cluster-aware configuration workflows that this skill does not provide.

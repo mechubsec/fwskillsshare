@@ -3,11 +3,11 @@ name: srx-initial-setup
 description: Bring a new or factory-reset Juniper SRX from its shipped state to a reachable, zoned, screened, and minimally policied device. Use when performing first-time setup or Day-0 and Day-1 bring-up on SRX300 or SRX400 Branch, SRX1600 or SRX4120 campus, or SRX4300, SRX4700, or SRX5000 datacenter platforms, when removing or adopting factory-default configuration, when establishing management access, NTP, DNS, and system services, when creating interfaces, zones, and host-inbound-traffic, when applying starter screens, or when reading which licensed feature sets are entitled, configured, and active. Not for chassis-cluster formation, ZTP-based provisioning, Junos upgrades, or full policy design.
 license: MIT
 metadata:
-  version: "1.4.6"
+  version: "1.4.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, initial-setup, day-zero, day-one, bring-up, factory-default, zeroize, management-plane, zones, host-inbound-traffic, screens, ids-option, commit-confirmed, rollback, entitlement, branch-srx]
-    related_skills: [srx-policy, srx-nat, srx-syslog-logging, srx-license-signature-maintenance, srx-chassis-cluster-proxmox, srx-mnha, parsing-srx-configs]
+    related_skills: [srx-policy, srx-nat, srx-syslog-logging, srx-license-signature-maintenance, deploy-srx-chassis-cluster-proxmox, srx-mnha, parsing-srx-configs]
 ---
 
 # SRX first-time setup
@@ -44,7 +44,7 @@ Use this skill for first-time setup, Day-0 and Day-1 bring-up, factory-default r
 
 **Boundaries — this skill routes away for:**
 
-1. **Chassis cluster formation.** If the device is part of a chassis cluster or cluster formation is the intent, route to `srx-chassis-cluster-proxmox` or `srx-mnha`. This skill handles standalone SRXs only. If the entry-state assessment detects cluster membership, it stops immediately and routes away.
+1. **Chassis cluster formation.** If the device is part of a chassis cluster or cluster formation is the intent, route to `deploy-srx-chassis-cluster-proxmox` or `srx-mnha`. This skill handles standalone SRXs only. If the entry-state assessment detects cluster membership, it stops immediately and routes away.
 
 2. **Licensing mutation.** This skill reads feature entitlement and operational state (entitled, configured, active) but never installs, modifies, or removes licenses. All mutating license work routes to `srx-license-signature-maintenance`.
 
@@ -306,7 +306,7 @@ Full per-stage verification commands, success criteria, finished-device matrix, 
 
 | Condition | Required behavior |
 |---|---|
-| Cluster membership detected | Stop immediately; route to `srx-chassis-cluster-proxmox` or `srx-mnha` |
+| Cluster membership detected | Stop immediately; route to `deploy-srx-chassis-cluster-proxmox` or `srx-mnha` |
 | Device unreachable | Entry state is `unreachable`; emit console recovery path; propose no writes |
 | Gap dependency unsatisfied | Do not offer the gap until its `depends_on` closes |
 | Approval denied for a stage | Stop at that stage; report which gaps remain open |

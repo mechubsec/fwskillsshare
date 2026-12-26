@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.18.0 — Deployment skills renamed
+
+- **Breaking, deployment skills renamed** to `deploy-<what>-<where>`, so they sort together and the name says what goes where. Only names, versions and cross-references changed, not the guidance:
+  - `sd-onprem-proxmox-deploy` → `deploy-sd-onprem-proxmox` (1.2.5)
+  - `clearpass-proxmox-deploy` → `deploy-clearpass-proxmox` (0.2.8)
+  - `csrx-proxmox-deploy` → `deploy-csrx-proxmox` (0.1.6)
+  - `vsrx-kvm-deploy` → `deploy-vsrx-kvm` (0.1.2)
+  - `srx-chassis-cluster-proxmox` → `deploy-srx-chassis-cluster-proxmox` (1.2.4)
+
+  **The old copies are deleted from existing installs on the next installer run**, after the renamed skill is in place if it was selected; otherwise the installer prints the command to install it. `--skill <old name>` fails naming the new one. Update prompts and scripts that use the old names.
+- **srx-policy** (1.4.3), **srx-initial-setup** (1.4.7), **srx-cluster-to-mnha** (1.0.7), **srx-syslog-logging** (1.1.5): point to the new names.
+
 ## 1.17.0 — Check Point, SonicWall and OPNsense draft parsers; one compliance skill
 
 The three new parsers are **untested drafts**: Check Point and SonicWall have never seen a real export, and OPNsense was checked against one lab firewall only. Review everything they produce. **Breaking:** the six compliance skills are now one; read the first entry before you run the installer again.

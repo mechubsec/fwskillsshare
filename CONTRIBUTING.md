@@ -94,7 +94,9 @@ python3 scripts/sync-installer-inventory.py --check   # verify install.sh matche
 python3 scripts/sync-installer-inventory.py            # regenerate the installer arrays from inventory.json
 ```
 
-**`srx` or `deployment`?** A skill goes in `deployment` when its main job is building a firewall or manager as a guest on a hypervisor or container host. Skills that configure or operate an SRX wherever it runs go in `srx`.
+**`srx` or `deployment`?** A skill goes in `deployment` when its main job is building a firewall or manager as a guest on a hypervisor or container host. Skills that configure or operate an SRX wherever it runs go in `srx`. Name a deployment skill `deploy-<what>-<where>`, for example `deploy-clearpass-proxmox`.
+
+**Renaming a skill:** add the old name to `RETIRED_SKILLS` in `install.sh` and map it to the new one in `retired_successor`, so existing installs are told where it went.
 
 ## Skill versions and drafts
 

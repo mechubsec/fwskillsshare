@@ -3,11 +3,11 @@ name: srx-cluster-to-mnha
 description: Convert an existing Juniper SRX or vSRX chassis-cluster configuration into two node-local Multi-Node High Availability configurations through an SRX-architect interview, with a fidelity report and a cutover runbook. Use when migrating a chassis cluster to MNHA, translating reth interfaces, redundancy groups, fab or control links, node groups, or fxp0 into SRGs, ICL, VIPs, BFD or signal routes, choosing routing, default-gateway, or hybrid mode per segment, or planning the cluster-break cutover. Offline only; to push configs use srx-mnha-builder, for MNHA design or troubleshooting use srx-mnha.
 license: MIT
 metadata:
-  version: "1.0.6"
+  version: "1.0.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, mnha, chassis-cluster, migration, reth, redundancy-group, srg, icl, vip, high-availability, conversion]
-    related_skills: [srx-mnha, srx-mnha-builder, parsing-srx-configs, srx-chassis-cluster-proxmox, firewall-config-conversion]
+    related_skills: [srx-mnha, srx-mnha-builder, parsing-srx-configs, deploy-srx-chassis-cluster-proxmox, firewall-config-conversion]
 ---
 
 # SRX Chassis Cluster to MNHA
@@ -71,7 +71,7 @@ reboot, delete, or failover actions.
 - `srx-mnha`: MNHA mode selection concepts, SRG and ICL behavior, and post-cutover troubleshooting.
 - `parsing-srx-configs`: normalizing a large configuration before inventory.
 - `firewall-config-conversion`: fidelity vocabulary, and conversions from other vendors to SRX first.
-- `srx-chassis-cluster-proxmox`: the source cluster when it runs as Proxmox guests.
+- `deploy-srx-chassis-cluster-proxmox`: the source cluster when it runs as Proxmox guests.
 
 ## Evidence
 

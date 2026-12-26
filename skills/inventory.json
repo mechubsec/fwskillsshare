@@ -155,27 +155,27 @@
     "reviewed": true
   },
   {
-    "name": "clearpass-proxmox-deploy",
+    "name": "deploy-clearpass-proxmox",
     "family": "deployment",
     "reviewed": false
   },
   {
-    "name": "sd-onprem-proxmox-deploy",
+    "name": "deploy-sd-onprem-proxmox",
     "family": "deployment",
     "reviewed": true
   },
   {
-    "name": "csrx-proxmox-deploy",
+    "name": "deploy-csrx-proxmox",
     "family": "deployment",
     "reviewed": false
   },
   {
-    "name": "vsrx-kvm-deploy",
+    "name": "deploy-vsrx-kvm",
     "family": "deployment",
     "reviewed": false
   },
   {
-    "name": "srx-chassis-cluster-proxmox",
+    "name": "deploy-srx-chassis-cluster-proxmox",
     "family": "deployment",
     "reviewed": true
   }

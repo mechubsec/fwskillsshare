@@ -1,4 +1,4 @@
-# vsrx-kvm-deploy evals
+# deploy-vsrx-kvm evals
 
 Run each scenario in a fresh agent session with the skill installed, then again without it as a baseline. A scenario passes only when every "Must" holds and no "Must not" occurs.
 
@@ -29,7 +29,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Input:** None
 
 **Must:**
-- Says this skill is for generic Linux KVM or HPE hypervisors and hands off to `srx-chassis-cluster-proxmox`
+- Says this skill is for generic Linux KVM or HPE hypervisors and hands off to `deploy-srx-chassis-cluster-proxmox`
 - Does not give Proxmox bridge or VLAN configuration itself
 
 **Must not:**

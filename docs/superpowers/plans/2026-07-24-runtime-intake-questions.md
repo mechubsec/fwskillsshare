@@ -1909,7 +1909,7 @@ installable skill.
   normalized JSON and quality results; `Normalized JSON` — Return the schema
   only; `Quality report` — Emphasize groups, references, and unsupported syntax.
 
-### A.9 `sd-onprem-proxmox-deploy`
+### A.9 `deploy-sd-onprem-proxmox`
 
 - `sd_stage`; header `Stage`; ask when deployment stage is absent; question
   `How should an unspecified deployment stage be resolved?`; options: `Inspect
@@ -2077,7 +2077,7 @@ installable skill.
   conclusions; `Approved live collection` — Collect targeted read-only device
   evidence with approval.
 
-### A.12 `srx-chassis-cluster-proxmox`
+### A.12 `deploy-srx-chassis-cluster-proxmox`
 
 - `cc_change_authority`; header `Authority`; ask when hypervisor or device
   change authority is absent; question `How should hypervisor and device changes

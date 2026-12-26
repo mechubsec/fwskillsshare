@@ -69,7 +69,7 @@ When a gap is real but out of scope, record it as a gap with a routing target ra
 
 **Examples:**
 
-- **Cluster membership detected**: The device is part of a chassis cluster. Gap id: `access.cluster-detected`. Severity: `blocking`. Proposal: "Cluster formation detected. Route to `srx-chassis-cluster-proxmox` for Proxmox-hosted clusters or `srx-mnha` for Multi-Node High Availability. This skill covers single-node and pre-cluster baseline only."
+- **Cluster membership detected**: The device is part of a chassis cluster. Gap id: `access.cluster-detected`. Severity: `blocking`. Proposal: "Cluster formation detected. Route to `deploy-srx-chassis-cluster-proxmox` for Proxmox-hosted clusters or `srx-mnha` for Multi-Node High Availability. This skill covers single-node and pre-cluster baseline only."
 
 - **Unlicensed feature required**: A required security feature (IDP-SIG or AppID) is not entitled. Gap id: `mgmt.idp-unlicensed` or `mgmt.appid-unlicensed`. Severity: `advisory` (if optional) or `blocking` (if mandatory for the deployment). Proposal: "Feature not licensed. Obtain entitlement from Juniper Networks, then use `srx-license-signature-maintenance` to install and activate."
 

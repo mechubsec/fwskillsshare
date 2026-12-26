@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy vSRX on KVM"
+  short_description: "Deploy vSRX on Linux KVM or HPE hypervisor hosts"
+  default_prompt: "Use $deploy-vsrx-kvm to plan sizing, CPU pinning, bridges or SR-IOV, and day-1 verification for a Juniper vSRX on a generic Linux KVM or HPE hypervisor host."

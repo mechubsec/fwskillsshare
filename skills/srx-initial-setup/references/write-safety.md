@@ -109,7 +109,7 @@ Junos upgrades, reboots, cluster failover, and license installation. Those route
 
 - **Junos upgrades:** Out of scope for this skill. Consult Juniper documentation for upgrade procedures appropriate to the platform and release path.
 - **Reboots:** Reboots interrupt all sessions and require console or out-of-band recovery if the device does not return to service. Not covered by this skill's commit-confirmed protocol.
-- **Cluster failover:** Route to `srx-chassis-cluster-proxmox` for Proxmox-hosted clusters or `srx-mnha` for Multi-Node High Availability production environments.
+- **Cluster failover:** Route to `deploy-srx-chassis-cluster-proxmox` for Proxmox-hosted clusters or `srx-mnha` for Multi-Node High Availability production environments.
 - **License installation:** Route to `srx-license-signature-maintenance` for AppID Signature and IDP-SIG entitlement management.
 
 This skill's gate protocol applies only to configuration changes that can be rolled back by `commit confirmed`. Operations that require a reboot or affect cluster state follow different recovery paths and are explicitly out of scope.

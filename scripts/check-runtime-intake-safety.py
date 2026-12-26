@@ -57,10 +57,10 @@ EXPECTED_SKILLS = (
     "parsing-fortinet-configs",
     "parsing-palo-configs",
     "parsing-srx-configs",
-    "sd-onprem-proxmox-deploy",
+    "deploy-sd-onprem-proxmox",
     "srx-advpn",
     "srx-autovpn-full-tunnel",
-    "srx-chassis-cluster-proxmox",
+    "deploy-srx-chassis-cluster-proxmox",
     "srx-disa-stig-compliance",
     "srx-dynamic-ip-feed",
     "srx-initial-setup",
@@ -98,13 +98,13 @@ EXPECTED_CATALOG_SHA256 = {
         "d1803d5257c303a739d497f3cb395f960cb9f9f642844db97ef38ccb599b2cb1",
     "parsing-srx-configs":
         "4e9e76b0be58716039c92b2d0897ec249660b1d60d20ecff3273c312face5fd2",
-    "sd-onprem-proxmox-deploy":
+    "deploy-sd-onprem-proxmox":
         "8bb5379c013fbc560bc2069f5a5a332541c189436ab8a704f4bc3859ee658bf9",
     "srx-advpn":
         "a5e9c9dc1be96a5b7700ba280d6bdcf199b6cbc6e6a106f4d7613b2b95b310e3",
     "srx-autovpn-full-tunnel":
         "8347ee64559f60ffb2ff5f041815faed1398eccc7680c1392c221f1df828e7ba",
-    "srx-chassis-cluster-proxmox":
+    "deploy-srx-chassis-cluster-proxmox":
         "abf3c15a321da6b6af657c21089badd5ec41584dc4b8c17b4a9356411eac754b",
     "srx-disa-stig-compliance":
         "15b527bbd63e473383eaa061903158ee254a8dbc4531f8f5e06a2a595608ac9f",
@@ -144,10 +144,10 @@ PLAN_ASK_WHEN_THE_IDS = {
     ("parsing-srx-configs", "srxp_goal"),
     ("ngfw-compliance", "pci_stage"),
     ("ngfw-compliance", "pci_output"),
-    ("sd-onprem-proxmox-deploy", "sd_stage"),
-    ("sd-onprem-proxmox-deploy", "sd_release"),
-    ("sd-onprem-proxmox-deploy", "sd_size"),
-    ("sd-onprem-proxmox-deploy", "sd_transfer"),
+    ("deploy-sd-onprem-proxmox", "sd_stage"),
+    ("deploy-sd-onprem-proxmox", "sd_release"),
+    ("deploy-sd-onprem-proxmox", "sd_size"),
+    ("deploy-sd-onprem-proxmox", "sd_transfer"),
     ("srx-autovpn-full-tunnel", "autovpn_task"),
     ("srx-dynamic-ip-feed", "dif_task"),
     ("srx-ipsec-hub-spoke", "hsvpn_task"),
@@ -174,15 +174,15 @@ PLAN_ASK_WHEN_THE_IDS = {
 # Final-review regression inventory. Each key is an independently unsafe
 # recommended default, and each value is the exact safe first label.
 SAFE_FIRST_LABELS = {
-    ("srx-chassis-cluster-proxmox", "cc_change_authority"):
+    ("deploy-srx-chassis-cluster-proxmox", "cc_change_authority"):
         "Read-only assessment (Recommended)",
-    ("srx-chassis-cluster-proxmox", "cc_task"):
+    ("deploy-srx-chassis-cluster-proxmox", "cc_task"):
         "Assess before building (Recommended)",
-    ("srx-chassis-cluster-proxmox", "cc_fabric_segment"):
+    ("deploy-srx-chassis-cluster-proxmox", "cc_fabric_segment"):
         "Inspect the host first (Recommended)",
-    ("srx-chassis-cluster-proxmox", "cc_nic_layout"):
+    ("deploy-srx-chassis-cluster-proxmox", "cc_nic_layout"):
         "Inspect the guests first (Recommended)",
-    ("srx-chassis-cluster-proxmox", "cc_cluster_id"):
+    ("deploy-srx-chassis-cluster-proxmox", "cc_cluster_id"):
         "Enumerate existing clusters first (Recommended)",
     ("ngfw-compliance", "cis_version"):
         "Confirm version first (Recommended)",
@@ -254,17 +254,17 @@ SAFE_FIRST_LABELS = {
         "Verify segmentation (Recommended)",
     ("ngfw-compliance", "pci_evidence"):
         "Inventory evidence (Recommended)",
-    ("sd-onprem-proxmox-deploy", "sd_release"):
+    ("deploy-sd-onprem-proxmox", "sd_release"):
         "Discover first (Recommended)",
-    ("sd-onprem-proxmox-deploy", "sd_media"):
+    ("deploy-sd-onprem-proxmox", "sd_media"):
         "Verify media first (Recommended)",
-    ("sd-onprem-proxmox-deploy", "sd_proxmox"):
+    ("deploy-sd-onprem-proxmox", "sd_proxmox"):
         "Inspect state first (Recommended)",
-    ("sd-onprem-proxmox-deploy", "sd_network"):
+    ("deploy-sd-onprem-proxmox", "sd_network"):
         "Map network first (Recommended)",
-    ("sd-onprem-proxmox-deploy", "sd_services"):
+    ("deploy-sd-onprem-proxmox", "sd_services"):
         "Verify services first (Recommended)",
-    ("sd-onprem-proxmox-deploy", "sd_transfer"):
+    ("deploy-sd-onprem-proxmox", "sd_transfer"):
         "Confirm method first (Recommended)",
     ("ngfw-compliance", "soc2_period"):
         "Confirm period first (Recommended)",
@@ -378,7 +378,7 @@ SAFE_FIRST_LABELS = {
         "Confirm detail first (Recommended)",
     ("firewall-config-diff", "diff_format"):
         "Confirm format first (Recommended)",
-    ("sd-onprem-proxmox-deploy", "sd_size"):
+    ("deploy-sd-onprem-proxmox", "sd_size"):
         "Measure requirements first (Recommended)",
     ("srx-advpn", "advpn_route"):
         "Confirm model first (Recommended)",
@@ -423,27 +423,27 @@ SAFE_FIRST_LABELS = {
 # These final-review findings require exact, single-axis option sets, not only a
 # safe first label.
 EXACT_OPTION_LABELS = {
-    ("srx-chassis-cluster-proxmox", "cc_change_authority"): (
+    ("deploy-srx-chassis-cluster-proxmox", "cc_change_authority"): (
         "Read-only assessment (Recommended)",
         "Propose then confirm",
         "Approved to apply",
     ),
-    ("srx-chassis-cluster-proxmox", "cc_task"): (
+    ("deploy-srx-chassis-cluster-proxmox", "cc_task"): (
         "Assess before building (Recommended)",
         "Troubleshoot an existing cluster",
         "Audit readiness",
     ),
-    ("srx-chassis-cluster-proxmox", "cc_fabric_segment"): (
+    ("deploy-srx-chassis-cluster-proxmox", "cc_fabric_segment"): (
         "Inspect the host first (Recommended)",
         "Use a supplied jumbo bridge",
         "Create a dedicated bridge",
     ),
-    ("srx-chassis-cluster-proxmox", "cc_nic_layout"): (
+    ("deploy-srx-chassis-cluster-proxmox", "cc_nic_layout"): (
         "Inspect the guests first (Recommended)",
         "Purpose-built for clustering",
         "Standalone-shaped",
     ),
-    ("srx-chassis-cluster-proxmox", "cc_cluster_id"): (
+    ("deploy-srx-chassis-cluster-proxmox", "cc_cluster_id"): (
         "Enumerate existing clusters first (Recommended)",
         "Use the supplied identifier",
     ),
@@ -522,17 +522,17 @@ EXACT_OPTION_LABELS = {
         "Use supplied overlay",
         "Standard only",
     ),
-    ("sd-onprem-proxmox-deploy", "sd_stage"): (
+    ("deploy-sd-onprem-proxmox", "sd_stage"): (
         "Inspect stage first (Recommended)",
         "Plan supplied fresh deployment",
         "Troubleshoot supplied deployment",
     ),
-    ("sd-onprem-proxmox-deploy", "sd_proxmox"): (
+    ("deploy-sd-onprem-proxmox", "sd_proxmox"): (
         "Inspect state first (Recommended)",
         "Plan supplied new VM",
         "Assess supplied existing VM",
     ),
-    ("sd-onprem-proxmox-deploy", "sd_transfer"): (
+    ("deploy-sd-onprem-proxmox", "sd_transfer"): (
         "Confirm method first (Recommended)",
         "Use supplied HTTPS",
         "Use supplied SCP",
@@ -657,7 +657,7 @@ EXACT_OPTION_LABELS = {
         "Use supplied human-readable",
         "Use supplied machine-readable",
     ),
-    ("sd-onprem-proxmox-deploy", "sd_size"): (
+    ("deploy-sd-onprem-proxmox", "sd_size"): (
         "Measure requirements first (Recommended)",
         "Use supplied final flavor",
     ),

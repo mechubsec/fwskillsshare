@@ -22,7 +22,7 @@ release tag (`vX.Y.Z`), never a branch or `HEAD`, and verifies every skill file
 against `skills/CHECKSUMS.sha256` before installing anything:
 
 ```bash
-git clone --branch v1.17.0 --depth 1 https://github.com/mechubsec/fwskillsshare.git
+git clone --branch v1.18.0 --depth 1 https://github.com/mechubsec/fwskillsshare.git
 cd fwskillsshare
 
 # Interactive: pick skills + target
@@ -55,7 +55,7 @@ Examples:
 ./install.sh --family parsers --family srx      # just the parsers + SRX playbooks
 ./install.sh --family tooling --target all      # tooling skills into all three agents
 ./install.sh --family deployment --target codex # firewalls and managers on Proxmox VE and KVM
-./install.sh --skill sd-onprem-proxmox-deploy --target claude -y
+./install.sh --skill deploy-sd-onprem-proxmox --target claude -y
 ./install.sh --skill parsing-srx-configs --skill srx-nat -y
 ./install.sh --list                             # see what's available
 ```
@@ -66,7 +66,7 @@ The skills are plain directories — copy the ones you want. Pin a release tag
 rather than the default branch so you know exactly what you're copying:
 
 ```bash
-git clone --branch v1.17.0 --depth 1 git@github.com:mechubsec/fwskillsshare.git
+git clone --branch v1.18.0 --depth 1 git@github.com:mechubsec/fwskillsshare.git
 
 # All of them
 cp -r fwskillsshare/skills/* ~/.claude/skills/
@@ -75,7 +75,7 @@ cp -r fwskillsshare/skills/* ~/.claude/skills/
 cp -r fwskillsshare/skills/srx-mnha ~/.claude/skills/
 
 # Security Director On-Prem deployment skill
-cp -r fwskillsshare/skills/sd-onprem-proxmox-deploy ~/.claude/skills/
+cp -r fwskillsshare/skills/deploy-sd-onprem-proxmox ~/.claude/skills/
 ```
 
 For **Codex**, copy into the user skill tree. Codex normally detects changes automatically; restart it if a new skill does not appear:
@@ -126,7 +126,7 @@ Only then should it run `./install.sh --skill <name> ...` (repeatable) or `./ins
 Example prompt to paste:
 
 ```text
-Install fwskillsshare from the v1.17.0 release clone in this directory.
+Install fwskillsshare from the v1.18.0 release clone in this directory.
 Before running ./install.sh, use your interactive question tool
 (AskUserQuestion in Claude Code, request_user_input in Codex) to ask me:
 first the target (claude, codex, or hermes), then which families, then which
