@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.1 — DNS and NTP with a management instance, standalone installer fix
+
+- **srx-initial-setup** (1.4.8): on a device with `system management-instance`, DNS and NTP servers reached through the management port need `routing-instance mgmt_junos`. Without it, a plain `name-server` commits cleanly and names do not resolve. The stage reference now gives both forms and how to check them. Juniper's DNS guide says the option is not supported on SRX, while in the lab it worked on SRX1600, SRX440 and vSRX and failed on SRX345: the skill states both. The NTP form comes from Juniper's documentation and has not been tested on an SRX in the lab.
+- **Installer**: `install.sh` run on its own, without a clone next to it, now finds the downloaded skills whatever the repository is called. In a copy of this repository under another name it always stopped with "no checksum manifest", before changing anything. Installing from a clone was not affected.
+
 ## 1.18.0 — Deployment skills renamed
 
 - **Breaking, deployment skills renamed** to `deploy-<what>-<where>`, so they sort together and the name says what goes where. Only names, versions and cross-references changed, not the guidance:
