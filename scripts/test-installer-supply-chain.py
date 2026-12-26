@@ -253,6 +253,13 @@ class InstallerSafetyTests(FakeRepoCase):
     def _stubbed_download(self, tmp: Path, succeed: bool):
         repo = self._repo(tmp)
         shutil.rmtree(repo / "skills")  # force the download path
+        # GitHub names the unpacked folder after the repository, and this script
+        # is published under more than one name, so use one it cannot hardcode.
+        installer = repo / "install.sh"
+        text, count = re.subn(r'(?m)^GITHUB_REPO=".*"$', 'GITHUB_REPO="example/other-name"',
+                              installer.read_text())
+        self.assertEqual(count, 1)
+        installer.write_text(text)
         stubs = tmp / "stubs"
         stubs.mkdir()
         tarball = tmp / "payload.tgz"
@@ -260,7 +267,7 @@ class InstallerSafetyTests(FakeRepoCase):
             (tmp / "built").mkdir()
             built = self._repo(tmp / "built")
             with tarfile.open(tarball, "w:gz") as tar:
-                tar.add(built / "skills", arcname="fwskillsshare-1.7.0/skills")
+                tar.add(built / "skills", arcname="other-name-1.7.0/skills")
         (stubs / "curl").write_text(
             f"#!/bin/sh\n{'cat ' + str(tarball) if succeed else 'exit 22'}\n")
         (stubs / "git").write_text("#!/bin/sh\nexit 1\n")
