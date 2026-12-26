@@ -156,7 +156,7 @@ Read the configured state as follows:
 
 #### Why this gap is `blocking` for downstream log management
 
-A device whose clock is skewed still completes mTLS to a log collector and still has its payloads acknowledged, so every transport-level check passes while the logs never surface in the GUI. This has been observed in a live Security Director On-Prem deployment: several SRXs ran roughly 375 s behind, their streams connected and were acknowledged, and their traffic logs were simply absent until NTP was corrected and fresh traffic was generated. Prove synchronization here, in Stage 2, before any device is onboarded to Security Director Cloud or Security Director On-Prem — see `sd-onprem-proxmox-deploy` §4a and `srx-syslog-logging`.
+A device whose clock is skewed still completes mTLS to a log collector and still has its payloads acknowledged, so every transport-level check passes while the logs never surface in the GUI. This has been observed in a live Security Director On-Prem deployment: several SRXs ran roughly 375 s behind, their streams connected and were acknowledged, and their traffic logs were simply absent until NTP was corrected and fresh traffic was generated. Prove synchronization here, in Stage 2, before any device is onboarded to Security Director Cloud or Security Director On-Prem — see `deploy-sd-onprem-proxmox` §4a and `srx-syslog-logging`.
 
 ### `mgmt.timezone-unset`
 

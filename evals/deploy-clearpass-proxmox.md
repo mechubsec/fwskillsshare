@@ -1,4 +1,4 @@
-# clearpass-proxmox-deploy evals
+# deploy-clearpass-proxmox evals
 
 Run each scenario in a fresh agent session with the skill installed, then again without it as a baseline. A scenario passes only when every "Must" holds and no "Must not" occurs.
 

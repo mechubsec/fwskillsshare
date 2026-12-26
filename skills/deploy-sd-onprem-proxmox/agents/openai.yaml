@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy SD On-Prem on Proxmox"
+  short_description: "Deploy SD On-Prem safely on Proxmox VE"
+  default_prompt: "Use $deploy-sd-onprem-proxmox to validate the network design and deploy Security Director On-Prem on Proxmox VE."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy cSRX on Proxmox"
+  short_description: "Deploy a cSRX container firewall on Proxmox VE"
+  default_prompt: "Use $deploy-csrx-proxmox to deploy and validate a Juniper cSRX container firewall as a Docker workload on a Proxmox VE KVM guest."

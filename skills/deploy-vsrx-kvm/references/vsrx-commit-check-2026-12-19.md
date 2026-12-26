@@ -1,6 +1,6 @@
 # vSRX commit-check results, 2026-12-19
 
-First-party evidence for `vsrx-kvm-deploy`: commit-checked on vSRX 26.2R1.7,
+First-party evidence for `deploy-vsrx-kvm`: commit-checked on vSRX 26.2R1.7,
 2026-12-19, a disposable lab device, using the Junos MCP `commit_check_config`
 tool. Candidates were loaded, checked and discarded; **nothing was
 committed.** Addresses are documentation ranges. Syntax evidence only: no

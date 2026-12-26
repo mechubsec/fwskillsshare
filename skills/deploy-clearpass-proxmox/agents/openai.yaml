@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy ClearPass on Proxmox"
+  short_description: "Deploy ClearPass Policy Manager on Proxmox VE"
+  default_prompt: "Use $deploy-clearpass-proxmox to size, deploy, and validate an HPE Aruba ClearPass Policy Manager virtual appliance on Proxmox VE."

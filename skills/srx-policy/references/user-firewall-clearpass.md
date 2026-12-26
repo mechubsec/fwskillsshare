@@ -2,7 +2,7 @@
 
 Use this reference when a rule must match a user or role (`source-identity`)
 instead of an IP address, and Aruba ClearPass is the identity source. The ClearPass
-side (install, licensing, REST API) is covered by the `clearpass-proxmox-deploy`
+side (install, licensing, REST API) is covered by the `deploy-clearpass-proxmox`
 skill; this note covers only the SRX side and how to prove it works.
 
 Source: "802.1X Integration Guide", Daniel McNulty, HPE TechPost, 2026-11-02,
@@ -70,7 +70,7 @@ In ClearPass: Administration > External Servers > Endpoint Context Servers, add 
 HPE Networking SRX type pointing at the SRX with the web API credentials; create an
 enforcement profile that posts session data to it; attach it to the enforcement
 policy so it fires on successful authentication. Details belong to
-`clearpass-proxmox-deploy` and the source article.
+`deploy-clearpass-proxmox` and the source article.
 
 ## Verify before writing identity rules
 

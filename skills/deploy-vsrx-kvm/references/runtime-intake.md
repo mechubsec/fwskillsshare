@@ -37,7 +37,7 @@ platform or framework basis, evidence quality, then output preference.
       "options": [
         {
           "label": "Confirm host first (Recommended)",
-          "description": "Identify whether it is generic Linux KVM/libvirt, an HPE hypervisor or Proxmox VE; Proxmox hands off to srx-chassis-cluster-proxmox."
+          "description": "Identify whether it is generic Linux KVM/libvirt, an HPE hypervisor or Proxmox VE; Proxmox hands off to deploy-srx-chassis-cluster-proxmox."
         },
         {
           "label": "Generic Linux KVM",

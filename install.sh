@@ -79,11 +79,11 @@ declare -a COMPLIANCE=(
 )
 
 declare -a DEPLOYMENT=(
-    "clearpass-proxmox-deploy"
-    "sd-onprem-proxmox-deploy"
-    "csrx-proxmox-deploy"
-    "vsrx-kvm-deploy"
-    "srx-chassis-cluster-proxmox"
+    "deploy-clearpass-proxmox"
+    "deploy-sd-onprem-proxmox"
+    "deploy-csrx-proxmox"
+    "deploy-vsrx-kvm"
+    "deploy-srx-chassis-cluster-proxmox"
 )
 # END generated-inventory
 
@@ -104,6 +104,11 @@ declare -a RETIRED_SKILLS=(
     "cis-controls-ngfw-compliance"
     "iso27001-ngfw-compliance"
     "soc2-ngfw-compliance"
+    "sd-onprem-proxmox-deploy"
+    "clearpass-proxmox-deploy"
+    "csrx-proxmox-deploy"
+    "vsrx-kvm-deploy"
+    "srx-chassis-cluster-proxmox"
 )
 
 # The skill that replaced a retired one, printed when the retired copy is
@@ -117,6 +122,21 @@ retired_successor() {
             ;;
         pci-ngfw-compliance|hipaa-ngfw-compliance|cmmc-nist-800-171-ngfw-compliance|cis-controls-ngfw-compliance|iso27001-ngfw-compliance|soc2-ngfw-compliance)
             echo "ngfw-compliance"
+            ;;
+        sd-onprem-proxmox-deploy)
+            echo "deploy-sd-onprem-proxmox"
+            ;;
+        clearpass-proxmox-deploy)
+            echo "deploy-clearpass-proxmox"
+            ;;
+        csrx-proxmox-deploy)
+            echo "deploy-csrx-proxmox"
+            ;;
+        vsrx-kvm-deploy)
+            echo "deploy-vsrx-kvm"
+            ;;
+        srx-chassis-cluster-proxmox)
+            echo "deploy-srx-chassis-cluster-proxmox"
             ;;
     esac
 }
