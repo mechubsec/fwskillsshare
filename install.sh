@@ -539,7 +539,7 @@ find_skills_source() {
         # GitHub's tarball strips a leading 'v' from a vX.Y.Z tag when naming
         # the extracted directory (verified against codeload.github.com).
         if curl -fsSL "$tarball_url" | tar -xz -C "$TEMP_DIR" 2>/dev/null; then
-            SKILLS_SOURCE="$TEMP_DIR/fwskillsshare-${GITHUB_REF#v}/skills"
+            SKILLS_SOURCE="$TEMP_DIR/${GITHUB_REPO##*/}-${GITHUB_REF#v}/skills"
             return 0
         else
             echo -e "${C_RED}Error: Failed to download tarball for tag ${GITHUB_REF}${C_RESET}" >&2
