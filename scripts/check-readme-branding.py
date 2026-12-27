@@ -7,8 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 ASSETS = {
-    "docs/assets/fwskillsshare-wordmark.svg": ("#F8F9FA", "#C4B5FD"),
-    "docs/assets/fwskillsshare-wordmark-light.svg": ("#171A22", "#7C3AED"),
+    "docs/assets/fwskillsshare-wordmark.svg": ("#f6f3eb", "#79adff"),
+    "docs/assets/fwskillsshare-wordmark-light.svg": ("#111110", "#2355d9"),
 }
 
 
@@ -36,7 +36,7 @@ def main() -> int:
     if errors:
         return 1
 
-    print("OK: README renders fw[skills]share with theme-aware violet branding")
+    print("OK: README renders fw[skills]share with theme-aware cobalt branding")
     return 0
 
 
