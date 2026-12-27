@@ -1,8 +1,10 @@
 <!-- brand:header:start -->
+<p align="center"><img src="docs/assets/mechub-mark.svg" width="64" alt="mechub mark"></p>
+
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mechub-mark.svg">
-    <img src="docs/assets/mechub-mark-light.svg" width="72" alt="mechub mark">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/core-axiom.svg">
+    <img src="docs/assets/core-axiom-light.svg" width="604" alt="Core axiom: Deterministic decides. The model explains. A human approves.">
   </picture>
 </p>
 
@@ -13,14 +15,13 @@
   </picture>
 </h1>
 
-<p align="center"><strong>Firewall skills for network &amp; security engineers</strong><br>
-<em>a mechub project — sovereign network-security automation</em></p>
+<p align="center">a mechub project — firewall skills for network &amp; security engineers</p>
 
 <p align="center">
-  <img alt="skills" src="https://img.shields.io/badge/skills-36-0D9488">
-  <img alt="reviewed" src="https://img.shields.io/badge/reviewed-21%2F36-262B38">
-  <img alt="license" src="https://img.shields.io/badge/license-MIT-262B38">
-  <img alt="vendors" src="https://img.shields.io/badge/vendors-Cisco%20%C2%B7%20Fortinet%20%C2%B7%20Palo%20Alto%20%C2%B7%20Juniper%20%C2%B7%20Check%20Point%20%C2%B7%20SonicWall%20%C2%B7%20OPNsense%20%C2%B7%20HPE%20Aruba-262B38">
+  <img alt="skills" src="https://img.shields.io/badge/skills-36-BA3909">
+  <img alt="reviewed" src="https://img.shields.io/badge/reviewed-21%2F36-393834">
+  <img alt="license" src="https://img.shields.io/badge/license-MIT-393834">
+  <img alt="vendors" src="https://img.shields.io/badge/vendors-Cisco%20%C2%B7%20Fortinet%20%C2%B7%20Palo%20Alto%20%C2%B7%20Juniper%20%C2%B7%20Check%20Point%20%C2%B7%20SonicWall%20%C2%B7%20OPNsense%20%C2%B7%20HPE%20Aruba-393834">
 </p>
 <!-- brand:header:end -->
 
@@ -191,11 +192,8 @@ See [CONTRIBUTORS.md](CONTRIBUTORS.md) for the list of maintainers and contribut
 
 <!-- brand:footer:start -->
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mechub-mark.svg">
-    <img src="docs/assets/mechub-mark-light.svg" width="28" alt="">
-  </picture><br>
-  <sub><code>a mechub project</code> · deterministic decides · the model explains · a human approves<br>
+  <img src="docs/assets/mechub-mark.svg" width="28" alt=""><br>
+  <sub><code>a mechub project</code><br>
   <a href="https://github.com/mechubsec">github.com/mechubsec</a></sub>
 </p>
 <!-- brand:footer:end -->
