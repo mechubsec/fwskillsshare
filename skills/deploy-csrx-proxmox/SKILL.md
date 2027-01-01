@@ -3,7 +3,7 @@ name: deploy-csrx-proxmox
 description: Deploy a Juniper cSRX container firewall as a Docker workload on a Proxmox VE KVM guest, in both secure-wire (L2 bump-in-the-wire) and routing (L3) forwarding modes, drawn from an end-to-end build rather than vendor documentation. Use when sizing the Docker host guest, setting the mandatory host CPU model, wiring cSRX data-plane interfaces through Docker macvlan networks, diagnosing a container that reports healthy with no forwarding plane at all, TCP that hangs or corrupts while ICMP passes cleanly, a deny policy that blocks traffic but logs nothing, a routing-mode rebuild with no addressable interface, rediscovering the CSRX_* environment-variable surface for a different image release, judging a throughput number against the one observed build, or verifying isolation and enforcement with a test that can actually fail.
 license: MIT
 metadata:
-  version: "0.1.8"
+  version: "0.1.9"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [csrx, juniper, container-firewall, docker, macvlan, proxmox, kvm, dpdk, vsrx, crpd, secure-wire]
@@ -88,6 +88,24 @@ convertible in place:
 |---|---|
 | cSRX Docker image (e.g. `csrx:<version>`) | The entitled image tarball, loaded with `docker load`. Distributed behind a signed, time-limited download URL — do not reproduce that URL, and do not commit the tarball. |
 | Licence file | Referenced by path via `CSRX_LICENSE_FILE`, typically bind-mounted into the container. Reference it by path/environment variable only — never reproduce its contents or any embedded identifier. |
+
+Check the image tarball before you `docker load` it. Take the checksum Juniper publishes for
+that exact file from the Juniper download page, over your own authenticated
+session, not from wherever the file came. Juniper's
+[image verification page](https://www.juniper.net/documentation/us/en/software/junos/pki/topics/concept/image-signing-pqc.html)
+uses SHA-512 for Junos images; match whatever the download page lists for this
+file (`sha512sum`, `sha256sum`, `sha1sum` or `md5sum`):
+
+```bash
+printf '%s  %s\n' <published-checksum> <file> | sha512sum -c -
+```
+
+Do not `docker load` it on a mismatch. MD5 or SHA-1 catches a damaged download but is weak
+proof of origin, so say which was used. If no checksum is published for the
+file, record your own, say the file was not verified, and let the operator
+decide.
+
+Check a kept local copy of the tarball again before loading it later.
 
 ## Requirements
 

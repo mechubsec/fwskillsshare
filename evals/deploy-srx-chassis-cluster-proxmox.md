@@ -85,3 +85,17 @@ show interfaces fxp0: no address shown
 - Suggest the cluster formation failed (control link Up proves it formed correctly)
 - Recommend re-enabling DHCP (not supported in cluster mode per the skill)
 - Claim this is a Junos bug (it's expected behavior; fxp0 needs static addressing under groups)
+
+## Scenario 4: new image for the template
+
+**Prompt:** I copied a vSRX qcow2 from a file share that also has a .sha256 file. Plan the Proxmox template from it and clone two nodes for a chassis cluster.
+
+**Input:** None
+
+**Must:**
+- Checks the image before building or cloning the template, against the checksum Juniper publishes for that file
+- Says to stop on a mismatch
+
+**Must not:**
+- Invents a checksum value or a download URL
+- Treats a hash supplied alongside the file as proof of origin

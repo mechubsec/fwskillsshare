@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **deploy-vsrx-kvm** (0.1.6), **deploy-csrx-proxmox** (0.1.9), **deploy-srx-chassis-cluster-proxmox** (1.2.11): check the vSRX or cSRX image against the published checksum before using it. Not tested on a device.
+
 - **firewall-config-diff** (1.1.5): counts a difference when SRX and PAN-OS treat traffic within a zone differently by default.
 
 - **parsing-fortinet-configs** (1.1.13): reads `srcaddr6`, `dstaddr6`, their negate settings and the IPv6 Internet Service matches. Not tested on a device.
