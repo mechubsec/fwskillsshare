@@ -189,7 +189,7 @@ Evaluate **every** gap in every stage reference, then classify. `configured` mea
 
 The list below is the minimum to look for, not a sufficient test:
 - Management plane: root authentication set, reachable management interface, DNS and NTP configured
-- Access control: at least two zones exist (one for management, one for services), with no management services open on `untrust` at zone or interface level (`dhcp` on a DHCP client unit is expected)
+- Access control: at least two zones exist (one for management, one for services), with no management services open on `untrust` at zone or interface level (`dhcp` on a DHCP client unit and services adopted for a remote-access VPN are expected)
 - Screening: a screen profile is bound to `untrust` (required for `configured`, although the `screen.*` gaps are advisory)
 - Policy: the policy gaps are closed, including `policy.permit-any`
 

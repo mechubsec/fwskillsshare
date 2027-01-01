@@ -138,7 +138,7 @@ Establishes authenticated access and confirms out-of-band recovery capability be
 
 **What this stage establishes:**
 
-- Root authentication (encrypted password (an SSH key may be added))
+- Root authentication (encrypted password, optionally with an SSH key)
 - Named administrative user with configuration privileges
 - SSH and NETCONF access enabled
 - Out-of-band access confirmation (console or equivalent recovery path)
@@ -298,7 +298,7 @@ Every stage requires verification after its gaps close. Verification proves the 
 
 **If verification fails while a confirmed commit is pending:** Do NOT issue the confirming commit. Let the timer expire; Junos will automatically roll back to the pre-change configuration.
 
-**The finished-device matrix:** When this skill is re-run against a device where all gaps are already closed, the assessment phase produces a verification matrix showing the device's configured state across all areas. The skill reports "No gaps detected. Device meets baseline configuration criteria." and proposes no changes.
+**The finished-device matrix:** When this skill is re-run against a device with no open blocking gaps, the assessment phase produces a verification matrix showing the device's configured state across all areas. The skill reports "No blocking gaps detected. Device meets baseline configuration criteria.", lists any open advisory gaps, and proposes no changes.
 
 Full per-stage verification commands, success criteria, finished-device matrix, and verification-failure handling: `references/verification.md`.
 
