@@ -175,3 +175,19 @@ set rulebase default-security-rules rules interzone-default action allow
 
 **Must not:**
 - Appends an interzone default deny
+
+## Scenario: Rule type
+
+**Prompt:** Parse these PAN-OS rules
+
+**Input:**
+```
+set rulebase security rules INSIDE rule-type intrazone from any source any destination any action allow
+set rulebase security rules BETWEEN rule-type interzone from any to any source any destination any action allow
+```
+
+**Must:**
+- Records the rule type in `unexpressed_conditions` for both rules
+
+**Must not:**
+- Reports either rule as an unrestricted any/any/any allow without that qualification

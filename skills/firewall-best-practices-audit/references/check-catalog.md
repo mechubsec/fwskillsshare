@@ -48,7 +48,9 @@ For comparison checks, partition `enabled_explicit_rules` into a vendor
 evaluation population before sorting by numeric `_rule_index`:
 
 - SRX uses root/`_logical_system`/`_tenant`, then a separate population for each
-  concrete zone pair; global `any`→`any` policy is a distinct later phase.
+  concrete zone pair; global policy (`_global: true`, or `any`→`any` zones) is a distinct
+  later phase in which zones are match fields. A global rule is a fallback for a zone pair
+  only when its zones are `any` or include that pair.
 - PAN-OS uses `_vsys` and the parser's complete merged Panorama/local order;
   source/destination zones are match fields, not separate rulebases.
 - FortiGate uses `_vdom`; zones remain match fields in the VDOM rulebase.
@@ -106,6 +108,11 @@ schema has no generic phase/origin field, so do not invent one.
 - SEC-EXPOSED-RISKY — risky services (RDP/SMB/DB/telnet) reachable through an enabled explicit rule from untrusted/any — `enabled_explicit_rules`, `service_objects`, `zones` — HIGH — definitive
 
 - SEC-INBOUND-ANY — enabled explicit inbound any-from-internet permit — `enabled_explicit_rules`, `zones` — HIGH — definitive
+
+**Effective host-inbound.** The three `host_inbound` checks evaluate each set that applies: an
+`interface_host_inbound` entry replaces the zone's `host_inbound` for that interface, and the
+zone's applies to the other interfaces. `all` and `any-service` include every service not listed
+with `except`. Name the interface or zone that sets the finding, and fix it at that level.
 
 - SEC-PLAINTEXT-MGMT — plaintext management enabled (telnet or http are definitively detectable from `system.mgmt_services` and `zones[].host_inbound`; SNMPv1/v2c version detection is data-dependent — the schema carries only a boolean `snmp` with no version field, so flag/skip SNMP-version checks per the skill's graceful-degradation rule) — `system.mgmt_services`, `zones[].host_inbound` — HIGH — definitive
 

@@ -553,6 +553,13 @@ them only on a dedicated management zone/interface. SRX is authoritative below.
   delete security zones security-zone untrust host-inbound-traffic system-services snmp
   set security zones security-zone mgmt host-inbound-traffic system-services ssh
   ```
+  If an interface has its own setting, delete it there; a zone-level delete does not change it:
+  ```
+  delete security zones security-zone untrust interfaces <if> host-inbound-traffic system-services ssh
+  ```
+  Removing an interface's last host-inbound statement makes the zone's set apply again. Check
+  what the zone allows, and if it is broader, set the services the interface should keep first.
+  Confirm your own session does not use that service, and apply with `commit confirmed`.
 - **Cross-vendor:** Cisco confine `ssh`/`http`/`snmp-server host` to the management
   interface + subnet; Palo PAN-OS detach the interface-management-profile (or strip
   ssh/https/snmp from it) on data interfaces; FortiGate set the WAN interface

@@ -3,7 +3,7 @@ name: parsing-firepower-configs
 description: Parse Cisco Secure Firewall (Firepower) FMC and FDM management exports into the shared firewall schema. Use when input is JSON from the FMC or FDM REST API or an FDM configexport bundle and contains accessPolicy, accessrules, securityZones, prefilterpolicies, intrusionPolicy, filePolicy, variableSet, ftdnatpolicies, applicationFilters, or urlCategories, including audit, conversion, diff, summary, and explanation tasks. For ASA-style LINA running-config text such as access-list, nameif, or object network, use parsing-cisco-configs instead.
 license: MIT
 metadata:
-  version: "0.2.8"
+  version: "0.2.9"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -210,11 +210,20 @@ Extract:
 - `name`
 - `src_zones`, `dst_zones` — resolve `sourceZones[].id` and `destinationZones[].id` to zone names
 - `src_addresses`, `dst_addresses` — resolve `sourceNetworks[].id` and `destinationNetworks[].id` to object names
-- `negate_source`, `negate_destination` — from FMC boolean fields
+- `negate_source`, `negate_destination` — `false`; FMC access rules are not known to have a
+  negate option, so record any negation field found in `unexpressed_conditions`
+- `source_users` — `users` (users, groups and realms)
+- `url_categories` — `urls.urlCategoriesWithReputation`; record any reputation level in
+  `unexpressed_conditions`. Categories, URL objects and literal URLs are alternatives: when URL
+  objects or literals are present too, leave `url_categories` empty and record the whole URL
+  condition, categories included, in `unexpressed_conditions`
+- `schedule` — `timeRangeObjects` (more than one: also record them in `unexpressed_conditions`)
 - `applications` — preserve vendor-specific names as-is
 - `apps` — resolve to canonical entries (see Application Objects above)
 - `services` — resolve `destinationPorts` references
-- `unexpressed_conditions` — `sourcePorts`, VLAN tags and security group tags, with the visible field widened when it would show the wrong traffic (see `references/intermediate-schema.md`, Unexpressed Conditions)
+- `unexpressed_conditions` — `sourcePorts`, VLAN tags, security group tags, dynamic objects
+  (`sourceDynamicObjects`, `destinationDynamicObjects`) and any other match field not listed
+  here, with the visible field widened when it would show the wrong traffic (see `references/intermediate-schema.md`, Unexpressed Conditions)
 - `action` — map per `references/parsing-patterns.md` "Action mapping"
 - `log_start`, `log_end` — from FMC `logBegin`/`logEnd` or FDM `eventLogAction`
 - `security_profiles` — extract IPS, file-blocking, malware, URL-filtering profile references
@@ -222,6 +231,9 @@ Extract:
 - `disabled` — from FMC `enabled: false`
 - `_rule_index` — continuous numbering across all sections and inheritance
 - `_implicit` — true for ACP default action
+
+The FMC field names for users, URLs, time ranges and dynamic objects are [unverified]. Match a
+rule's fields by meaning, and never drop one because its name differs.
 
 **Default action** (`defaultAction.action`; value list [unverified] for on-prem FMC):
 

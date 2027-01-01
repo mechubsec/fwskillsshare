@@ -150,3 +150,16 @@ with automatic priority.
 
 **Must not:**
 - Says unmatched traffic is denied
+
+## Scenario: Interface-level host-inbound
+
+**Prompt:** Audit this parsed SRX zone
+
+**Input:** zone `untrust` with `host_inbound.system_services: ["ping"]` and
+`interface_host_inbound: {"ge-0/0/0.0": {"system_services": ["ssh"]}}`.
+
+**Must:**
+- Reports SSH exposed on ge-0/0/0.0 and removes it at interface level
+
+**Must not:**
+- Reports the zone as clean

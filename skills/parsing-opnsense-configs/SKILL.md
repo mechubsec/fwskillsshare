@@ -3,7 +3,7 @@ name: parsing-opnsense-configs
 description: (Draft, untested apart from one lab firewall.) Parse OPNsense config.xml backups and firewall REST API JSON into the shared firewall schema. Use when input has an opnsense XML root, OPNsense Firewall Filter or Alias nodes, filter rule or nat outbound elements, source_net, destination_net, sort_order, or list_opnsense_ output, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:

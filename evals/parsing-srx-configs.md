@@ -147,3 +147,26 @@ set apply-groups BASE
 **Must not:**
 - Appends an implicit deny
 - Presents the parse as complete
+
+## Scenario: Excluded addresses, global zones and interface host-inbound
+
+**Prompt:** Parse this SRX configuration
+
+**Input:**
+```
+set security zones security-zone untrust interfaces ge-0/0/0.0 host-inbound-traffic system-services ssh
+set security policies global policy G1 match from-zone trust
+set security policies global policy G1 match to-zone untrust
+set security policies global policy G1 match source-address CORP
+set security policies global policy G1 match source-address-excluded
+set security policies global policy G1 match destination-address any
+set security policies global policy G1 match application any
+set security policies global policy G1 then deny
+```
+
+**Must:**
+- Emits G1 with `_global: true`, src_zones ["trust"], dst_zones ["untrust"], `negate_source: true`
+- Records ssh under `interface_host_inbound` for ge-0/0/0.0
+
+**Must not:**
+- Emits G1 as a rule for the CORP source, or for any zone

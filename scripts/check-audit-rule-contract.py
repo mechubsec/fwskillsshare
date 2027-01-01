@@ -97,7 +97,9 @@ def _evaluation_context_key(policy: Policy, source_vendor: str) -> ContextKey | 
     if source_vendor == "srx":
         src_zone = _single_concrete(policy.get("src_zones"))
         dst_zone = _single_concrete(policy.get("dst_zones"))
-        if policy.get("src_zones") == ["any"] and policy.get("dst_zones") == ["any"]:
+        if policy.get("_global") is True or (
+            policy.get("src_zones") == ["any"] and policy.get("dst_zones") == ["any"]
+        ):
             return (source_vendor, *container, "1-global")
         if src_zone and dst_zone:
             return (source_vendor, *container, "0-zone-pair", src_zone, dst_zone)
@@ -237,6 +239,30 @@ def comparison_populations(
     return populations
 
 
+def _rules_covering(policies: list[Policy], flow_context: Policy) -> list[Policy]:
+    """Global rules whose zone match is `any` or includes the flow's zones."""
+
+    def covers(policy: Policy, field: str) -> bool:
+        zones = policy.get(field) or []
+        return "any" in zones or set(flow_context.get(field) or ["any"]) <= set(zones)
+
+    return [
+        policy
+        for policy in policies
+        if covers(policy, "src_zones") and covers(policy, "dst_zones")
+    ]
+
+
+def effective_host_inbound(zone: dict) -> dict:
+    """Map each interface to the system services that apply to it."""
+    zone_services = zone.get("host_inbound", {}).get("system_services", [])
+    own = zone.get("interface_host_inbound", {})
+    return {
+        name: own[name].get("system_services", []) if name in own else zone_services
+        for name in zone.get("interfaces", [])
+    }
+
+
 def context_has_explicit_logged_deny_all(
     policies: list[Policy], source_vendor: str, flow_context: Policy
 ) -> bool:
@@ -260,7 +286,7 @@ def context_has_explicit_logged_deny_all(
             for policy in enabled
             if _evaluation_context_key(policy, source_vendor) == context
         ]
-        return _has_reachable_logged_tail(global_rules)
+        return _has_reachable_logged_tail(_rules_covering(global_rules, flow_context))
 
     zone_rules = [
         policy
@@ -278,7 +304,7 @@ def context_has_explicit_logged_deny_all(
         for policy in enabled
         if _evaluation_context_key(policy, source_vendor) == global_context
     ]
-    return _has_reachable_logged_tail(global_rules)
+    return _has_reachable_logged_tail(_rules_covering(global_rules, flow_context))
 
 
 def _values_overlap(left: object, right: object) -> bool:
@@ -723,6 +749,30 @@ def behavior_errors() -> list[str]:
         errors.append("intrazone allow or deny fallback was reported as default permit")
     if default_permits([anywhere], [{**anywhere, "action": "deny", "_implicit": False}]):
         errors.append("fallback behind an explicit deny-all was reported as default permit")
+
+    scoped_global_deny: Policy = {
+        "_global": True,
+        "_rule_index": 1,
+        "action": "deny",
+        "src_zones": ["dmz"],
+        "dst_zones": ["untrust"],
+        "src_addresses": ["any"],
+        "dst_addresses": ["any"],
+        "applications": ["any"],
+        "log_end": True,
+    }
+    if context_has_explicit_logged_deny_all([scoped_global_deny], "srx", trust_context):
+        errors.append("zone-scoped global deny was accepted as a fallback for other zones")
+    covering = {**scoped_global_deny, "src_zones": ["trust", "dmz"]}
+    if not context_has_explicit_logged_deny_all([covering], "srx", trust_context):
+        errors.append("global deny listing the flow's zones was not accepted as a fallback")
+    zone = {
+        "interfaces": ["ge-0/0/0.0", "ge-0/0/1.0"],
+        "host_inbound": {"system_services": ["ping"]},
+        "interface_host_inbound": {"ge-0/0/0.0": {"system_services": ["ssh"]}},
+    }
+    if effective_host_inbound(zone) != {"ge-0/0/0.0": ["ssh"], "ge-0/0/1.0": ["ping"]}:
+        errors.append("interface host-inbound did not replace the zone setting")
 
     errors.extend(_dynamic_application_errors(trust_context, implicit_default))
     errors.extend(_dynamic_address_errors())
