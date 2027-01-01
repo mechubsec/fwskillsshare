@@ -7,6 +7,9 @@ straight to the guest's `scsi0` volume. This uses standard tools only
 
 ## 1. Read the expected size and CRC32 (workstation)
 
+Check the zip against the vendor-published checksum first (SKILL.md, step 1).
+The values below check the write only, not where the zip came from.
+
 ```bash
 unzip -lv <zip>
 ```

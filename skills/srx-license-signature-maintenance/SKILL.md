@@ -3,7 +3,7 @@ name: srx-license-signature-maintenance
 description: Audit and maintain Juniper SRX AppID and IDP/IPS licensing and offline signature content. Use when reporting entitlement or expiry, installing a license from a supplied file, updating IDP or AppID signatures offline, checking chassis-cluster license or content parity, or verifying signature versions after a change. Not for Junos software upgrades or IDP policy design.
 license: MIT
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, licensing, entitlement, appid, application-identification, idp, ips, security-package, offline-signatures, chassis-cluster, secret-handling, approval-gate, fleet-maintenance]
@@ -146,13 +146,15 @@ Before asking, establish and present:
 
 - valid AppID and IDP/IPS entitlements on every target;
 - the target signature version;
-- a validated offline archive, located outside the repository;
+- a validated offline archive, located outside the repository, with its source and
+  checksum recorded and matching;
 - device storage headroom and staging paths; and
 - the pilot device, batch size, cluster behavior, and rollback/stop conditions.
 
 ## 4. Offline signature update
 
-1. Copy the trusted offline bundle to a temporary device path.
+1. Recheck the bundle checksum, copy it to a temporary device path, and compare
+   `file checksum sha-256 <device-path>` with the record.
 2. **Update one pilot device first.**
 3. Extract, then poll to a terminal state:
    ```text
@@ -209,7 +211,7 @@ warning*. Do **not** claim IDP enforcement is active. Full matrix:
 | License source unsafe or inside a repository | Stop; request a safe source location |
 | SFTP subsystem unavailable | Prove with a harmless probe, then narrowly scoped `scp -O` |
 | Cluster aggregate hides node state | Verify every node directly |
-| Offline archive absent or invalid | Stop before extraction or install |
+| Offline archive absent, invalid, or checksum mismatch (staging host or device) | Stop before extraction or install |
 | Offline download still in progress | Keep condition-based polling to the defined timeout |
 | Install fails | Stop fan-out, preserve sanitized status, follow vendor rollback guidance |
 | Secondary waiting for primary validation | Normal; keep polling both nodes |

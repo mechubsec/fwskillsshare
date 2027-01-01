@@ -57,8 +57,8 @@ platform or framework basis, evidence quality, then output preference.
       "header": "Artifacts",
       "question": "How should uncertain release media integrity be handled?",
       "options": [
-        {"label": "Verify media first (Recommended)", "description": "Check image and bundle presence, versions, and checksums before deployment."},
-        {"label": "Use supplied verified media", "description": "Proceed with supplied artifacts and checksum evidence."},
+        {"label": "Verify media first (Recommended)", "description": "Check image and bundle presence and versions and match them to the Juniper-published checksum or signature before deployment."},
+        {"label": "Use supplied verified media", "description": "Proceed with supplied artifacts and evidence that they match the separately obtained Juniper-published checksum or signature."},
         {"label": "Stop pending media", "description": "Block deployment until required artifacts are supplied."}
       ]
     },

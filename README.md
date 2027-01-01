@@ -116,7 +116,7 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.11 | Static route-based IPsec hub-and-spoke |
 | [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.12 | MPLS L3VPN in flow mode (secure PE/CPE) |
 | [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.7 | Dynamic IP objects from HTTPS feeds |
-| [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.4 | AppID and IDP licensing and offline signature updates |
+| [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.5 | AppID and IDP licensing and offline signature updates |
 | [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.9 | External syslog and SIEM delivery |
 
 ### Cross-vendor tooling
@@ -146,8 +146,8 @@ Install with `--family deployment`. Names follow `deploy-<what>-<where>`; the ne
 
 | Skill | Version | What it does |
 |---|---|---|
-| [deploy-sd-onprem-proxmox](./skills/deploy-sd-onprem-proxmox/SKILL.md) | 1.2.9 | Juniper Security Director On-Prem on Proxmox VE |
-| [deploy-clearpass-proxmox](./skills/deploy-clearpass-proxmox/SKILL.md) | 0.2.10 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
+| [deploy-sd-onprem-proxmox](./skills/deploy-sd-onprem-proxmox/SKILL.md) | 1.2.10 | Juniper Security Director On-Prem on Proxmox VE |
+| [deploy-clearpass-proxmox](./skills/deploy-clearpass-proxmox/SKILL.md) | 0.2.11 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
 | [deploy-csrx-proxmox](./skills/deploy-csrx-proxmox/SKILL.md) | 0.1.8 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
 | [deploy-vsrx-kvm](./skills/deploy-vsrx-kvm/SKILL.md) | 0.1.5 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
 | [deploy-srx-chassis-cluster-proxmox](./skills/deploy-srx-chassis-cluster-proxmox/SKILL.md) | 1.2.9 | Chassis cluster with nodes as Proxmox VE guests |

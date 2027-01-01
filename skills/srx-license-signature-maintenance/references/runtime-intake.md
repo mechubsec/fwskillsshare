@@ -121,11 +121,11 @@ platform or framework basis, evidence quality, then output preference.
         },
         {
           "label": "Use supplied archive",
-          "description": "Stage the archive already validated for this run."
+          "description": "Stage the archive already validated for this run and matching its recorded source and checksum."
         },
         {
           "label": "Use central staging copy",
-          "description": "Reuse the retained non-secret bundle already staged for this fleet."
+          "description": "Reuse the retained bundle for this fleet after it matches its recorded source and checksum."
         }
       ]
     },

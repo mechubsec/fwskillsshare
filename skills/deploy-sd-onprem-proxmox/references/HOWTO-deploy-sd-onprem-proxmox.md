@@ -169,7 +169,7 @@ SD_BUNDLE_SOURCE=/var/lib/vz/sd-onprem/Juniper-Security-Director-<ver>-<build>.t
 SD_BUNDLE_ROOT=$(mktemp -d /var/lib/vz/sd-bundle-only.XXXXXX)
 SD_BUNDLE_NAME=$(basename -- "$SD_BUNDLE_SOURCE")
 SD_BUNDLE_HOST_IP=<approved-host-IP>   # one IPv4 host address; never 0.0.0.0 or ::
-SD_BUNDLE_SHA256=<approved-sha256>      # vendor/approved value, not computed from the file
+SD_BUNDLE_SHA256=<approved-sha256>      # value accepted in §3.6
 SD_PREFLIGHT_DL=
 SD_BUNDLE_PORT=8085
 SD_SOURCE_IP=<SD-mgmt-IP>
@@ -343,7 +343,8 @@ When SCP is selected, skip the entire Direct HTTP branch: do not create its
 webroot, nftables table, server, variables, or cleanup trap. Use the exact seeded
 host, port, username, and path from the namespace. Fully retrieve it and prove
 noninteractive authentication, readability, expected filename and byte
-size/checksum, gateway/hops, policy, NAT, return path, and bidirectional session
+size, that `sha256sum` of the retrieved file equals the value accepted in §3.6,
+gateway/hops, policy, NAT, return path, and bidirectional session
 counters. Never place a password on a command line or in evidence. A host-side
 file read or an HTTP test cannot substitute for the configured SCP path.
 
@@ -466,6 +467,28 @@ must therefore prove SD `.19` via gateway `.18` to every firewall, plus every
 firewall's reverse path to `.21:7804` and `.22:6514`, before deployment.
 
 ### 3.6 Other pre-flight checks
+
+0. **Verify the downloads before using them.** Do this before §4 runs the `.bin`
+   (it executes on the Proxmox host) and before §3.3 serves the `.tgz`. Take the
+   checksum or signature Juniper publishes for each exact file from the download
+   page, over your own authenticated session. A value computed from the file, or
+   copied from the same share or host the file came from, proves nothing.
+
+   Run the check on the Proxmox host, on the very copies that §4 runs and §3.3
+   or the SCP server serves (an SCP server elsewhere is covered in §3.3):
+
+   ```bash
+   cd <directory-holding-the-staged-files>
+   printf '%s  %s\n' <published-sha256> Juniper-Security-Director-<ver>-<build>-kvm.bin | sha256sum -c -
+   printf '%s  %s\n' <published-sha256> Juniper-Security-Director-<ver>-<build>.tgz | sha256sum -c -
+   ```
+
+   Stop on a mismatch. If only MD5 or SHA-1 is published, use it and tell the
+   operator it is weak evidence; if nothing is published, stop and let the
+   operator decide. `SD_BUNDLE_SHA256` in §3.3 is the published SHA-256. If you
+   verified with `md5sum -c` or `sha1sum -c`, or the operator accepted an
+   unpublished file, record `sha256sum` of that accepted file and use it; it only
+   detects later changes.
 
 1. **Free IPs** — `arping -I <bridge> <ip>` for all four; outside any DHCP pool.
 2. **Host headroom** — cores, RAM, and thin storage for the complete flavor row.
