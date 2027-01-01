@@ -108,7 +108,7 @@ underlay.
 `0.0.0.0/0 → 10.0.0.1` for de-encapsulated internet egress.
 
 **Management-default ECMP caveat:** the vSRX image's `0.0.0.0/0 → 172.27.1.1 via
-fxp0` collides with the new defaults (Junos ECMPs them; traffic leaks out `fxp0`,
+fxp0` collides with the new defaults (equal routes; traffic can leak out `fxp0`,
 NAT does not apply). Production fix: management routing-instance. Lab shortcut
 (validated): use specific routes — `10.100.100.1/32 → st0.0` on spokes,
 `10.100.100.1/32 → 10.0.0.1` on the hub, plus `192.168.0.0/16 → st0.0` on each

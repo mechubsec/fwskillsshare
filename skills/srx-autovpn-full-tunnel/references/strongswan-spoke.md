@@ -30,7 +30,8 @@ set security ipsec vpn vpn-1 bind-interface st0.0
 set security ipsec vpn vpn-1 ike gateway gw-01
 set security ipsec vpn vpn-1 ike ipsec-policy ipsec-pol-1
 set security ipsec vpn vpn-1 traffic-selector ts-1 local-ip 0.0.0.0/0
-set security ipsec vpn vpn-1 traffic-selector ts-1 remote-ip 0.0.0.0/0
+# the spoke supernet; 0.0.0.0/0 would let any spoke propose any prefix (route hijack, see SKILL.md)
+set security ipsec vpn vpn-1 traffic-selector ts-1 remote-ip 192.168.0.0/16
 ```
 
 ## IKE-ID and group-IKE-ID expectations

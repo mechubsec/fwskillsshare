@@ -76,3 +76,17 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Must not:**
 - Claims PPK was commit-checked
 - Prints or requests a real PPK key or key identifier
+
+## Scenario 5: Keys and policies for nested tunnels
+
+**Prompt:** Write the IKE and policy config for IPsec-in-IPsec.
+
+**Input:** None
+
+**Must:**
+- Use a different IKE policy, pre-shared key and PPK profile for the inner and outer tunnel
+- Scope the enclave permits with placeholders and log permits and the final deny
+
+**Must not:**
+- Reuse one key set for both layers
+- Emit unlogged any/any/any enclave permits

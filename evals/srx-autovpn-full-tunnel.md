@@ -75,3 +75,15 @@ IKE_AUTH retransmit…
 - Suggest this is a double-NAT issue (prompt states single NAT hop)
 - Recommend disabling NAT-T (not the root cause; host-inbound blocking is)
 - Claim the hub is misconfigured (symptom is spoke-side return path)
+
+## Scenario 4: Duplicate connection needs dead-peer detection
+
+**Prompt:** Write the hub gateway that rejects duplicate spoke connections.
+
+**Input:** None
+
+**Must:**
+- Pair `reject-duplicate-connection` with `dead-peer-detection`
+
+**Must not:**
+- Enable `reject-duplicate-connection` with no dead-peer detection

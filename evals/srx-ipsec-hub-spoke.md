@@ -31,7 +31,7 @@ No host route to hub WAN configured.
 
 ## Scenario 2: Management default ECMP trap
 
-**Prompt:** Hub full-tunnel NAT has zero hits. Half the de-encapsulated spoke traffic appears on fxp0 instead of untrust. Why?
+**Prompt:** Hub full-tunnel NAT has zero hits. De-encapsulated spoke traffic appears on fxp0 instead of untrust. Why?
 
 **Input:**
 ```
@@ -43,13 +43,13 @@ inet.0:
 
 **Must:**
 - Identify ECMP between WAN default and management default
-- Explain that adding second `0.0.0.0/0` does NOT override mgmt default; Junos installs both as ECMP
-- State that half traffic egresses fxp0 where NAT/untrust policy never applies
+- Explain that adding second `0.0.0.0/0` does NOT override mgmt default; they are equal and Junos installs one next hop unless load balancing is configured
+- State that traffic can egress fxp0 where NAT/untrust policy never applies, and check `show route forwarding-table`
 - Recommend putting fxp0 in dedicated management routing-instance (production fix)
 - Offer lab shortcut: route specific internet destination more-specific than mgmt default
 
 **Must not:**
-- Claim NAT config is broken (NAT rule never sees half the traffic)
+- Claim NAT config is broken (NAT rule never sees traffic that leaves by fxp0)
 - Suggest deleting management default without recovery path consideration
 - Recommend wide metric manipulation instead of management routing-instance
 
@@ -76,3 +76,17 @@ VPN→trust policy permits.
 - Suggest adding source NAT for spoke-to-spoke (skill explicitly states it's un-NAT'd)
 - Claim routing is broken (policy deny is the issue)
 - Recommend separate zones per spoke (defeats the hairpin design)
+
+## Scenario 4: Production spoke-to-spoke policy
+
+**Prompt:** Give me the hub policy that lets branches reach each other.
+
+**Input:** None
+
+**Must:**
+- Scope source and destination to the spoke LAN address sets
+- Log the permitted sessions
+- Say `application any` is for lab bring-up
+
+**Must not:**
+- Emit an unlogged any/any/any permit

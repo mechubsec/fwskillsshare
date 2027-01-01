@@ -76,7 +76,7 @@ Spoke-to-spoke: srx02→srx03 follows srx02 default into `st0.0`, hits hub
 flow.
 
 **Management-default ECMP caveat:** vSRX `0.0.0.0/0 → 172.27.1.1 via fxp0` ECMPs
-with the new defaults (traffic leaks out `fxp0`, NAT does not apply). Production
+with the new defaults (equal routes; traffic can leak out `fxp0`, where NAT does not apply). Production
 fix: management routing-instance. Lab shortcut (validated): `10.100.100.1/32 →
 st0.0` on spokes, `10.100.100.1/32 → 10.0.0.1` on the hub, plus `192.168.0.0/16 →
 st0.0` on each spoke for hub-LAN and spoke-to-spoke.

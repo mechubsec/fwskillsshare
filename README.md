@@ -108,12 +108,12 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.15 draft | Build a new MNHA pair end to end via a Junos MCP server |
 | [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.10 | Convert a chassis-cluster config to MNHA (offline) |
 | [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.12 draft | Route-based IPsec from an MNHA hub to a spoke |
-| [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.2 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
+| [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.3 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
 | [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.4 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
 | [srx-sse-ipsec-link](./skills/srx-sse-ipsec-link/SKILL.md) | 0.1.3 draft | Resilient IPsec from an SRX to HPE SSE POPs: DPD, dual tunnels, fail-open |
-| [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.11 | ADVPN spoke-to-spoke shortcuts |
-| [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.8 | AutoVPN hub-and-spoke full-tunnel backhaul |
-| [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.10 | Static route-based IPsec hub-and-spoke |
+| [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.12 | ADVPN spoke-to-spoke shortcuts |
+| [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.9 | AutoVPN hub-and-spoke full-tunnel backhaul |
+| [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.11 | Static route-based IPsec hub-and-spoke |
 | [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.12 | MPLS L3VPN in flow mode (secure PE/CPE) |
 | [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.6 | Dynamic IP objects from HTTPS feeds |
 | [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.4 | AppID and IDP licensing and offline signature updates |

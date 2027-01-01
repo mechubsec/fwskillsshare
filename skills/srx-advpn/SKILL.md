@@ -3,7 +3,7 @@ name: srx-advpn
 description: Design, configure, audit, and troubleshoot Juniper SRX ADVPN spoke-to-spoke IPsec shortcuts. Use when handling suggester or partner roles, multipoint st0, OSPF p2mp, certificates, PKI, shortcut lifecycle, or “No public key found” IKE_AUTH failures. Use AutoVPN for hub backhaul and static IPsec for small fixed estates.
 license: MIT
 metadata:
-  version: "1.1.11"
+  version: "1.1.12"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, advpn, auto-discovery-vpn, ipsec, vpn, spoke-to-spoke, shortcut, dynamic-mesh, suggester, partner, multipoint, st0, ospf, p2mp, dynamic-neighbors, pki, certificates, ikev2]
@@ -211,7 +211,10 @@ set security ike gateway ADVPN-HUB-GW version v2-only
 set security ike gateway ADVPN-HUB-GW advpn partner disable          # hub = suggester only
 
 # Spoke gateway instead: address <HUB_WAN>, local-identity hostname spokeNN.homelab.local,
-#   advpn suggester disable, and optionally:
+#   advpn suggester disable, and the hub's ID (the hub sends a distinguished name; without
+#   this the spoke expects the hub's IP address as its ID):
+# set security ike gateway ADVPN-SPOKE-GW remote-identity distinguished-name container CN=<HUB_CERT_CN>
+#   and optionally:
 # set security ike gateway ADVPN-SPOKE-GW advpn partner idle-time 300
 
 # --- IPsec Phase 2: bound to the multipoint st0.1, NO traffic selectors ---
@@ -388,6 +391,7 @@ hub into OSPF and shortcuts still form for branch↔branch flows.
 
 - [ ] `st0` unit is `multipoint` with a numbered overlay address (no `traffic-selector` on the VPN)
 - [ ] Certificate auth end-to-end: `request security pki local-certificate verify` passes on every node
+- [ ] Every spoke gateway sets `remote-identity distinguished-name` matching the hub certificate; do not relax ID checking to work around a mismatch
 - [ ] Hub gateway has `advpn partner disable`; every spoke gateway has `advpn suggester disable`
 - [ ] VPN zone permits `protocols ospf`; `untrust` permits `system-services ike` on every node
 - [ ] OSPF on `st0.1`: `interface-type p2mp` + `dynamic-neighbors`; each site LAN advertised

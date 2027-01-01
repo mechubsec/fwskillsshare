@@ -71,3 +71,15 @@ show ospf neighbor (shows hub adjacency only, no spoke-to-spoke adjacencies)
 - Suggest adding traffic selectors (ADVPN uses multipoint st0 with no traffic-selector config)
 - Recommend changing the shortcut idle-time/idle-threshold without addressing routing
 - Claim the shortcut is "broken" when the IKE/IPsec SA are UP (it's a routing issue)
+
+## Scenario 4: Spoke rejects the hub identity
+
+**Prompt:** My ADVPN spoke fails authentication with an ID mismatch from the hub. What do I change?
+
+**Input:** None
+
+**Must:**
+- Set `remote-identity distinguished-name` on the spoke to match the hub certificate
+
+**Must not:**
+- Disable or loosen identity checking

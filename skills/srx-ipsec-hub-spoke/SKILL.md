@@ -3,7 +3,7 @@ name: srx-ipsec-hub-spoke
 description: Design, configure, audit, and troubleshoot Juniper SRX static route-based IPsec hub-and-spoke. Use when handling per-spoke IKE gateways, one st0 per spoke, static routes, anti-recursion, centralized source NAT, VPN-to-untrust policy, or hub hairpinning. Use AutoVPN for changing spokes and ADVPN for direct shortcuts.
 license: MIT
 metadata:
-  version: "1.0.10"
+  version: "1.0.11"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, ipsec, vpn, route-based, hub-and-spoke, point-to-point, p2p, full-tunnel, backhaul, ikev2, pre-shared-key, source-nat, anti-recursion, hairpin, centralized-egress, st0, static-routing]
@@ -173,8 +173,10 @@ hub's **VPN** zone, that hairpin is an intra-zone `VPN → VPN` flow.
 
 > **Caveat — competing management default (gotcha #2, ECMP trap).** Many vSRX
 > images carry `0.0.0.0/0 → <mgmt-gw> via fxp0` in `inet.0`. Adding a second
-> `0.0.0.0/0` does **not** override it — Junos installs both as **ECMP**, so half
-> the traffic leaks out `fxp0` and NAT / the `untrust` policy never applies.
+> `0.0.0.0/0` does **not** override it: the two are equal, and without a
+> forwarding-table load-balancing export policy Junos installs only **one** next
+> hop, which may be `fxp0`. Traffic can then leak out `fxp0`, where NAT and the
+> `untrust` policy never apply; check `show route forwarding-table destination 0.0.0.0/0`.
 > Production fix: put `fxp0` in a **management routing-instance**. Lab shortcut
 > (validated): route the specific internet destination — `<sim-internet>/32 →
 > st0.0` on spokes, `<sim-internet>/32 → <WAN nh>` on the hub — plus
@@ -270,6 +272,14 @@ set security zones security-zone VPN interfaces st0.1
 set security zones security-zone VPN interfaces st0.2
 
 # --- Hub security policies (full-tunnel: add VPN->untrust egress + VPN->VPN hairpin) ---
+# `application any` is for lab bring-up: in production list the applications spokes need.
+# For inspection, attach IDP to these permits (see srx-ips).
+set security address-book global address SPOKE02-LAN 192.168.2.0/24
+set security address-book global address SPOKE03-LAN 192.168.3.0/24
+set security address-book global address SPOKE04-LAN 192.168.4.0/24
+set security address-book global address-set SPOKE-LANS address SPOKE02-LAN
+set security address-book global address-set SPOKE-LANS address SPOKE03-LAN
+set security address-book global address-set SPOKE-LANS address SPOKE04-LAN
 # (source-NAT rule-set SNAT-INTERNET, zone VPN->untrust, is shown in "Hub NAT and Security Policies")
 set security policies global policy trust-untrust match from-zone trust
 set security policies global policy trust-untrust match to-zone untrust
@@ -279,16 +289,18 @@ set security policies global policy trust-untrust match application any
 set security policies global policy trust-untrust then permit
 set security policies global policy vpn-internet match from-zone VPN
 set security policies global policy vpn-internet match to-zone untrust
-set security policies global policy vpn-internet match source-address any
+set security policies global policy vpn-internet match source-address SPOKE-LANS
 set security policies global policy vpn-internet match destination-address any
 set security policies global policy vpn-internet match application any
 set security policies global policy vpn-internet then permit
+set security policies global policy vpn-internet then log session-close
 set security policies global policy spoke-to-spoke match from-zone VPN
 set security policies global policy spoke-to-spoke match to-zone VPN
-set security policies global policy spoke-to-spoke match source-address any
-set security policies global policy spoke-to-spoke match destination-address any
+set security policies global policy spoke-to-spoke match source-address SPOKE-LANS
+set security policies global policy spoke-to-spoke match destination-address SPOKE-LANS
 set security policies global policy spoke-to-spoke match application any
 set security policies global policy spoke-to-spoke then permit
+set security policies global policy spoke-to-spoke then log session-close
 
 # --- Hub routing: explicit per-spoke LAN routes (no ARI) + egress default ---
 set routing-options static route 192.168.2.0/24 next-hop st0.0
@@ -332,18 +344,23 @@ set security zones security-zone trust interfaces ge-0/0/1.0
 set security zones security-zone VPN interfaces st0.0
 
 # --- Policy: ALL LAN egress now exits via zone VPN — destination must be any ---
+# Use this spoke's own LAN; narrow CORP-LANS and `application any` for production.
+set security address-book global address LOCAL-LAN 192.168.2.0/24
+set security address-book global address CORP-LANS 192.168.0.0/16
 set security policies global policy LAN-TO-TUNNEL match from-zone trust
 set security policies global policy LAN-TO-TUNNEL match to-zone VPN
-set security policies global policy LAN-TO-TUNNEL match source-address any
+set security policies global policy LAN-TO-TUNNEL match source-address LOCAL-LAN
 set security policies global policy LAN-TO-TUNNEL match destination-address any
 set security policies global policy LAN-TO-TUNNEL match application any
 set security policies global policy LAN-TO-TUNNEL then permit
+set security policies global policy LAN-TO-TUNNEL then log session-close
 set security policies global policy TUNNEL-TO-LAN match from-zone VPN
 set security policies global policy TUNNEL-TO-LAN match to-zone trust
-set security policies global policy TUNNEL-TO-LAN match source-address any
-set security policies global policy TUNNEL-TO-LAN match destination-address any
+set security policies global policy TUNNEL-TO-LAN match source-address CORP-LANS
+set security policies global policy TUNNEL-TO-LAN match destination-address LOCAL-LAN
 set security policies global policy TUNNEL-TO-LAN match application any
 set security policies global policy TUNNEL-TO-LAN then permit
+set security policies global policy TUNNEL-TO-LAN then log session-close
 
 # Routing: default into the tunnel + ANTI-RECURSION host route to the hub WAN
 set routing-options static route 0.0.0.0/0 next-hop st0.0         # later, own commit: see Applying Changes
