@@ -183,8 +183,8 @@ The documentation provides configuration examples showing screens created under 
   If IPv6 is deployed:
 
   ```text
-  set security screen ids-option STARTER-SCREENS ipv6 ipv6-malformed-header
-  set security screen ids-option STARTER-SCREENS ipv6 ipv6-extension-header-limit 7
+  set security screen ids-option STARTER-SCREENS ip ipv6-malformed-header
+  set security screen ids-option STARTER-SCREENS ip ipv6-extension-header-limit 7
   ```
 
   **Reasoning:** Apart from `syn-flood`, this profile includes only screens with very low or low false-positive risk, all signature-based (illegal flag combinations, malformed packets, known attack patterns).

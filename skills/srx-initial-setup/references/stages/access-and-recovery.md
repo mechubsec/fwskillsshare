@@ -131,6 +131,21 @@ This stage establishes authenticated access to the device and confirms out-of-ba
 
   The documentation states: "To enable NETCONF service over SSH on a Junos device, you must enable the NETCONF service on either the default NETCONF port (830) or a user-defined port."
 
+### `access.root-ssh-login`
+
+- **Stage:** access-and-recovery
+- **Severity:** `advisory`
+- **Depends on:** `access.no-named-admin`, `access.ssh-disabled`, and a verified SSH login by the named admin
+- **Lockout risk:** `true` (an operator whose session or automation logs in as root over SSH loses it)
+- **Evidence:** `show configuration system services ssh` does not show `root-login deny`
+- **Proposal:**
+
+  ```text
+  set system services ssh root-login deny
+  ```
+
+  Root stays usable on the console. Source: "Remote Access Overview", URL above.
+
 ## Out-of-band path
 
 This stage must complete before any later stage that carries `lockout_risk: true`.
@@ -153,13 +168,9 @@ If none of these are available or confirmed, **do not proceed with lockout-risk 
 
 After this stage closes, verify:
 
-1. **Root authentication works:**
+1. **Root authentication works, on the console:**
 
-   ```text
-   ssh root@<device-address>
-   ```
-
-   Or test the configured SSH key. Expect successful authentication.
+   Log in as `root` on the console. Do not test root over SSH: the Junos default is `root-login deny-password`, so a password login over SSH fails on a correct device. Never set `root-login allow` to make a check pass.
 
 2. **Named administrative user works:**
 

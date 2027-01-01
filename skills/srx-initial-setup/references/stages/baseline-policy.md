@@ -248,6 +248,15 @@ The three named exceptions are:
 
   **Source:** Same as "Default deny and logging" section above.
 
+### `policy.permit-any`
+
+- **Stage:** baseline-policy
+- **Severity:** `blocking`
+- **Depends on:** `policy.explicit-outbound`
+- **Lockout risk:** `true` (traffic that relies on the broad rule, which may include the management path, stops)
+- **Evidence:** `show configuration security policies | display inheritance | display set` shows an active permit policy, global or zone-pair, with `source-address any`, `destination-address any` and `application any`
+- **Proposal:** List what the rule is carrying (hit counts and sessions), add the explicit permits that are needed, then `deactivate` the broad policy at the path where it was found. Do not deactivate it before the explicit permits are in place.
+
 ### `policy.logging-unconfigured`
 
 - **Stage:** baseline-policy
