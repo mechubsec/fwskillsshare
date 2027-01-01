@@ -42,7 +42,7 @@ platform or framework basis, evidence quality, then output preference.
       "options": [
         {"label": "Inspect device first (Recommended)", "description": "Read the model, Junos release and show version | match ike read-only before choosing a design."},
         {"label": "IKED present, supported release", "description": "Plan on the supplied model and release and note which source release each claim came from."},
-        {"label": "Branch SRX or no IKED", "description": "Stop: the sources say branch SRX models do not support IKED, so this design does not apply."}
+        {"label": "SRX300 series or no IKED", "description": "Stop a native-client design because the sources say it needs IKED, but confirm release support before ruling out Secure Connect."}
       ]
     },
     {

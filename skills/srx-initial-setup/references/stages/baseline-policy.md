@@ -290,7 +290,7 @@ The three named exceptions are:
 
 This stage establishes the **minimum** policy structure. The following policy design and security service topics are explicitly **out of scope** for this skill and belong to `srx-policy`:
 
-- **Application Firewall (AppFW):** Dynamic application identification and blocking (e.g., blocking YouTube streaming while permitting general HTTPS). Requires AppID signatures and AppFW rule-sets. See `srx-policy` references for AppFW configuration.
+- **Application Firewall (AppFW):** Dynamic application identification and blocking (e.g., blocking YouTube streaming while permitting general HTTPS). Requires AppID signatures; use `match dynamic-application` in unified policies (AppFW rule-sets are deprecated). See `srx-policy`.
 
 - **NextGen Web Filtering (NGWF):** URL category filtering, reputation-based blocking, and cloud-based web filtering. Preferred for Junos 23.4R1+ greenfield designs. See `srx-policy` references for NGWF vs EWF decision framework and configuration.
 

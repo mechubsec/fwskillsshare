@@ -1,9 +1,9 @@
 ---
 name: deploy-csrx-proxmox
-description: Deploy a Juniper cSRX container firewall as a Docker workload on a Proxmox VE KVM guest, in both secure-wire (L2 bump-in-the-wire) and routing (L3) forwarding modes, drawn from an end-to-end build rather than vendor documentation. Use when sizing the Docker host guest, setting the mandatory host CPU model, wiring cSRX data-plane interfaces through Docker macvlan networks, diagnosing a container that reports healthy with no forwarding plane at all, TCP that hangs or corrupts while ICMP passes cleanly, a deny policy that blocks traffic but logs nothing, a routing-mode rebuild with no addressable interface, rediscovering the CSRX_* environment-variable surface for a different image release, judging a throughput number against a known baseline, or verifying isolation and enforcement with a test that can actually fail.
+description: Deploy a Juniper cSRX container firewall as a Docker workload on a Proxmox VE KVM guest, in both secure-wire (L2 bump-in-the-wire) and routing (L3) forwarding modes, drawn from an end-to-end build rather than vendor documentation. Use when sizing the Docker host guest, setting the mandatory host CPU model, wiring cSRX data-plane interfaces through Docker macvlan networks, diagnosing a container that reports healthy with no forwarding plane at all, TCP that hangs or corrupts while ICMP passes cleanly, a deny policy that blocks traffic but logs nothing, a routing-mode rebuild with no addressable interface, rediscovering the CSRX_* environment-variable surface for a different image release, judging a throughput number against the one observed build, or verifying isolation and enforcement with a test that can actually fail.
 license: MIT
 metadata:
-  version: "0.1.6"
+  version: "0.1.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [csrx, juniper, container-firewall, docker, macvlan, proxmox, kvm, dpdk, vsrx, crpd, secure-wire]
@@ -28,7 +28,7 @@ metadata:
 - [Day-2 operations](#day-2-operations)
 - [Rollback](#rollback)
 
-> **STATUS: draft (v0.1.6).** Every claim below comes from one end-to-end build
+> **STATUS: draft (v0.1.7).** Every claim below comes from one end-to-end build
 > on **Proxmox VE 9.2.20** running **cSRX 26.2R1.7** as a Docker container,
 > exercised in both secure-wire and routing forwarding modes. It has **not**
 > been repeated on a different cSRX release or a second Proxmox estate. No
@@ -103,8 +103,7 @@ convertible in place:
 - The entitled image tarball and, if licensing is required, a licence file
   reachable by path inside the guest.
 - A rough idea of the expected throughput envelope before testing — see
-  "The performance envelope" — so a slow-but-correct result is not mistaken
-  for a bug.
+  "The performance envelope" — one build's observation, not a target.
 
 ## Runtime intake
 
@@ -234,9 +233,16 @@ parent, which is why only one network per parent is valid.
 
 ### 4. Disable offload on every hop before any TCP test
 
+**Approval gate:** changing a hypervisor tap or a guest interface needs explicit
+operator approval. Save the current values first, so they can be restored:
+
 ```bash
+ethtool -k <iface> > offload-<iface>.before
 ethtool -K <iface> tx-checksum-ip-generic off tso off gso off
 ```
+
+Restore by setting each of those three features back to its saved value with
+`ethtool -K`.
 
 Apply to the container-side veth peers of both endpoints **and** the
 hypervisor's tap devices for the data-plane vNICs — all hops need it, or the
@@ -267,6 +273,14 @@ merge` — **not** `CSRX_JUNIPER_CONFIG`, which is silently discarded (see
 
 ### 6. Configure interfaces, zones, and logging
 
+Set root authentication in both modes before the first commit. The operator types
+the password at the prompt on the container's CLI; never put it in chat, a file or
+`CSRX_ROOT_PASSWORD` (unconfirmed). Not exercised in the reference build:
+
+```junos
+set system root-authentication plain-text-password
+```
+
 Routing mode requires explicit addressing on every data interface — nothing
 is auto-created:
 
@@ -279,7 +293,10 @@ set security zones security-zone <left-zone> host-inbound-traffic system-service
 ```
 
 Secure-wire mode never takes `family inet` — configure it as a Layer-2
-splice between two interfaces on the same subnet instead.
+splice between two interfaces on the same subnet instead. The reference build's
+wire-mode interface, zone and policy statements were not recorded here, so do not
+present a config as verified: take it from Juniper documentation for the release,
+`commit check` it and run the blocked-then-passing test.
 
 Commit local logging explicitly before relying on any log-based check — this
 image ships with **none** by default (Gotcha 4):
@@ -333,13 +350,14 @@ macvlan mode); procedure step 4 covers TCP offload; the remainder are in
 
 ## The performance envelope
 
-**Single-digit Mbit/s TCP on this stack is a baseline, not a fault.** The
+**Low TCP throughput was observed once, cause unknown: investigate it.** The
 reference build measured roughly **8.8 Mbit/s in routing mode** and
 **0.2 Mbit/s in secure-wire**, on a local virtual path where Gbit/s would be
 expected, with `InCsumErrors` at zero in both. Do not start a corruption hunt
 (see `references/gotchas.md` #3) on a throughput number alone — check
-`InCsumErrors` first, and if it
-is already zero, the number is probably normal for this stack.
+`InCsumErrors` first. If it is
+already zero, the cause is something else, still open; do not accept the
+number as normal.
 
 Figures, the mode-gap analysis, the sample-size caveat (one run per mode) and
 what remains unexplained: **`references/csrx-performance-envelope.md`**.

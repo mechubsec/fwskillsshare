@@ -198,10 +198,11 @@ each service on its own `then permit application-services …` leaf line:
 
 ```
 set security policies global policy 200-USERS-WEB then permit application-services utm-policy UTM-NG-WEB
-set security policies global policy 200-USERS-WEB then permit application-services application-firewall rule-set APPFW-STREAMING
 set security policies global policy 200-USERS-WEB then permit application-services idp-policy IDP-BASE
 ```
 
+- Application (AppID) intent is not a profile attachment: emit `match dynamic-application …` on the
+  policy. Do not emit `security application-firewall` (deprecated since Junos 18.2R1).
 - **Classification: converted-with-caveats** — the attachment shape converts; profile
   **contents** are vendor-proprietary. Emit:
   `# CAVEAT: profile contents (signatures/categories/actions) must be rebuilt on SRX — only the attachment is converted` (per `feature-mapping.md` → security profile attachments).

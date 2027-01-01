@@ -193,7 +193,7 @@ set policy-options condition BACKUP_SRG1 if-route-exists address-family inet tab
 
 Use non-production signal prefixes. Match the condition table to the table where Junos installs the signal route. Route-filter every export term; never export all direct routes accidentally. Full BGP and OSPF export examples are in `references/mnha-config-patterns.md`.
 
-For OSPF, advertise the protected passive-loopback prefix from both nodes with active and backup metrics gated by the corresponding signal route. Confirm the active route is preferred and the higher-cost backup remains installed.
+For OSPF, keep the protected loopback unit out of OSPF and export its prefix from both nodes with active and backup metrics gated by the corresponding signal route. Confirm the active route is preferred and the higher-cost backup remains installed.
 
 Use BFD only with timers validated on the platform and path:
 

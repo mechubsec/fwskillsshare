@@ -1,20 +1,19 @@
 # cSRX performance envelope
 
-What "working" throughput looks like on a Proxmox/Docker cSRX stack, so a slow
-number is not mistaken for a fault. Figures are from the reference build
+Throughput observed once on a Proxmox/Docker cSRX stack. It is not a target or a
+sign that a slow number is acceptable. Figures are from the reference build
 (Proxmox VE 9.2.20, cSRX 26.2R1.7).
 
 None of the gotchas in SKILL.md is "cSRX is slow" — deliberately.
-Single-digit-Mbit/s TCP throughput on this stack is a **baseline, not a
-fault**. A reader who measures a few Mbit/s and works through the gotchas
+Single-digit-Mbit/s TCP throughput was seen with **no cause established**. A reader who measures a few Mbit/s and works through the gotchas
 looking for a cause will most likely land on Gotcha 3 in SKILL.md
 (`InCsumErrors`), find it already zero, and have nowhere left to go.
 
 > **Sample size: one run per mode, on one build.** These figures come from a
 > single `iperf3` run in each forwarding mode on a single cSRX release and host.
 > Run-to-run variance was never measured, so treat them as an order-of-magnitude
-> expectation — "single-digit Mbit/s, not Gbit/s" — rather than a number to
-> compare against precisely. The *relative* finding (routing roughly 40x faster
+> observation, not an expectation to
+> compare against. The *relative* finding (routing roughly 40x faster
 > than secure-wire, with `CSRX_SIZE` and `CSRX_PACKET_DRIVER` held constant)
 > is the durable part; the absolute figures are one data point each.
 > `CSRX_PACKET_DRIVER=poll` and `dpdk` were never benchmarked, so the driver
@@ -51,7 +50,7 @@ settled**: the packet driver was never varied against a DPDK/poll-mode
 alternative here, so that theory was never isolated the way the mode
 comparison was.
 
-**Practical takeaway.** Single-digit Mbit/s in routing mode, or low hundreds
-of Kbit/s in secure-wire, with `InCsumErrors` at 0, matches this baseline —
-not a new bug. A number *below* this envelope, or a nonzero `InCsumErrors`,
-is the actual signal worth investigating.
+**Practical takeaway.** `InCsumErrors` at 0 rules out the checksum fault only.
+Low throughput is still unexplained: investigate it (vary `CSRX_PACKET_DRIVER`,
+sizing and the virtual path) and compare with Juniper's cSRX datasheet figures
+for context.

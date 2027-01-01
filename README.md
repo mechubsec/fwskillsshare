@@ -100,16 +100,16 @@ Junos commands, design guidance, verification and troubleshooting.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.9 | First-time bring-up of a new or factory-reset SRX |
-| [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.3 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
+| [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.10 | First-time bring-up of a new or factory-reset SRX |
+| [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.4 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
 | [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.9 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
 | [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.12 draft | IDP detection triage and custom signatures via a Junos MCP server |
-| [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.5 | Multi-Node High Availability design and troubleshooting |
+| [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.6 | Multi-Node High Availability design and troubleshooting |
 | [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.13 draft | Build a new MNHA pair end to end via a Junos MCP server |
 | [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.8 | Convert a chassis-cluster config to MNHA (offline) |
 | [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.10 draft | Route-based IPsec from an MNHA hub to a spoke |
 | [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.1 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
-| [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.1 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
+| [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.2 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
 | [srx-sse-ipsec-link](./skills/srx-sse-ipsec-link/SKILL.md) | 0.1.2 draft | Resilient IPsec from an SRX to HPE SSE POPs: DPD, dual tunnels, fail-open |
 | [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.10 | ADVPN spoke-to-spoke shortcuts |
 | [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.6 | AutoVPN hub-and-spoke full-tunnel backhaul |
@@ -125,8 +125,8 @@ Vendor-neutral, driven off the parsed schema.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.5.2 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
-| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.1.4 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
+| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.5.3 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
+| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.1.5 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
 | [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.1.3 | Compare two configs by meaning: drift, HA parity, migration checks |
 
 ### NGFW compliance playbooks
@@ -148,7 +148,7 @@ Install with `--family deployment`. Names follow `deploy-<what>-<where>`; the ne
 |---|---|---|
 | [deploy-sd-onprem-proxmox](./skills/deploy-sd-onprem-proxmox/SKILL.md) | 1.2.7 | Juniper Security Director On-Prem on Proxmox VE |
 | [deploy-clearpass-proxmox](./skills/deploy-clearpass-proxmox/SKILL.md) | 0.2.8 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
-| [deploy-csrx-proxmox](./skills/deploy-csrx-proxmox/SKILL.md) | 0.1.6 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
+| [deploy-csrx-proxmox](./skills/deploy-csrx-proxmox/SKILL.md) | 0.1.7 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
 | [deploy-vsrx-kvm](./skills/deploy-vsrx-kvm/SKILL.md) | 0.1.3 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
 | [deploy-srx-chassis-cluster-proxmox](./skills/deploy-srx-chassis-cluster-proxmox/SKILL.md) | 1.2.7 | Chassis cluster with nodes as Proxmox VE guests |
 
