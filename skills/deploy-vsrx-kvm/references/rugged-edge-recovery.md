@@ -72,15 +72,15 @@ Run from cron every 10 minutes; each run must finish well inside 10 minutes.
    vSRX reads from an attached CD image, and build that ISO.
 4. Copy a pristine Junos qcow2 (default named in a small text file, or passed
    in to start over with a different release) over the VM disk, start the VM.
-5. Wait about four minutes. The new VM has a new SSH host key: remove the old
-   known-hosts entry, but do not accept the replacement over the network. Set the
-   disable flag (see safeguards) and alert. The operator reads the new key's
-   fingerprint over the VM serial console, adds the matching key and clears the
-   flag. A changed or unknown host key is never a reason to redeploy again, and
-   never a reason to turn off host key checking.
-6. Reboot the vSRX once more, because the second RE core is not allocated on
-   first boot.
-7. After a delay, turn turbo back off.
+5. Wait about four minutes, then restart the VM once from the host, because the
+   second RE core is not allocated on first boot.
+6. After a delay, turn turbo back off.
+7. The new VM has a new SSH host key: remove the old known-hosts entry, but do
+   not accept the replacement over the network. Set the disable flag (see
+   safeguards) and alert. The operator reads the new key's fingerprint over the
+   VM serial console, adds the matching key and clears the flag. A changed or
+   unknown host key is never a reason to redeploy again, and never a reason to
+   turn off host key checking.
 
 ## Access between the vSRX and the host
 

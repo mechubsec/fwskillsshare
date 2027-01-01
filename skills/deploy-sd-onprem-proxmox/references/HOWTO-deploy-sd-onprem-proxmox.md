@@ -9,6 +9,7 @@
 - [5. Build the Proxmox VM](#5-build-the-proxmox-vm)
 - [6. First boot + verify](#6-first-boot--verify)
 - [7. Onboard Junos/SRX devices](#7-onboard-junossrx-devices)
+- [7a. Remove the seed material](#7a-remove-the-seed-material)
 - [8. The log path (the hard part)](#8-the-log-path-the-hard-part)
 - [9. Gotchas (all hit in a real build)](#9-gotchas-all-hit-in-a-real-build)
 - [10. Operations](#10-operations)
@@ -740,7 +741,8 @@ After the first login works, clean up with operator approval (these are deletion
 ```bash
 qm set <vmid> --ide2 none,media=cdrom     # eject the seed ISO
 rm -f -- /var/lib/vz/template/iso/sd-onprem-seed.iso \
-  "$VM_DIR"/Security-Director-OnPrem-kvm.iso "$VM_DIR"/kvm-env.ini
+  "${VM_DIR:?set to <base>/<version>}"/Security-Director-OnPrem-kvm.iso \
+  "${VM_DIR:?}"/kvm-env.ini
 ```
 
 `kvm-env.ini` can hold CLI and SCP credentials in plain text, and the seed ISO is

@@ -27,8 +27,10 @@ Compare the results side by side.
   this one doesn't. Field-confirmed 2026-09-25 (Node1's ge-0/0/1 was not on the upstream router's VLAN 20
   segment). Hand this to the user. **Don't undo the stage.** The config is correct, and changing
   addressing to "fix" it would break the peer.
-- `ping <peer_icl_ip> count 5 rapid` → 0% loss from both sides.
-- `ping <peer_icl_ip> size 1400 do-not-fragment count 5` → 0% loss. Any loss here is an
+- `ping <peer_icl_ip> source <local_icl_ip> count 5 rapid` → 0% loss from both sides.
+  Keep `source`: on a shared ICL the filter drops pings to the loopback from any
+  other address.
+- `ping <peer_icl_ip> source <local_icl_ip> size 1400 do-not-fragment count 5` → 0% loss. Any loss here is an
   MTU problem on the ICL path; fix it before Stage 2.
 - `show security zones security-zone <ICL_ZONE>` → the ICL interface is listed and
   `bfd` is in the host-inbound protocols.

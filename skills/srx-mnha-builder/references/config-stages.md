@@ -102,6 +102,13 @@ set firewall family inet filter MNHA-ICL-GUARD term REST then accept
 set interfaces <SEGMENT_IFD> unit <SEGMENT_UNIT> family inet filter input MNHA-ICL-GUARD
 ```
 
+Include only when ICL transport is **shared**, the transport segment's role is **upstream** and mode is
+**routing or hybrid** (without it BGP stops on this interface):
+
+```junos
+set security zones security-zone <ICL_TRANSPORT_ZONE> interfaces <ICL_HA_IFL> host-inbound-traffic protocols bgp
+```
+
 Include only when ICL transport is **shared** and **encrypted**:
 
 ```junos

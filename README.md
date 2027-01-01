@@ -107,7 +107,7 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.7 | Multi-Node High Availability design and troubleshooting |
 | [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.16 draft | Build a new MNHA pair end to end via a Junos MCP server |
 | [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.10 | Convert a chassis-cluster config to MNHA (offline) |
-| [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.12 draft | Route-based IPsec from an MNHA hub to a spoke |
+| [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.13 draft | Route-based IPsec from an MNHA hub to a spoke |
 | [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.3 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
 | [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.5 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
 | [srx-sse-ipsec-link](./skills/srx-sse-ipsec-link/SKILL.md) | 0.1.3 draft | Resilient IPsec from an SRX to HPE SSE POPs: DPD, dual tunnels, fail-open |

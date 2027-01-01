@@ -221,8 +221,9 @@ M.2 4G/5G modem): the same KVM pattern plus resilience.
   never overlap.
 - **Redeploy:** destroy the VM, copy a pristine qcow2 over its disk, build a
   small ISO holding the saved (or a default) configuration as `juniper.conf`,
-  start the VM, wait about four minutes, refresh SSH host keys, and reboot
-  once more for the second RE core. The same flow can start over on a newer
+  start the VM, wait about four minutes, reboot once more for the second RE
+  core, and verify the new SSH host key over the serial console before
+  trusting it. The same flow can start over on a newer
   Junos image. The licence can ride in the configuration.
 - **Host firewall:** default-drop forward, input limited to SSH from named
   management sets, rate-limited ICMP, NTP from the management subnet,

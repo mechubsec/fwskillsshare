@@ -6,6 +6,7 @@
 - `deploy-sd-onprem-proxmox`: the log-gateway policy now matches zones, device addresses and the log VIP; added a step to remove the seed ISO and `kvm-env.ini` and change the passwords.
 - `deploy-clearpass-proxmox`: marked the API findings as single-build observations and added token handling guidance.
 - `srx-mnha-builder`: shared-ICL host-inbound is now set on the transport interface, with a peer-only filter for the local loopback.
+- `srx-mnha-ipsec-builder`: repeats the IKE host-inbound entry on an interface that has its own host-inbound list.
 
 - **srx-remote-access-ikev2** (0.1.5): Secure Connect no longer saves passwords by default; JIMS certificate validation expected.
 - **srx-nat** (1.1.11): persistent NAT modes explained, narrower example, documentation address ranges.
