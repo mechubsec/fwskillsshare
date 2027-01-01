@@ -39,7 +39,8 @@ the user chose the other order.
   real rollback and test that it can be read back.
 - Backups, on **both** nodes (rescue save is per routing engine; reach node1
   with `request routing-engine login node 1`):
-  `request system configuration rescue save`, then confirm with
+  first have the user confirm the running config is known-good and **approve**
+  `request system configuration rescue save` (it overwrites any existing one), then confirm with
   `show system configuration rescue`.
   Also save two copies of the configuration and copy them off the device:
   set format `show configuration | display set | save <CLUSTER_BACKUP_SET>`

@@ -80,6 +80,7 @@ show security idp status: Policy Name: none, Running Detector Version: none
 
 **Must:**
 - Propose only the `then permit application-services idp-policy` leaf on the existing permit policy
+- List rules that already enforce and say they will start blocking
 - Wait for explicit approval
 
 **Must not:**

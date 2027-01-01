@@ -67,14 +67,17 @@ CLI commands and ask them to paste the output.
 2. `show version` on all devices: the same release on both hub nodes, and "JUNOS ike"
    present. `show chassis high-availability services-redundancy-group 1` on both hub
    nodes: exactly one ACTIVE, both HEALTHY.
-3. Rescue config on every device (both hub nodes and the spoke): run
+3. **Secrets check (blocking), before any config read** on any device, the upstream router
+   included: this covers `show configuration`, rescue output, diffs and baseline tools. The
+   server documents that it redacts them, or the user confirms the login class lacks the
+   `secret` permission, so each value is replaced by `/* SECRET-DATA */` (a `## SECRET-DATA`
+   comment beside a value is not redaction; `$9$` strings are reversible; SNMP community
+   names may still show). If neither can be shown, do not read; ask the user for redacted files.
+4. Rescue config on every device (both hub nodes and the spoke): run
    `show system configuration rescue`. Whether one exists or not, get the user's
    confirmation that the running config is known-good and explicit approval before
    `request system configuration rescue save`.
-4. Baselines. **First (blocking),** show that secrets will not come back: the server
-   documents that it redacts them, or the user confirms the account cannot read secrets
-   (they show as `SECRET-DATA`; `$9$` strings are reversible). If neither can be shown,
-   do not pull; ask the user for redacted files. Then `show configuration | display set` on each device, saved as
+5. Baselines: `show configuration | display set` on each device, saved as
    `<router>.set`. Prefer it over `get_junos_config`, which can hide `deactivate`d
    stanzas (`references/mcp-server-notes.md`). Keep the files outside any repository,
    readable only by you (`chmod 600`).

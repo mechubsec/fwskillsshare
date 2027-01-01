@@ -6,6 +6,7 @@
 - **srx-policy**: verification blocks contain only read commands.
 - **srx-remote-access-ikev2**, **srx-autovpn-full-tunnel**: seeded pre-shared keys are read by the user at the console only.
 - **srx-mnha-builder**, **srx-mnha-ipsec-builder**: confirm secrets are redacted before reading configuration; any rescue save needs approval.
+- **srx-cluster-to-mnha**, **deploy-srx-chassis-cluster-proxmox**: rescue saves need a known-good confirmation and approval.
 - **parsing-cisco-configs**, **parsing-firepower-configs**, **parsing-fortinet-configs**, **parsing-palo-configs**, **parsing-srx-configs**: mask secrets before residual capture.
 - **srx-policy** (1.4.4), **firewall-config-conversion** (1.1.5), **firewall-best-practices-audit** (1.5.3), **srx-initial-setup** (1.4.10): unified policies replace deprecated AppFW; the IPv6 Content Security guidance says the separate rule is uninspected.
 - **srx-remote-access-ikev2** (0.1.2): release-qualified `junos-ike` table; branch SRX is no longer ruled out for Secure Connect.

@@ -416,7 +416,7 @@ Run these lightweight checks only when the user asks for analysis; for a full au
 `metadata.warnings` or a report, unrecognised blocks included: replace the value with
 `"****"` and keep the rest of the line. Treat as secret any value whose statement or field
 name contains password, secret, key, community, passphrase, psk or token (on/off flags
-and key IDs aside), including `pre-shared-key`, `key` (AAA, RADIUS, TACACS+), `key-string`, `ldap-login-password`, `failover key`, `password`, `enable secret`, SNMP community strings and user auth/priv passwords, and PKCS12 or PEM blocks. Drop private-key bodies entirely, leaving a
+and key IDs aside), including `pre-shared-key`, `key` (AAA, RADIUS, TACACS+), `key-string`, `ldap-login-password`, `failover key`, `password`, `passwd`, `enable secret`, SNMP community strings and user auth/priv passwords, and PKCS12 or PEM blocks. Drop private-key bodies entirely, leaving a
 one-line note.
 
 Never emit secrets raw. Tunnel-group pre-shared keys, `username ... password` hashes, BGP neighbor passwords, and SNMP community strings must be masked as `"****"` (or represented as a presence flag) with a `metadata.warnings` entry noting the secret was redacted — matching the shared-schema convention (`"psk": "****"`).

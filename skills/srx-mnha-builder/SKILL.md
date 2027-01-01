@@ -84,11 +84,13 @@ Tool mappings and server-specific behavior are in `references/mcp-server-notes.m
 
 ## Step 1 - Baseline and safety net
 
-1. **Secrets check, before any config read** (blocking). Show that secrets will not come
-   back: the server documents that it redacts them, or the user confirms the account
-   cannot read secrets (they show as `SECRET-DATA`). `$9$` strings are reversible, so
-   they count as secrets. If neither can be shown, do not pull; ask the user for a
-   redacted `display set` baseline.
+1. **Secrets check (blocking), before any config read** on any device, the upstream router
+   included: this covers `show configuration`, rescue output, diffs and baseline tools. The
+   server documents that it redacts them, or the user confirms the login class lacks the
+   `secret` permission, so each value is replaced by `/* SECRET-DATA */` (a `## SECRET-DATA`
+   comment beside a value is not redaction; `$9$` strings are reversible; SNMP community
+   names may still show). If neither can be shown, do not read; ask the user for a redacted
+   `display set` baseline.
 2. Run `get_junos_config` on both nodes and save the output as `<router>.set`, outside any
    repository and readable only by you (`chmod 600`). A redacted baseline cannot restore
    secret lines; use rollback or the rescue config for those.
@@ -301,7 +303,7 @@ Run the "After Stage 2 + reboot" checks on both nodes with the batch execution t
 2. **Approval gate:** stop and get explicit operator approval before any change to the
    upstream router, and keep a rollback path (commit confirmed or a rescue config) for it.
    The upstream router must have both nodes configured as neighbors. If the upstream is
-   MCP-managed, read its config first. It often already has a group for Node0; the smallest
+   MCP-managed, read its config first (only if the Step 1 secrets check passes for it; otherwise ask for a redacted excerpt). It often already has a group for Node0; the smallest
    change is to add Node1 as another neighbor in that group, after a dry run. Otherwise ask the
    user to configure it.
 3. Verify:

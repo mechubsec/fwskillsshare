@@ -216,6 +216,10 @@ policy that carries the traffic:
 set security policies global policy <existing-permit-policy> then permit application-services idp-policy <idp-policy>
 ```
 
+Attaching also turns on every rule that already has an action other than
+`no-action`: list those in the proposal as rules that will start blocking, and
+get each reviewed or explicitly accepted by the user first.
+
 Use the zone-pair form if that is where the policy lives. Do not add or widen
 any `match` line, and never add this to a `deny` or `reject` policy: `then
 permit` would change its action. If no suitable permit policy exists, that is
