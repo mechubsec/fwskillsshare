@@ -64,7 +64,7 @@ morph-vm` grow path applies — which this skill has **not** verified.
       "header": "Artifacts",
       "question": "How should uncertain image integrity be handled?",
       "options": [
-        {"label": "Verify image first (Recommended)", "description": "Read the zip central directory for the exact uncompressed size and CRC32 before sizing disks or writing."},
+        {"label": "Verify image first (Recommended)", "description": "Check the zip against the vendor-published checksum, then read its exact uncompressed size and CRC32 before sizing disks or writing."},
         {"label": "Use supplied verified image", "description": "Proceed with the supplied archive and its recorded size and checksum evidence."},
         {"label": "Stop pending media", "description": "Block deployment until the required image is supplied."}
       ]

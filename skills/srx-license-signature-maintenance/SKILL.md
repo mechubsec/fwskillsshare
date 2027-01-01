@@ -3,7 +3,7 @@ name: srx-license-signature-maintenance
 description: Audit and maintain Juniper SRX AppID and IDP/IPS licensing and offline signature content. Use when reporting entitlement or expiry, installing a license from a supplied file, updating IDP or AppID signatures offline, checking chassis-cluster license or content parity, or verifying signature versions after a change. Not for Junos software upgrades or IDP policy design.
 license: MIT
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, licensing, entitlement, appid, application-identification, idp, ips, security-package, offline-signatures, chassis-cluster, secret-handling, approval-gate, fleet-maintenance]
@@ -146,13 +146,15 @@ Before asking, establish and present:
 
 - valid AppID and IDP/IPS entitlements on every target;
 - the target signature version;
-- a validated offline archive, located outside the repository;
+- a validated offline archive, located outside the repository, with its source and
+  checksum recorded and matching;
 - device storage headroom and staging paths; and
 - the pilot device, batch size, cluster behavior, and rollback/stop conditions.
 
 ## 4. Offline signature update
 
-1. Copy the trusted offline bundle to a temporary device path.
+1. Recheck the bundle checksum, copy it to a temporary device path, and compare
+   `file checksum sha-256 <device-path>` with the record.
 2. **Update one pilot device first.**
 3. Extract, then poll to a terminal state:
    ```text

@@ -3,7 +3,7 @@ name: deploy-sd-onprem-proxmox
 description: Deploy and validate Juniper Security Director On-Prem 25/26 as a Proxmox VE KVM guest. Use when planning, installing, rebuilding, validating network connectivity or first-boot seed data, and onboarding SRX/Junos devices. Not for Junos Space Security Director or Security Director Cloud.
 license: MIT
 metadata:
-  version: "1.2.9"
+  version: "1.2.10"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [security-director, sd-on-prem, juniper, proxmox, kvm, qcow2, vm-deploy, virtio, ntp, log-collector, device-onboarding]
@@ -140,6 +140,9 @@ bridge, DNS, NTP, bundle URL, and all VIPs match the passed Stage 1 STOP-gate
 evidence before proceeding to Stage 3.
 
 **Critical rules:**
+- Running the `.bin` executes vendor code on the Proxmox host. First check it
+  against the checksum or signature Juniper publishes for that file, obtained
+  separately from the file (HOWTO §3.6). Do not run it on a mismatch.
 - The extractor is interactive with 22 prompts (26.2.1). Flavor/config-ID prompt
   (#20) has NO DEFAULT and loops on invalid — easy to miss when scripting.
 - CLI admin password is silent input, 8–32 chars, ≥3 of digit/upper/lower/special,
@@ -324,6 +327,7 @@ Key items agents must obey:
 Complete before declaring deployment successful:
 
 **Predeployment (Stage 1):**
+- [ ] `.bin` and `.tgz` match the vendor-published checksum or signature
 - [ ] All 4 IPs are free (no `arping` reply), outside DHCP pool
 - [ ] DNS resolves from exact SD source (probe VM/namespace)
 - [ ] NTP synchronized from exact SD source (`chronyd -Q` / `ntpdate -q` / `sntp`)

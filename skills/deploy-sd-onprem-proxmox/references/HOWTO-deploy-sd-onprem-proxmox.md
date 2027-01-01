@@ -467,6 +467,21 @@ firewall's reverse path to `.21:7804` and `.22:6514`, before deployment.
 
 ### 3.6 Other pre-flight checks
 
+0. **Verify the downloads before using them.** Do this before §4 runs the `.bin`
+   (it executes on the Proxmox host) and before §3.3 serves the `.tgz`. Take the
+   checksum or signature Juniper publishes for each exact file from the download
+   page, over your own authenticated session. A value computed from the file, or
+   copied from the same share or host the file came from, proves nothing.
+
+   ```bash
+   printf '%s  %s\n' <published-sha256> Juniper-Security-Director-<ver>-<build>-kvm.bin | sha256sum -c -
+   printf '%s  %s\n' <published-sha256> Juniper-Security-Director-<ver>-<build>.tgz | sha256sum -c -
+   ```
+
+   Stop on a mismatch. If only MD5 or SHA-1 is published, use it and tell the
+   operator it is weak evidence; if nothing is published, stop and let the
+   operator decide. The `.tgz` value is the `SD_BUNDLE_SHA256` used in §3.3.
+
 1. **Free IPs** — `arping -I <bridge> <ip>` for all four; outside any DHCP pool.
 2. **Host headroom** — cores, RAM, and thin storage for the complete flavor row.
 3. Save the passed matrix and probe output with the change record.

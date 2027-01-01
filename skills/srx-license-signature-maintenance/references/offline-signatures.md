@@ -34,7 +34,17 @@ phase and reported — not carried along in the hope it works.
 
 The combined bundle carries both the IDP attack database and the AppID
 package. Before staging, confirm the archive exists, is a regular file, is
-non-empty, and is readable. If the archive is absent or invalid, **stop before
+non-empty, and is readable. Then check where it came from:
+
+- at download, record the source URL, date and the vendor-published checksum,
+  and compare it (`sha256sum <bundle>`);
+- before each transfer, recompute it and compare with that record, and after the
+  copy compare on the device: `file checksum sha-256 <device-path>`;
+- if the vendor publishes no checksum, record your own at download. That detects
+  later changes only, so say authenticity was not verified and let the operator
+  decide whether to continue.
+
+If the archive is absent, invalid or does not match, **stop before
 extraction** — a partial extraction leaves the device in a state that is harder
 to reason about than not having started.
 
