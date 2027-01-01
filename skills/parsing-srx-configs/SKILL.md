@@ -3,7 +3,7 @@ name: parsing-srx-configs
 description: Parse Juniper SRX and Junos display-set or hierarchical configurations into the shared firewall schema. Use when input contains set security, zones, policies, address-book, from-zone, to-zone, NAT rule-set, chassis cluster, logical-systems, or routing-instances, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.4.6"
+  version: "1.4.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -375,7 +375,7 @@ Detect `logical-systems.<name>` and `tenants.<name>` in the config tree.
 Parse each context independently, tag all extracted items with `_logical_system` or `_tenant`.
 
 ### 13. Residual Config Capture
-Capture all unhandled `set` lines. Categorize into: IDS Screens, PKI/Certificates, QoS, SNMP, VLANs, Firewall Filters, Bridge Domains, Groups, Other. Store in `residual_raw` for manual review.
+Capture all unhandled `set` lines, with secrets masked first (see [Secret Handling](#secret-handling)). Categorize into: IDS Screens, PKI/Certificates, QoS, SNMP, VLANs, Firewall Filters, Bridge Domains, Groups, Other. Store in `residual_raw` for manual review.
 
 ### 14. Implicit Rules
 Read `security.policies.default-policy` first. It decides what happens to traffic no
@@ -448,6 +448,13 @@ Run these lightweight checks only when the user asks for analysis; for a full au
 - `references/fixture-expected-output.json` — Expected high-level intermediate-schema output for the minimal fixture
 
 ## Secret Handling
+
+**Mask before capture.** Mask secrets before anything is copied to `residual_raw`,
+`metadata.warnings` or a report, unrecognised blocks included: replace the value with
+`"****"` and keep the rest of the line. Treat as secret any value whose statement or field
+name contains password, secret, key, community, passphrase, psk or token (on/off flags
+and key IDs aside), including `pre-shared-key`, `authentication-key`, `secret`, `encrypted-password`, SNMP community names (`snmp community <name>`), and any `$9$`, `$8$` or `$6$` string. Drop private-key bodies entirely, leaving a
+one-line note.
 
 Never emit secrets raw. IKE/VPN pre-shared keys, routing-protocol authentication keys (BGP/OSPF), and user password hashes must be masked as `"****"` (or reduced to a presence flag) with a `metadata.warnings` entry noting the redaction — matching the shared-schema convention (`"psk": "****"`).
 

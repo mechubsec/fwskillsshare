@@ -3,7 +3,7 @@ name: srx-mnha-ipsec-builder
 description: Build a route-based IPsec VPN from an SRX MNHA hub, anchored on a floating loopback, to a spoke SRX over a Junos MCP server, with checked configs, commit-confirmed pushes, cutover and failover tests. Use when building, tuning or testing IPsec to an MNHA hub, or asking about process-packet-on-backup, managed-services ipsec, RT_IPSEC_REPLAY after failover, or IPsec convergence on MNHA. To build the pair use srx-mnha-builder; for design or troubleshooting use srx-mnha.
 license: MIT
 metadata:
-  version: "0.1.10"
+  version: "0.1.11"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, mnha, ipsec, ike, hub-and-spoke, floating-loopback, managed-services-ipsec, process-packet-on-backup, anti-replay, ebgp, bfd, floating-static, commit-confirmed, mcp, approval-gate, failover-test, iperf3]
@@ -67,14 +67,20 @@ CLI commands and ask them to paste the output.
 2. `show version` on all devices: the same release on both hub nodes, and "JUNOS ike"
    present. `show chassis high-availability services-redundancy-group 1` on both hub
    nodes: exactly one ACTIVE, both HEALTHY.
-3. Rescue config on every device (both hub nodes and the spoke): run
-   `show system configuration rescue`. If none exists, `request system configuration
-   rescue save`. If one already exists, get explicit approval before replacing it
-   (`request system configuration rescue save` overwrites the known-good rescue).
-4. Baselines: `show configuration | display set` on each device, saved as
+3. **Secrets check (blocking), before any config read** on any device, the upstream router
+   included: this covers `show configuration`, rescue output, diffs and baseline tools. The
+   server documents that it redacts them, or the user confirms the login class lacks the
+   `secret` permission, so each value is replaced by `/* SECRET-DATA */` (a `## SECRET-DATA`
+   comment beside a value is not redaction; `$9$` strings are reversible; SNMP community
+   names may still show). If neither can be shown, do not read; ask the user for redacted files.
+4. Rescue config on every device (both hub nodes and the spoke): run
+   `show system configuration rescue`. Whether one exists or not, get the user's
+   confirmation that the running config is known-good and explicit approval before
+   `request system configuration rescue save`.
+5. Baselines: `show configuration | display set` on each device, saved as
    `<router>.set`. Prefer it over `get_junos_config`, which can hide `deactivate`d
-   stanzas (`references/mcp-server-notes.md`). Baseline files contain secrets unless
-   the server account reads them as `SECRET-DATA`. Keep them local.
+   stanzas (`references/mcp-server-notes.md`). Keep the files outside any repository,
+   readable only by you (`chmod 600`).
 
 ## Step 1 - Ask the goal first
 
@@ -221,7 +227,7 @@ files in the report.
   `references/mcp-server-notes.md`).
 - Never touch `fxp0`, `system services`, logins or `mgmt_junos`. Never handle the
   pre-shared key.
-- Baseline files contain secrets unless the server account reads them as SECRET-DATA.
+- Baselines are pulled only once secrets are shown not to come back (Step 0).
   Keep them local, never include them in the Step 8 report, and delete them when the
   run ends.
 - One router per MCP call; push the hub **backup node first**.

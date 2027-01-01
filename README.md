@@ -86,13 +86,13 @@ Normalize a vendor config into the shared schema that everything else builds on.
 | Skill | Version | What it does |
 |---|---|---|
 | [parsing-checkpoint-configs](./skills/parsing-checkpoint-configs/SKILL.md) | 0.1.3 draft | Check Point R80+ `show` exports, ShowPolicyPackage and Gaia clish. **Untested on real exports** |
-| [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.10 | Cisco ASA and FTD `show running-config` |
-| [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.10 draft | Cisco Secure Firewall FMC/FDM JSON exports |
-| [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.10 | FortiGate / FortiOS `show full-configuration` |
+| [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.11 | Cisco ASA and FTD `show running-config` |
+| [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.11 draft | Cisco Secure Firewall FMC/FDM JSON exports |
+| [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.11 | FortiGate / FortiOS `show full-configuration` |
 | [parsing-opnsense-configs](./skills/parsing-opnsense-configs/SKILL.md) | 0.1.3 draft | OPNsense `config.xml` and firewall REST API JSON. **Untested apart from one lab firewall** |
-| [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) | 1.1.10 | PAN-OS and Panorama, XML or set format |
+| [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) | 1.1.11 | PAN-OS and Panorama, XML or set format |
 | [parsing-sonicwall-configs](./skills/parsing-sonicwall-configs/SKILL.md) | 0.1.3 draft | SonicWall SonicOS 7 API JSON and CLI exports. **Untested on real exports** |
-| [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md) | 1.4.6 | Juniper SRX / Junos, `display set` or hierarchical |
+| [parsing-srx-configs](./skills/parsing-srx-configs/SKILL.md) | 1.4.7 | Juniper SRX / Junos, `display set` or hierarchical |
 
 ### SRX operational playbooks
 
@@ -101,18 +101,18 @@ Junos commands, design guidance, verification and troubleshooting.
 | Skill | Version | What it does |
 |---|---|---|
 | [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.10 | First-time bring-up of a new or factory-reset SRX |
-| [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.4 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
+| [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.5 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
 | [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.9 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
-| [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.12 draft | IDP detection triage and custom signatures via a Junos MCP server |
+| [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.13 draft | IDP detection triage and custom signatures via a Junos MCP server |
 | [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.6 | Multi-Node High Availability design and troubleshooting |
-| [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.13 draft | Build a new MNHA pair end to end via a Junos MCP server |
-| [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.8 | Convert a chassis-cluster config to MNHA (offline) |
-| [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.10 draft | Route-based IPsec from an MNHA hub to a spoke |
+| [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.14 draft | Build a new MNHA pair end to end via a Junos MCP server |
+| [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.9 | Convert a chassis-cluster config to MNHA (offline) |
+| [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.11 draft | Route-based IPsec from an MNHA hub to a spoke |
 | [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.1 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
-| [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.2 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
+| [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.3 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
 | [srx-sse-ipsec-link](./skills/srx-sse-ipsec-link/SKILL.md) | 0.1.2 draft | Resilient IPsec from an SRX to HPE SSE POPs: DPD, dual tunnels, fail-open |
 | [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.10 | ADVPN spoke-to-spoke shortcuts |
-| [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.6 | AutoVPN hub-and-spoke full-tunnel backhaul |
+| [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.7 | AutoVPN hub-and-spoke full-tunnel backhaul |
 | [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.9 | Static route-based IPsec hub-and-spoke |
 | [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.11 | MPLS L3VPN in flow mode (secure PE/CPE) |
 | [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.5 | Dynamic IP objects from HTTPS feeds |
@@ -150,7 +150,7 @@ Install with `--family deployment`. Names follow `deploy-<what>-<where>`; the ne
 | [deploy-clearpass-proxmox](./skills/deploy-clearpass-proxmox/SKILL.md) | 0.2.8 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
 | [deploy-csrx-proxmox](./skills/deploy-csrx-proxmox/SKILL.md) | 0.1.7 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
 | [deploy-vsrx-kvm](./skills/deploy-vsrx-kvm/SKILL.md) | 0.1.3 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
-| [deploy-srx-chassis-cluster-proxmox](./skills/deploy-srx-chassis-cluster-proxmox/SKILL.md) | 1.2.7 | Chassis cluster with nodes as Proxmox VE guests |
+| [deploy-srx-chassis-cluster-proxmox](./skills/deploy-srx-chassis-cluster-proxmox/SKILL.md) | 1.2.8 | Chassis cluster with nodes as Proxmox VE guests |
 
 ## Quality and Review
 

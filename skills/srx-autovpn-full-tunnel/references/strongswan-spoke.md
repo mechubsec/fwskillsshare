@@ -43,7 +43,8 @@ set security ipsec vpn vpn-1 traffic-selector ts-1 remote-ip 0.0.0.0/0
 - **Seeded PSK:** the hub derives a per-IKE-ID key from the seed. Read it on the
   hub per spoke with `show security ike pre-shared-key gateway-name gw-01
   user-id spoke-01.autovpn-01.example`, and give it to that spoke only (out of
-  band, never in the repo). The `secrets` entry on the spoke is keyed to the
+  band, never in the repo). The user runs this at the console, never the agent or
+  an MCP tool, and does not paste the output: it prints a live key. The `secrets` entry on the spoke is keyed to the
   hub's ID.
 - Use a unique IKE ID per device; blocklists and seeded keys both operate per
   IKE ID.

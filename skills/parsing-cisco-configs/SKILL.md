@@ -3,7 +3,7 @@ name: parsing-cisco-configs
 description: Parse Cisco ASA and FTD LINA running configurations into the shared firewall schema. Use when input contains show running-config, access-list, access-group, object network, object-group, nameif, security-level, NAT, interfaces, or failover, including audit, conversion, diff, summary, and explanation tasks. For FMC- or FDM-managed Firepower policy exported as JSON, use parsing-firepower-configs instead.
 license: MIT
 metadata:
-  version: "1.1.10"
+  version: "1.1.11"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -334,7 +334,7 @@ as potential `application_groups` in the IR for downstream use.
 When inline addresses/services appear in ACLs or object groups without a named reference (e.g., `host 10.0.1.10` directly in an ACL line), create anonymous objects with auto-generated names (e.g., `anon-1-host`, `anon-2-net`). This ensures every IR reference points to a named object.
 
 ### 17. Residual Config Capture
-Capture unrecognized top-level commands verbatim. Categorize into: VPN/IPsec, AAA, QoS, PKI/Certificates, IPv6, Other. Store in `residual_raw` for manual review.
+Capture unrecognized top-level commands verbatim, with secrets masked first (see [Secret Handling](#secret-handling)). Categorize into: VPN/IPsec, AAA, QoS, PKI/Certificates, IPv6, Other. Store in `residual_raw` for manual review.
 
 ### 18. Transparent Mode
 Detect: `firewall transparent` in config
@@ -411,6 +411,13 @@ Run these lightweight checks only when the user asks for analysis; for a full au
 - `references/fixture-expected-output.json` — Expected high-level intermediate-schema output for the minimal fixture
 
 ## Secret Handling
+
+**Mask before capture.** Mask secrets before anything is copied to `residual_raw`,
+`metadata.warnings` or a report, unrecognised blocks included: replace the value with
+`"****"` and keep the rest of the line. Treat as secret any value whose statement or field
+name contains password, secret, key, community, passphrase, psk or token (on/off flags
+and key IDs aside), including `pre-shared-key`, `key` (AAA, RADIUS, TACACS+), `key-string`, `ldap-login-password`, `failover key`, `password`, `passwd`, `enable secret`, SNMP community strings and user auth/priv passwords, and PKCS12 or PEM blocks. Drop private-key bodies entirely, leaving a
+one-line note.
 
 Never emit secrets raw. Tunnel-group pre-shared keys, `username ... password` hashes, BGP neighbor passwords, and SNMP community strings must be masked as `"****"` (or represented as a presence flag) with a `metadata.warnings` entry noting the secret was redacted — matching the shared-schema convention (`"psk": "****"`).
 

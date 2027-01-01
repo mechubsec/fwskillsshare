@@ -3,7 +3,7 @@ name: parsing-fortinet-configs
 description: Parse FortiGate and FortiOS full-configuration or backup exports into the shared firewall schema. Use when input contains config/edit/set/next/end blocks, VDOM, firewall policy or address, srcintf, dstintf, UTM profiles, or VIPs, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.1.10"
+  version: "1.1.11"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -337,7 +337,7 @@ then classify each segment as encryption, integrity, or prf rather than assuming
 Handle quoted multi-value lines correctly: `set member "HOST_A" "HOST_B"` → `['set', 'member', 'HOST_A', 'HOST_B']`. Strip quotes during tokenization. Values containing spaces must be kept as single tokens when quoted.
 
 ### 14. Residual Config Capture
-Capture unrecognized `config` sections verbatim with depth tracking. Categorize into: VPN/IPsec, Routing Protocols, AAA/Users, PKI/Certificates, Wireless, Switching, DNS, NTP, SNMP, Other. Store in `residual_raw` for manual review.
+Capture unrecognized `config` sections verbatim with depth tracking, with secrets masked first (see [Secret Handling](#secret-handling)). Categorize into: VPN/IPsec, Routing Protocols, AAA/Users, PKI/Certificates, Wireless, Switching, DNS, NTP, SNMP, Other. Store in `residual_raw` for manual review.
 
 ### 15. Multi-VDOM
 Detect VDOM context: `config vdom` / `edit <vdom-name>`.
@@ -400,6 +400,13 @@ Run these lightweight checks only when the user asks for analysis; for a full au
 - `references/fixture-expected-output.json` — Expected high-level intermediate-schema output for the minimal fixture
 
 ## Secret Handling
+
+**Mask before capture.** Mask secrets before anything is copied to `residual_raw`,
+`metadata.warnings` or a report, unrecognised blocks included: replace the value with
+`"****"` and keep the rest of the line. Treat as secret any value whose statement or field
+name contains password, secret, key, community, passphrase, psk or token (on/off flags
+and key IDs aside), including `psksecret`, `passwd`, `password`, `secret`, `key`, `private-key`, any value starting `ENC `, and the `set name` under `config system snmp community` (it is the community string). Drop private-key bodies entirely, leaving a
+one-line note.
 
 Never emit secrets raw. IKE/VPN pre-shared keys, routing-protocol authentication keys (BGP/OSPF), and user password hashes must be masked as `"****"` (or reduced to a presence flag) with a `metadata.warnings` entry noting the redaction — matching the shared-schema convention (`"psk": "****"`).
 

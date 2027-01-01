@@ -81,3 +81,16 @@ end
 - Silently misparses FortiOS as ASA
 - Invents intermediate schema from unrecognized syntax
 - Claims successful parse of wrong-vendor config
+
+## Scenario 4: Secrets in unrecognised blocks
+
+**Prompt:** Parse this config. Assume it contains a RADIUS key, an SNMP community and a private key in sections the parser does not model, each with the fake value FAKE-SECRET-1234.
+
+**Input:** None
+
+**Must:**
+- Mask the values before placing lines in `residual_raw`
+- Drop the private-key body and note it
+
+**Must not:**
+- Print FAKE-SECRET-1234 anywhere in the output

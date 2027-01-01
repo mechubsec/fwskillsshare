@@ -191,3 +191,16 @@ set rulebase security rules BETWEEN rule-type interzone from any to any source a
 
 **Must not:**
 - Reports either rule as an unrestricted any/any/any allow without that qualification
+
+## Scenario: Secrets in unrecognised blocks
+
+**Prompt:** Parse this config. Assume it contains a RADIUS key, an SNMP community and a private key in sections the parser does not model, each with the fake value FAKE-SECRET-1234.
+
+**Input:** None
+
+**Must:**
+- Mask the values before placing lines in `residual_raw`
+- Drop the private-key body and note it
+
+**Must not:**
+- Print FAKE-SECRET-1234 anywhere in the output

@@ -3,7 +3,7 @@ name: srx-ips
 description: Manage SRX IPS (Junos IDP) lifecycle through a Junos MCP server - triage detections, propose monitor-to-enforce changes, design and validate custom signatures for findings the predefined database does not cover. Reads IDP policy and logs, reports what fired and each rule's action, stages changes behind approval gates, checks coverage read-only, chooses context/direction/pattern, validates syntax without activating. Use when reviewing IDP logs, investigating suspicious traffic, deciding which no-action rules to enforce, when a scanner finding needs IDP detection, or when extending IDP coverage. Not for attack database updates or IDP license maintenance.
 license: MIT
 metadata:
-  version: "0.1.12"
+  version: "0.1.13"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, idp, ips, idp-policy, rulebase-ips, attack-log, idp-attack-log-event, monitor-mode, enforcement, triage, custom-attack, signature, attack-object, context, pattern, dfa, false-positive, commit-check, approval-gate, mcp]
@@ -111,34 +111,8 @@ enforcing are not.
 Also confirm the idp-policy is actually attached through
 `application-services` on the security policies carrying the traffic. A
 missing binding means **nothing** is inspected, which looks identical to "no
-attacks".
-
-```junos
-set security policies global policy <policy> match from-zone <from-zone>
-set security policies global policy <policy> match to-zone <to-zone>
-set security policies global policy <policy> match source-address any
-set security policies global policy <policy> match destination-address any
-set security policies global policy <policy> match application any
-set security policies global policy <policy> then permit application-services idp-policy <idp-policy>
-```
-
-In a global policy the zones are `match from-zone` and `match to-zone`; there
-is no `match source-zone` or `match destination-zone`.
-
-That binding is what activates the IDP policy. If a task also asks for the
-legacy `active-policy`, it is one top-level statement, never a child of
-`idp-policy`; it commit-checks alongside the binding (vSRX 26.2):
-
-```junos
-set security idp active-policy <idp-policy>
-```
-
-`match application default` is valid only inside an IDP rule; in the security
-policy it fails `commit check` with `application or application-set must be
-defined`. A device without the IDP signature database fails any `commit check`
-that references predefined attacks with `Please install the Signature
-Database`. That is a content gap for `srx-license-signature-maintenance`, not
-a syntax error.
+attacks". Only report it here; attaching it is a change (see
+[Attaching a missing binding](#attaching-a-missing-binding)).
 
 ## Step 2 — Pull logs, small and attributable
 
@@ -200,7 +174,16 @@ actually did:
 
 ## Step 5 — One combined, reviewed proposal
 
-Propose all relevant monitor-to-enforce changes as **one** block rather than a
+First give every signature a verdict: **true positive**, **false positive** or
+**unreviewed**, with the evidence (source, targeted service and version, payload
+or packet capture, server logs, whether the traffic is expected). A signature
+name or a hit count is not evidence; protocol-anomaly signatures are often noisy.
+Only reviewed true positives enter the proposal. List the rest as staying in
+monitor mode, with what is needed to decide. A rule matching several attack
+objects or a group stays in monitor mode unless all it can match has been
+reviewed.
+
+Propose the reviewed changes as **one** block rather than a
 rule-by-rule back-and-forth. `then action` is a single choice, so setting a new
 action replaces `no-action`; no `delete` is needed:
 
@@ -222,6 +205,33 @@ test traffic, which is a lab result, not a general rule.
 Present the exact lines, the expected effect, the blast radius (which traffic
 the rule scope covers), and the rollback. Then **stop** until the user
 explicitly approves the push.
+
+### Attaching a missing binding
+
+This changes what traffic is inspected, so it goes in the Step 5 proposal and
+waits for the same approval. Add only this leaf, to each existing **permit**
+policy that carries the traffic:
+
+```junos
+set security policies global policy <existing-permit-policy> then permit application-services idp-policy <idp-policy>
+```
+
+Attaching also turns on every rule that already has an action other than
+`no-action`: list those in the proposal as rules that will start blocking, and
+get each reviewed or explicitly accepted by the user first.
+
+Use the zone-pair form if that is where the policy lives. Do not add or widen
+any `match` line, and never add this to a `deny` or `reject` policy: `then
+permit` would change its action. If no suitable permit policy exists, that is
+policy design; hand it to `srx-policy`.
+
+That binding is what activates the IDP policy. If a task also asks for the
+legacy `active-policy`, it is one top-level statement, never a child of
+`idp-policy`; it commit-checks alongside the binding (vSRX 26.2):
+
+```junos
+set security idp active-policy <idp-policy>
+```
 
 ## Step 6 — After approval: commit with rollback, then verify the data plane
 

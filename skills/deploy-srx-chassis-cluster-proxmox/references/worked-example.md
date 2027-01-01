@@ -138,7 +138,7 @@ This build is healthy, not exemplary. Both of the following are real and should 
 
 **Redundancy-group priorities are 100 and 1, not symmetric.** It works: if node 0 loses a monitored interface its priority drops to zero and node 1, at priority 1, takes over. But the margin is as thin as it can be while still functioning, and node 1 can never preempt back. A sibling cluster on the same host uses 200 and 100. **Prefer 200/100.** The wide split here is historical, not a design decision worth reproducing.
 
-**Both nodes raise a minor alarm: "Rescue configuration is not set."** Benign, and the only reason an automated health check returns `warn` rather than `pass` on this cluster. Clear it with:
+**Both nodes raise a minor alarm: "Rescue configuration is not set."** Benign, and the only reason an automated health check returns `warn` rather than `pass` on this cluster. Clear it, once the running config is known-good and the operator approves, with:
 
 ```
 request system configuration rescue save
