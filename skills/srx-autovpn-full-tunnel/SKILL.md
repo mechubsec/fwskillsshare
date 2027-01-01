@@ -3,7 +3,7 @@ name: srx-autovpn-full-tunnel
 description: Design, configure, audit, and troubleshoot Juniper SRX AutoVPN full-tunnel hub backhaul. Use when handling group-ike-id gateways, traffic selectors, ARI, shared st0, anti-recursion routes, source NAT, VPN hairpinning, NAT-T, or Junos 24.4R1+ PSK and 0.0.0.0/0 commit errors. Use ADVPN for direct spoke shortcuts.
 license: MIT
 metadata:
-  version: "1.2.3"
+  version: "1.2.4"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, autovpn, ipsec, vpn, hub-and-spoke, full-tunnel, backhaul, traffic-selectors, ari, auto-route-insertion, ikev2, group-ike-id, source-nat, anti-recursion, centralized-egress, st0]
@@ -137,7 +137,8 @@ carries tunnel traffic.
 >   (field-verified with 6 spokes), but zero-touch is lost: adding a spoke
 >   means adding a hub gateway/VPN/`st0` unit.
 > - **Zero-touch `group-ike-id`** → use **certificate (PKI) authentication**.
->   See the `srx-advpn` skill's PKI-enrollment section for the workflow.
+>   The config lines are under "Certificate authentication" after the hub
+>   skeleton; see the `srx-advpn` skill's PKI-enrollment section for enrollment.
 >
 > The original reference lab (Junos 23.2R2) committed `group-ike-id` + PSK;
 > treat that combination as legacy-image-only.
@@ -344,7 +345,21 @@ set security zones security-zone VPN interfaces st0.0
 set routing-options static route 0.0.0.0/0 next-hop 10.0.0.1
 ```
 
-Spoke differs only in: `local-identity hostname srxNN.homelab.local`,
+### Certificate authentication
+
+For zero-touch `group-ike-id`, these lines replace the two authentication lines
+(`authentication-method` and `pre-shared-key`) and the gateway `local-identity`.
+The full IKE block with them passes a commit check on vSRX 26.2R1.7:
+
+```
+set security pki ca-profile LAB-CA ca-identity LAB-CA
+set security ike proposal AUTOVPN-IKE-PROP authentication-method rsa-signatures
+set security ike policy AUTOVPN-IKE-POL certificate local-certificate AUTOVPN-CERT
+set security ike policy AUTOVPN-IKE-POL certificate trusted-ca ca-profile LAB-CA
+set security ike gateway AUTOVPN-HUB-GW local-identity distinguished-name
+```
+
+With a PSK, the spoke differs only in: `local-identity hostname srxNN.homelab.local`,
 `remote-identity hostname srx01.homelab.local`, gateway `address <HUB_WAN>`,
 the **two-half selector** `local-ip 192.168.x.0/24` + `remote-ip 0.0.0.0/1` /
 `128.0.0.0/1` (the literal `0.0.0.0/0` fails commit with a static gateway
