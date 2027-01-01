@@ -137,7 +137,8 @@ end
 - `tcp-portrange`/`udp-portrange` accept `<port>`, `<lo>-<hi>`, or `<dst>:<src-range>`.
 - A canonical service mapping to two predefined names (e.g. `dns` → DNS over TCP+UDP) is
   covered by the predefined `DNS` object only when the source allows both; for one of them
-  define a custom service. Otherwise group them (below).
+  define a custom service. Where no single predefined object covers exactly what the source
+  allows, group only objects that match it (below).
 - CAVEAT for a parser-unresolved app (`confidence: 0.0`):
   `# CAVEAT: unresolved source application emitted as residual custom service — define manually, do not trust port guess` → **manual-not-converted** for that object.
 - CAVEAT when an L7 app from SRX/Palo is decomposed to a port:

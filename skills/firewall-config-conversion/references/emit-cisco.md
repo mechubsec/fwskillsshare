@@ -465,7 +465,13 @@ crypto ikev2 enable outside
   If the source filtered it by policy, emit `no sysopt connection permit-vpn`, which affects
   all tunnels, and put those rules in the outside ACL; say so in a manual item. Order them
   first, scoped to the remote subnets, then `deny ip <remote-subnets> any`, then the outside
-  zone's own rules, so a rule with source `any` does not also admit VPN peers.
+  zone's own rules, so a rule with source `any` does not also admit VPN peers. The VPN block
+  includes the any-zone rules that apply to VPN traffic, scoped the same way, in source order. With a VTI, put
+  these rules in the VTI interface's own ACL instead; the ordering above is for crypto maps. For
+  a crypto map whose remote subnets are unknown or `any`, comment the VPN rules out, list them
+  as manual items and keep `sysopt` disabled; never put `any` in their place. Outside allows
+  with source `any` then still admit VPN peers: name them, and say the draft must not be
+  deployed until the subnets are supplied.
 - CAVEAT: `# CAVEAT: route-based tunnel re-modeled as crypto map / VTI — re-validate peer, proxy-id/match-address, and DH/lifetime against source`.
 
 ## screens (threat-protection)
