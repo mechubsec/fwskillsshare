@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **srx-dynamic-ip-feed** (1.1.5): says what feed expiry does to block and allow lists; the Security Director workaround is marked unverified, needs sign-off, and validates the feed server certificate.
+- **deploy-srx-chassis-cluster-proxmox** (1.2.7): corrected the RG hold-down default and removed a jumbo-frame claim the check cannot support.
+- **srx-mnha-builder** (0.2.13): encrypted-ICL verification uses the `ha-link-encryption` form in both places.
 - **srx-advpn** (1.1.10): per-spoke static gateways are described as static hub-and-spoke without shortcuts, not as an ADVPN fix.
 - **srx-cluster-to-mnha** (1.0.8): a redundancy group with a routed uplink and gateway LANs becomes one hybrid SRG; the worked example now includes the ICL zone and encryption it claims.
 - **deploy-vsrx-kvm** (0.1.3): the recovery job never deletes the stored host configuration.

@@ -3,7 +3,7 @@ name: srx-mnha-builder
 description: Build a new two-node SRX/vSRX Multi-Node High Availability pair from standalone nodes over a Junos MCP server, covering routing, switching or hybrid mode, dedicated or shared ICL, pair sheet, staged configs with pre-push checks and approval gates, HA-activation reboot, formation checks and failover test. Use when standing up an MNHA pair or turning two SRXs into HA. For design or troubleshooting a running pair, use srx-mnha.
 license: MIT
 metadata:
-  version: "0.2.12"
+  version: "0.2.13"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, mnha, high-availability, srg, icl, bfd, bgp, signal-route, vip, ha-link-encryption, mcp, approval-gate, failover-test]
@@ -272,8 +272,9 @@ This skill never reboots a device; the user performs the reboot.
    `timeout`, then confirm the node with `gather_device_facts`.
 3. On vSRX, if `show interfaces terse` lists no `ge-` interfaces, the user needs a full
    VM stop and start.
-4. With an encrypted ICL, also check `show security ike security-associations` and
-   `show security ipsec security-associations` for the ICL peer once both nodes are up.
+4. With an encrypted ICL, also check `show security ipsec security-associations
+   ha-link-encryption` once both nodes are up. The plain `show security ike|ipsec
+   security-associations` output does not list ICL SAs.
 
 ## Step 10 - Verify formation
 

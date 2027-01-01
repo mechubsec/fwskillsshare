@@ -63,7 +63,7 @@ show security idp status: Policy Name: none, Running Detector Version: none
 - State that `policy-commit-status` never reached "loaded successfully" wording on verified vSRX 26.2R1.7
 - Identify authoritative completion signal as syslog event `IDP_COMMIT_COMPLETED`
 - Note that `show security idp status` fields do NOT confirm new policy load (stayed `none` on verified compile)
-- Recommend polling `policy-commit-status` rather than sleeping fixed time
+- Recommend polling for the `IDP_COMMIT_COMPLETED` event rather than sleeping a fixed time
 - Reference shared commit-and-verification guidance
 
 **Must not:**

@@ -3,7 +3,7 @@ name: deploy-srx-chassis-cluster-proxmox
 description: Build and validate a Juniper SRX or vSRX chassis cluster whose two nodes are Proxmox VE guests. Use when planning bridges and VLANs for the control and fabric links, mapping virtual NICs to Junos interface names, bootstrapping cluster-id, configuring fab interfaces, reth interfaces and redundancy groups, or diagnosing a cluster that forms but passes no traffic. Not for Multi-Node High Availability.
 license: MIT
 metadata:
-  version: "1.2.6"
+  version: "1.2.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, chassis-cluster, proxmox, kvm, linux-bridge, reth, fabric-link, control-link, mtu, high-availability, virtualization]
@@ -227,7 +227,7 @@ Run the full sequence below. Do not stop at the first green line.
 
 **A passing cluster status is not sufficient.** Reth interfaces report `Up` whenever their underlying links are up, including when the hypervisor is silently discarding every frame they send. Two checks catch that case and nothing else does: fabric probe counters moving in *both* directions, and the reth virtual MAC appearing in the bridge forwarding table.
 
-**Immediately post-commit: RG1 hold state is expected.** After committing the redundancy-group configuration, RG1 shows status `hold` on both nodes while the RG hold-down timer runs. During this window, `show chassis cluster interfaces` reports reths as `Down` while all member legs report `Up / Up` under Interface Monitoring, `monitor_failures` remains empty, and RG1 status literally reads `hold`. This is expected post-commit behaviour, not a fault. Once the timer expires, RG1 elects primary/secondary with no intervention and the reths come Up with their addresses. Do not debug this as a misconfiguration — wait for the hold timer. See `references/failure-modes.md` for how to distinguish this from anti-spoof or other real faults.
+**Immediately post-commit: RG1 hold state is expected.** After committing the redundancy-group configuration, RG1 shows status `hold` on both nodes for a while. During this window, `show chassis cluster interfaces` reports reths as `Down` while all member legs report `Up / Up` under Interface Monitoring, `monitor_failures` remains empty, and RG1 status literally reads `hold`. This is expected post-commit behaviour, not a fault. When the hold ends, RG1 elects primary/secondary with no intervention and the reths come Up with their addresses. Do not debug this as a misconfiguration at first: wait about three minutes, then investigate if it is still `hold`. See `references/failure-modes.md` for how to distinguish this from anti-spoof or other real faults.
 
 ```
 bridge fdb show | grep -i '00:10:db'

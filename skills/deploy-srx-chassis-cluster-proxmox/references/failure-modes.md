@@ -33,7 +33,7 @@ Chassis-cluster failures on a hypervisor rarely announce themselves. This table 
 
 After committing the redundancy-group configuration, RG1 enters a **hold state** on both nodes while the RG hold-down timer runs. This is expected post-commit behaviour, not a misconfiguration.
 
-On the third build (Junos 26.2R1.7) RG1 was observed in `hold` shortly after the commit and had resolved on its own by a re-check **180 seconds later**; the exact duration was not timed. Junos defaults the RG hold-down to 300 seconds, which is consistent with that observation but was not independently measured here. Treat it as minutes, not seconds — and wait rather than intervene.
+On the third build (Junos 26.2R1.7) RG1 was observed in `hold` shortly after the commit and had resolved on its own by a re-check **180 seconds later**; the exact duration was not timed. Juniper's default `hold-down-interval` is 300 seconds for RG0 but 1 second for RG1 and above ([reference](https://www.juniper.net/documentation/en_US/junos/topics/reference/configuration-statement/chassis-edit-hold-down-interval.html)), so the timer alone does not explain that delay and its cause is unknown. Wait about three minutes; if RG1 still shows `hold`, investigate (configured `hold-down-interval`, interface monitoring, `show chassis cluster information`).
 
 **During the hold window:**
 
