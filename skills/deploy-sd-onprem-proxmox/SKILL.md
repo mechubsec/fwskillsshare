@@ -3,7 +3,7 @@ name: deploy-sd-onprem-proxmox
 description: Deploy and validate Juniper Security Director On-Prem 25/26 as a Proxmox VE KVM guest. Use when planning, installing, rebuilding, validating network connectivity or first-boot seed data, and onboarding SRX/Junos devices. Not for Junos Space Security Director or Security Director Cloud.
 license: MIT
 metadata:
-  version: "1.2.8"
+  version: "1.2.9"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [security-director, sd-on-prem, juniper, proxmox, kvm, qcow2, vm-deploy, virtio, ntp, log-collector, device-onboarding]
@@ -347,6 +347,7 @@ Complete before declaring deployment successful:
 - [ ] UI VIP serves `https://<ui-vip>` (Juniper self-signed cert)
 - [ ] `https://<ui-vip>/login` returns 200
 - [ ] Subscription/license assigned (Admin → Subscriptions)
+- [ ] Seed ISO ejected and deleted, `kvm-env.ini` deleted, and the passwords entered at extraction changed (HOWTO §7a, approval required)
 - [ ] VM snapshot taken before onboarding
 
 **Device NTP preflight (Stage 5) — every managed SRX:**

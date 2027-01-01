@@ -32,6 +32,9 @@ Compare the results side by side.
   MTU problem on the ICL path; fix it before Stage 2.
 - `show security zones security-zone <ICL_ZONE>` → the ICL interface is listed and
   `bfd` is in the host-inbound protocols.
+- Shared ICL: `show security zones security-zone <ICL_TRANSPORT_ZONE>` → the
+  transport interface lists its own services and protocols, and what it had from the
+  zone still works (for an upstream segment, BGP stays established).
 
 ## After Stage 2 + reboot (HA formation)
 `show chassis high-availability information`:
@@ -60,7 +63,7 @@ the ICL was encrypted (field-confirmed 2026-09-25).
 A node rebooted alone into MNHA mode shows peer `Conn State: DOWN` and SRG1 `HOLD`. That is
 expected until its peer comes up. If Conn State is DOWN with no IKE SA, check the
 following before BFD: the same PSK on both nodes, `system-services ike` on the ICL zone
-(shared ICL: on the transport zone too), and the junos-ike package on both nodes.
+(shared ICL: on the transport interface too), and the junos-ike package on both nodes.
 
 ### Both nodes ACTIVE, or Conn State DOWN: check in this order
 1. **BFD blocked on the ICL zone.** Signature: ICMP across the ICL at 0% loss, but

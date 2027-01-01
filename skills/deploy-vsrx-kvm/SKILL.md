@@ -3,7 +3,7 @@ name: deploy-vsrx-kvm
 description: Plan and validate a Juniper vSRX virtual firewall on a generic Linux KVM/libvirt host or an HPE hypervisor server, not Proxmox. Use when sizing vCPU, RAM and the RE/PFE core split, pinning and isolating CPUs, choosing Linux bridges versus SR-IOV or passthrough, mapping NICs to ge-0/0/x, scaling a vSRX on an HPE ProLiant with 100GE NICs, building a rugged fanless edge box with a watchdog, rescue-config redeploy, a 4G/5G modem and host firewall, finding licensing pointers, or running day-1 checks such as show chassis fpc pic-status. Throughput figures are lab results, not guarantees.
 license: MIT
 metadata:
-  version: "0.1.4"
+  version: "0.1.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [vsrx, juniper, kvm, libvirt, linux-bridge, sr-iov, cpu-pinning, hugepages, hpe-hypervisor, edge, wwan, watchdog, deployment]
@@ -37,7 +37,7 @@ user tells you, including answers to your questions.
 - [Hand-offs and rollback](#hand-offs-and-rollback)
 - [References](#references)
 
-> **STATUS: draft (v0.1.4).** Paraphrased from three HPE TechPost articles by
+> **STATUS: draft (v0.1.5).** Paraphrased from three HPE TechPost articles by
 > Karel Hendrych, credited with permission: "vSRX on mini-PC with Linux/KVM"
 > (2024-04-21), "Industrial SRX mk1 (Project Taco)" (2025-05-22) and "vSRX on
 > HPE ProLiant DL110 Gen12 and HPE Hypervisor" (2026-12-07). Every host-side

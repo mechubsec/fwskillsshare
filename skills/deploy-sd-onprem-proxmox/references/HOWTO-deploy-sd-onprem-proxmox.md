@@ -733,6 +733,27 @@ Only when every device passes does onboarding begin.
 
 ---
 
+## 7a. Remove the seed material
+
+After the first login works, clean up with operator approval (these are deletions):
+
+```bash
+qm set <vmid> --ide2 none,media=cdrom     # eject the seed ISO
+rm -f -- /var/lib/vz/template/iso/sd-onprem-seed.iso \
+  "$VM_DIR"/Security-Director-OnPrem-kvm.iso "$VM_DIR"/kvm-env.ini
+```
+
+`kvm-env.ini` can hold CLI and SCP credentials in plain text, and the seed ISO is
+built from the same answers (treat it as holding them; its content was not
+inspected). Change the CLI admin password and any SCP account password entered
+at the extractor prompts. Also remove any other copies and backups of these files.
+
+Not verified: whether the appliance reads the ISO again after first boot. A
+snapshot taken while it was attached still refers to it, so a rollback needs the
+ejected state set again or the ISO rebuilt (re-run the extractor with `--no-run`).
+
+---
+
 ## 8. The log path (the hard part)
 
 **SD On-Prem collects structured syslog over TLS on TCP/6514** (not plain UDP/514).
@@ -767,19 +788,31 @@ set routing-options static route <log-VIP>/32 next-hop <toward-gateway>
 
 # the log-gateway FW (infra-vsrx in the worked example): permit + source-NAT
 set applications application sd-syslog-tls protocol tcp destination-port 6514
-set security policies global policy 600-syslog-to-sd match from-zone <fabric> to-zone <collector-leg-zone>
-set security policies global policy 600-syslog-to-sd match application [ junos-syslog sd-syslog-tls ]
+set security address-book global address sd-log-vip <log-VIP>/32
+set security address-book global address sd-log-dev-1 <device-log-source-prefix>   # one per prefix
+set security address-book global address-set sd-log-devices address sd-log-dev-1
+set security policies global policy 600-syslog-to-sd match from-zone <fabric>
+set security policies global policy 600-syslog-to-sd match to-zone <collector-leg-zone>
+set security policies global policy 600-syslog-to-sd match source-address sd-log-devices
+set security policies global policy 600-syslog-to-sd match destination-address sd-log-vip
+set security policies global policy 600-syslog-to-sd match application sd-syslog-tls
 set security policies global policy 600-syslog-to-sd then permit
+set security policies global policy 600-syslog-to-sd then log session-close
 insert security policies global policy 600-syslog-to-sd before policy <deny-all>
 set security nat source rule-set logs-to-sd from zone [ <fabric-zones> ] to zone <collector-leg-zone>
 set security nat source rule-set logs-to-sd rule nat-logs match source-address <fabric-supernets>
 set security nat source rule-set logs-to-sd rule nat-logs match destination-address <log-VIP>/32
 set security nat source rule-set logs-to-sd rule nat-logs then source-nat interface
 
-# transit FWs between device and gateway: permit tcp/6514 (their stateful session handles the return)
-set applications application sd-syslog-tls protocol tcp destination-port 6514
-set security policies global policy 600-syslog-to-sd match application [ junos-syslog sd-syslog-tls ]  # + route the VIP onward
+# transit FWs between device and gateway: the same policy with the same match lines
+# (their own zone names), application, address entries and log; their stateful session
+# handles the return. Route the VIP onward.
 ```
+
+Keep every match line. A global policy without zone and address restrictions opens
+TCP/6514 far more widely than log delivery needs. List only the devices' real
+log source prefixes. A firewall that already uses zone-attached address books
+needs these entries in that style instead of the global book.
 
 **Verify** on the log-gateway FW:
 `show security flow session destination-prefix <log-VIP> protocol tcp` — a healthy
