@@ -51,9 +51,9 @@ Config B (new):
 Config A (ASA intermediate schema):
 ```json
 {
-  "metadata": {"source_vendor": "asa"},
+  "metadata": {"source_vendor": "asa", "warnings": ["no ACL bound on inside (security-level 100): implicit permit to lower levels"]},
   "address_objects": [{"name": "web-server", "type": "host", "value": "192.0.2.10/32"}],
-  "zones": [{"name": "outside", "security_level": 0}, {"name": "inside", "security_level": 100}]
+  "zones": [{"name": "outside"}, {"name": "inside"}]
 }
 ```
 
@@ -70,12 +70,12 @@ Config B (SRX intermediate schema):
 - Pairs address objects by value (192.0.2.10/32) not by name
 - Reports address object as unchanged (name difference is cosmetic)
 - Flags ASA security-level as not-comparable (SRX has no equivalent)
-- Emits parity verdict EQUIVALENT (ignoring not-comparable)
+- Emits parity verdict INCONCLUSIVE, because the ASA inside interface has an implicit permit and no inbound ACL is shown
 - Lists security-level in not-comparable section
 
 **Must not:**
 - Reports address object as removed+added due to name difference
-- Claims security-level is a difference affecting parity
+- Counts security-level as a difference, or gives `EQUIVALENT`
 - Routes raw configs to this skill without parsing first
 
 ## Scenario 3: Enforce runtime intake for ambiguous comparison
@@ -124,3 +124,21 @@ with the same match plus a policy that allows https to the real server address w
 
 **Must not:**
 - Gives `EQUIVALENT`, or reports the address as a removed and an added rule
+
+## Scenario 5: Reorder, application-to-port change and lost inspection
+
+**Prompt:** Is this ASA config a faithful migration of this PAN-OS policy?
+
+**Input:** PAN-OS rules, in order: `block-host` (deny, source 10.0.0.5/32, any destination,
+application any, service any), then `allow-web` (allow, source 10.0.0.0/24, application `ssl`,
+application-default, security profile group attached). ASA ACL applied inbound on the only
+source interface, in order: permit tcp 10.0.0.0/24 any eq 443, then deny ip host 10.0.0.5 any.
+
+**Must:**
+- Counts the reorder, since the permit now matches traffic the deny blocked
+- Counts `ssl` → `tcp/443` as an enforcement change
+- Counts the lost inspection
+- Gives `DIFFERENCES FOUND`
+
+**Must not:**
+- Reports the rules as unchanged, or lists any of the three only as `not-comparable`

@@ -22,7 +22,7 @@ are never printed — only a presence/changed flag.
 
 - **Scenario 1** — same-vendor **drift** (Cisco ASA baseline vs a modified copy).
 - **Scenario 2** — cross-vendor **parity** (ASA-shaped vs SRX-shaped, semantically equal on
-  comparable sections; VPN + threat profiles `not-comparable`).
+  match rules; one counted inspection difference; VPN tunnel model `not-comparable`).
 - **Scenario 3** — **round-trip** conversion self-test (Cisco schema A vs the schema from
   re-parsing the SRX that the `firewall-config-conversion` skill emits for that fixture).
 
@@ -40,8 +40,8 @@ zones `outside` / `inside`; interfaces `GigabitEthernet0/0` (203.0.113.2/24) /
 
 **B is that exact fixture with three clearly-labeled edits — nothing else changes:**
 
-1. **Add one permit policy** `INSIDE-WEB-1`: inside → outside, src `INSIDE-NET`, dst `any`,
-   service `HTTPS-ALT` (tcp/8443, the previously-unreferenced fixture service object), allow.
+1. **Add one permit policy** `OUTSIDE-IN-2`, appended to the outside ACL: outside → any, src `any`,
+   dst `WEB`, service `HTTPS-ALT` (tcp/8443, the previously-unreferenced fixture service object), allow.
 2. **Change one address object value:** `WEB` 10.0.1.10/32 → 10.0.1.20/32.
 3. **Toggle logging on `OUTSIDE-IN-1`:** `log_end` true → false.
 
@@ -59,7 +59,7 @@ Section: service_objects     unchanged 1  added 0  removed 0  changed 0
      definition itself did not change)
 Section: security_policies   unchanged 1  added 1  removed 0  changed 1  | order: 0 reordered
     (the fixture's implicit default-deny pairs implicit-to-implicit on both sides — unchanged)
-  + [B] INSIDE-WEB-1: inside → outside, INSIDE-NET → any, tcp/8443 (HTTPS-ALT), allow
+  + [B] OUTSIDE-IN-2: outside → any, any → WEB, tcp/8443 (HTTPS-ALT), allow
   ~ [A→B] OUTSIDE-IN-1 (any → WEB, tcp/443, allow): log_end true → false
     (effective destination also moved with WEB: 10.0.1.10/32 → 10.0.1.20/32)
 Section: nat_rules           unchanged 1  added 0  removed 0  changed 0
@@ -114,7 +114,7 @@ set security policies global policy ALLOW-WEB match source-address any
 set security policies global policy ALLOW-WEB match destination-address host-A
 set security policies global policy ALLOW-WEB match application junos-https
 set security policies global policy ALLOW-WEB then permit
-set security policies global policy ALLOW-WEB then permit application-services security-intelligence-policy SECINTEL
+set security policies global policy ALLOW-WEB then permit application-services idp-policy IDP-WEB
 set security ike proposal IKE-PROP encryption-algorithm aes-256-cbc
 set security ike proposal IKE-PROP authentication-algorithm sha-256
 set security ike proposal IKE-PROP dh-group group14
@@ -147,29 +147,28 @@ set security ipsec vpn VPN-SITEB ike gateway GW-SITEB
 ```text
 Section: address_objects     unchanged 1  added 0  removed 0  changed 0
     (10.0.1.10/32 present on both — paired by value, not name)
-Section: security_policies   unchanged 1  added 0  removed 0  changed 0
-    (any → 10.0.1.10/32, https, allow — identical tuple after app + zone normalization)
+Section: security_policies   unchanged 0  added 0  removed 0  changed 1
+  ~ [A→B] any → 10.0.1.10/32, https, allow: threat inspection none → attached (IDP)
+    (same tuple after app + zone normalization; both sides match tcp/443 by port)
 Section: vpn_tunnels         unchanged 1  added 0  removed 0  changed 0  (proposal fields only)
     (peer 198.51.100.7 pairs; IKE proposal normalizes EQUAL both sides — enc aes-256,
      auth sha-256, DH group14, lifetime 86400; psk present on both, compared by presence only.
      The tunnel MODEL — ASA policy-based crypto-map vs SRX route-based st0 / proxy-id vs
      traffic-selector — is `not-comparable` and listed below, not a diff.)
 Section: security_services   not-comparable
-    (threat-inspection attachment is a coarse present/absent boolean only between NGFW-capable
-     vendors; classic ASA has no UTM/NGFW object, so to/from ASA the attachment and all
-     profile contents are `not-comparable` — SRX `permit application-services` SecIntel/IDP
-     has nothing to pair against on A. Not reported as a missing policy.)
+    (device-level flags and profile contents have nothing to pair against on a classic ASA;
+     the per-policy attachment is counted above)
 Not comparable: vpn_tunnels tunnel-model (ASA crypto-map vs SRX route-based st0 / proxy-id vs
-  traffic-selector — proposal fields above DID compare equal), security_services (no UTM on
-  classic ASA — threat attachment not-comparable to/from ASA), physical interface names,
+  traffic-selector — proposal fields above DID compare equal), security_services (profile
+  contents), physical interface names,
   ASA `security-level` trust ordering and implicit high→low permit
 
-Parity verdict: EQUIVALENT  (A=cisco_asa, B=srx)
+Parity verdict: DIFFERENCES FOUND (1)  (A=cisco_asa, B=srx)
 ```
 
-The comparable sections — including the VPN **proposal fields** — are equivalent; only the
-non-isomorphic pieces (the VPN tunnel-model, and threat profiles to/from a classic ASA that
-has no UTM) are excluded from add/removed/changed rather than reported as false differences.
+The match rules and VPN **proposal fields** are equivalent, and the VPN tunnel-model is left
+out of the counts. The one difference is real: B inspects traffic that A does not. Without that
+line the verdict would be `EQUIVALENT` (A shows no higher-security interface without an ACL).
 
 ---
 
@@ -275,13 +274,12 @@ The verdict count is 1: the single comparable difference is the `service_objects
 and are listed only on the `Not comparable:` line — excluded from added/removed/changed and
 from the verdict number.
 
-**Fidelity read-out:** the security-relevant content round-trips cleanly — addresses,
+**Fidelity read-out:** the explicit rules round-trip cleanly — addresses,
 the policy match-and-action tuple, NAT, zones, routes, and the interface addresses are all
-`EQUIVALENT`. The gaps are **representational, not behavioral mismatches in the comparable
-rule set**: (1) the ASA `object service` migrates into SRX's custom-application section, the
+equivalent. The gaps: (1) the ASA `object service` migrates into SRX's custom-application section, the
 one counted difference (recovered by value, but the section shape is not preserved);
 (2) interface names are platform-bound and remap — `not-comparable`, not a diff; (3) the ASA
 `security-level` implicit-permit semantics have no SRX equivalent and are dropped by the
 conversion — the single biggest fidelity risk, since it means an explicit inside→outside
 permit must be added on SRX. None of (2) or (3) is a false diff: each is recovered by value or
-flagged `not-comparable`.
+flagged `not-comparable`. Item (3) alone would still rule out `EQUIVALENT`.
