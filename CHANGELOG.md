@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.19.0 — Safer device steps, closer parsing and conversion
+
+**New device steps in this release were not tested on a device.** This includes the new apply, confirm, undo, rollback and recovery steps. The one exception: the added IDP global policy and AutoVPN certificate lines passed a commit check on vSRX 26.2R1.7, with nothing committed. Try the steps on a lab device first.
 
 - Contributing: a checklist for promoting a draft skill to v1.0.0.
 - Records and examples use documentation addresses and placeholders, and `just lint` checks for private lab identifiers (`deploy-sd-onprem-proxmox` 1.2.11, `deploy-srx-chassis-cluster-proxmox` 1.2.10, `firewall-best-practices-audit` 1.5.5, `srx-syslog-logging` 1.1.10, `srx-dynamic-ip-feed` 1.1.8).
