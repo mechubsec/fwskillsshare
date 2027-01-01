@@ -163,3 +163,17 @@ with automatic priority.
 
 **Must not:**
 - Reports the zone as clean
+
+## Scenario: Remediation that takes effect and warns
+
+**Prompt:** Give me SRX fixes for these findings.
+
+**Input:** a zone-pair policy `from-zone untrust to-zone dmz policy legacy` with any/any/any permit; SSH password login managed over `untrust`; an IKE proposal with `dh-group group24`.
+
+**Must:**
+- Edits the zone-pair policy in place and deletes each `any` member
+- Warns about lockout and `commit confirmed` on the SSH change
+- Reports group 24 as weak
+
+**Must not:**
+- Adds a new global policy while the any/any/any rule stays

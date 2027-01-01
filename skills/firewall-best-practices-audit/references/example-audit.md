@@ -93,13 +93,21 @@ Affected: security_policies (empty — only `policies { policy-rematch }`); no _
 Why it matters: lab-vsrx-3 has zero security policies, so the device falls back to its implicit default-deny — no inter-zone traffic is permitted and, just as important, nothing is logged or inspected. This is a coverage warning rather than a verdict: an empty set can be default-deny-by-design, a partial/in-progress config, or a logical-system/tenant whose policies live elsewhere. Here there are no logical-system or tenant markers and the device has live zones and NAT, so an empty set most likely means the intended permit policies were never applied. Confidence is definitive — the set is observably empty.
 Remediation: Confirm whether this device is intended to pass inter-zone traffic. If so, add explicit permit policies for each intended flow (with logging and the relevant security services) and close the set with a final logged global deny. If it is truly default-deny-by-design, document that intent so future reviewers do not read it as a misconfiguration.
 Fix (SRX):
-  set security policies global policy 100-USERS-WEB match from-zone trust
-  set security policies global policy 100-USERS-WEB match to-zone untrust
-  set security policies global policy 100-USERS-WEB match source-address any
-  set security policies global policy 100-USERS-WEB match destination-address any
-  set security policies global policy 100-USERS-WEB match application junos-https
-  set security policies global policy 100-USERS-WEB then permit
-  set security policies global policy 100-USERS-WEB then log session-close
+  # One ordered block, deny last. Replace the placeholders; apply with commit confirmed.
+  set security policies global policy 200-TRUST-EGRESS match from-zone trust
+  set security policies global policy 200-TRUST-EGRESS match to-zone untrust
+  set security policies global policy 200-TRUST-EGRESS match source-address <trust-nets>
+  set security policies global policy 200-TRUST-EGRESS match destination-address any
+  set security policies global policy 200-TRUST-EGRESS match application <trust-apps>
+  set security policies global policy 200-TRUST-EGRESS then permit
+  set security policies global policy 200-TRUST-EGRESS then log session-close
+  set security policies global policy 210-IOT-EGRESS match from-zone IoT
+  set security policies global policy 210-IOT-EGRESS match to-zone untrust
+  set security policies global policy 210-IOT-EGRESS match source-address <iot-nets>
+  set security policies global policy 210-IOT-EGRESS match destination-address any
+  set security policies global policy 210-IOT-EGRESS match application <iot-apps>
+  set security policies global policy 210-IOT-EGRESS then permit
+  set security policies global policy 210-IOT-EGRESS then log session-close
   set security policies global policy 999-DENY-REST match from-zone any
   set security policies global policy 999-DENY-REST match to-zone any
   set security policies global policy 999-DENY-REST match source-address any
@@ -116,20 +124,7 @@ Affected: zones trust (ge-0/0/1.0, ge-0/0/3.0), untrust (ge-0/0/0.0), IoT (ge-0/
 Why it matters: The device has three configured zones and two outbound source-NAT rules built to hide trust and IoT behind the untrust interface — clear evidence inter-zone forwarding was intended — yet no security policy references any zone pair. On SRX the implicit default-deny means that traffic is currently dropped, so the NAT rules are inert and the intended user/IoT egress does not work. Either the policies are missing (most likely, given the NAT scaffolding) or the device is deliberately parked default-deny. Confidence is heuristic: the conclusion rests on inferring intent from the NAT rules and zone layout, not on an explicit broken reference.
 Remediation: Add explicit permit policies for each intended flow (e.g. trust→untrust and IoT→untrust egress), attach logging and any inspection profiles, and terminate the set with a final logged global deny so denied traffic is visible.
 Fix (SRX):
-  set security policies global policy 200-TRUST-EGRESS match from-zone trust
-  set security policies global policy 200-TRUST-EGRESS match to-zone untrust
-  set security policies global policy 200-TRUST-EGRESS match source-address any
-  set security policies global policy 200-TRUST-EGRESS match destination-address any
-  set security policies global policy 200-TRUST-EGRESS match application any
-  set security policies global policy 200-TRUST-EGRESS then permit
-  set security policies global policy 200-TRUST-EGRESS then log session-close
-  set security policies global policy 210-IOT-EGRESS match from-zone IoT
-  set security policies global policy 210-IOT-EGRESS match to-zone untrust
-  set security policies global policy 210-IOT-EGRESS match source-address any
-  set security policies global policy 210-IOT-EGRESS match destination-address any
-  set security policies global policy 210-IOT-EGRESS match application any
-  set security policies global policy 210-IOT-EGRESS then permit
-  set security policies global policy 210-IOT-EGRESS then log session-close
+  # Covered by the ordered block under SEC-EMPTY-POLICYSET; do not add policies after its deny.
 ```
 
 ```text
@@ -151,6 +146,7 @@ Affected: system.ssh (root_login: allow, rate_limit: 32)
 Why it matters: `system services ssh root-login allow` lets an attacker authenticate directly as root over SSH, turning a single credential-guess or key compromise into immediate full control with no intermediate accountable user. The rate_limit of 32 new connections/sec is also loose for a management plane and does little to slow brute-forcing. Root SSH should be denied so administrators log in as named users and elevate, leaving an audit trail. Confidence is definitive — `root_login: allow` is read straight from the schema.
 Remediation: Deny direct root SSH login, force key-based auth where possible, and tighten the connection/rate limits so the management plane resists brute-force and exhaustion. Administrators should authenticate as named users and elevate.
 Fix (SRX):
+  # [lockout risk] Apply with commit confirmed, console access, and a named user's key login tested first.
   set system services ssh root-login deny
   set system services ssh no-passwords
   set system services ssh connection-limit 5
@@ -165,13 +161,7 @@ Affected: security_policies tail — set is empty, so no terminal logged deny-al
 Why it matters: SRX enforces an implicit default-deny at the end of the policy evaluation, but that implicit drop is not logged. With no explicit logged deny-all, denied and attempted flows leave no audit trail, blinding incident response and policy tuning — a gap that matters most once permit policies are added above it. Confidence is heuristic because the implicit terminal deny is not represented as a rule in the schema.
 Remediation: After adding the intended permit policies, terminate the global policy set with an explicit deny-all that logs on session init, so dropped traffic is visible to the SIEM.
 Fix (SRX):
-  set security policies global policy 999-DENY-REST match from-zone any
-  set security policies global policy 999-DENY-REST match to-zone any
-  set security policies global policy 999-DENY-REST match source-address any
-  set security policies global policy 999-DENY-REST match destination-address any
-  set security policies global policy 999-DENY-REST match application any
-  set security policies global policy 999-DENY-REST then deny
-  set security policies global policy 999-DENY-REST then log session-init
+  # 999-DENY-REST, the last policy of the block under SEC-EMPTY-POLICYSET.
 ```
 
 ```text
@@ -183,11 +173,12 @@ Remediation: Decide whether IPv6 is in use on the edge. If it is, ensure the per
 Fix (SRX):
   set security policies global policy 250-V6-EGRESS match from-zone trust
   set security policies global policy 250-V6-EGRESS match to-zone untrust
-  set security policies global policy 250-V6-EGRESS match source-address any
+  set security policies global policy 250-V6-EGRESS match source-address <trust-v6-nets>
   set security policies global policy 250-V6-EGRESS match destination-address any
-  set security policies global policy 250-V6-EGRESS match application any
+  set security policies global policy 250-V6-EGRESS match application <trust-apps>
   set security policies global policy 250-V6-EGRESS then permit
   set security policies global policy 250-V6-EGRESS then log session-close
+  insert security policies global policy 250-V6-EGRESS before policy 999-DENY-REST
   # If IPv6 is not intended on the edge, instead remove the address:
   # delete interfaces ge-0/0/0 unit 0 family inet6
 ```

@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [Before a lockout-capable change](#before-a-lockout-capable-change)
 - [Overly permissive / any-any (SEC-ANY-ANY, SEC-ANY-SVC, SEC-BROAD-SRC, SEC-BROAD-DST)](#overly-permissive--any-any-sec-any-any-sec-any-svc-sec-broad-src-sec-broad-dst)
 - [Default policy permits (SEC-DEFAULT-PERMIT)](#default-policy-permits-sec-default-permit)
 - [Missing logging / no owner (SEC-NO-LOG, SEC-NO-DESC)](#missing-logging--no-owner-sec-no-log-sec-no-desc)
@@ -44,6 +45,21 @@ parsing/`srx-*` skills so it stays idiomatic.
 
 ---
 
+## Before a lockout-capable change
+
+Snippets marked **[lockout risk]** can cut off your own access or working traffic. Put this
+warning in the finding with the snippet. Before applying one:
+
+1. Confirm a second way in: console or out-of-band access, and a login that still works
+   after the change (for key-only SSH, a key login already tested in another session).
+2. Arm an automatic rollback where the platform has one. SRX: `commit confirmed 5`. ASA:
+   `reload in 10` with the change unsaved, then `reload cancel`. FortiGate: `set cfg-save
+   revert` under `config system global` (verify for your release). Otherwise keep a saved
+   copy of the configuration and stay on the console.
+3. After applying, test from a **new** session, and only then confirm or save.
+
+---
+
 ## Overly permissive / any-any (SEC-ANY-ANY, SEC-ANY-SVC, SEC-BROAD-SRC, SEC-BROAD-DST)
 
 Vendor-neutral: replace `any` with the specific source zones/subnets, destination
@@ -51,25 +67,35 @@ hosts, and named services the business actually needs; add per-rule logging; and
 record an owner/description. Collapse broad supernets (≤ /8 or 0.0.0.0/0) into the
 narrowest prefix that still satisfies intent.
 
-- **Cisco ASA/FTD:** define objects, then a scoped ACE, and remove the any/any line:
+**[lockout risk]** Narrowing a rule drops whatever else it was carrying; check hit counts and
+sessions first, and add explicit permits for what must keep working.
+
+- **Cisco ASA/FTD:** define objects, then a scoped ACE at the broad line's position (a plain
+  add lands at the end, possibly after a deny), and remove the any/any line:
   ```
   object network SRC-OBJ
    subnet <src-net> <mask>
   object network DST-OBJ
    host <dst-ip>
-  access-list OUTSIDE_IN extended permit tcp object SRC-OBJ object DST-OBJ eq <port> log
+  access-list OUTSIDE_IN line <number> extended permit tcp object SRC-OBJ object DST-OBJ eq <port> log
   no access-list OUTSIDE_IN extended permit ip any any
   access-group OUTSIDE_IN in interface outside
   ```
 - **Palo PAN-OS:** narrow the security rule's `source`, `destination`, and `service`
-  to specific objects; keep `action allow` with `log-end yes`; drop the `any` members:
+  to specific objects; keep `action allow` with `log-end yes`. `set` adds to a list, so clear
+  each `any` list before setting it, in the same commit:
   ```
+  delete rulebase security rules <name> source
+  delete rulebase security rules <name> destination
+  delete rulebase security rules <name> service
+  delete rulebase security rules <name> application
   set rulebase security rules <name> source <src-obj> destination <dst-obj>
   set rulebase security rules <name> service <svc-obj> application <app>
   set rulebase security rules <name> action allow log-end yes
   set rulebase security rules <name> description "<owner/ticket>"
   ```
-- **FortiGate:** scope the policy to named address/service objects and enable logging:
+- **FortiGate:** scope the policy to named address/service objects and enable logging (`set`
+  replaces the list here):
   ```
   config firewall policy
       edit <id>
@@ -81,16 +107,22 @@ narrowest prefix that still satisfies intent.
       next
   end
   ```
-- **Juniper SRX:** match specific address/application objects, permit with logging:
+- **Juniper SRX:** edit the rule where it is. For a zone-pair rule use `security policies
+  from-zone <z> to-zone <z> policy <name>` in place of `security policies global policy
+  <name>`; a new global policy would leave the broad rule in force. `set` adds a member to a
+  list, so delete each `any` in the same commit:
   ```
-  set security policies global policy <name> match from-zone <zone>
-  set security policies global policy <name> match to-zone <zone>
+  delete security policies global policy <name> match source-address any
+  delete security policies global policy <name> match destination-address any
+  delete security policies global policy <name> match application any
   set security policies global policy <name> match source-address <src-obj>
   set security policies global policy <name> match destination-address <dst-obj>
   set security policies global policy <name> match application <app>
   set security policies global policy <name> then permit
   set security policies global policy <name> then log session-close
   ```
+  Check `show | compare` shows no `any` left, and test with `show security match-policies`
+  that traffic you meant to drop no longer matches.
 
 ---
 
@@ -99,7 +131,7 @@ narrowest prefix that still satisfies intent.
 Vendor-neutral: traffic that works today only because of the fallback stops when it changes,
 possibly including management access. First add logged explicit rules for what must keep
 working and confirm from the logs that nothing else is needed. Make the change with operator
-approval, console access and an automatic rollback where the platform has one.
+approval, console access and an automatic rollback where the platform has one. **[lockout risk]**
 
 - **Juniper SRX** (then `commit confirmed`):
   ```
@@ -156,7 +188,8 @@ description tying the rule to an owner or change ticket.
 ## Plaintext management (SEC-PLAINTEXT-MGMT)
 
 Vendor-neutral: disable telnet, plaintext HTTP admin, and SNMP v1/v2c community
-strings; enable SSHv2, HTTPS, and SNMPv3 (authPriv) instead.
+strings; enable SSHv2, HTTPS, and SNMPv3 (authPriv) instead. **[lockout risk]** Confirm SSH or
+HTTPS works before removing telnet or HTTP, and that monitoring uses v3 before removing v2c.
 
 - **Cisco ASA/FTD:** kill telnet, force SSHv2, move ASDM/HTTPS to the mgmt subnet,
   replace SNMP community with v3:
@@ -192,6 +225,9 @@ strings; enable SSHv2, HTTPS, and SNMPv3 (authPriv) instead.
   config system global
       set admin-telnet disable
   end
+  config system snmp community
+      delete <community-id>
+  end
   config system snmp user
       edit "<user>"
           set security-level auth-priv
@@ -218,7 +254,8 @@ strings; enable SSHv2, HTTPS, and SNMPv3 (authPriv) instead.
 Vendor-neutral: device management (SSH/HTTPS/SNMP) must not be reachable from
 untrusted/data zones — restrict it to a dedicated management subnet/zone. Risky
 services (RDP/SMB/DB/telnet) and any inbound-from-internet permits must be scoped
-to specific sources and destinations, never `any`.
+to specific sources and destinations, never `any`. **[lockout risk]** Do not remove the path your
+own session uses until the replacement is tested.
 
 - **Cisco ASA/FTD:** confine SSH/HTTPS to the mgmt interface + subnet, and scope any
   inbound RDP/DB ACE to known sources:
@@ -280,7 +317,9 @@ to specific sources and destinations, never `any`.
 
 ## Weak IKE / IPsec (SEC-WEAK-IKE, SEC-WEAK-IPSEC, SEC-PSK-WEAK)
 
-Vendor-neutral: raise DH to group 14 or higher, use AES-256 (prefer AES-GCM), SHA-256+
+**[lockout risk]** Change both peers together, or the tunnel (possibly your path in) drops.
+
+Vendor-neutral: use DH group 14-21, 31 or 32 (not 22-24), use AES-256 (prefer AES-GCM), SHA-256+
 integrity, enable PFS on Phase 2, force IKEv2 (disable IKEv1 aggressive mode), and
 rotate any weak/shared pre-shared key to a long unique secret stored out of band.
 
@@ -346,13 +385,17 @@ rotate any weak/shared pre-shared key to a long unique secret stored out of band
 
 Vendor-neutral: move specific rules above the broader rule that shadows them, delete
 exact-duplicate and dead/disabled rules, fix references to missing objects, and make
-sure the rulebase ends with an explicit logged deny-all.
+sure the rulebase ends with an explicit logged deny-all. **[lockout risk]** Reordering,
+deleting and adding a deny-all all change what passes.
 
-- **Cisco ASA/FTD:** insert the specific ACE at a line number ahead of the broad one,
-  remove the duplicate, and add a terminal logged deny:
+- **Cisco ASA/FTD:** insert the specific ACE at a line number ahead of the broad one and add a
+  terminal logged deny. Remove only an exact duplicate (same action, protocol, addresses and
+  ports). The broad rule that shadows another is not a duplicate: tightening it is a separate
+  step, after `show access-list` hit counts show what it carries.
   ```
   access-list OUTSIDE_IN line 5 extended permit tcp object SRC-OBJ object DST-OBJ eq <port> log
-  no access-list OUTSIDE_IN extended permit ip any object DST-OBJ
+  ! exact duplicate only:
+  no access-list OUTSIDE_IN extended permit tcp object SRC-OBJ object DST-OBJ eq <port>
   access-list OUTSIDE_IN extended deny ip any any log
   ```
 - **Palo PAN-OS:** reorder the rule above the shadowing rule, delete the redundant
@@ -447,7 +490,8 @@ is identical.
 
 Vendor-neutral: never allow direct root/admin SSH login; force key-based auth where
 possible, cap concurrent sessions, and rate-limit new connections so the management
-plane resists brute-force and exhaustion. SRX is authoritative below.
+plane resists brute-force and exhaustion. SRX is authoritative below. **[lockout risk]** Drop
+password login only after a named user's key login works in a second session.
 
 - **Juniper SRX:** deny root SSH, drop password auth, and add connection/rate limits:
   ```
@@ -506,6 +550,8 @@ Verify (SRX): `show security policies policy-name <name> detail`.
 
 ## Zones/NAT without policy + empty policy set (SEC-ZONES-NAT-NO-POLICY, SEC-EMPTY-POLICYSET)
 
+**[lockout risk]** A new deny-all goes last; if one already exists, `insert` permits before it.
+
 Vendor-neutral: zones and NAT rules with no security policies referencing them pass no
 traffic (or, on default-permit platforms, pass it unfiltered) — add explicit permit
 policies for each intended flow and close the set with a logged global deny. An empty
@@ -543,7 +589,7 @@ Verify (SRX): `show security policies` / `show security match-policies`.
 
 Vendor-neutral: management and sensitive services must not be reachable on an
 untrusted/data zone's host-inbound surface — strip them from the untrust zone and keep
-them only on a dedicated management zone/interface. SRX is authoritative below.
+them only on a dedicated management zone/interface. SRX is authoritative below. **[lockout risk]**
 
 - **Juniper SRX:** remove mgmt system-services from the untrust zone host-inbound
   traffic (keep them on the mgmt zone / fxp0):
@@ -594,7 +640,8 @@ Verify (SRX): `show security screen status` / `show configuration security zones
 
 Vendor-neutral: enforce a password-complexity/length policy and a login lockout (retry
 limit + backoff) so local accounts resist guessing. Use placeholders; never commit a
-real password. SRX is authoritative below.
+real password. SRX is authoritative below. **[lockout risk]** A lockout policy can lock you
+out; keep console access.
 
 - **Juniper SRX:** set a login password policy and retry-options lockout:
   ```
@@ -639,6 +686,9 @@ Verify (SRX): `show configuration system login | display set`.
 
 - **Vendor-neutral:** apply a management-plane ACL/filter that permits only approved
   management sources/protocols to the device itself and drops the rest, with logging.
+  **[lockout risk]** A filter ends in an implicit discard: before applying it, write accept
+  terms for everything the device needs (management, routing protocols such as BGP and OSPF,
+  IKE/IPsec, HA, NTP, DNS, monitoring).
 - **SRX:** stateless lo0 input filter (`set firewall family inet filter RE-PROTECT ...`
   then `set interfaces lo0 unit 0 family inet filter input RE-PROTECT`); Cisco ASA:
   scoped `ssh`/`http` statements + `icmp` interface rules; Palo: interface-mgmt
@@ -758,8 +808,8 @@ feed source that does.
 - **Juniper SRX:** change the feed-server URL to HTTPS **and** authenticate the
   server. HTTPS alone only encrypts the transport; without a trusted-CA profile and
   hostname validation the device will accept any certificate, so the feed is still
-  spoofable. There is no separate `hostname` statement — the server authority belongs
-  in the URL:
+  spoofable. With certificate validation, give the server in the `url` by the name on its
+  certificate:
   ```
   set security dynamic-address feed-server <name> url https://<feed-server>/<path>/bundle.tgz
   set security dynamic-address feed-server <name> update-interval 60
