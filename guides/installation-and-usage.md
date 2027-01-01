@@ -21,12 +21,6 @@ with flags for scripted/non-interactive use. `--ref` only accepts a
 release tag (`vX.Y.Z`), never a branch or `HEAD`, and the installer verifies every skill file
 against `skills/CHECKSUMS.sha256` before installing anything:
 
-From a local checkout the installer copies what is checked out. It warns when a
-git checkout is not a clean release tag; it cannot tell for a plain directory.
-Skills that were renamed or withdrawn are moved out of the target into
-`~/.local/state/fwskills/retired/` (or under `$XDG_STATE_HOME`). Delete that
-folder when you no longer need it.
-
 ```bash
 git clone --branch v1.18.1 --depth 1 https://github.com/mechubsec/fwskillsshare.git
 cd fwskillsshare
@@ -34,6 +28,12 @@ cd fwskillsshare
 # Interactive: pick skills + target
 ./install.sh
 ```
+
+From a local checkout the installer copies what is checked out. It warns when a
+git checkout is not a clean release tag; it cannot tell for a plain directory.
+Skills that were renamed or withdrawn are moved out of the target into
+`~/.local/state/fwskills/retired/` (or under `$XDG_STATE_HOME`). Delete that
+folder when you no longer need it.
 
 Flags:
 

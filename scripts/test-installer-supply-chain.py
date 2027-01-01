@@ -29,6 +29,9 @@ SKILL_NAME = "srx-policy"
 STATE_HOME = tempfile.mkdtemp(prefix="fwskills-state-")
 atexit.register(shutil.rmtree, STATE_HOME, ignore_errors=True)
 os.environ["XDG_STATE_HOME"] = STATE_HOME
+# Git sets these for hooks; inherited, they would aim fixtures at the real repo.
+for _name in [name for name in os.environ if name.startswith("GIT_")]:
+    del os.environ[_name]
 
 
 class FakeRepoCase(unittest.TestCase):
@@ -440,6 +443,17 @@ class LocalCheckoutTests(FakeRepoCase):
                 self.assertTrue(installed, result.stderr)
                 self.assertIn(reason, result.stderr)
 
+    def test_inherited_git_dir_does_not_mislead_the_installer(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._git_repo(Path(tmp), "v1.2.3")
+            result = subprocess.run(
+                ["./install.sh", "--skill", SKILL_NAME, "--dir", str(Path(tmp) / "dest"),
+                 "-y", "--ref", "v1.2.3"],
+                cwd=repo, capture_output=True, text=True,
+                env={**os.environ, "GIT_DIR": str(Path(tmp) / "nowhere")},
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_explicit_ref_the_checkout_cannot_satisfy_is_refused(self) -> None:
         for tag, dirty in ((None, False), ("v1.2.2", False), ("v1.2.3", True)):
             with self.subTest(tag=tag, dirty=dirty):
@@ -530,6 +544,7 @@ class RetiredSkillSuccessorTests(FakeRepoCase):
 
             self.assertTrue((dest / "pci-ngfw-compliance" / "SKILL.md").is_file())
             self.assertIn("could not move retired skill out", result.stderr)
+            self.assertNotEqual(result.returncode, 0)
 
     def test_no_hint_when_successor_is_installed_in_the_same_run(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

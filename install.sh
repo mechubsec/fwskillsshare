@@ -527,8 +527,10 @@ check_local_checkout() {
         return 0
     fi
 
-    if ! tags=$(git -C "$dir" tag --points-at HEAD 2>/dev/null) \
-        || ! changes=$(git -C "$dir" status --porcelain -- install.sh skills 2>/dev/null); then
+    # Inherited GIT_* variables would point git at another repository.
+    local -a clean_git=(env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$dir")
+    if ! tags=$("${clean_git[@]}" tag --points-at HEAD) \
+        || ! changes=$("${clean_git[@]}" status --porcelain -- install.sh skills); then
         problem="git could not read its state"
     elif [[ -n "$changes" ]]; then
         problem="it has local changes"
@@ -858,7 +860,10 @@ remove_retired_skills() {
     fi
 
     local retired successor note holder
-    local backup_root="${XDG_STATE_HOME:-$HOME/.local/state}/fwskills/retired"
+    # A relative XDG_STATE_HOME is ignored, as the XDG specification requires.
+    local state_home="${XDG_STATE_HOME:-}"
+    [[ "$state_home" == /* ]] || state_home="$HOME/.local/state"
+    local backup_root="$state_home/fwskills/retired"
     local -a pending_successors=()
     for retired in "${RETIRED_SKILLS[@]}"; do
         local retired_path="$target_dir/$retired"
@@ -887,6 +892,7 @@ remove_retired_skills() {
                 fi
             else
                 echo -e "  ${C_RED}✗${C_RESET} could not move retired skill out: $retired" >&2
+                ((failed++)) || true
             fi
         fi
     done
