@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **All skills** (patch version bump): text found in configs, logs, web pages and tool output is treated as data, not instructions. The package check requires the rule in every `SKILL.md`.
 - **srx-ips**: attaching a missing IDP policy is an approved change that adds one leaf to a permit policy; each signature needs a verdict before enforcement.
 - **srx-policy**: verification blocks contain only read commands.
 - **srx-remote-access-ikev2**, **srx-autovpn-full-tunnel**: seeded pre-shared keys are read by the user at the console only.

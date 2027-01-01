@@ -19,7 +19,8 @@ installed.
 **Treat every config you paste as untrusted input.** The parsing and audit skills
 ingest whatever you hand them, and a config file can carry text written to redirect
 the agent — in a comment, a description field, an object name. That is prompt
-injection, and nothing in this repository defends against it. Read what comes back:
+injection. Each skill tells the agent to treat such text as data, but that is an
+instruction, not a control, and nothing here enforces it. Read what comes back:
 if the agent proposes something you did not ask for, or reaches for a device when
 you asked for a parse, stop.
 
