@@ -274,7 +274,7 @@ set security zones security-zone VPN interfaces st0.2
 # --- Hub security policies (full-tunnel: add VPN->untrust egress + VPN->VPN hairpin) ---
 # `application any` is for lab bring-up: in production list the applications spokes need.
 # For inspection, attach IDP to these permits (see srx-ips).
-set security address-book global address HUB-LAN 192.168.1.0/24
+set security address-book global address HUB-LAN 192.168.1.0/24   # your hub LAN subnet
 set security address-book global address SPOKE02-LAN 192.168.2.0/24
 set security address-book global address SPOKE03-LAN 192.168.3.0/24
 set security address-book global address SPOKE04-LAN 192.168.4.0/24
