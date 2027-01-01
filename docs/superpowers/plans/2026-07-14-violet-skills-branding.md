@@ -65,9 +65,9 @@ git commit -m "fix: color skills in project title"
 ### Task 2: Update the mechub public site
 
 **Files:**
-- Modify: `/home/mharman/Projects/mechub-site/index.html:223`
-- Modify: `/home/mharman/Projects/mechub-site/test_links.py`
-- Modify: `/home/mharman/Projects/mechub-site/README.md:7`
+- Modify: `/home/user/Projects/mechub-site/index.html:223`
+- Modify: `/home/user/Projects/mechub-site/test_links.py`
+- Modify: `/home/user/Projects/mechub-site/README.md:7`
 
 **Interfaces:**
 - Consumes: existing `--plum` and `--plum-light` CSS variables

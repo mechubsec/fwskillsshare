@@ -117,7 +117,7 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.12 | MPLS L3VPN in flow mode (secure PE/CPE) |
 | [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.7 | Dynamic IP objects from HTTPS feeds |
 | [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.6 | AppID and IDP licensing and offline signature updates |
-| [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.9 | External syslog and SIEM delivery |
+| [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.10 | External syslog and SIEM delivery |
 
 ### Cross-vendor tooling
 
@@ -125,7 +125,7 @@ Vendor-neutral, driven off the parsed schema.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.5.4 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
+| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.5.5 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
 | [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.1.6 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
 | [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.1.4 | Compare two configs by meaning: drift, HA parity, migration checks |
 
@@ -146,11 +146,11 @@ Install with `--family deployment`. Names follow `deploy-<what>-<where>`; the ne
 
 | Skill | Version | What it does |
 |---|---|---|
-| [deploy-sd-onprem-proxmox](./skills/deploy-sd-onprem-proxmox/SKILL.md) | 1.2.10 | Juniper Security Director On-Prem on Proxmox VE |
+| [deploy-sd-onprem-proxmox](./skills/deploy-sd-onprem-proxmox/SKILL.md) | 1.2.11 | Juniper Security Director On-Prem on Proxmox VE |
 | [deploy-clearpass-proxmox](./skills/deploy-clearpass-proxmox/SKILL.md) | 0.2.11 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
 | [deploy-csrx-proxmox](./skills/deploy-csrx-proxmox/SKILL.md) | 0.1.8 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
 | [deploy-vsrx-kvm](./skills/deploy-vsrx-kvm/SKILL.md) | 0.1.5 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
-| [deploy-srx-chassis-cluster-proxmox](./skills/deploy-srx-chassis-cluster-proxmox/SKILL.md) | 1.2.9 | Chassis cluster with nodes as Proxmox VE guests |
+| [deploy-srx-chassis-cluster-proxmox](./skills/deploy-srx-chassis-cluster-proxmox/SKILL.md) | 1.2.10 | Chassis cluster with nodes as Proxmox VE guests |
 
 ## Quality and Review
 

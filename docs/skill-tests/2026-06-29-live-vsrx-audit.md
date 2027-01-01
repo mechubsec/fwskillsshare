@@ -14,7 +14,7 @@ The config is **control-plane hardened but policy-light**:
 - Full security stack configured but **attached to nothing**: AppID, IDP (auto security-package), SecIntel, Advanced Anti-Malware (AAMW), UTM custom objects, `dynamic-address`.
 - 3 zones (`trust` = ge-0/0/1.0+ge-0/0/3.0, `untrust` = ge-0/0/0.0, `IoT` = ge-0/0/2.0).
 - Source NAT for `trust → untrust` and `IoT → untrust` (both match `0.0.0.0/0`, translate to egress interface).
-- Strong control-plane hardening the audit can't see: a `PROTECT-RE` stateless filter on `lo0.0`, `untrust-screen` IDS options, a security log **stream** to `192.168.1.150:514`, pinned NTP/DNS servers, SSH/NETCONF rate-limits, login retry/lockout + password policy, and SDcloud `outbound-ssh` phone-home.
+- Strong control-plane hardening the audit can't see: a `PROTECT-RE` stateless filter on `lo0.0`, `untrust-screen` IDS options, a security log **stream** to `192.0.2.150:514`, pinned NTP/DNS servers, SSH/NETCONF rate-limits, login retry/lockout + password policy, and SDcloud `outbound-ssh` phone-home.
 
 Because SRX implicitly denies unmatched inter-zone traffic, "no policies" is not automatically wrong — but a production device with zones + NAT + a full inspection stack and **no policy to permit or inspect anything** is a loud signal the audit should surface. It largely didn't.
 
@@ -54,7 +54,7 @@ The thinness **is** the finding: ~28 of 30 checks key off `security_policies[]` 
 | 2 | **No SSH root-login / auth-hardening checks.** | `system services ssh root-login allow`; `root-authentication` set; strong password-policy + lockout present but uncredited | High |
 | 3 | **Stateless RE-protection filters not modeled.** Schema carries only stateful `security_policies`; `firewall { filter PROTECT-RE }` lands in `residual_raw`. | `PROTECT-RE` on `lo0.0` (a strong control) is invisible — neither credited nor required | High |
 | 4 | **`host-inbound-traffic` under-audited** — the real "what can reach the box" surface on SRX; only the narrow SEC-MGMT-DATAZONE touches it. | untrust = ping-only (good), trust/IoT = dns+dhcp+ping — none assessed | Medium |
-| 5 | **No checks for screens/IDS, security-log completeness, NTP/DNS pinning, phone-home.** | `untrust-screen`, `stream SSDF→192.168.1.150:514`, pinned NTP, SDcloud `outbound-ssh` — none audited | Medium |
+| 5 | **No checks for screens/IDS, security-log completeness, NTP/DNS pinning, phone-home.** | `untrust-screen`, `stream SSDF→192.0.2.150:514`, pinned NTP, SDcloud `outbound-ssh` — none audited | Medium |
 | 6 | **No cross-object consistency** — can't see "NAT/zones/services exist but no policy uses them." | source-NAT for trust→untrust with no permitting policy | Medium |
 | 7 | **Empty `security_policies` is silent, not warned** — can't distinguish default-deny-by-design from partial config / policies in a logical-system/tenant. | n/a — should emit a coverage warning | Medium |
 | 8 | **No IPv6/dual-stack posture, no admin-user/AAA hardening checks.** | ge-0/0/0 has inet6; 4 login users + root | Low |
@@ -96,7 +96,7 @@ snapshot the worked example was built from.
 
 **Correctly suppressed (present controls → no finding):** SEC-NO-SCREEN (untrust
 `screen untrust-screen`), SEC-AUTH-HARDENING (password policy + login lockout),
-OPS-LOG-COMPLETENESS (security log stream → 192.168.1.150:514),
+OPS-LOG-COMPLETENESS (security log stream → 192.0.2.150:514),
 SEC-HOST-INBOUND-EXPOSURE (untrust host-inbound = ping only).
 
 **Verdict — regression closed.** On the same current config, v1.0 surfaces ~2

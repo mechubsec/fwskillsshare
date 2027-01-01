@@ -164,7 +164,7 @@ Top fixes (prioritized):
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re,yaml
 from pathlib import Path
 p=Path("skills/firewall-best-practices-audit/SKILL.md"); t=p.read_text()
@@ -183,7 +183,7 @@ Expected: `OK frontmatter; desc <N> chars` with N ≤ 1024.
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-best-practices-audit/SKILL.md
 git commit -m "feat: scaffold firewall-best-practices-audit skill body"
 ```
@@ -256,7 +256,7 @@ End with a short "Thresholds" note defining the tunable thresholds referenced ab
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re
 from pathlib import Path
 t=Path("skills/firewall-best-practices-audit/references/check-catalog.md").read_text()
@@ -273,7 +273,7 @@ Expected: `OK catalog: 30 checks` (21 SEC + 9 OPS; or more if you add checks).
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-best-practices-audit/references/check-catalog.md
 git commit -m "feat: add firewall audit check catalog"
 ```
@@ -309,7 +309,7 @@ hosts, and named services required by business need; add logging; record owner.
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re
 from pathlib import Path
 t=Path("skills/firewall-best-practices-audit/references/remediation-patterns.md").read_text()
@@ -327,7 +327,7 @@ Expected: `OK remediation: <N> families x 4 vendors` with N ≥ 7.
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-best-practices-audit/references/remediation-patterns.md
 git commit -m "feat: add per-vendor remediation patterns for firewall audit"
 ```
@@ -347,7 +347,7 @@ git commit -m "feat: add per-vendor remediation patterns for firewall audit"
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && sed -n '1,200p' skills/parsing-cisco-configs/references/fixture-expected-output.json
+cd /home/user/fwskillsshare && sed -n '1,200p' skills/parsing-cisco-configs/references/fixture-expected-output.json
 ```
 Note the rules/objects present so the example's findings are grounded in real fixture content.
 
@@ -357,7 +357,7 @@ Note the rules/objects present so the example's findings are grounded in real fi
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re
 from pathlib import Path
 cat=Path("skills/firewall-best-practices-audit/references/check-catalog.md").read_text()
@@ -377,7 +377,7 @@ Expected: `OK example: findings [...]` listing 3–6 valid IDs.
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-best-practices-audit/references/example-audit.md
 git commit -m "feat: add worked firewall audit example against cisco fixture"
 ```
@@ -398,7 +398,7 @@ git commit -m "feat: add worked firewall audit example against cisco fixture"
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re,yaml
 from pathlib import Path
 fail=0
@@ -433,7 +433,7 @@ Invoke the skill (Skill tool: `firewall-best-practices-audit`) and confirm: the 
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 DEST="$HOME/.claude/skills/firewall-best-practices-audit"
 rm -rf "$DEST" && cp -r skills/firewall-best-practices-audit "$DEST"
 diff -rq skills/firewall-best-practices-audit "$DEST" && echo "PARITY OK"
@@ -443,7 +443,7 @@ Expected: `PARITY OK`.
 - [ ] **Step 8: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add README.md TODO.md skills/parsing-*/SKILL.md
 git commit -m "docs: register firewall-best-practices-audit (README, TODO, cross-links)"
 ```

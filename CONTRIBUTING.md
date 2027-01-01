@@ -71,7 +71,7 @@ Every skill also needs Codex UI metadata: a quoted `display_name`, a quoted `sho
 
 ### Fixtures, examples, and secrets
 
-- **No real device configs, hostnames, serial numbers, credentials, or customer data — ever, including in an example, a fixture, or a "here's the error I saw" quote.** Fixtures and command output must be synthetic. `.gitleaks.toml` and the pre-commit `gitleaks` hook exist to catch what a review might not; don't rely on them as your only check.
+- **No real device configs, hostnames, lab addresses, VM IDs, home-directory paths, serial numbers, credentials, or customer data — ever, including in an example, a fixture, or a "here's the error I saw" quote.** Fixtures and command output must be synthetic. `.gitleaks.toml` and the pre-commit `gitleaks` hook exist to catch what a review might not; don't rely on them as your only check.
 - If a skill needs a raw source note under `references/` (a `source-*.md` file), keep it short (under 200 lines) and free of scraped-page boilerplate — `scripts/check-skill-packages.py` rejects raw page dumps. Write a concise, attributed "Inspired by" summary instead of pasting a page.
 - Cite vendor syntax and standards/control claims against a primary, current source (vendor docs, a live commit-check, a support article), and record what you verified and how (see `QUALITY.md` for the level of detail expected — commit-check output, live-device runs, release numbers). Don't overclaim device or compliance behavior you haven't verified; mark it `[unverified]` if you haven't.
 
@@ -104,6 +104,17 @@ Every change to a skill bumps its `SKILL.md` `metadata.version` (patch for fixes
 
 - **v0.x.x = draft.** Not yet validated.
 - **v1.0.0 and later = validated at least once:** a lab run on real or virtual devices, or, for skills with no device to test, a completed two-stage review.
+
+### Promoting a draft to v1.0.0
+
+The pull request that promotes a skill shows all of these:
+
+- **End-to-end run.** The documented workflow was run as written, against the real platform or the live manager it targets. A skill with nothing to test uses the two-stage review instead.
+- **Undo steps.** Every configuration the skill applies has a documented rollback or removal, and it was tried in that run.
+- **A check that can fail.** At least one verification step was run against a deliberately broken setup and reported the failure.
+- **Matching versions.** `SKILL.md` metadata, any status banner and the README row state the same version.
+
+Anything not run stays listed in the skill as unverified.
 
 ### Verified a draft skill? Please open an issue
 

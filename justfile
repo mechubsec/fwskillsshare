@@ -23,11 +23,13 @@ lint:
     python3 scripts/check-readme-branding.py
     python3 scripts/check-checksums.py
     python3 scripts/check-evals.py
+    python3 scripts/check-lab-identifiers.py
 
 test:
     python3 scripts/test-inventory.py
     python3 scripts/test-catalog-counts.py
     python3 scripts/test-version-bumps.py
+    python3 scripts/test-lab-identifiers.py
     python3 scripts/test-installer.py
     python3 scripts/test-skill-packages.py
     python3 scripts/test-markdown-links.py

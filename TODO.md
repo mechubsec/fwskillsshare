@@ -179,7 +179,7 @@ operational commands, non-activating `commit check`, and actual policy loads
   reverted cleanly. **Operational detail:** the rollback fires roughly 30–45
   seconds AFTER the nominal window expires (measured ~40s past a 1-minute window),
   not on the second — verify a rollback by waiting past the window with margin.
-  **Branch SRX half remains OPEN** — `srx345` (192.168.1.210) was unreachable on
+  **Branch SRX half remains OPEN** — `srx345` (192.0.2.210) was unreachable on
   2026-09-23 ("No route to host"), so KB21334's claim that confirmed commit is
   unsupported on Branch SRX with IDP is still unverified.
 

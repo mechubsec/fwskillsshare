@@ -113,7 +113,7 @@ Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → e
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re,yaml
 from pathlib import Path
 p=Path("skills/firewall-config-diff/SKILL.md"); t=p.read_text()
@@ -132,7 +132,7 @@ Expected: `OK frontmatter; desc <N> chars`, N ≤ 1024.
 - [ ] **Step 8: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-config-diff/SKILL.md
 git commit -m "feat: scaffold firewall-config-diff skill body"
 ```
@@ -156,7 +156,7 @@ git commit -m "feat: scaffold firewall-config-diff skill body"
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 from pathlib import Path
 t=Path("skills/firewall-config-diff/references/equivalence-rules.md").read_text().lower()
 for sec in ["address","service","application","security_polic","nat","zone","interface","route","vpn","screen","schedule"]:
@@ -175,7 +175,7 @@ Expected: `OK equivalence-rules: sections + cross-vendor catalog, self-contained
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-config-diff/references/equivalence-rules.md
 git commit -m "feat: add semantic-identity + cross-vendor not-comparable rules for diff"
 ```
@@ -195,7 +195,7 @@ git commit -m "feat: add semantic-identity + cross-vendor not-comparable rules f
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && sed -n '1,200p' skills/parsing-cisco-configs/references/fixture-expected-output.json
+cd /home/user/fwskillsshare && sed -n '1,200p' skills/parsing-cisco-configs/references/fixture-expected-output.json
 ```
 
 - [ ] **Step 2: Write `example-diff.md`** with three scenarios, each using the exact Output & Verdict template:
@@ -208,7 +208,7 @@ cd /home/mharman/fwskillsshare && sed -n '1,200p' skills/parsing-cisco-configs/r
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 from pathlib import Path
 ex=Path("skills/firewall-config-diff/references/example-diff.md").read_text()
 assert ex.count("Parity verdict:")>=3, "expected 3 scenarios with verdicts"
@@ -225,7 +225,7 @@ Expected: `OK example: 3 scenarios incl round-trip, self-contained`.
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-config-diff/references/example-diff.md
 git commit -m "feat: add worked diff examples (drift, cross-vendor parity, round-trip)"
 ```
@@ -241,7 +241,7 @@ git commit -m "feat: add worked diff examples (drift, cross-vendor parity, round
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re,yaml
 from pathlib import Path
 fail=0
@@ -269,7 +269,7 @@ Expected: `OK — 20 skills`.
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 DEST="$HOME/.claude/skills/firewall-config-diff"
 rm -rf "$DEST" && cp -r skills/firewall-config-diff "$DEST"
 diff -rq skills/firewall-config-diff "$DEST" && echo "PARITY OK"
@@ -279,7 +279,7 @@ Expected: `PARITY OK`.
 - [ ] **Step 7: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add README.md TODO.md skills/parsing-*/SKILL.md
 git commit -m "docs: register firewall-config-diff (README, TODO, cross-links)"
 ```

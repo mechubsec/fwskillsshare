@@ -92,7 +92,7 @@ interfaces {
     }
     reth1 {
         redundant-ether-options { redundancy-group 1; }
-        unit 0 { family inet { address 192.168.1.91/24; } }
+        unit 0 { family inet { address 192.0.2.91/24; } }
     }
 }
 ```

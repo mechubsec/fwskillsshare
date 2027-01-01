@@ -3,7 +3,7 @@ name: srx-syslog-logging
 description: Configure and troubleshoot Juniper SRX/vSRX logging to an external collector or SIEM. Use when system syslog or security logs are not arriving, when choosing between fxp0 and a revenue interface as the log source, when working with mgmt_junos, or when onboarding to Security Director Cloud. Covers the RE vs PFE logging split and why a non-default syslog port can silently fail.
 license: MIT
 metadata:
-  version: "1.1.9"
+  version: "1.1.10"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, syslog, logging, siem, fxp0, mgmt_junos, management-vrf, security-log, stream-mode, security-director-cloud, troubleshooting]
@@ -159,7 +159,7 @@ So decide per log type and per mode, not per device:
 
 Both source forms appear in the field and are not interchangeable:
 `set security log source-interface ge-0/0/0.0` names an interface, while
-`set security log source-address 192.168.1.240` names an address. Devices in the
+`set security log source-address 192.0.2.240` names an address. Devices in the
 validation set use each.
 
 **Keep fxp0 on its own logical network.** Do not address it into a subnet a
