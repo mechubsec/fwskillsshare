@@ -59,12 +59,17 @@ default_prompt: "Help me with $test-skill"
 
 
 def create_test_skill(
-    tmpdir: Path, name: str, frontmatter: str, inventory: list[dict[str, str]]
+    tmpdir: Path,
+    name: str,
+    frontmatter: str,
+    inventory: list[dict[str, str]],
+    with_rule: bool = True,
 ) -> None:
     """Create a minimal test skill with given frontmatter."""
     skill_dir = tmpdir / "skills" / name
     skill_dir.mkdir(parents=True)
-    (skill_dir / "SKILL.md").write_text(frontmatter, encoding="utf-8")
+    rule = f"\n{checker.UNTRUSTED_CONTENT_RULE}\n" if with_rule else ""
+    (skill_dir / "SKILL.md").write_text(frontmatter + rule, encoding="utf-8")
 
     # Create agents/openai.yaml
     agents_dir = skill_dir / "agents"
@@ -423,6 +428,14 @@ class AgentSkillsSpecTests(unittest.TestCase):
         """The spec-shaped fixture passes cleanly (hermes stays nested)."""
         _, errors = self.check_skill("test-skill", MINIMAL_VALID_SKILL)
         self.assertEqual(self.skill_md_errors(errors), [])
+
+    def test_missing_untrusted_content_rule_is_rejected(self) -> None:
+        """Every SKILL.md must carry the untrusted-content rule."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            create_test_skill(Path(tmpdir), "test-skill", MINIMAL_VALID_SKILL, [], with_rule=False)
+            status, errors = run_checker(Path(tmpdir))
+        self.assertNotEqual(status, 0)
+        self.assertTrue(any("untrusted-content rule" in e for e in errors), errors)
 
     def test_top_level_version_is_rejected(self) -> None:
         """A top-level version key is outside the spec's allowed fields."""
