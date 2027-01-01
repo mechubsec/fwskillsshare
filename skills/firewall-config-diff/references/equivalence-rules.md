@@ -219,6 +219,11 @@ General rules that apply to every section:
   on/off is a listed change. Note: these are device-level presence flags; the per-policy
   attachment lives in `security_policies[].security_profiles`.
 
+### security_profile_objects (same vendor)
+- **Identity:** profile type + `name`.
+- **Change-attrs:** any difference in the definition, here or in the profile lines of
+  `residual_raw`: a referenced profile that differs is a change even when its name does not.
+
 ### vpn_tunnels
 - **Identity:** the tunnel by `(ike.local_address, ike.remote_address)` peer pair (+
   `tunnel_interface` when needed). Not `name`.
@@ -274,9 +279,6 @@ Compare **whether a policy has threat inspection attached** across vendors, Cisc
 included (a classic ASA has none): attached on one side only is a counted `changed`. Signature
 sets, categories and per-action contents are `not-comparable`; where both sides attach
 inspection, that blocks `EQUIVALENT` (`INCONCLUSIVE`).
-
-On the same vendor, compare `security_profile_objects` and the profile lines in `residual_raw`:
-a referenced profile whose definition differs is a change even when its name does not.
 
 ### IKE / IPsec crypto specifics — partial
 Crypto **parameters** (IKE version, DH group, encryption, integrity, lifetimes, PFS) normalize

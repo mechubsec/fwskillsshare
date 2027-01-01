@@ -105,7 +105,7 @@ Name-anchoring convention (resolves how value changes are reported):
 2. **Pair items per section.** For every schema section, pair items between A and B by their semantic identity from the rules above — by value, member set, or match-and-action tuple. This is the cross-vendor default; for same-vendor drift a stable name is a valid anchor (see the Name-anchoring convention). Never pair by position.
 3. **Classify each pairing.** Mark each pair `unchanged` (all attributes equal) or `changed` (same identity, differing attributes); items unmatched in A are `removed`, in B are `added`. Then apply the ORDER rule above to `security_policies` and `nat_rules`.
 4. **Normalize cross-vendor constructs.** When A and B are different vendors, normalize the constructs that the two vendors model differently using `references/equivalence-rules.md` before pairing, and flag any feature with no equivalent on the other side as `not-comparable` — never let a non-isomorphic feature surface as a false diff.
-5. **Read what the parser could not express.** Check `metadata.warnings` and `residual_raw` on both sides for anything that affects allow, deny, NAT or inspection (an unresolved default action, an incomplete parse, an interface with no ACL, profile definitions, SecIntel, AAMW, AppFW, application-list or `sfr` redirect lines). An attachment found only there still counts as inspection. On the same vendor, identical entries count as compared; any such entry that differs, or cannot be matched across vendors, rules out `EQUIVALENT`.
+5. **Read what the parser could not express.** Check `metadata.warnings` and `residual_raw` on both sides for anything that affects allow, deny, NAT or inspection (an unresolved default action, an incomplete parse, an interface with no ACL, profile definitions, SecIntel, AAMW, AppFW, application-list or `sfr` redirect lines). An attachment found only there still counts as inspection. On the same vendor, identical `residual_raw` source lines and identical warnings about what the config does count as compared. A warning that something is missing, unresolved or not parsed rules out `EQUIVALENT` even when both sides carry it, as does any entry that differs or cannot be matched across vendors.
 6. **Emit the report and verdict.** Produce the per-section report and the single parity verdict in the templates below, and list everything that could not be compared.
 
 ## Output & Verdict
@@ -128,8 +128,9 @@ reorder, NAT `services` missing from one parse, a warning or residual line (step
 vendors profile contents where both sides attach inspection, a rule's application with no
 equivalent or `confidence: 0.0`, `unexpressed_conditions`, a published server's matched address,
 or an ASA higher-security interface with no inbound ACL (its implicit permit). Never call that
-`EQUIVALENT`. On the same vendor, identical names and strings count as compared, and `any` is
-never an unresolved application. Interface names, container shapes and unused objects do not
+`EQUIVALENT`. On the same vendor, identical rule names and strings count as compared (step 5
+limits this for warnings). In every comparison `any` is never an unresolved application, whatever
+its `confidence`. Interface names, container shapes and unused objects do not
 block it. Inspection attached to a policy on one side only is not `not-comparable`: count it as
 `changed`, including when the other side is a classic ASA.
 

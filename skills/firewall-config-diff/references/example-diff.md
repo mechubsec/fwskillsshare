@@ -40,8 +40,8 @@ zones `outside` / `inside`; interfaces `GigabitEthernet0/0` (203.0.113.2/24) /
 
 **B is that exact fixture with three clearly-labeled edits — nothing else changes:**
 
-1. **Add one permit policy** `INSIDE-WEB-1`: inside → outside, src `INSIDE-NET`, dst `any`,
-   service `HTTPS-ALT` (tcp/8443, the previously-unreferenced fixture service object), allow.
+1. **Add one permit policy** `OUTSIDE-IN-2`, appended to the outside ACL: outside → any, src `any`,
+   dst `WEB`, service `HTTPS-ALT` (tcp/8443, the previously-unreferenced fixture service object), allow.
 2. **Change one address object value:** `WEB` 10.0.1.10/32 → 10.0.1.20/32.
 3. **Toggle logging on `OUTSIDE-IN-1`:** `log_end` true → false.
 
@@ -59,7 +59,7 @@ Section: service_objects     unchanged 1  added 0  removed 0  changed 0
      definition itself did not change)
 Section: security_policies   unchanged 1  added 1  removed 0  changed 1  | order: 0 reordered
     (the fixture's implicit default-deny pairs implicit-to-implicit on both sides — unchanged)
-  + [B] INSIDE-WEB-1: inside → outside, INSIDE-NET → any, tcp/8443 (HTTPS-ALT), allow
+  + [B] OUTSIDE-IN-2: outside → any, any → WEB, tcp/8443 (HTTPS-ALT), allow
   ~ [A→B] OUTSIDE-IN-1 (any → WEB, tcp/443, allow): log_end true → false
     (effective destination also moved with WEB: 10.0.1.10/32 → 10.0.1.20/32)
 Section: nat_rules           unchanged 1  added 0  removed 0  changed 0
