@@ -273,8 +273,8 @@ This skill never reboots a device; the user performs the reboot.
 3. On vSRX, if `show interfaces terse` lists no `ge-` interfaces, the user needs a full
    VM stop and start.
 4. With an encrypted ICL, also check `show security ipsec security-associations
-   ha-link-encryption` once both nodes are up. The plain `show security ike|ipsec
-   security-associations` output does not list ICL SAs.
+   ha-link-encryption` once both nodes are up. Do not rely on the plain `show security
+   ike|ipsec security-associations` output, which can come back empty for ICL SAs.
 
 ## Step 10 - Verify formation
 

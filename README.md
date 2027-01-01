@@ -104,7 +104,7 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.3 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
 | [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.9 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
 | [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.12 draft | IDP detection triage and custom signatures via a Junos MCP server |
-| [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.4 | Multi-Node High Availability design and troubleshooting |
+| [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.5 | Multi-Node High Availability design and troubleshooting |
 | [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.13 draft | Build a new MNHA pair end to end via a Junos MCP server |
 | [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.8 | Convert a chassis-cluster config to MNHA (offline) |
 | [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.10 draft | Route-based IPsec from an MNHA hub to a spoke |
