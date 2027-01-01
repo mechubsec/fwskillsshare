@@ -123,7 +123,7 @@ Redundant-ethernet Information:
 
 `show chassis cluster statistics` — control-link heartbeats sent and received advancing roughly in step with **zero errors**, fabric probes both sent and received, and runtime-object counters moving on the primary (session creates, closes and changes). Received counts of zero on the primary are expected: the primary sends state, the secondary receives it.
 
-`show interfaces fab0 | match MTU` — `MTU: 9014` at layer 2 and `9000` for inet. This is the check that proves the underlying bridge accepted jumbo frames.
+`show interfaces fab0 | match MTU` — `MTU: 9014` at layer 2 and `9000` for inet. This shows only what Junos provisioned, not that the bridge carries jumbo frames; check the segment MTU on the hypervisor (`ip -d link show BRIDGE`).
 
 On the hypervisor, `bridge fdb show | grep -i '00:10:db'` returns the reth virtual MACs learned on the primary's taps:
 

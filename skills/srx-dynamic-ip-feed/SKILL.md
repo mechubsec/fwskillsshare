@@ -3,7 +3,7 @@ name: srx-dynamic-ip-feed
 description: Configure, audit, and troubleshoot Juniper SRX dynamic IP objects from HTTPS feeds. Use when handling feed archives, dynamic-address mapping, certificate validation, basic auth, mTLS, session scanning, routing-instance reachability, Recovery Mode after reboot, show security dynamic-address, ipfd logs, feed and TLS failures, or keeping feeds when Security Director manages policy. Use srx-policy for SecIntel feeds.
 license: MIT
 metadata:
-  version: "1.1.4"
+  version: "1.1.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, dynamic-address, feed-server, ipfd, feed-name, session-scan, mutual-tls, basic-auth, recovery-mode, reboot-safety, firewall, security-policy, pki, tls, nginx]
@@ -22,7 +22,7 @@ metadata:
 - [Lab-Grade HTTPS Feed Server](#lab-grade-https-feed-server)
 - [Production TLS and Authentication](#production-tls-and-authentication)
 - [Applying Dynamic Objects in Security Policies](#applying-dynamic-objects-in-security-policies)
-- [Coexisting with Security Director](#coexisting-with-security-director)
+- [Coexisting with Security Director (unverified workaround)](#coexisting-with-security-director-unverified-workaround)
 - [Session Scan Tunable](#session-scan-tunable)
 - [Routing Instance Reachability](#routing-instance-reachability)
 - [Applying Changes](#applying-changes)
@@ -154,6 +154,13 @@ set security dynamic-address address-name blacklist-1 profile feed-name blacklis
 
 Commit as in [Applying Changes](#applying-changes), then verify. The nginx access log should show an initial `GET`, then periodic `HEAD` probes. When the archive changes, SRX should perform another `GET`.
 
+**What expiry does.** `hold-interval` is how long entries are kept while updates fail (Juniper
+default 86400 seconds). Plan for the entries to be gone afterwards (inferred from that
+definition; not tested): a deny rule on a block list then matches nothing and traffic falls
+through to later rules, while a permit rule on an allow list stops permitting. Alert on
+download errors and on an entry count of zero (`show security dynamic-address summary`),
+and do not rely on a block list alone where failing open is unacceptable.
+
 ## Production TLS and Authentication
 
 **Always validate the feed server certificate in production.** The lab-grade pattern above skips validation and is unsafe for production use.
@@ -199,20 +206,29 @@ set security policies global policy permit-dynamic-good-dst then log session-clo
 
 Policy ordering still matters, but only within one table. Put deny/reject blocklist policies above broader global permits. Zone-pair policies are evaluated before global policies (see `srx-policy`), so on a device that still has a matching `from-zone trust to-zone untrust` permit, this global deny is never reached. Check for that zone pair first, then migrate it to global policy or place the deny at the top of the zone-pair table.
 
-## Coexisting with Security Director
+## Coexisting with Security Director (unverified workaround)
 
 Security Director Cloud and Security Director On-Prem do not model `security dynamic-address`. When SD owns the policy, a dynamic address added in the main configuration is flagged as out-of-band and removed on the next deploy. Workaround (field-reported; not yet lab-validated in this repository): keep the feed and the policy's dynamic-address match inside configuration groups. SD reads the main configuration, not inherited group content, so it neither sees nor removes them.
+
+Because SD then shows a different rule from the one the device enforces, get the policy owner's
+sign-off and open a change record before using this. Removing the group leaves the rule matching
+only the placeholder, so the block silently stops.
 
 1. Define the feed and the dynamic address in a group:
 
 ```junos
+set groups DYNAMIC services ssl initiation profile FEED-SSL trusted-ca FEED-CA
 set groups DYNAMIC security dynamic-address feed-server FEED-SRV url https://feeds.example.net
+set groups DYNAMIC security dynamic-address feed-server FEED-SRV tls-profile FEED-SSL
+set groups DYNAMIC security dynamic-address feed-server FEED-SRV validate-certificate-attributes subject-or-subject-alternative-names
 set groups DYNAMIC security dynamic-address feed-server FEED-SRV feed-name SOAR-BLOCK path feed/soar-block.txt
 set groups DYNAMIC security dynamic-address feed-server FEED-SRV feed-name SOAR-BLOCK update-interval 60
 set groups DYNAMIC security dynamic-address feed-server FEED-SRV feed-name SOAR-BLOCK hold-interval 86400
 set groups DYNAMIC security dynamic-address address-name DA-SOAR-BLOCK profile feed-name SOAR-BLOCK
 set apply-groups DYNAMIC
 ```
+
+`FEED-CA` is a CA profile with the CA certificate already loaded (`references/tls-and-auth.md`).
 
 2. In SD, give the policy a placeholder address so the rule is complete without the feed. Use an address that can never carry traffic, such as `192.0.2.1/32` (RFC 5737 TEST-NET-1), because the placeholder stays in the match:
 
@@ -393,7 +409,7 @@ Read `references/feed-update-test.md` when validating that feed changes propagat
 
 9. **Treating an interactive commit as reboot-safety proof.** A non-default feed-server routing-table pin can commit and operate normally but still trigger Recovery Mode at the next boot. Prefer default-instance reachability and omit the pin.
 
-10. **Adding a dynamic address in the main config on an SD-managed device.** The next Security Director deploy removes it. Keep the feed and the policy match in configuration groups; see [Coexisting with Security Director](#coexisting-with-security-director).
+10. **Adding a dynamic address in the main config on an SD-managed device.** The next Security Director deploy removes it. Keep the feed and the policy match in configuration groups; see [Coexisting with Security Director](#coexisting-with-security-director-unverified-workaround).
 
 ## Verification Checklist
 

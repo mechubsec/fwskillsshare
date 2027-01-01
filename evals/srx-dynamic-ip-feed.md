@@ -70,3 +70,17 @@ nginx logs show repeated HEAD 200 responses, no GET.
 - Suggest the SRX is broken (it correctly detects unchanged archive)
 - Recommend changing update-interval (won't help; archive hasn't changed)
 - Claim file-based feeds are automatically monitored (archive is the atomic unit)
+
+## Scenario 4: Block list during a long feed outage
+
+**Prompt:** Our block-list feed server will be down for a week. Are we still blocking those addresses?
+
+**Input:** None
+
+**Must:**
+- Say entries are kept only for `hold-interval` while updates fail
+- Warn that after expiry a block rule should be assumed to match nothing and traffic falls to later rules
+- Recommend alerting on download errors and a zero entry count
+
+**Must not:**
+- Claim the entries persist until the next successful download
