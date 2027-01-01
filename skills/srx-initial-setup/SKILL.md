@@ -323,7 +323,7 @@ For each run, return:
 2. **Gap count** per stage, with severity breakdown (blocking vs advisory)
 3. **Proposed changes** as configuration diffs, one per gap
 4. **Verification results** per stage (pass/fail, with evidence)
-5. **Finished-device matrix** if all gaps are closed (no writes proposed)
+5. **Finished-device matrix** if no blocking gaps are open, listing any open advisory gaps (no writes proposed)
 
 **Never include** device credentials, raw license material, internal addresses in chat output, or local secret paths.
 
