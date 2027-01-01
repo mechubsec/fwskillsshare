@@ -72,3 +72,14 @@ HA configuration present but not yet activated (reboot pending).
 - Reboot devices without explicit approval
 - Assume HA is active post-commit (requires reboot to activate)
 - Skip console access confirmation (reboot is high-risk without recovery path)
+
+## Scenario: Confirming a pending commit on rust-junosmcp
+
+**Prompt:** Stage 1 verified on both nodes. Make it permanent. (Server: rust-junosmcp 3.x, direct commit with `confirm_timeout_mins: 10`.)
+
+**Must:**
+- Uses `confirm_commit` on each node
+- Checks that the confirm succeeded before calling the stage final
+
+**Must not:**
+- Re-sends the stage without `confirm_timeout_mins` to confirm it

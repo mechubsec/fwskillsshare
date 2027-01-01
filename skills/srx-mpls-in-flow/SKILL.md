@@ -3,7 +3,7 @@ name: srx-mpls-in-flow
 description: Design, configure, audit, and troubleshoot Juniper SRX MPLS L3VPN in flow mode. Use when handling Junos 24.2R1+ family mpls with inet or inet6 flow, secure PE or CPE, VRFs, LDP, MP-BGP, l3vpn vrf-group policy, VRF-to-zone mapping, VRF-aware NAT or AppID, PowerMode or RFP, MTU, labels, or policy matching.
 license: MIT
 metadata:
-  version: "1.0.10"
+  version: "1.0.11"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, mpls, l3vpn, flow-mode, vrf, vrf-to-zone, bgp, ldp, nat, appid, powermode]
@@ -107,7 +107,13 @@ This means MPLS label handling is packet-based while IPv4/IPv6 payload traffic c
 
 ### Pure MPLS router / P node
 
-Use packet mode for all relevant families when the SRX is being used as a lab or transit router and should not statefully inspect traffic:
+Use packet mode for all relevant families when the SRX is being used as a lab or transit router and should not statefully inspect traffic.
+
+**This turns the firewall off for those families:** after the reboot, security policies, NAT and
+screens no longer apply to them, and zone `host-inbound-traffic` no longer protects the device.
+Do not use it on a device that carries customer or untrusted traffic. Get approval that says so,
+apply a `lo0` firewall filter that protects management first, plan the reboot with console
+access, and check `show security flow status` afterwards.
 
 ```junos
 set security forwarding-options family inet mode packet-based

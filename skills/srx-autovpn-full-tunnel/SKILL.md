@@ -3,7 +3,7 @@ name: srx-autovpn-full-tunnel
 description: Design, configure, audit, and troubleshoot Juniper SRX AutoVPN full-tunnel hub backhaul. Use when handling group-ike-id gateways, traffic selectors, ARI, shared st0, anti-recursion routes, source NAT, VPN hairpinning, NAT-T, or Junos 24.4R1+ PSK and 0.0.0.0/0 commit errors. Use ADVPN for direct spoke shortcuts.
 license: MIT
 metadata:
-  version: "1.2.5"
+  version: "1.2.6"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, autovpn, ipsec, vpn, hub-and-spoke, full-tunnel, backhaul, traffic-selectors, ari, auto-route-insertion, ikev2, group-ike-id, source-nat, anti-recursion, centralized-egress, st0]
@@ -467,6 +467,11 @@ security-associations` / `clear security ipsec security-associations`.
 (iked-based platforms take a numeric trace level; word levels like `level
 detail` fail commit on Junos 24.4R1 — live-verified.) Live daemon
 log is `show log iked` on modern (iked) platforms, `show log kmd` on older (kmd).
+
+**Impact:** without a peer or index these clear every tunnel on the device, and
+`restart ipsec-key-management` drops them all. On a hub, limit the clear to one peer
+(`clear security ike security-associations <peer-ip>`, `clear security ipsec
+security-associations index <id>`), say what will drop, and get approval.
 
 ## Caveats and Tradeoffs
 

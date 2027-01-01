@@ -97,7 +97,11 @@
   the cert step: standalones stick at `certificate_ready:false` (no `sd_local`
   at all), and cluster/MNHA devices get a cert the **log collector rejects at
   the TLS layer** — the stream flaps with `RTLOG_CONN_ERROR: Com 85 abort`,
-  reconnecting endlessly. **Fix (both cases):** delete the SD device entry
+  reconnecting endlessly. **A 403 is a stop**, not a cue to try another API call. The fix below
+  removes SD's record of the device (for a cluster entry, both nodes) and anything SD holds
+  for it: get explicit approval that names what will be removed, and record its policy
+  assignments first. Never ask the user to paste the session token, and never print it.
+  **Fix (both cases):** delete the SD device entry
   (`POST /api/v1/devices/remove` — allowed even when `POST /api/v1/devices/sync`
   BulkSync is token-capability-denied with 403) and re-create BROWN_FIELD; the
   cert regenerates and installs within ~60 s on re-adopt. **For MNHA/chassis

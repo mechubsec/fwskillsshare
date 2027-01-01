@@ -31,7 +31,8 @@ set security ike policy ike-pol-1 blocklist block-1
   on them.
 - The article clears the existing IKE SA and shows the spoke's next attempt
   refused. An established SA is not assumed to drop on commit; clear it
-  (`clear security ike security-associations`) after committing [unverified on
+  (`clear security ike security-associations <peer-ip>`, never without the peer, and with
+  approval) after committing [unverified on
   vSRX; the article does this step].
 
 ## Evidence on a blocked attempt

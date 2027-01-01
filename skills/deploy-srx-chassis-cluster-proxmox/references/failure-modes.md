@@ -72,7 +72,9 @@ A non-empty first result, or an empty second result while reths report `Up`, con
 
 **Check on the device:** `show chassis cluster interfaces` shows every reth `Up`, and `show chassis cluster statistics` shows session-create counters advancing on the primary while nothing arrives at the secondary.
 
-**Remedy:** remove `firewall=1` from every cluster NIC and delete any `/etc/pve/firewall/VMID.fw`. The option is enabled by default when a NIC is added through the web UI, so it recurs whenever someone edits the guest there.
+**Remedy:** with approval, set `firewall=0` on the control, fabric and reth NICs only, keeping each
+NIC's MAC, bridge and tag. Leave `/etc/pve/firewall/VMID.fw` in place: it also holds the rules for
+the management NIC, and does not apply to a NIC with `firewall=0`. The option is enabled by default when a NIC is added through the web UI, so it recurs whenever someone edits the guest there.
 
 ## Undersized fabric segment
 

@@ -103,8 +103,8 @@ The per-NIC Proxmox firewall installs an ebtables anti-spoof rule pinned to the 
 Confirm it is off on every cluster NIC:
 
 ```
-qm config VMID | grep -c 'firewall=1'      # expect 0
-ls /etc/pve/firewall/VMID.fw               # expect no such file
+qm config VMID | grep 'firewall=1'         # expect no cluster NIC (control, fabric, reth)
+# leave VMID.fw in place: it may protect the management NIC
 ```
 
 Positive confirmation that the bridge is accepting the virtual MAC:

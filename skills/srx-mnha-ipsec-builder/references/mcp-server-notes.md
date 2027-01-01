@@ -16,7 +16,8 @@ Decide from the tool list the server exposes, not from its name.
 - **rust-junosmcp**: exposes `commit_check_config` and `create_junos_change_set`.
 - **Juniper junos-mcp-server (v1.1.1)**: none of the commit-confirmed tools. No commit
   confirmed.
-- **junos-mcp-server with commit confirmed**: exposes `confirm_commit`, and
+- **junos-mcp-server with commit confirmed**: exposes `confirm_commit` but not
+  `commit_check_config` (rust-junosmcp has both), and
   `load_and_commit_config` takes `confirm_timeout_mins`. This is Juniper's own `main`
   since [Juniper/junos-mcp-server#34](https://github.com/Juniper/junos-mcp-server/pull/34)
   merged on 2026-11-02; no tagged release includes it yet (v1.1.1 is the latest tag).
@@ -31,7 +32,7 @@ Decide from the tool list the server exposes, not from its name.
 | **Op commands** | `execute_junos_command`; `execute_junos_command_batch` for both hub nodes | `execute_junos_command`, once per router (v1.1.1 also has `execute_junos_command_batch`) | `execute_junos_command`; `execute_junos_command_batch` for both hub nodes |
 | **Dry run** | `commit_check_config` (never commits) | `render_and_apply_j2_template` with `apply_config: true, dry_run: true` | `load_and_commit_config` with `dry_run: true`, or `render_and_apply_j2_template` with `apply_config: true, dry_run: true` |
 | **Push with commit confirmed** | `load_and_commit_config` with `confirm_timeout_mins: N`, or a change set applied with `confirm_timeout_mins` | **Not available**: see below | `load_and_commit_config` with `confirm_timeout_mins: N` |
-| **Confirm** | another `load_and_commit_config` without `confirm_timeout_mins`, or `confirm_junos_change_set` | n/a | `confirm_commit` (`router_name`) |
+| **Confirm** | `confirm_commit` (rust-junosmcp 0.27.0 or later), or `confirm_junos_change_set`; never re-send the config | n/a | `confirm_commit` (`router_name`) |
 | **Diff after commit** | `junos_config_diff` with `version: 1` | same | same |
 
 Notes:

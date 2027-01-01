@@ -3,7 +3,7 @@ name: srx-advpn
 description: Design, configure, audit, and troubleshoot Juniper SRX ADVPN spoke-to-spoke IPsec shortcuts. Use when handling suggester or partner roles, multipoint st0, OSPF p2mp, certificates, PKI, shortcut lifecycle, or “No public key found” IKE_AUTH failures. Use AutoVPN for hub backhaul and static IPsec for small fixed estates.
 license: MIT
 metadata:
-  version: "1.1.8"
+  version: "1.1.9"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, advpn, auto-discovery-vpn, ipsec, vpn, spoke-to-spoke, shortcut, dynamic-mesh, suggester, partner, multipoint, st0, ospf, p2mp, dynamic-neighbors, pki, certificates, ikev2]
@@ -349,6 +349,8 @@ explicit profile; `revocation-check disable`; `restart pki-service` /
 > copies) followed by `restart ipsec-key-management` fixes the CA advertisement.
 > It does **not** fix the dynamic-gateway path above, but you want it fixed
 > before diagnosing anything cert-related.
+> `restart ipsec-key-management` drops every tunnel on the device, and `restart pki-service`
+> interrupts certificate handling: say so and get approval first.
 
 **Working fix / recommendation.** Terminate spokes on the hub with **per-spoke
 static-address certificate gateways** (`set security ike gateway <GW> address

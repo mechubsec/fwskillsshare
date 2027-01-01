@@ -4,6 +4,11 @@ Moved out of SKILL.md for token-efficient progressive disclosure; content unchan
 
 ## Commit Peer Synchronization Pattern
 
+**Blast radius:** with `peers-synchronize` a bad commit reaches both nodes, so there is no
+healthy node left to fail over to. Get approval that says so, and have console access to both.
+Use a least-privilege sync user. Do not accept a fetched host key unchecked: compare its
+fingerprint with one read on the peer's console.
+
 ```junos
 set groups MNHA-SYNC when peers [ <NODE_A> <NODE_B> ]
 set groups MNHA-SYNC security policies ...

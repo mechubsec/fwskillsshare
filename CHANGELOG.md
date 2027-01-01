@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Confirming a pending commit** (srx-mnha-builder 0.2.12, srx-ips 0.1.12, srx-mnha-ipsec-builder 0.1.10): use `confirm_commit` or `confirm_junos_change_set`, never a re-sent config; corrected how the server is identified.
+- **Undo files** (srx-mnha-builder, srx-mnha-ipsec-builder): restore changed values, and test an undo after its stage, not before.
+- **Impact warnings** (srx-advpn 1.1.9, srx-ipsec-hub-spoke 1.0.9, srx-autovpn-full-tunnel 1.2.6, srx-mnha 1.4.4, srx-mpls-in-flow 1.0.11): SA clears, restarts, the VRRP failover test, `peers-synchronize` and packet mode now state what they affect.
+- **deploy-srx-chassis-cluster-proxmox** (1.2.6): change the per-NIC firewall flag on cluster NICs only and keep the rule file.
+- **deploy-sd-onprem-proxmox** (1.2.7): device removal needs approval and a 403 is a stop; log the shadowing policy instead of deleting it.
 - **Apply steps** (srx-advpn 1.1.8, srx-ipsec-hub-spoke 1.0.8, srx-autovpn-full-tunnel 1.2.5, srx-nat 1.1.9, srx-mnha 1.4.3, srx-mpls-in-flow 1.0.10, srx-dynamic-ip-feed 1.1.4): a shared confirmed-commit procedure, with what it does not cover; VPN skills move spoke routes into the tunnel last.
 - **deploy-srx-chassis-cluster-proxmox** (1.2.5): approval per phase, snapshot and host backup, a confirmed commit for cluster configuration, and a rollback section.
 - **srx-syslog-logging** (1.1.6): the management-instance note warns about lockout.

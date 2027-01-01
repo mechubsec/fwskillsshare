@@ -3,7 +3,7 @@ name: srx-mnha-builder
 description: Build a new two-node SRX/vSRX Multi-Node High Availability pair from standalone nodes over a Junos MCP server, covering routing, switching or hybrid mode, dedicated or shared ICL, pair sheet, staged configs with pre-push checks and approval gates, HA-activation reboot, formation checks and failover test. Use when standing up an MNHA pair or turning two SRXs into HA. For design or troubleshooting a running pair, use srx-mnha.
 license: MIT
 metadata:
-  version: "0.2.11"
+  version: "0.2.12"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, mnha, high-availability, srg, icl, bfd, bgp, signal-route, vip, ha-link-encryption, mcp, approval-gate, failover-test]
@@ -175,8 +175,8 @@ policy or a different autonomous-system number.
    stage blocks. Include or exclude conditional blocks based on the mode, ICL transport,
    encryption, and config model as the stage reference directs.
 3. Write matching `undo-stageN.set` files following the undo rules in
-   `references/config-stages.md`. Undo files delete only what their stage **adds** relative
-   to the baseline — pre-existing config that a stage merely re-states is never removed.
+   `references/config-stages.md`. Undo files delete what their stage **adds** and restore the
+   values it **changes**, relative to the baseline — pre-existing config that a stage merely re-states is never removed.
 4. Walk the pre-push checklist in `references/config-stages.md` for both nodes.
    - **Any Blocking item means stop.** Fix the pair sheet or baseline, then rewrite the
      stage files.
@@ -208,8 +208,9 @@ Template parameters (when using the J2 tool):
 - `vars_content: "{\"skill\": \"srx-mnha-builder\"}"` (string containing a one-key JSON object; empty `{}` is rejected by Juniper's server)
 - `config_format: "set"`
 
-Also dry-run each `undo-stageN.set` against the current config. This shows exactly what
-an undo would remove.
+A dry run of an undo before its stage is applied proves nothing, because its statements are
+not there yet. Compare each undo with the baseline by eye now, and dry-run it after its stage
+is committed and confirmed (never while a commit is pending).
 
 ## Step 6 - Approval gate #1
 
@@ -225,8 +226,9 @@ an undo would remove.
      → `apply_junos_change_set` with `confirm_timeout_mins: 10` → verify →
      `confirm_junos_change_set`. Direct-commit tools (`load_and_commit_config`) are refused
      unless the operator enabled `--allow-direct-commit`; if so, use `load_and_commit_config`
-     with `confirm_timeout_mins: 10`, then confirm by re-sending the **same** stage without
-     `confirm_timeout_mins` (see `references/mcp-server-notes.md`). The user's chat
+     with `confirm_timeout_mins: 10`, verify, then confirm with `confirm_commit` (rust-junosmcp
+     0.27.0 or later; see `references/mcp-server-notes.md`). Never confirm by re-sending the
+     stage: current servers refuse it and the stage rolls back. The user's chat
      approval at each gate is required; server-side approval (or lab-mode auto-approval) is
      not user approval.
    - **junos-mcp-server with commit confirmed:** `render_and_apply_j2_template` with
