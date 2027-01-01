@@ -3,7 +3,7 @@ name: deploy-srx-chassis-cluster-proxmox
 description: Build and validate a Juniper SRX or vSRX chassis cluster whose two nodes are Proxmox VE guests. Use when planning bridges and VLANs for the control and fabric links, mapping virtual NICs to Junos interface names, bootstrapping cluster-id, configuring fab interfaces, reth interfaces and redundancy groups, or diagnosing a cluster that forms but passes no traffic. Not for Multi-Node High Availability.
 license: MIT
 metadata:
-  version: "1.2.10"
+  version: "1.2.11"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, chassis-cluster, proxmox, kvm, linux-bridge, reth, fabric-link, control-link, mtu, high-availability, virtualization]
@@ -97,6 +97,24 @@ Back up the host's network configuration first. Build one portless, VLAN-aware b
 Bridge settings that must hold, and why each is load-bearing, are in `references/proxmox-network-invariants.md`. The short version: VLAN-aware, MTU 9000, STP off, forward delay 0, MAC learning on, flooding on, port isolation off, MAC locking off, neighbour suppression off.
 
 ### Phase 2 — guests
+
+Check the vSRX image behind the template before you build or clone from it. Take the checksum Juniper publishes for
+that exact file from the Juniper download page, over your own authenticated
+session, not from wherever the file came. Juniper's
+[image verification page](https://www.juniper.net/documentation/us/en/software/junos/pki/topics/concept/image-signing-pqc.html)
+uses SHA-512 for Junos images; match whatever the download page lists for this
+file (`sha512sum`, `sha256sum`, `sha1sum` or `md5sum`):
+
+```bash
+printf '%s  %s\n' <published-checksum> <file> | sha512sum -c -
+```
+
+Do not build or clone from it on a mismatch. MD5 or SHA-1 catches a damaged download but is weak
+proof of origin, so say which was used. If no checksum is published for the
+file, record your own, say the file was not verified, and let the operator
+decide.
+For an existing template, ask for the record of that check; without one, say
+the template's image is unverified.
 
 Before changing an existing guest, save its config (`qm config VMID`) and take a snapshot
 (`qm snapshot VMID pre-cluster`). Clone from a template, then size the NIC list to the plan: management, control, fabric, and one per reth. Wire every NIC to its bridge and tag.

@@ -3,7 +3,7 @@ name: deploy-vsrx-kvm
 description: Plan and validate a Juniper vSRX virtual firewall on a generic Linux KVM/libvirt host or an HPE hypervisor server, not Proxmox. Use when sizing vCPU, RAM and the RE/PFE core split, pinning and isolating CPUs, choosing Linux bridges versus SR-IOV or passthrough, mapping NICs to ge-0/0/x, scaling a vSRX on an HPE ProLiant with 100GE NICs, building a rugged fanless edge box with a watchdog, rescue-config redeploy, a 4G/5G modem and host firewall, finding licensing pointers, or running day-1 checks such as show chassis fpc pic-status. Throughput figures are lab results, not guarantees.
 license: MIT
 metadata:
-  version: "0.1.5"
+  version: "0.1.6"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [vsrx, juniper, kvm, libvirt, linux-bridge, sr-iov, cpu-pinning, hugepages, hpe-hypervisor, edge, wwan, watchdog, deployment]
@@ -24,6 +24,7 @@ user tells you, including answers to your questions.
 - [Overview](#overview)
 - [Runtime intake](#runtime-intake)
 - [Safety defaults and approval gates](#safety-defaults-and-approval-gates)
+- [Verify the image first](#verify-the-image-first)
 - [Sizing and the RE/PFE core split](#sizing-and-the-repfe-core-split)
 - [CPU pinning and isolation](#cpu-pinning-and-isolation)
 - [Networking: bridges, SR-IOV, passthrough](#networking-bridges-sr-iov-passthrough)
@@ -94,6 +95,28 @@ Never put licence keys, root hashes, SSH private keys or modem credentials in
 chat. Use placeholders. Host shell and startup scripts in the sources are
 described, not shipped: this skill contains no scripts, and short command
 lines here are illustrations to adapt, not tested procedures.
+
+## Verify the image first
+
+Check the vSRX image before you define a VM from it. Take the checksum Juniper publishes for
+that exact file from the Juniper download page, over your own authenticated
+session, not from wherever the file came. Juniper's
+[image verification page](https://www.juniper.net/documentation/us/en/software/junos/pki/topics/concept/image-signing-pqc.html)
+uses SHA-512 for Junos images; match whatever the download page lists for this
+file (`sha512sum`, `sha256sum`, `sha1sum` or `md5sum`):
+
+```bash
+printf '%s  %s\n' <published-checksum> <file> | sha512sum -c -
+```
+
+Do not define a VM from it on a mismatch. MD5 or SHA-1 catches a damaged download but is weak
+proof of origin, so say which was used. If no checksum is published for the
+file, record your own, say the file was not verified, and let the operator
+decide.
+
+Keep the verified hash with the pristine qcow2, and recompute it before each
+copy over a VM disk, including an unattended redeploy. A mismatch stops the
+redeploy and alerts.
 
 ## Sizing and the RE/PFE core split
 
