@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **parsing-fortinet-configs** (1.1.13): reads `srcaddr6`, `dstaddr6`, their negate settings and the IPv6 Internet Service matches. Not tested on a device.
+- **firewall-config-conversion** (1.1.8): the ASA ACL and manual NAT examples now follow the destination-zone and `after-auto` rules.
 - **firewall-config-conversion** (1.1.7): FortiOS output puts IPv6 addresses in `srcaddr6` and `dstaddr6`.
 
 - **srx-initial-setup** (1.4.13): screen changes on the zone that carries management are a lockout risk; removed the statement that management traffic skips screens.

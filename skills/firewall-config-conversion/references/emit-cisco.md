@@ -228,13 +228,20 @@ Action / logging map:
 | `negate_source` / `negate_destination` | no ASA form: comment the rule out, manual |
 | `schedule` ref | append `time-range <name>` (see schedules) |
 
+Example: `inside` to `outside` (destination `any`), with `dmz` (172.16.50.0/24) the only other
+zone, and a published host in `dmz`:
+
 ```
+! CAVEAT: destination zone outside expressed by addresses; verify routes
+access-list inside_in extended deny tcp object-group NET-USERS 172.16.50.0 255.255.255.0 eq www log
 access-list inside_in extended permit tcp object-group NET-USERS any eq www log
+access-list inside_in extended deny tcp object-group NET-USERS 172.16.50.0 255.255.255.0 eq https log
 access-list inside_in extended permit tcp object-group NET-USERS any eq https log
 access-list inside_in extended deny ip any any log
 !
 access-group inside_in in interface inside
 !
+! CAVEAT: destination zone dmz expressed by addresses; verify routes
 access-list outside_in extended permit tcp any object HOST-WEB-01 eq https log
 access-list outside_in extended deny ip any any log
 !
@@ -283,9 +290,9 @@ object network NET-USERS
 Manual / Twice NAT (twice-NAT, policy NAT, NAT exemption):
 
 ```
-nat (inside,outside) source dynamic NET-USERS interface
 nat (inside,outside) source static internal-net internal-net destination static vpn-net vpn-net
 nat (inside,outside) 1 source static HOST-WEB-01 SVC-MAP-50 service tcp-svc tcp-svc
+nat (inside,outside) after-auto source dynamic NET-USERS interface
 ```
 
 - `nat (<real-nameif>,<mapped-nameif>) ...` — the interface pair comes from the source/dest
