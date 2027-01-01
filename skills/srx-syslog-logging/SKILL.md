@@ -201,8 +201,10 @@ set security log stream sd-cloud-logs format sd-syslog
 ```
 
 `<ca-profile>` is a `security pki ca-profile` with the collector's issuing CA loaded
-(`request security pki ca-certificate load`). Give the profile a trusted CA so the
-collector is authenticated; do not add `actions ignore-server-auth-failure`.
+(`request security pki ca-certificate load`). `trusted-ca` is there so the SRX can
+validate the collector's certificate chain; that was not verified here, no hostname check
+is documented here, and the line was not part of the recorded deployment. Do not add
+`actions ignore-server-auth-failure`, and test that a certificate from another CA is refused.
 
 `transport division line-based` controls how records are framed inside the
 stream. TLS collectors commonly expect 6514 rather than 514, and that port is

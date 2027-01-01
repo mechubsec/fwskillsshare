@@ -81,6 +81,7 @@ set security remote-access profile <tenant-fqdn> options user-domain <ad-domain>
 set security remote-access client-config <cc> connection-mode always
 set security remote-access client-config <cc> dead-peer-detection interval 10
 set security remote-access client-config <cc> dead-peer-detection threshold 5
+set security remote-access client-config <cc> no-eap-tls
 set security remote-access client-config <cc> domain-name <ad-domain>
 set routing-instances <t> access address-assignment pool <pool> family inet network <net>
 set routing-instances <t> access address-assignment pool <pool> family inet range r1 low <low>
@@ -90,11 +91,14 @@ set routing-instances <t> access address-assignment pool <pool> family inet rang
 - RADIUS timeout is long (60 s in the source) to allow a second factor.
 - `options user-domain` is the Junos 24.4 JSC/JIMS link; it was a syntax error
   on vSRX 26.2R1.7 (see the commit-check file).
-- Two client settings are left out of the template because they weaken client
-  authentication; add them only if the owner accepts the risk. `no-eap-tls` disables
-  the EAP-TLS IKEv2 method. `credentials password` lets the client app save the username
-  and password, so anyone using an unlocked device can connect without a prompt
-  (`credentials username` saves only the name). Require MFA for remote access.
+- `no-eap-tls` disables the EAP-TLS method, leaving EAP-MSCHAPv2 (username and
+  password checked by RADIUS), which this template's access profile expects
+  ([Juniper procedure](https://www.juniper.net/documentation/us/en/software/secure-connect/secure-connect-administrator-guide/topics/task/certificate-eap-auth-mschapv2-cli-procedure.html)).
+  EAP-TLS is stronger: omit the line only if you deploy client certificates.
+- `credentials password` is left out on purpose: it lets the client app save the
+  username and password, so anyone using an unlocked device can connect without a
+  prompt. Add it only if the owner accepts that (`credentials username` saves only
+  the name). Require MFA for remote access.
 - Identity-aware policy:
   `set security policies from-zone <t>-vpn to-zone <t>-vrf policy <p> match source-identity "<ad-domain>\<group>"`
   (the `source-identity` match was commit-checked; remember the backslash

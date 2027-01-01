@@ -230,9 +230,9 @@ router). JIMS 1.7.1 on Windows with AD and NPS RADIUS.
    `set security remote-access profile <fqdn> ipsec-vpn|access-profile|client-config`
    and `options user-domain <ad-domain>` (the 24.4 JSC/JIMS link).
 4. **Client config** (`set security remote-access client-config <name> ...`):
-   `connection-mode`, `dead-peer-detection interval|threshold`,
-   `domain-name`; `no-eap-tls` and `credentials password` weaken client authentication
-   (see the reference) and are not defaults.
+   `connection-mode`, `dead-peer-detection interval|threshold`, `no-eap-tls`
+   (selects EAP-MSCHAPv2 instead of EAP-TLS), `domain-name`; `credentials password`
+   saves the password on the client and is not a default.
 5. **Address pool per routing instance** under the tenant instance
    (`routing-instances <t> access address-assignment pool ...`). Pools may
    overlap in principle, but the source says user-role firewall and JIMS do not
