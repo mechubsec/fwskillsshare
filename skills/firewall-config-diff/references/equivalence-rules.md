@@ -115,7 +115,8 @@ General rules that apply to every section:
   on/off), `security_profiles` (the AV/URL/IDP/etc. map) and `profile_group`, `description`,
   `schedule`, `disabled` (enabled vs disabled), `tags`, `source_users`, `url_categories`.
 - **Order** is reported separately (a reorder changes shadowing) and is **not** an
-  add/remove. `_implicit` default-deny rules are matched implicit-to-implicit.
+  add/remove. `_implicit` default rules are matched implicit-to-implicit by zones; a
+  different action is a change.
 - **SAME-vendor (drift):** when the policy name is stable, anchor by name and report
   attribute deltas as `changed`. If a referenced object's value shifts (e.g. a destination
   address object is re-pointed), the policy stays paired by name and the effective-value shift

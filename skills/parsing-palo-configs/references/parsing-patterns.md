@@ -113,12 +113,14 @@ Panorama pushes rules in two categories:
 
 **Full Panorama evaluation order (top to bottom):**
 
-`shared` → device-group `pre-rulebase` → local/vsys `rulebase` → device-group `post-rulebase`
+shared `pre-rulebase` → device-group `pre-rulebase` → local/vsys `rulebase` → device-group
+`post-rulebase` → shared `post-rulebase` → default rules
 
 Notes:
 - Within the device-group dimension, nested device-groups inherit from their ancestors:
   a parent device-group's pre-rules evaluate before a child's pre-rules, and a parent's
-  post-rules evaluate after a child's post-rules. Shared sits above all device-groups.
+  post-rules evaluate after a child's post-rules. Shared sits above all device-groups, so
+  shared pre-rules come first of all and shared post-rules come last.
 - Encode the merged, flattened evaluation order using `_rule_index` (sequential across all
   scopes in the order above).
 - The schema only defines `_rule_index` and `_vsys` for PAN-OS context — there is no
@@ -127,12 +129,26 @@ Notes:
 
 ## Implicit Rules
 
-PAN-OS has two implicit rules (not in the config XML):
+PAN-OS has two predefined default rules. They appear in the configuration only when
+overridden:
 
-1. **Intra-zone Allow** — traffic within the same zone is permitted by default
-   - Create one implicit rule per zone: src_zones = dst_zones = [zone_name], action: "allow"
-2. **Interzone Default Deny** — traffic between different zones is denied by default
-   - Create one global implicit rule: src/dst zones = ["any"], action: "deny"
+1. **`intrazone-default`** — traffic within the same zone, permitted by default
+   - Create one implicit rule per zone: src_zones = dst_zones = [zone_name]
+2. **`interzone-default`** — traffic between different zones, denied by default
+   - Create one global implicit rule: src/dst zones = ["any"]
+
+**Overrides.** Look for entries with those two names in:
+
+- firewall: `config.devices.entry.vsys.entry.rulebase.default-security-rules.rules`
+- Panorama: `post-rulebase.default-security-rules.rules` under `shared` and under each
+  device-group
+- set format: `rulebase default-security-rules rules <name> ...`
+
+When the same field is set in more than one place, the firewall's local value wins over
+Panorama's, a child device-group over its parent, and a device-group over shared. Take
+`action`, `log-start` and `log-end` from the override; a field it does not set keeps the
+inherited or predefined value. If a firewall export of a Panorama-managed device does not
+include the pushed rules, warn that the default actions are unverified.
 
 Both should be tagged `_implicit: true` (the single canonical flag for parser-synthesized rules).
 

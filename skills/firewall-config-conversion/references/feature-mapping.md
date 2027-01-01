@@ -137,6 +137,11 @@ tested on a real export, and that OPNsense was checked on one small lab firewall
   order. Outbound blocks (`direction: out`) apply on top of the inbound decision, and
   outbound passes are in `residual_raw`. Both are manual items.
 
+### Implicit default rules
+An `_implicit` rule describes the source's fallback and is not emitted as a rule. When its
+action differs from the target's own default (a permit for unmatched traffic, or a deny
+within a zone), list it as a manual item saying how the converted config will behave.
+
 ### Rules with unexpressed_conditions
 
 A security or NAT rule whose `unexpressed_conditions` is not empty matches less than

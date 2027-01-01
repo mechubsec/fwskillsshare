@@ -65,7 +65,7 @@ platform or framework basis, evidence quality, then output preference.
         },
         {
           "label": "Parse as complete",
-          "description": "Treat the supplied bundle as the full configuration."
+          "description": "Treat the supplied bundle as the full configuration unless paging or unexpanded items show otherwise."
         }
       ]
     },

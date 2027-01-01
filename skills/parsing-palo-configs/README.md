@@ -84,7 +84,7 @@ cp -r parsing-palo-configs ~/.hermes/skills/devops/
 - Dynamic address group dependency warnings
 - User-ID dependency flags
 - Profile group resolution validation
-- Implicit intra-zone allow and interzone default deny rules
+- Implicit intra-zone and interzone default rules, including overrides
 - URL category dependencies
 - Weak VPN algorithms
 

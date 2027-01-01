@@ -336,6 +336,26 @@ def nat_flow_has_enabled_permit(
     )
 
 
+def default_permits(implicit_rules: list[Policy], enabled: list[Policy]) -> bool:
+    """SEC-DEFAULT-PERMIT: a reachable fallback that permits unmatched traffic."""
+    anywhere = (["any"], ["any"])
+    if any(
+        rule.get("action") in DENY_ACTIONS | {"reset-both"}
+        and (rule.get("src_zones"), rule.get("dst_zones")) == anywhere
+        and _is_catchall_match(rule)
+        for rule in enabled
+    ):
+        return False
+    return any(
+        rule.get("action") == "allow"
+        and all(
+            rule.get(field) == ["any"]
+            for field in ("src_zones", "dst_zones", "src_addresses", "dst_addresses")
+        )
+        for rule in implicit_rules
+    )
+
+
 def behavior_errors() -> list[str]:
     errors: list[str] = []
     trust_context: Policy = {"src_zones": ["trust"], "dst_zones": ["untrust"]}
@@ -687,6 +707,23 @@ def behavior_errors() -> list[str]:
     if nat_flow_has_enabled_permit(nat_rule, [vpn_only_allow], "srx"):
         errors.append("conditional permit was accepted as proof of NAT flow coverage")
 
+    anywhere: Policy = {
+        "applications": ["any"],
+        "action": "allow",
+        "src_zones": ["any"],
+        "dst_zones": ["any"],
+        "src_addresses": ["any"],
+        "dst_addresses": ["any"],
+        "_implicit": True,
+    }
+    intrazone: Policy = {**anywhere, "src_zones": ["trust"], "dst_zones": ["trust"]}
+    if not default_permits([anywhere], []):
+        errors.append("any-to-any permit fallback was not reported")
+    if default_permits([intrazone, {**anywhere, "action": "deny"}], []):
+        errors.append("intrazone allow or deny fallback was reported as default permit")
+    if default_permits([anywhere], [{**anywhere, "action": "deny", "_implicit": False}]):
+        errors.append("fallback behind an explicit deny-all was reported as default permit")
+
     errors.extend(_dynamic_application_errors(trust_context, implicit_default))
     errors.extend(_dynamic_address_errors())
     return errors
@@ -872,6 +909,7 @@ def documentation_errors() -> list[str]:
     catalog_text = CATALOG_PATH.read_text(encoding="utf-8")
     catalog_entry_requirements = {
         "SEC-EMPTY-POLICYSET": ("explicit_rules",),
+        "SEC-DEFAULT-PERMIT": ("implicit_rules", "`action: allow`", "Per-zone defaults", "no traffic reaches"),
         "SEC-ANY-ANY": ("unexpressed_conditions", "HIGH, heuristic"),
         "SEC-NO-DENY-ALL": (
             "enabled_explicit_rules",

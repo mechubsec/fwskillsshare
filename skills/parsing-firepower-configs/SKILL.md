@@ -3,7 +3,7 @@ name: parsing-firepower-configs
 description: Parse Cisco Secure Firewall (Firepower) FMC and FDM management exports into the shared firewall schema. Use when input is JSON from the FMC or FDM REST API or an FDM configexport bundle and contains accessPolicy, accessrules, securityZones, prefilterpolicies, intrusionPolicy, filePolicy, variableSet, ftdnatpolicies, applicationFilters, or urlCategories, including audit, conversion, diff, summary, and explanation tasks. For ASA-style LINA running-config text such as access-list, nameif, or object network, use parsing-cisco-configs instead.
 license: MIT
 metadata:
-  version: "0.2.7"
+  version: "0.2.8"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -223,6 +223,23 @@ Extract:
 - `_rule_index` — continuous numbering across all sections and inheritance
 - `_implicit` — true for ACP default action
 
+**Default action** (`defaultAction.action`; value list [unverified] for on-prem FMC):
+
+| Value | Trailing implicit rule |
+|---|---|
+| `BLOCK` | `"deny"` |
+| `TRUST` | `"allow"` |
+| `PERMIT` (allow with intrusion policy), `NETWORK_DISCOVERY` | `"allow"`; record the inspection in `metadata` |
+| `INHERIT_FROM_PARENT` | the resolved parent's default action |
+
+If the value is unknown or absent, or the parent is not in the input, emit no trailing rule
+and add a `metadata.warnings` entry that the default action is unresolved. Never assume deny.
+FDM default actions map `PERMIT` and `TRUST` to `"allow"`, `DENY` to `"deny"`.
+
+**Unexpanded responses:** rule and object pulls need `expanded=true`. Items that carry only
+`type`, `id`, `name` or `links` are references, not configuration: warn, and report the parse
+as incomplete. Do not emit a policy for a rule with no `action`; keep it in `residual_raw`.
+
 **Action mapping** (see `references/parsing-patterns.md` for complete table):
 - `ALLOW` → `"allow"`
 - `TRUST` → `"allow"` (record in metadata that this bypasses deep inspection)
@@ -345,7 +362,7 @@ Firepower evaluates rules in this order:
 3. Access Control Policy Default section
 4. ACP default action (implicit)
 
-Flatten all rules into one continuous `_rule_index` starting at 1. Record provenance (policy name, section, category, inheriting ancestor) in `metadata`, not in a new schema field. The ACP default action becomes the single trailing policy with `_implicit: true`.
+Flatten all rules into one continuous `_rule_index` starting at 1. Record provenance (policy name, section, category, inheriting ancestor) in `metadata`, not in a new schema field. A resolved ACP default action becomes the single trailing policy with `_implicit: true` (section 9, Default action).
 
 See `references/parsing-patterns.md` "Merged evaluation order" for details and the multi-level inheritance interleaving rule.
 

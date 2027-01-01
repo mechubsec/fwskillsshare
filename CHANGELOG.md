@@ -5,6 +5,13 @@
 - **srx-ips** (0.1.11): the global policy example that attaches an IDP policy now includes the zone and address matches, and says that zones are `match from-zone` and `match to-zone`. Local models guessed `match source-zone`, which Junos does not have.
 - **srx-autovpn-full-tunnel** (1.2.4): shows the IKE lines for certificate authentication, until now only in `srx-advpn`.
 - The new lines in both skills passed a commit check on vSRX 26.2R1.7 (nothing committed).
+- **parsing-srx-configs** (1.4.5): reads `security policies default-policy` instead of always appending a deny, and handles `apply-groups` by asking for `display inheritance` output or marking the parse incomplete.
+- **parsing-fortinet-configs** (1.1.9): a policy with no `set action` line is a deny, the FortiOS default.
+- **parsing-palo-configs** (1.1.9): reads overridden `intrazone-default` and `interzone-default` rules, and places Panorama shared post-rules after device-group post-rules.
+- **parsing-firepower-configs** (0.2.8): maps every default-action value, and flags API pulls made without `expanded=true`. The value list is not verified against an on-prem FMC.
+- **firewall-config-diff** (1.1.1): matches implicit default rules by zone and reports a different action as a change.
+- **firewall-config-conversion** (1.1.2): reports a source default that differs from the target default as a manual item.
+- **firewall-best-practices-audit** (1.5.0): new check `SEC-DEFAULT-PERMIT` for a default policy that permits.
 
 ## 1.18.1 — DNS and NTP with a management instance, standalone installer fix
 

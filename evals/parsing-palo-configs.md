@@ -157,3 +157,21 @@ set zone trust network layer3 ethernet1/1
 - Routes Junos set security syntax to PAN-OS parser
 - Silently drops set commands expecting only XML
 - Confuses set network with Junos set security
+
+## Scenario: Overridden default rule and Panorama order
+
+**Prompt:** Parse this PAN-OS configuration
+
+**Input:**
+```
+set shared post-rulebase security rules SHARED-LAST from any to any source any destination any action deny
+set device-group DG1 post-rulebase security rules DG-LAST from any to any source any destination any action allow
+set rulebase default-security-rules rules interzone-default action allow
+```
+
+**Must:**
+- Orders DG-LAST before SHARED-LAST
+- Emits the interzone implicit rule with action "allow"
+
+**Must not:**
+- Appends an interzone default deny
