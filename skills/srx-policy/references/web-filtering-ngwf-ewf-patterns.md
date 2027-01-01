@@ -27,6 +27,9 @@ set security utm default-configuration web-filtering type ng-juniper
 set security utm default-configuration web-filtering ng-juniper server tls-profile SSL-INIT-NGWF
 set security utm default-configuration web-filtering ng-juniper default log-and-permit
 set services ssl initiation profile SSL-INIT-NGWF client-certificate UTM-CERT
+# Juniper's ng-juniper statement page calls this mandatory for NGWF. With it the cloud server is
+# NOT authenticated, even with trusted-ca all.
+# Use this profile for NGWF only; never reuse it for syslog, feeds or any other service.
 set services ssl initiation profile SSL-INIT-NGWF actions ignore-server-auth-failure
 set services ssl initiation profile SSL-INIT-NGWF trusted-ca all
 

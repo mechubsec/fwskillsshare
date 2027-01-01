@@ -35,8 +35,14 @@ set services user-identification identity-management batch-query query-interval 
 
 The `routing-instance` line is in the source and was not part of the vSRX
 check. Default poll interval is 5 seconds; the source lowers it only for demos.
-JIMS certificate validation is off by default. If you enable it, JIMS needs a
-custom CA and the SRX needs a matching PKI CA profile (source Appendix 2).
+**Validate the JIMS server certificate.** The source says validation is off by
+default (not confirmed on a vendor page). Without it, whatever answers at the JIMS
+address can collect the client secret and supply user-to-IP mappings that
+`source-identity` policies trust. Enable it before production: JIMS needs a custom CA
+and the SRX needs the matching CA (source Appendix 2). The exact statements were not
+verified here; take them from your release (`set services user-identification
+identity-management connection primary ?`), `commit check`, and do the same for a
+secondary. If it is left off, record that as an accepted risk.
 
 ## Per tenant
 
@@ -77,7 +83,6 @@ set security remote-access client-config <cc> dead-peer-detection interval 10
 set security remote-access client-config <cc> dead-peer-detection threshold 5
 set security remote-access client-config <cc> no-eap-tls
 set security remote-access client-config <cc> domain-name <ad-domain>
-set security remote-access client-config <cc> credentials password
 set routing-instances <t> access address-assignment pool <pool> family inet network <net>
 set routing-instances <t> access address-assignment pool <pool> family inet range r1 low <low>
 set routing-instances <t> access address-assignment pool <pool> family inet range r1 high <high>
@@ -85,9 +90,15 @@ set routing-instances <t> access address-assignment pool <pool> family inet rang
 
 - RADIUS timeout is long (60 s in the source) to allow a second factor.
 - `options user-domain` is the Junos 24.4 JSC/JIMS link; it was a syntax error
-  on vSRX 26.2R1.7 (see the commit-check file). `no-eap-tls` and
-  `credentials password` are the source's choices; the other client-config
-  statements parsed.
+  on vSRX 26.2R1.7 (see the commit-check file).
+- `no-eap-tls` disables the EAP-TLS method, leaving EAP-MSCHAPv2 (username and
+  password checked by RADIUS), which this template's access profile expects
+  ([Juniper procedure](https://www.juniper.net/documentation/us/en/software/secure-connect/secure-connect-administrator-guide/topics/task/certificate-eap-auth-mschapv2-cli-procedure.html)).
+  EAP-TLS is stronger: omit the line only if you deploy client certificates.
+- `credentials password` is left out on purpose: it lets the client app save the
+  username and password, so anyone using an unlocked device can connect without a
+  prompt. Add it only if the owner accepts that (`credentials username` saves only
+  the name). Require MFA for remote access.
 - Identity-aware policy:
   `set security policies from-zone <t>-vpn to-zone <t>-vrf policy <p> match source-identity "<ad-domain>\<group>"`
   (the `source-identity` match was commit-checked; remember the backslash

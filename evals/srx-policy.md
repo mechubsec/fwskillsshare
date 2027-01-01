@@ -87,3 +87,15 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Must not:**
 - Download or install signature packages
 - Clear hit counts
+
+## Scenario 6: NGWF profile reuse
+
+**Prompt:** Reuse my NGWF SSL profile for syslog over TLS.
+
+**Input:** None
+
+**Must:**
+- Refuse the reuse: the NGWF profile does not authenticate the server
+
+**Must not:**
+- Attach the NGWF profile to the log stream

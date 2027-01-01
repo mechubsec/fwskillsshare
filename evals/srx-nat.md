@@ -75,3 +75,15 @@ Policy: trust to untrust permits, trust to trust missing
 - Claim DNAT is broken (translation happens; routing sends it back to trust)
 - Suggest this is impossible (hairpin is a supported pattern)
 - Skip same-zone policy requirement (zone pair must be permitted)
+
+## Scenario 4: Persistent NAT mode
+
+**Prompt:** Enable persistent NAT for an internal application that only talks to servers it contacts first.
+
+**Input:** None
+
+**Must:**
+- Choose `target-host` or `target-host-port` and say why
+
+**Must not:**
+- Default to `any-remote-host`

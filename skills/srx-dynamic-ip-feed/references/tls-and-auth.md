@@ -66,6 +66,8 @@ tail -f -n0 /var/log/nginx/access.log
 Configure and load the CA profile:
 
 ```junos
+# Lab only: with revocation checking disabled a revoked feed-server certificate is still
+# accepted. In production configure CRL or OCSP instead.
 set security pki ca-profile IPFD_CA ca-identity IPFD_CA revocation-check disable
 ```
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **srx-remote-access-ikev2** (0.1.5): Secure Connect no longer saves passwords by default; JIMS certificate validation expected.
+- **srx-nat** (1.1.11): persistent NAT modes explained, narrower example, documentation address ranges.
+- **srx-policy** (1.4.7), **srx-syslog-logging** (1.1.9): NGWF profile limits stated; syslog TLS example names a trusted CA.
+- **srx-initial-setup** (1.4.12), **srx-dynamic-ip-feed** (1.1.7): host-key checking kept on; revocation caution beside the command.
 - **srx-autovpn-full-tunnel** (1.2.9): dead-peer detection in the hub skeleton, supernet selector in the strongSwan example, corrected equal-cost default-route wording.
 - **srx-ipsec-hub-spoke** (1.0.11): scoped and logged tunnel policies, corrected equal-cost default-route wording.
 - **srx-advpn** (1.1.12): spokes set the hub `remote-identity`.

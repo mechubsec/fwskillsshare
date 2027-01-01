@@ -74,15 +74,16 @@ Treat carrier-grade NAT as a capacity-managed service, not just a large source N
 PBA allocates blocks of ports to subscribers:
 
 ```junos
-set security nat source pool POOL_1 address 1.2.84.0/24
-set security nat source pool POOL_1 address 1.2.85.0/24
-set security nat source pool POOL_1 address 1.2.86.0/24
-set security nat source pool POOL_1 address 1.2.87.0/24
+set security nat source pool POOL_1 address 192.0.2.0/24
+set security nat source pool POOL_1 address 198.51.100.0/24
+set security nat source pool POOL_1 address 203.0.113.0/24
 set security nat source pool POOL_1 port block-allocation block-size 1280
 set security nat source pool POOL_1 port block-allocation maximum-blocks-per-host 3
 set security nat source pool POOL_1 port block-allocation last-block-recycle-timeout 300
 set security nat source pool POOL_1 address-pooling paired
 ```
+
+The addresses are documentation ranges (RFC 5737); use your own public space.
 
 Guidance:
 
@@ -95,7 +96,18 @@ Guidance:
 
 Source-NAT pools translate ports by default. `set security nat source pool <name> port no-translation` preserves original source ports and needs enough pool addresses. `port-overloading-factor <n>` increases port capacity per pool IP at the cost of shared-port ambiguity.
 
-Persistent NAT helps selected gaming, STUN, and peer-to-peer flows but consumes extra state. Put specific persistent rules before broad normal NAT rules:
+Persistent NAT helps selected gaming, STUN, and peer-to-peer flows but consumes extra state. Put specific persistent rules before broad normal NAT rules.
+
+Choose the narrowest mode that works (all are still subject to security policy):
+
+| Mode | Who can send to the mapped address and port |
+|---|---|
+| `target-host-port` | Only an external IP and port the internal host has already sent to (not supported for NAT64 with IPv6 addresses) |
+| `target-host` | Only an external IP the internal host has already sent to |
+| `any-remote-host` | Any external host. Needed for unsolicited inbound and persistent-NAT hairpinning |
+
+The example uses `target-host` (not commit-checked here). Use `any-remote-host` only
+when the application needs it, for selected sources and applications.
 
 ```junos
 set security nat source rule-set LAN_TO_WAN from zone LAN
@@ -104,7 +116,7 @@ set security nat source rule-set LAN_TO_WAN rule LAN_WAN_PNAT_1 match source-add
 set security nat source rule-set LAN_TO_WAN rule LAN_WAN_PNAT_1 match destination-address 0.0.0.0/0
 set security nat source rule-set LAN_TO_WAN rule LAN_WAN_PNAT_1 match application GAMING_CONSOLES_TUNED
 set security nat source rule-set LAN_TO_WAN rule LAN_WAN_PNAT_1 then source-nat pool POOL_1
-set security nat source rule-set LAN_TO_WAN rule LAN_WAN_PNAT_1 then source-nat pool persistent-nat permit any-remote-host
+set security nat source rule-set LAN_TO_WAN rule LAN_WAN_PNAT_1 then source-nat pool persistent-nat permit target-host
 set security nat source rule-set LAN_TO_WAN rule LAN_WAN_NAT_1 match source-address 100.64.0.0/10
 set security nat source rule-set LAN_TO_WAN rule LAN_WAN_NAT_1 match destination-address 0.0.0.0/0
 set security nat source rule-set LAN_TO_WAN rule LAN_WAN_NAT_1 then source-nat pool POOL_1
