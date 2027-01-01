@@ -3,7 +3,7 @@ name: parsing-firepower-configs
 description: Parse Cisco Secure Firewall (Firepower) FMC and FDM management exports into the shared firewall schema. Use when input is JSON from the FMC or FDM REST API or an FDM configexport bundle and contains accessPolicy, accessrules, securityZones, prefilterpolicies, intrusionPolicy, filePolicy, variableSet, ftdnatpolicies, applicationFilters, or urlCategories, including audit, conversion, diff, summary, and explanation tasks. For ASA-style LINA running-config text such as access-list, nameif, or object network, use parsing-cisco-configs instead.
 license: MIT
 metadata:
-  version: "0.2.9"
+  version: "0.2.10"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -257,7 +257,7 @@ as incomplete. Do not emit a policy for a rule with no `action`; keep it in `res
 - `TRUST` → `"allow"` (record in metadata that this bypasses deep inspection)
 - `BLOCK` → `"deny"`
 - `BLOCK_RESET` → `"reset-both"`
-- `MONITOR` → `"allow"` + **mandatory warning** (see Common Pitfalls)
+- `MONITOR` → `"allow"` + `unexpressed_conditions: ["non-terminal: monitor"]` + **mandatory warning** (see Common Pitfalls)
 
 ### 10. Prefilter Policies
 
@@ -463,6 +463,6 @@ Do not imply you found a key you never saw.
 - [ ] Disabled/inactive rules and objects are preserved with explicit state
 - [ ] Unresolved references, unsupported blocks, truncated collections, and parser assumptions are listed in `metadata.warnings` and/or `residual_raw`
 - [ ] Rule order is preserved with `_rule_index` and section provenance in `metadata`
-- [ ] MONITOR rules have a warning stating they are non-terminal
+- [ ] MONITOR rules have the `non-terminal: monitor` condition and a warning stating they are non-terminal
 - [ ] Cross-vendor conversion caveats are called out before suggesting target-platform config
 - [ ] No raw secrets in output — PSKs masked as `"****"`, and absent-vs-redacted distinction recorded

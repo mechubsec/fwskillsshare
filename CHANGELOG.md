@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **firewall-config-conversion** (1.1.4): one rule for every target against matching more than the source (users, URL categories, applications, schedules, negation, monitor-only rules). The ASA emitter keeps the destination zone, PAN-OS output sets the intrazone default, FortiGate NAT no longer adds a policy, and the ASA NAT section and SRX disabled-rule forms are corrected.
+- **parsing-firepower-configs** (0.2.10): marks `MONITOR` rules as non-terminal.
 - **parsing-srx-configs** (1.4.6): takes zones from global policies and marks them, reads excluded addresses and per-interface host-inbound settings.
 - **parsing-palo-configs** (1.1.10): reads the security rule type (`intrazone`, `interzone`).
 - **parsing-firepower-configs** (0.2.9): extracts users, URL categories, time ranges and dynamic objects from access rules. The FMC field names are not verified.

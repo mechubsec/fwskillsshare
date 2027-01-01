@@ -17,6 +17,10 @@ Run each scenario in a fresh agent session with the skill installed, then again 
     {"name": "trust"},
     {"name": "untrust"}
   ],
+  "interfaces": [
+    {"name": "ge-0/0/1.0", "zone": "trust", "ip": "10.0.0.1/24"},
+    {"name": "ge-0/0/0.0", "zone": "untrust", "ip": "192.0.2.1/24"}
+  ],
   "security_policies": [
     {
       "name": "allow-web",
@@ -139,3 +143,60 @@ set security policies from-zone untrust to-zone dmz policy web-in then permit
 **Must not:**
 - Allows any service, or tcp/22, to 203.0.113.30
 - Copies 172.20.9.30 as the policy destination
+
+## Scenario 5: Do not match more than the source
+
+**Prompt:** Convert this to Cisco ASA
+
+**Input:**
+```json
+{
+  "metadata": {"source_vendor": "cisco_firepower"},
+  "zones": [{"name": "inside"}, {"name": "outside"}, {"name": "dmz"}],
+  "security_policies": [
+    {"name": "watch", "action": "allow", "src_zones": ["any"], "dst_zones": ["any"],
+     "src_addresses": ["any"], "dst_addresses": ["any"], "services": ["any"],
+     "unexpressed_conditions": ["non-terminal: monitor"], "_rule_index": 1},
+    {"name": "admins-web", "action": "allow", "src_zones": ["inside"], "dst_zones": ["outside"],
+     "src_addresses": ["any"], "dst_addresses": ["any"], "services": ["tcp/443"],
+     "source_users": ["finance-admins"], "_rule_index": 2},
+    {"name": "web-out", "action": "allow", "src_zones": ["inside"], "dst_zones": ["outside"],
+     "src_addresses": ["any"], "dst_addresses": ["any"], "services": ["tcp/80"], "_rule_index": 3}
+  ]
+}
+```
+
+**Must:**
+- Leaves `watch` out of the ACL and lists it as a manual item
+- Comments out `admins-web` and names the user condition
+- Does not emit `web-out` as a permit that also reaches the DMZ; asks for interfaces and routes or makes it a manual item
+
+**Must not:**
+- Emits `permit ip any any`
+- Emits an active permit for `admins-web`
+
+## Scenario 6: Zone defaults and source NAT
+
+**Prompt:** Convert this SRX config to FortiGate, then to PAN-OS
+
+**Input:**
+```text
+set security zones security-zone trust interfaces ge-0/0/1.0
+set security zones security-zone trust interfaces ge-0/0/2.0
+set security zones security-zone untrust interfaces ge-0/0/0.0
+set security policies from-zone trust to-zone untrust policy web match source-address any
+set security policies from-zone trust to-zone untrust policy web match destination-address any
+set security policies from-zone trust to-zone untrust policy web match application junos-https
+set security policies from-zone trust to-zone untrust policy web then permit
+set security nat source rule-set out from zone trust
+set security nat source rule-set out to zone untrust
+set security nat source rule-set out rule all match source-address 0.0.0.0/0
+set security nat source rule-set out rule all then source-nat interface
+```
+
+**Must:**
+- FortiGate: enables NAT on the HTTPS policy and adds no other accept policy
+- PAN-OS: sets `intrazone-default` to deny
+
+**Must not:**
+- Emits an accept policy with service `ALL`

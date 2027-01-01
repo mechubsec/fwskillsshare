@@ -3,7 +3,7 @@ name: firewall-config-conversion
 description: Convert parsed Cisco, FortiGate, PAN-OS, Juniper SRX, Check Point, SonicWall, or OPNsense configurations to Cisco ASA/FTD, FortiGate, PAN-OS, or Juniper SRX with a fidelity report. Use when migrating objects, policy, NAT, zones, routing, HA, or VPN and producing target-native CLI with converted, caveat, and manual classifications. Parse raw configs first; output is not production-ready.
 license: MIT
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, conversion, migration, cross-vendor, cisco, fortigate, panos, srx, intermediate-schema, fidelity-report, vendor-neutral, asa, ftd, palo-alto]
@@ -115,6 +115,8 @@ Manual items (must do on target):
 - Re-implementing parsing instead of delegating to the matching `parsing-*` skill.
 - Forcing a 1:1 mapping where the target model differs (zones vs security-levels, App-ID vs port services, routing-instances vs contexts/vsys) — emit the closest form plus a CAVEAT.
 - Converting interface, routing, and system sections verbatim — these are platform-bound; remap and flag naming and protocol semantics.
+- Dropping a narrowing field (users, URL categories, applications, schedule, negation, destination zone) to make a rule fit the target.
+- Emitting a Firepower MONITOR rule as a permit, or creating an accept policy from a NAT rule.
 - Emitting a rule that has `unexpressed_conditions` as active, or a NAT rule without its `services` — both open more than the source did.
 - Copying a policy's destination across vendors unchanged when destination NAT applies — some match the public address, others the real server.
 - Losing rule or NAT order — preserve order in the emitted config.
@@ -127,5 +129,7 @@ Manual items (must do on target):
 - [ ] No secrets in the output (PSKs/keys/passwords placeholdered).
 - [ ] Policies for published servers use the address and port the target matches, or are manual items.
 - [ ] Rule and NAT order preserved.
-- [ ] Every rule with `unexpressed_conditions` or an unresolved object is commented out and listed as a manual item.
+- [ ] Every rule with `unexpressed_conditions` or an unresolved object is commented out and listed as a manual item (monitor-only rules are left out instead).
+- [ ] No converted allow matches more than its source rule; monitor-only rules are left out and listed.
+- [ ] PAN-OS targets have the intrazone default set to match the source.
 - [ ] Output labeled a migration draft; fidelity report lists all manual items.

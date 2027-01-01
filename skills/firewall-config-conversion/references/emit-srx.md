@@ -163,7 +163,13 @@ Action and logging map:
 | `log_start: true` | `then log session-init` |
 | `log_end: true` | `then log session-close` |
 | (counters) | `then count` |
-| `disabled: true` | prefix line with `deactivate` instead of `set` (preserve, don't drop) |
+| `disabled: true` | emit all the rule's `set` lines, then `deactivate security policies global policy <name>` (preserve, don't drop) |
+| `negate_source: true` | `match source-address-excluded` (with the `match source-address` lines) |
+| `negate_destination: true` | `match destination-address-excluded` |
+| `schedule` | `scheduler-name <name>`, with the scheduler defined; if it cannot be, treat as unexpressed |
+
+Apply `feature-mapping.md`, "Never widen a rule" and "Monitor-only rules", before emitting.
+`deactivate` needs the `set` lines first: on its own it creates nothing.
 
 Every match field and every `then` leaf is its **own** `set` line repeating the full path:
 
@@ -438,8 +444,13 @@ set security zones security-zone UNTRUST screen SCREEN-UNTRUST
 **Classification: converted** (intent 1:1; minor recurrence-syntax loss).
 
 ```
-set schedulers scheduler BIZ-HOURS daily start-time 08:00:00 stop-time 18:00:00
-set schedulers scheduler BIZ-HOURS monday all-day
+set schedulers scheduler BIZ-HOURS monday start-time 08:00:00 stop-time 18:00:00
+set schedulers scheduler BIZ-HOURS tuesday start-time 08:00:00 stop-time 18:00:00
+set schedulers scheduler BIZ-HOURS wednesday start-time 08:00:00 stop-time 18:00:00
+set schedulers scheduler BIZ-HOURS thursday start-time 08:00:00 stop-time 18:00:00
+set schedulers scheduler BIZ-HOURS friday start-time 08:00:00 stop-time 18:00:00
+set schedulers scheduler BIZ-HOURS saturday exclude
+set schedulers scheduler BIZ-HOURS sunday exclude
 set schedulers scheduler MAINT-WINDOW start-date 2026-07-01.00:00 stop-date 2026-07-01.06:00
 ```
 

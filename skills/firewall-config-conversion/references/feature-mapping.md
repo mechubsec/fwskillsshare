@@ -113,10 +113,20 @@ classify `converted-with-caveats`; **manual** = no target equivalent,
 |--------|-------|---------|
 | SRX | Native `security-zone`, interfaces bound per zone | 1:1 with Palo |
 | Palo | Native `zone` (L3/L2/vwire), interfaces as members | 1:1 with SRX |
-| FortiGate | Optional `config system zone` over interfaces; policy often matches **interfaces** (`port1`) directly, not a named zone | loss — when source zones don't exist, synthesize a zone per source zone or map zone→member interfaces; intrazone allow/deny has no SRX/Palo analog |
+| FortiGate | Optional `config system zone` over interfaces; policy often matches **interfaces** (`port1`) directly, not a named zone | loss — when source zones don't exist, synthesize a zone per source zone or map zone→member interfaces; set intrazone allow/deny to match the source (below) |
 | Cisco ASA | No zone object — `nameif` name + `security-level` (0–100) on each interface; implicit high→low permit | loss — derive zones from `nameif`; the security-level trust ordering is **not** representable on SRX/Palo/Forti and must become explicit policy. `# CAVEAT: security-level semantics replaced by explicit policy` |
 
-Cross-vendor: SRX↔Palo zones are isomorphic. To FortiGate, prefer emitting a
+SRX and PAN-OS zones map one to one, but their defaults within a zone do not. PAN-OS allows
+traffic inside a zone by default; SRX denies it unless a policy permits it. FortiGate has a
+per-zone `intrazone` setting. For a PAN-OS target
+from a source that denies within a zone (SRX, or any source with no such allow), emit
+`set rulebase default-security-rules rules intrazone-default action deny`. Converted allow rules
+for traffic within a zone still match first. Leave a zone's traffic open by default only when
+the source allows **all** of it, with no denies, in every zone (PAN-OS) or in that zone
+(FortiGate `intrazone allow`). A policy that permits part of it is not that: keep the deny and
+emit the explicit allows. If unknown, deny and list it as a manual item.
+
+To FortiGate, prefer emitting a
 `config system zone` so policies stay zone-shaped. To/from ASA, zones are an
 **approximation** of `nameif`+`security-level`; the implicit same-or-higher-level permit
 must be made explicit.
@@ -138,9 +148,10 @@ tested on a real export, and that OPNsense was checked on one small lab firewall
   outbound passes are in `residual_raw`. Both are manual items.
 
 ### Implicit default rules
-An `_implicit` rule describes the source's fallback and is not emitted as a rule. When its
-action differs from the target's own default (a permit for unmatched traffic, or a deny
-within a zone), list it as a manual item saying how the converted config will behave.
+An `_implicit` rule describes the source's fallback and is not emitted as a rule. For a deny
+within a zone on a PAN-OS target, apply the override under "zones". Any other difference from
+the target's own default (for example a permit for unmatched traffic) is a manual item saying
+how the converted config will behave.
 
 ### Per-interface host-inbound
 An `interface_host_inbound` entry replaces the zone's `host_inbound` for that interface. SRX
@@ -153,6 +164,37 @@ target's form (SRX `match source-address-excluded` / `destination-address-exclud
 `negate-source` / `negate-destination`, FortiGate `set srcaddr-negate enable` /
 `set dstaddr-negate enable`). Where there is none (ASA), treat the rule as one with
 unexpressed_conditions: commented out and manual.
+
+### Never widen a rule
+
+This applies to every target. A converted allow must never match more than the source rule, and
+a narrowing field is never dropped to make a rule fit. Carry each one natively, or treat the
+rule as one with unexpressed_conditions (below).
+
+| Field | Carried natively only when |
+|-------|----------------------------|
+| `source_users` | never: identities depend on the target's identity source |
+| `url_categories` | never: category names are vendor-specific |
+| `dynamic_applications` | SRX to SRX (`match dynamic-application`), or a PAN-OS target where every entry is a PAN-OS App-ID already |
+| `applications`, `app_groups` | every member has an App-ID, `junos-*` name or, on port-based targets, a Part 1 port |
+| `services` | every object is defined; `application-default` needs resolved applications |
+| `schedule` | the schedule is defined in the parse and rebuilt on the target |
+| `negate_source`, `negate_destination` | SRX, PAN-OS or FortiGate (above) |
+
+An explicit service or port is emitted as written: use an application's Part 1 port only when
+`services` is empty or `application-default`. Use a predefined service or App-ID only when it
+opens no port or protocol the source did not; otherwise define a custom service. A group with a
+member that cannot be converted, or with no members, makes every rule using it unexpressed.
+
+An empty `schedule`, `source_users` or category list, or `any`, narrows nothing. Decomposing a listed application to its port on a
+port-based target stays **converted-with-caveats**.
+
+### Monitor-only rules
+
+A rule with `non-terminal: monitor` in `unexpressed_conditions`, or named in a parser warning as
+`MONITOR`, only logs: evaluation continues to the next rule. Never emit it as a permit, active
+or commented out. Leave it out and list it as a manual item (logging to rebuild). If the parse
+mentions MONITOR but does not say which rules, comment out every allow it could apply to.
 
 ### Rules with unexpressed_conditions
 
