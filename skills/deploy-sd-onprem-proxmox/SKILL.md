@@ -3,12 +3,12 @@ name: deploy-sd-onprem-proxmox
 description: Deploy and validate Juniper Security Director On-Prem 25/26 as a Proxmox VE KVM guest. Use when planning, installing, rebuilding, validating network connectivity or first-boot seed data, and onboarding SRX/Junos devices. Not for Junos Space Security Director or Security Director Cloud.
 license: MIT
 metadata:
-  version: "1.2.10"
+  version: "1.2.11"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [security-director, sd-on-prem, juniper, proxmox, kvm, qcow2, vm-deploy, virtio, ntp, log-collector, device-onboarding]
     related_skills: [srx-policy, srx-mnha, parsing-srx-configs]
-  verified_on: "26.2.1-5348; on Proxmox VE 9.2 (dell-r6515-2); 2026-07-21"
+  verified_on: "26.2.1-5348; on Proxmox VE 9.2; 2026-07-21"
 ---
 
 # Deploying Security Director On-Prem on Proxmox VE

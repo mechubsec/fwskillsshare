@@ -111,7 +111,7 @@ Manual items (must do on target):
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re,yaml
 from pathlib import Path
 p=Path("skills/firewall-config-conversion/SKILL.md"); t=p.read_text()
@@ -128,7 +128,7 @@ Expected: `OK frontmatter; desc <N> chars`, N ≤ 1024.
 - [ ] **Step 7: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-config-conversion/SKILL.md
 git commit -m "feat: scaffold firewall-config-conversion skill body"
 ```
@@ -152,7 +152,7 @@ git commit -m "feat: scaffold firewall-config-conversion skill body"
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 from pathlib import Path
 t=Path("skills/firewall-config-conversion/references/feature-mapping.md").read_text().lower()
 for vendor in ["srx","palo","forti","cisco"]:
@@ -168,7 +168,7 @@ Expected: `OK feature-mapping: vendors + concepts covered`.
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-config-conversion/references/feature-mapping.md
 git commit -m "feat: add cross-vendor feature-mapping + non-isomorphic catalog"
 ```
@@ -196,7 +196,7 @@ Tasks 3, 4, 5, 6 are identical in shape, one per target vendor. They are indepen
 
 Run (substitute `<TARGET>`):
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 from pathlib import Path
 T="<TARGET>"
 t=Path(f"skills/firewall-config-conversion/references/emit-{T}.md").read_text().lower()
@@ -213,7 +213,7 @@ Expected: `OK emit-<TARGET>: all sections covered, no secrets`.
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-config-conversion/references/emit-<TARGET>.md
 git commit -m "feat: add <TARGET> emission patterns for config conversion"
 ```
@@ -233,7 +233,7 @@ git commit -m "feat: add <TARGET> emission patterns for config conversion"
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && sed -n '1,200p' skills/parsing-cisco-configs/references/fixture-expected-output.json
+cd /home/user/fwskillsshare && sed -n '1,200p' skills/parsing-cisco-configs/references/fixture-expected-output.json
 ```
 This Cisco-ASA-parsed schema is the source; the target is SRX.
 
@@ -243,7 +243,7 @@ This Cisco-ASA-parsed schema is the source; the target is SRX.
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 from pathlib import Path
 ex=Path("skills/firewall-config-conversion/references/example-conversion.md").read_text()
 assert "Conversion DRAFT" in ex and "Fidelity report" in ex, "missing output/report templates"
@@ -259,7 +259,7 @@ Expected: `OK example: Cisco->SRX draft + fidelity report present`.
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-config-conversion/references/example-conversion.md
 git commit -m "feat: add worked Cisco->SRX conversion example with fidelity report"
 ```
@@ -276,7 +276,7 @@ git commit -m "feat: add worked Cisco->SRX conversion example with fidelity repo
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re,yaml
 from pathlib import Path
 fail=0
@@ -304,7 +304,7 @@ Expected: `OK — 19 skills`.
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 DEST="$HOME/.claude/skills/firewall-config-conversion"
 rm -rf "$DEST" && cp -r skills/firewall-config-conversion "$DEST"
 diff -rq skills/firewall-config-conversion "$DEST" && echo "PARITY OK"
@@ -314,7 +314,7 @@ Expected: `PARITY OK`.
 - [ ] **Step 7: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add README.md TODO.md skills/parsing-*/SKILL.md
 git commit -m "docs: register firewall-config-conversion (README, TODO, cross-links)"
 ```

@@ -23,7 +23,7 @@
 - Do NOT add the skill to `scripts/check-runtime-intake-safety.py` `EXPECTED_SKILLS`.
 - Each commit small (~≤300 lines) for the Codex review gate. Commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Validation per task: `just fmt && just lint && just test` (links are only checked for `git add`-ed files — stage before running).
-- Lab work (Tasks 9–11): Proxmox guardrails from `~/.claude/infra/proxmox.md` apply; every device- or guest-changing step needs explicit user approval at that step.
+- Lab work (Tasks 9–11): the lab's Proxmox guardrails apply; every device- or guest-changing step needs explicit user approval at that step.
 
 ## File Structure
 
@@ -207,10 +207,10 @@ interface:
 
 Lab test agreed 2026-10-07: convert the real lab cluster in place, snapshot first so it can be restored and retested.
 
-- [ ] **Step 1: Resolve guests.** Re-run the protected-tag query and `pvesh get /cluster/resources --type vm`; confirm VMID 221 = `lab-vsrx-4-n0`, 222 = `lab-vsrx-4-n1`, node pve-node-b, not tagged `protected`. Print both `qm config`. (As of 2026-10-07 both stopped, no tags.)
-- [ ] **Step 2: Snapshot (needs user approval).** With guests stopped (consistent disk state), on pve-node-b: `qm snapshot 221 pre-mnha-2026-10-07 --description "cluster baseline before srx-cluster-to-mnha lab test"` and same for 222. Verify with `qm listsnapshot 221` / `222`. Restore later with `qm rollback <vmid> pre-mnha-2026-10-07`.
-- [ ] **Step 3: ICL/VIP addressing.** Any new address (ICL, VIPs, per-node revenue IPs that replace reth IPs) is picked from `~/homelab/ipam/homelab.md` (and checked against `/etc/jmcp/devices.json` on LXC 950, guest configs, DNS, DHCP pool) and recorded there in the same change. Prefer isolated lab-bridge subnets for ICL. fxp0 addresses stay unchanged.
-- [ ] **Step 4: Bring up the cluster (needs approval):** `qm start 221; qm start 222`; confirm via Junos MCP (`get_device_list`, `get_chassis_cluster_status`) that the pair is in inventory and healthy. If not in the MCP inventory, use `ssh` via fxp0 or console and ask the user before adding a device.
+- [ ] **Step 1: Resolve guests.** Re-run the protected-tag query and `pvesh get /cluster/resources --type vm`; confirm VMID `<vmid-n0>` = `lab-vsrx-4-n0`, `<vmid-n1>` = `lab-vsrx-4-n1`, node pve-node-b, not tagged `protected`. Print both `qm config`. (As of 2026-10-07 both stopped, no tags.)
+- [ ] **Step 2: Snapshot (needs user approval).** With guests stopped (consistent disk state), on pve-node-b: `qm snapshot <vmid-n0> pre-mnha-2026-10-07 --description "cluster baseline before srx-cluster-to-mnha lab test"` and same for `<vmid-n1>`. Verify with `qm listsnapshot <vmid-n0>` / `<vmid-n1>`. Restore later with `qm rollback <vmid> pre-mnha-2026-10-07`.
+- [ ] **Step 3: ICL/VIP addressing.** Any new address (ICL, VIPs, per-node revenue IPs that replace reth IPs) is picked from the address registry (and checked against the MCP server's device inventory, guest configs, DNS, DHCP pool) and recorded there in the same change. Prefer isolated lab-bridge subnets for ICL. fxp0 addresses stay unchanged.
+- [ ] **Step 4: Bring up the cluster (needs approval):** `qm start <vmid-n0>; qm start <vmid-n1>`; confirm via Junos MCP (`get_device_list`, `get_chassis_cluster_status`) that the pair is in inventory and healthy. If not in the MCP inventory, use `ssh` via fxp0 or console and ask the user before adding a device.
 
 ### Task 10: Lab run — offline conversion on real config
 
@@ -223,7 +223,7 @@ Lab test agreed 2026-10-07: convert the real lab cluster in place, snapshot firs
 - [ ] **Step 1:** Walk the generated runbook phase by phase. Before each phase: show the exact commands/config, the rollback, and get explicit user approval. Use `create_junos_change_set` / `commit confirmed` (via MCP change-set flow) for config loads; reboots via `reload_devices` only with approval.
 - [ ] **Step 2:** Post-phase verification from the runbook; capture outputs to scratchpad.
 - [ ] **Step 3:** Final: `show chassis high-availability information`, SRG status on both nodes, session sync counters, one controlled failover test (approval).
-- [ ] **Step 4:** If anything fails: stop, diagnose (`superpowers:systematic-debugging`), fix the skill references, and `qm rollback 221|222 pre-mnha-2026-10-07` to retest (approval; stop guests first).
+- [ ] **Step 4:** If anything fails: stop, diagnose (`superpowers:systematic-debugging`), fix the skill references, and `qm rollback <vmid> pre-mnha-2026-10-07` to retest (approval; stop guests first).
 - [ ] **Step 5:** Feed findings back: update references/evals (new eval scenario for each real defect found), bump to `0.1.1` if changed, regenerate checksums, full gate, commit `fix(srx-cluster-to-mnha): lab findings from lab-vsrx-4`. Record lab evidence summary (no configs) in `worked-example.md` "Lab validation" note with date.
 - [ ] **Step 6:** Ask user whether to leave fw01 as MNHA or roll back to the cluster snapshot; whether to delete the snapshot.
 

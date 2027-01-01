@@ -116,8 +116,8 @@ bridge fdb show | grep -i '00:10:db'
 On a healthy cluster this returns entries on the primary node's taps, for example:
 
 ```
-00:10:db:ff:20:01 dev tap221i3 vlan 1   master vmbr0
-00:10:db:ff:20:02 dev tap221i4 vlan 284 master vmbr7
+00:10:db:ff:20:01 dev tap101i3 vlan 1   master vmbr0
+00:10:db:ff:20:02 dev tap101i4 vlan 284 master vmbr7
 ```
 
 Those ports were assigned ordinary hypervisor MAC addresses. Seeing a Juniper virtual MAC learned on them is direct evidence that no anti-spoof filter is in the path.

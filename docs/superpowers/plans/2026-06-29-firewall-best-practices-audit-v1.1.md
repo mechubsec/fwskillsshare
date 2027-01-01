@@ -82,7 +82,7 @@ Populated where the vendor parser supports it; absent → the check is skipped.
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 for v in cisco fortinet palo; do
   cp skills/parsing-srx-configs/references/intermediate-schema.md skills/parsing-$v-configs/references/intermediate-schema.md
 done
@@ -93,7 +93,7 @@ Expected: `OK: all 4 intermediate-schema.md files match (<hash>)`.
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/parsing-*/references/intermediate-schema.md
 git commit -m "feat(schema): add ssh/auth/control-plane/screen/security-services fields"
 ```
@@ -132,7 +132,7 @@ git commit -m "feat(schema): add ssh/auth/control-plane/screen/security-services
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re,yaml
 from pathlib import Path
 t=Path("skills/parsing-srx-configs/SKILL.md").read_text()
@@ -148,7 +148,7 @@ Expected: `OK parser documents new fields; version 1.2.0`.
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/parsing-srx-configs/SKILL.md
 git commit -m "feat(parser): populate ssh/auth/control-plane/screen/security-services from SRX config"
 ```
@@ -183,7 +183,7 @@ git commit -m "feat(parser): populate ssh/auth/control-plane/screen/security-ser
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re
 from pathlib import Path
 t=Path("skills/firewall-best-practices-audit/references/check-catalog.md").read_text()
@@ -200,7 +200,7 @@ Expected: `OK catalog: 39 checks; all 9 new present`.
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-best-practices-audit/references/check-catalog.md
 git commit -m "feat(audit): add 9 v1.1 checks for mgmt/control-plane/auth/security-service coverage"
 ```
@@ -235,7 +235,7 @@ git commit -m "feat(audit): add 9 v1.1 checks for mgmt/control-plane/auth/securi
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re,yaml
 from pathlib import Path
 t=Path("skills/firewall-best-practices-audit/SKILL.md").read_text()
@@ -254,7 +254,7 @@ Expected: `OK body v1.1, desc <N> chars; remediation families added`.
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-best-practices-audit/SKILL.md skills/firewall-best-practices-audit/references/remediation-patterns.md
 git commit -m "feat(audit): wire v1.1 checks into body + per-vendor remediation"
 ```
@@ -277,7 +277,7 @@ git commit -m "feat(audit): wire v1.1 checks into body + per-vendor remediation"
 - `system.auth`: password_policy present (min_length 12, complexity character-sets), login_lockout present (tries 3, lockout 5), root_authentication_present true. → **good, so SEC-AUTH-HARDENING does NOT fire.**
 - `system.control_plane_protection.re_filter_present` = true (PROTECT-RE on lo0.0). → good.
 - `security_services`: app_id, idp, secintel, aamw, utm all true; no policy references any → SEC-SERVICES-UNREFERENCED fires.
-- security log stream to 192.168.1.150:514 present → OPS-LOG-COMPLETENESS does NOT fire.
+- security log stream to 192.0.2.150:514 present → OPS-LOG-COMPLETENESS does NOT fire.
 - ge-0/0/0 has an inet6 address; no v6 policy.
 
 - [ ] **Step 1: Rewrite `example-audit.md`** as a worked audit of this lab-vsrx-3-shaped schema. Name the source (`lab-vsrx-3`, Junos 25.4R1, parsed via parsing-srx-configs). Emit findings using the exact Finding template for the checks that GENUINELY fire: `SEC-EMPTY-POLICYSET`, `SEC-ZONES-NAT-NO-POLICY`, `SEC-SERVICES-UNREFERENCED`, `SEC-SSH-ROOT-LOGIN`, `SEC-NO-DENY-ALL`, and `SEC-IPV6-POSTURE` (Low). Explicitly note in prose that SEC-NO-SCREEN, SEC-AUTH-HARDENING, and OPS-LOG-COMPLETENESS do **not** fire because those controls are present (demonstrates findings-only: present control → no finding). End with the Audit Summary template (posture line, severity tally, skipped checks like SEC-WEAK-IKE/OPS-ZERO-HIT, top fixes). Every id must exist in the catalog; SRX remediation snippets only; redact secrets.
@@ -286,7 +286,7 @@ git commit -m "feat(audit): wire v1.1 checks into body + per-vendor remediation"
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re
 from pathlib import Path
 cat=set(re.findall(r'(?:SEC|OPS)-[A-Z0-9-]+', Path("skills/firewall-best-practices-audit/references/check-catalog.md").read_text()))
@@ -307,7 +307,7 @@ Expected: `OK example fires [...]` including the three required ids, without SEC
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add skills/firewall-best-practices-audit/references/example-audit.md
 git commit -m "feat(audit): rebuild worked example from real lab-vsrx-3 parse (v1.1 checks)"
 ```
@@ -323,7 +323,7 @@ git commit -m "feat(audit): rebuild worked example from real lab-vsrx-3 parse (v
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare && python3 - <<'EOF'
+cd /home/user/fwskillsshare && python3 - <<'EOF'
 import re,yaml
 from pathlib import Path
 fail=0
@@ -346,7 +346,7 @@ Expected: `OK — 18 skills` and `OK: all 4 intermediate-schema.md files match`.
 
 Run:
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 for n in firewall-best-practices-audit parsing-srx-configs parsing-cisco-configs parsing-fortinet-configs parsing-palo-configs; do
   rm -rf "$HOME/.claude/skills/$n" && cp -r "skills/$n" "$HOME/.claude/skills/$n"
   diff -rq "skills/$n" "$HOME/.claude/skills/$n" >/dev/null && echo "PARITY OK $n" || echo "DIFF $n"
@@ -357,7 +357,7 @@ Expected: `PARITY OK` for all 5.
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /home/mharman/fwskillsshare
+cd /home/user/fwskillsshare
 git add TODO.md README.md
 git commit -m "docs: tick v1.1 TODO items, note audit v1.1 / parser v1.2.0 in README"
 ```

@@ -17,22 +17,22 @@ Production feed servers should use a certificate issued by a CA trusted by the S
 Generate or obtain:
 
 - CA certificate, e.g. `IPFD_CA`
-- server certificate/key for the feed server hostname, e.g. `debian-2`
+- server certificate/key for the feed server hostname, e.g. `feed02`
 
 Install the server cert/key and CA certificate for nginx:
 
 ```bash
 cp CA/cacert.pem /etc/ssl/certs/IPFD_CA.pem
-cp CA/debian-2-cert.pem /etc/ssl/certs/
-cp CA/debian-2-key.pem /etc/ssl/private/
-chmod 600 /etc/ssl/private/debian-2-key.pem
+cp CA/feed02-cert.pem /etc/ssl/certs/
+cp CA/feed02-key.pem /etc/ssl/private/
+chmod 600 /etc/ssl/private/feed02-key.pem
 ```
 
 Configure nginx SSL snippet, e.g. `/etc/nginx/snippets/IPFD.conf`:
 
 ```nginx
-ssl_certificate /etc/ssl/certs/debian-2-cert.pem;
-ssl_certificate_key /etc/ssl/private/debian-2-key.pem;
+ssl_certificate /etc/ssl/certs/feed02-cert.pem;
+ssl_certificate_key /etc/ssl/private/feed02-key.pem;
 ```
 
 Enable it in the site:
@@ -81,25 +81,25 @@ request security pki ca-certificate verify ca-profile IPFD_CA
 Configure hostname resolution if DNS is not available:
 
 ```junos
-set system static-host-mapping debian-2 inet 10.0.1.10
+set system static-host-mapping feed02 inet 10.0.1.10
 ```
 
 Configure the SSL initiation profile and feed server:
 
 ```junos
 set services ssl initiation profile srx-1_IPFD_CA trusted-ca IPFD_CA
-set security dynamic-address feed-server debian-2 url https://debian-2/feed-2.tgz
-set security dynamic-address feed-server debian-2 update-interval 60
-set security dynamic-address feed-server debian-2 hold-interval 86400
-set security dynamic-address feed-server debian-2 tls-profile srx-1_IPFD_CA
-set security dynamic-address feed-server debian-2 validate-certificate-attributes subject-or-subject-alternative-names
-set security dynamic-address feed-server debian-2 feed-name whitelist-2 path feed-2/whitelist-2
-set security dynamic-address feed-server debian-2 feed-name blacklist-2 path feed-2/blacklist-2
+set security dynamic-address feed-server feed02 url https://feed02/feed-2.tgz
+set security dynamic-address feed-server feed02 update-interval 60
+set security dynamic-address feed-server feed02 hold-interval 86400
+set security dynamic-address feed-server feed02 tls-profile srx-1_IPFD_CA
+set security dynamic-address feed-server feed02 validate-certificate-attributes subject-or-subject-alternative-names
+set security dynamic-address feed-server feed02 feed-name whitelist-2 path feed-2/whitelist-2
+set security dynamic-address feed-server feed02 feed-name blacklist-2 path feed-2/blacklist-2
 set security dynamic-address address-name whitelist-2 profile feed-name whitelist-2
 set security dynamic-address address-name blacklist-2 profile feed-name blacklist-2
 ```
 
-Important: with `validate-certificate-attributes subject-or-subject-alternative-names`, the hostname in the URL must match the server certificate CN or SAN. A URL like `https://debian-3/feed-2.tgz` against a certificate for `debian-2` should fail.
+Important: with `validate-certificate-attributes subject-or-subject-alternative-names`, the hostname in the URL must match the server certificate CN or SAN. A URL like `https://feed03/feed-2.tgz` against a certificate for `feed02` should fail.
 
 ## Optional: HTTP Basic Authentication
 
@@ -132,8 +132,8 @@ failed<http return error code 401>
 Add credentials to the SRX feed server:
 
 ```junos
-set security dynamic-address feed-server debian-2 user-name srx
-set security dynamic-address feed-server debian-2 password <feed-basic-auth-password>
+set security dynamic-address feed-server feed02 user-name srx
+set security dynamic-address feed-server feed02 password <feed-basic-auth-password>
 ```
 
 Use a secure password management workflow for production. Avoid leaving cleartext credentials in tickets, chat, or documentation.

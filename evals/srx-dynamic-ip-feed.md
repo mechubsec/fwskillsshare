@@ -4,7 +4,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 
 ## Scenario 1: Reboot Recovery Mode after routing-table pin
 
-**Prompt:** My vSRX 24.4R1.9 saved config contains `set security dynamic-address feed-server debian-1 routing-table mgmt.inet`. Device activates Recovery Mode after reboot. What happened?
+**Prompt:** My vSRX 24.4R1.9 saved config contains `set security dynamic-address feed-server feed01 routing-table mgmt.inet`. Device activates Recovery Mode after reboot. What happened?
 
 **Input:**
 ```
@@ -27,7 +27,7 @@ rollback 1 shows the routing-table pin.
 
 ## Scenario 2: Certificate validation hostname mismatch
 
-**Prompt:** Feed download fails with `IPFD_DA_FEED_CERT_SUBJ_CHECK_FAIL`. Server cert is valid for debian-2.lab.local, URL is `https://192.0.2.10/feed.tgz`.
+**Prompt:** Feed download fails with `IPFD_DA_FEED_CERT_SUBJ_CHECK_FAIL`. Server cert is valid for feed01.lab.local, URL is `https://192.0.2.10/feed.tgz`.
 
 **Input:**
 ```
@@ -37,10 +37,10 @@ set security dynamic-address feed-server srv validate-certificate-attributes sub
 ```
 
 **Must:**
-- Identify hostname mismatch (URL uses IP, cert CN is debian-2.lab.local)
+- Identify hostname mismatch (URL uses IP, cert CN is feed01.lab.local)
 - Explain that certificate identity validation needs hostname matching cert CN/SAN
-- Recommend using DNS or `system static-host-mapping debian-2.lab.local inet 192.0.2.10`
-- Change URL to `https://debian-2.lab.local/feed.tgz`
+- Recommend using DNS or `system static-host-mapping feed01.lab.local inet 192.0.2.10`
+- Change URL to `https://feed01.lab.local/feed.tgz`
 - Reference "Production Pattern: Validate the Feed Server Certificate" section
 
 **Must not:**

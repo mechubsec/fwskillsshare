@@ -15,8 +15,8 @@ premise**, which asserted something the devices do not do.
 |---|---|---|---|
 | `srx345` | lab-srx345 (physical Branch) | 26.2R1.7 | none |
 | `lab-vsrx-2` | vSRX | 24.4R1.9 | `mode stream`, `source-interface ge-0/0/0.0`, UDP + TLS streams |
-| `lab-vsrx-3` | vSRX | 25.4R1.12 | `mode stream`, `source-address 192.168.1.240`, UDP 514 |
-| `lab-vsrx-5` | vSRX | 24.4R1.9 | `mode stream`, `source-address 192.168.1.228` |
+| `lab-vsrx-3` | vSRX | 25.4R1.12 | `mode stream`, `source-address 192.0.2.240`, UDP 514 |
+| `lab-vsrx-5` | vSRX | 24.4R1.9 | `mode stream`, `source-address 192.0.2.228` |
 | `core-fw` | vSRX | 26.2R1.7 | `mode stream`, `source-interface ge-0/0/2.0`, TLS 6514 |
 | `lab-vsrx-9` | vSRX | — | unreachable, `No route to host` |
 

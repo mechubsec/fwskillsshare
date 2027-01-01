@@ -16,6 +16,10 @@ Maintainers use these reports to promote drafts to v1.0.0.
 
 ## Outcome
 
+## Undo steps tried
+
+## Check shown to fail on a broken setup
+
 ## Evidence
 
 Redacted command output, a commit-check result, or screenshots.

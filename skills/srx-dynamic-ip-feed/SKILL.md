@@ -3,7 +3,7 @@ name: srx-dynamic-ip-feed
 description: Configure, audit, and troubleshoot Juniper SRX dynamic IP objects from HTTPS feeds. Use when handling feed archives, dynamic-address mapping, certificate validation, basic auth, mTLS, session scanning, routing-instance reachability, Recovery Mode after reboot, show security dynamic-address, ipfd logs, feed and TLS failures, or keeping feeds when Security Director manages policy. Use srx-policy for SecIntel feeds.
 license: MIT
 metadata:
-  version: "1.1.7"
+  version: "1.1.8"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, dynamic-address, feed-server, ipfd, feed-name, session-scan, mutual-tls, basic-auth, recovery-mode, reboot-safety, firewall, security-policy, pki, tls, nginx]
@@ -99,8 +99,8 @@ feed-1.tgz
 SRX feed-name mapping:
 
 ```junos
-set security dynamic-address feed-server debian-1 feed-name whitelist-1 path feed-1/whitelist-1
-set security dynamic-address feed-server debian-1 feed-name blacklist-1 path feed-1/blacklist-1
+set security dynamic-address feed-server feed01 feed-name whitelist-1 path feed-1/whitelist-1
+set security dynamic-address feed-server feed01 feed-name blacklist-1 path feed-1/blacklist-1
 ```
 
 Then expose each feed as a dynamic policy object:
@@ -150,11 +150,11 @@ tail -f -n0 /var/log/nginx/access.log
 SRX lab configuration:
 
 ```junos
-set security dynamic-address feed-server debian-1 url https://10.0.0.10/feed-1.tgz
-set security dynamic-address feed-server debian-1 update-interval 60
-set security dynamic-address feed-server debian-1 hold-interval 604800
-set security dynamic-address feed-server debian-1 feed-name whitelist-1 path feed-1/whitelist-1
-set security dynamic-address feed-server debian-1 feed-name blacklist-1 path feed-1/blacklist-1
+set security dynamic-address feed-server feed01 url https://10.0.0.10/feed-1.tgz
+set security dynamic-address feed-server feed01 update-interval 60
+set security dynamic-address feed-server feed01 hold-interval 604800
+set security dynamic-address feed-server feed01 feed-name whitelist-1 path feed-1/whitelist-1
+set security dynamic-address feed-server feed01 feed-name blacklist-1 path feed-1/blacklist-1
 set security dynamic-address address-name whitelist-1 profile feed-name whitelist-1
 set security dynamic-address address-name blacklist-1 profile feed-name blacklist-1
 ```
