@@ -250,15 +250,20 @@ A device whose clock is skewed still completes mTLS to a log collector and still
   set security zones security-zone mgmt interfaces <interface-name>.0 host-inbound-traffic system-services ssh
   set security zones security-zone mgmt interfaces <interface-name>.0 host-inbound-traffic system-services https
   set security zones security-zone mgmt interfaces <interface-name>.0 host-inbound-traffic system-services netconf
+  set security zones security-zone mgmt interfaces <interface-name>.0 host-inbound-traffic system-services ping
   ```
 
-  Example for ge-0/0/0 as management interface:
+  Never use a WAN port (on Branch platforms `ge-0/0/0`, `ge-0/0/15` or `dl0`) or any interface in `untrust`: these settings would offer management to the internet.
+
+  Example with LAN port `ge-0/0/7` as management interface. In the Branch factory default it is a switching port, so remove that first, and do not pick the port your session runs through:
 
   ```text
-  set interfaces ge-0/0/0 unit 0 family inet address 10.1.1.10/24
-  set security zones security-zone mgmt interfaces ge-0/0/0.0 host-inbound-traffic system-services ssh
-  set security zones security-zone mgmt interfaces ge-0/0/0.0 host-inbound-traffic system-services https
-  set security zones security-zone mgmt interfaces ge-0/0/0.0 host-inbound-traffic system-services netconf
+  delete interfaces ge-0/0/7 unit 0 family ethernet-switching
+  set interfaces ge-0/0/7 unit 0 family inet address 10.1.1.10/24
+  set security zones security-zone mgmt interfaces ge-0/0/7.0 host-inbound-traffic system-services ssh
+  set security zones security-zone mgmt interfaces ge-0/0/7.0 host-inbound-traffic system-services https
+  set security zones security-zone mgmt interfaces ge-0/0/7.0 host-inbound-traffic system-services netconf
+  set security zones security-zone mgmt interfaces ge-0/0/7.0 host-inbound-traffic system-services ping
   ```
 
   **Lockout-risk mitigation:** Apply via `commit confirmed 3`, verify SSH reachability from the new address before the timer expires, then issue the confirming commit. If verification fails, the automatic rollback restores the previous configuration.
@@ -290,7 +295,7 @@ A device whose clock is skewed still completes mTLS to a log collector and still
 
   Replace `<ISP-assigned-IP>`, `<prefix-length>`, and `<ISP-gateway-IP>` with values provided by the ISP.
 
-  **Lockout-risk mitigation:** If the operator is currently connected via a path that uses the WAN interface, changing its addressing can break that path. Apply via `commit confirmed 5`, verify reachability (ping the gateway, establish a new SSH session from the internet if that is the intended path), then confirm. If the ISP requires DHCP, mark this gap as `adopted` and leave the DHCP client configuration as-is.
+  **Lockout-risk mitigation:** If the operator is currently connected via a path that uses the WAN interface, changing its addressing can break that path. Apply via `commit confirmed 5`, verify reachability (ping the gateway, establish a new SSH session over the trusted network or VPN you manage it from; this skill does not open SSH from `untrust`), then confirm. If the ISP requires DHCP, mark this gap as `adopted` and leave the DHCP client configuration as-is.
 
   **Status:** UNVERIFIED. The interface name `ge-0/0/0` and the DHCP/static configuration syntax are common patterns for SRX Branch platforms, but exact syntax and behavior should be verified against current Junos OS documentation.
 

@@ -17,20 +17,20 @@ This stage establishes authenticated access to the device and confirms out-of-ba
 - **Severity:** `blocking`
 - **Depends on:** None
 - **Lockout risk:** `false` (setting root auth does not remove an existing path; it creates the initial one)
-- **Evidence:** `show configuration system root-authentication` returns no configured password or SSH key
+- **Evidence:** `show configuration system root-authentication` returns no `encrypted-password`
 - **Proposal:**
 
   ```text
   set system root-authentication encrypted-password "$6$EXAMPLE_HASH"
   ```
 
-  Or, for SSH key-based authentication:
+  A password is required: console login cannot use an SSH key. A key may be added alongside it:
 
   ```text
   set system root-authentication ssh-rsa "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ..."
   ```
 
-  The operator must supply the actual encrypted password hash or SSH public key. Junos OS requires root authentication to be configured before it accepts a commit operation.
+  The operator must supply the actual encrypted password hash, and the SSH public key if one is added. Junos OS requires root authentication to be configured before it accepts a commit operation.
 
   **Source:** Juniper Networks, "Root Password" (Junos OS User Access and Authentication), retrieved 2026-08-20.
   URL: https://www.juniper.net/documentation/us/en/software/junos/user-access/topics/topic-map/user-access-root-password.html
@@ -131,6 +131,21 @@ This stage establishes authenticated access to the device and confirms out-of-ba
 
   The documentation states: "To enable NETCONF service over SSH on a Junos device, you must enable the NETCONF service on either the default NETCONF port (830) or a user-defined port."
 
+### `access.root-ssh-login`
+
+- **Stage:** access-and-recovery
+- **Severity:** `advisory`
+- **Depends on:** `access.no-named-admin`, `access.ssh-disabled`, and a verified SSH login by the named admin
+- **Lockout risk:** `true` (an operator whose session or automation logs in as root over SSH loses it)
+- **Evidence:** `show configuration system services ssh` does not show `root-login deny`
+- **Proposal:**
+
+  ```text
+  set system services ssh root-login deny
+  ```
+
+  Root stays usable on the console. Source: "Remote Access Overview", URL above.
+
 ## Out-of-band path
 
 This stage must complete before any later stage that carries `lockout_risk: true`.
@@ -153,13 +168,9 @@ If none of these are available or confirmed, **do not proceed with lockout-risk 
 
 After this stage closes, verify:
 
-1. **Root authentication works:**
+1. **Root authentication works, on the console:**
 
-   ```text
-   ssh root@<device-address>
-   ```
-
-   Or test the configured SSH key. Expect successful authentication.
+   Log in as `root` on the console. Do not test root over SSH: the Junos default is `root-login deny-password`, so a password login over SSH fails on a correct device. Never set `root-login allow` to make a check pass.
 
 2. **Named administrative user works:**
 

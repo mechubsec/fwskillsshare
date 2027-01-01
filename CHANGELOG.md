@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **srx-initial-setup** (1.4.9): the `untrust` host-inbound check reads zone and interface level and keeps `dhcp` on DHCP clients; the management example no longer uses a WAN port; `configured` means no open gaps, with a new gap for permit-any policies; root is verified on the console, with a root SSH login gap; IPv6 screen statements are under `ip`.
 - **firewall-config-conversion** (1.1.4): one rule for every target against matching more than the source (users, URL categories, applications, schedules, negation, monitor-only rules). The ASA emitter keeps the destination zone, PAN-OS output sets the intrazone default, FortiGate NAT no longer adds a policy, and the ASA NAT section and SRX disabled-rule forms are corrected.
 - **parsing-firepower-configs** (0.2.10): marks `MONITOR` rules as non-terminal.
 - **parsing-srx-configs** (1.4.6): takes zones from global policies and marks them, reads excluded addresses and per-interface host-inbound settings.

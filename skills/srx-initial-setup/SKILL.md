@@ -3,7 +3,7 @@ name: srx-initial-setup
 description: Bring a new or factory-reset Juniper SRX from its shipped state to a reachable, zoned, screened, and minimally policied device. Use when performing first-time setup or Day-0 and Day-1 bring-up on SRX300 or SRX400 Branch, SRX1600 or SRX4120 campus, or SRX4300, SRX4700, or SRX5000 datacenter platforms, when removing or adopting factory-default configuration, when establishing management access, NTP, DNS, and system services, when creating interfaces, zones, and host-inbound-traffic, when applying starter screens, or when reading which licensed feature sets are entitled, configured, and active. Not for chassis-cluster formation, ZTP-based provisioning, Junos upgrades, or full policy design.
 license: MIT
 metadata:
-  version: "1.4.8"
+  version: "1.4.9"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, initial-setup, day-zero, day-one, bring-up, factory-default, zeroize, management-plane, zones, host-inbound-traffic, screens, ids-option, commit-confirmed, rollback, entitlement, branch-srx]
@@ -138,16 +138,16 @@ Establishes authenticated access and confirms out-of-band recovery capability be
 
 **What this stage establishes:**
 
-- Root authentication (encrypted password or SSH key)
+- Root authentication (encrypted password, optionally with an SSH key)
 - Named administrative user with configuration privileges
 - SSH and NETCONF access enabled
 - Out-of-band access confirmation (console or equivalent recovery path)
 
-**Gaps:** `access.root-auth-absent`, `access.no-named-admin`, `access.ssh-disabled`, `access.netconf-disabled`.
+**Gaps:** `access.root-auth-absent`, `access.no-named-admin`, `access.ssh-disabled`, `access.netconf-disabled`, `access.root-ssh-login`.
 
-**All gaps except `access.netconf-disabled` are blocking.** NETCONF is advisory for manual workflows but required for automation.
+**All gaps except `access.netconf-disabled` and `access.root-ssh-login` are blocking.** NETCONF is advisory for manual workflows but required for automation.
 
-**Lockout risk:** Setting root auth or creating the first named admin does not remove an existing path; it creates the initial one. These gaps carry `lockout_risk: false`. SSH/NETCONF enablement carries no lockout risk either.
+**Lockout risk:** Setting root auth or creating the first named admin does not remove an existing path; it creates the initial one. These gaps carry `lockout_risk: false`. SSH/NETCONF enablement carries no lockout risk either. `access.root-ssh-login` carries `lockout_risk: true`.
 
 Full stage reference: `references/stages/access-and-recovery.md`.
 
@@ -228,9 +228,9 @@ Establishes the minimum security policy required to make the device usable: outb
 - Default-deny is required for security (explicit deny-all policy with logging makes the security posture measurable).
 - Logging is required for operations (without session logs, the operator cannot troubleshoot connectivity or verify policy is working).
 
-**Gaps:** `policy.outbound-dns-absent`, `policy.outbound-web-absent`, `policy.outbound-ntp-absent`, `policy.default-deny-absent`.
+**Gaps:** `policy.outbound-dns-absent`, `policy.outbound-web-absent`, `policy.outbound-ntp-absent`, `policy.default-deny-absent`, `policy.permit-any`.
 
-**Lockout risk:** Baseline policies do not affect management traffic. Policy gaps carry `lockout_risk: false`.
+**Lockout risk:** Adding baseline policies does not affect management traffic, so those gaps carry `lockout_risk: false`. `policy.permit-any` removes a permit and carries `lockout_risk: true`.
 
 A global policy names its zones inside `match`; `from-zone`/`to-zone` directly after the policy name is zone-pair syntax and fails as a global policy:
 
@@ -288,7 +288,7 @@ Every stage requires verification after its gaps close. Verification proves the 
 
 **Per-stage verification:**
 
-- **Stage 1:** Root and named admin authentication work; NETCONF connection succeeds (if enabled); operator confirms console or equivalent recovery access
+- **Stage 1:** Root authentication works on the console and the named admin over SSH; NETCONF connection succeeds (if enabled); operator confirms console or equivalent recovery access
 - **Stage 2:** Hostname and domain configured; DNS resolution works; NTP synchronized — `show ntp associations` shows a `*` peer with non-zero reach and offset < 1000 ms, and `ntp disable` is absent from `system processes`; management interface reachable; default route active
 - **Stage 3:** All zones exist; interfaces assigned to zones; host-inbound-traffic configured correctly; management access still works from management network
 - **Stage 4:** Starter profile exists; screens bound to zones; screen statistics show expected behavior; logs show screen hits only for actual attacks
@@ -298,7 +298,7 @@ Every stage requires verification after its gaps close. Verification proves the 
 
 **If verification fails while a confirmed commit is pending:** Do NOT issue the confirming commit. Let the timer expire; Junos will automatically roll back to the pre-change configuration.
 
-**The finished-device matrix:** When this skill is re-run against a device where all gaps are already closed, the assessment phase produces a verification matrix showing the device's configured state across all areas. The skill reports "No gaps detected. Device meets baseline configuration criteria." and proposes no changes.
+**The finished-device matrix:** When this skill is re-run against a device with no open blocking gaps, the assessment phase produces a verification matrix showing the device's configured state across all areas. The skill reports "No blocking gaps detected. Device meets baseline configuration criteria.", lists any open advisory gaps, and proposes no changes.
 
 Full per-stage verification commands, success criteria, finished-device matrix, and verification-failure handling: `references/verification.md`.
 
@@ -323,7 +323,7 @@ For each run, return:
 2. **Gap count** per stage, with severity breakdown (blocking vs advisory)
 3. **Proposed changes** as configuration diffs, one per gap
 4. **Verification results** per stage (pass/fail, with evidence)
-5. **Finished-device matrix** if all gaps are closed (no writes proposed)
+5. **Finished-device matrix** if no blocking gaps are open, listing any open advisory gaps (no writes proposed)
 
 **Never include** device credentials, raw license material, internal addresses in chat output, or local secret paths.
 

@@ -172,7 +172,7 @@ Presence of vendor-shipped configuration elements. For **Branch platforms only**
 - Per-interface host-inbound-traffic under `untrust` permitting HTTPS/DHCP/TFTP (**not** SSH — SSH is not permitted from untrust in the factory default)
 - DHCP pools named `junosDHCPPool1` / `junosDHCPPool2` under `access address-assignment`
 
-**Hardware-verified on SRX345** (`lab-srx345`, Junos 21.2R3-S6.11, 2026-08-25). Do not read `untrust` host-inbound-traffic at the zone level — the factory default configures it per-interface, and the zone-level path does not exist.
+**Hardware-verified on SRX345** (`lab-srx345`, Junos 21.2R3-S6.11, 2026-08-25). Read `untrust` host-inbound-traffic at **both** levels (`show configuration security zones security-zone untrust | display inheritance | display set | match host-inbound-traffic`): the factory default configures it per-interface, so a zone-level read alone returns nothing.
 
 **Campus and datacenter platforms** (SRX1600, SRX4120, SRX4300, SRX4700, SRX5000 series) do **not** ship this configuration. On those platforms, `factory-default` means a different shipped state; consult platform-specific documentation or classify as `bare` if zeroized.
 
@@ -185,11 +185,13 @@ Signature list corrected against live SRX345 output on 2026-08-25; see the valid
 
 ### `configured`
 
-All required stages are satisfied:
+Evaluate **every** gap in every stage reference, then classify. `configured` means no blocking gap is open. Advisory gaps are listed in the report but do not prevent `configured`; every blocking gap does.
+
+The list below is the minimum to look for, not a sufficient test:
 - Management plane: root authentication set, reachable management interface, DNS and NTP configured
-- Access control: at least two zones exist (one for management, one for services)
-- Screening: at least one screen profile applied to a zone
-- Policy: at least one explicit security policy (excluding factory defaults)
+- Access control: at least two zones exist (one for management, one for services), with no management services open on `untrust` at zone or interface level (`dhcp` on a DHCP client unit and services adopted for a remote-access VPN are expected)
+- Screening: a screen profile is bound to `untrust` (required for `configured`, although the `screen.*` gaps are advisory)
+- Policy: the policy gaps are closed, including `policy.permit-any`
 
 Emit the verification matrix and propose no writes.
 

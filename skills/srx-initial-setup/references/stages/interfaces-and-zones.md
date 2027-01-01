@@ -141,20 +141,29 @@ If the new and old management paths use the same physical interface but differen
 - **Stage:** interfaces-and-zones
 - **Severity:** `blocking` (security risk; must resolve before production)
 - **Depends on:** `zone.untrust-absent`, `factory.untrust-system-services` (if applicable)
-- **Lockout risk:** `false` (removing permissive inbound rules does not break outbound connectivity or established sessions)
-- **Evidence:** `show configuration security zones security-zone untrust host-inbound-traffic` reports system-services such as SSH, HTTPS, DHCP, or TFTP enabled from untrust
-- **Proposal:**
+- **Lockout risk:** `true` (an operator connected through `untrust` loses that session, and deleting `dhcp` from a DHCP client interface loses the WAN address at lease renewal)
+- **Evidence:** search the **whole** zone, both levels:
+
+  ```text
+  show configuration security zones security-zone untrust | display inheritance | display set | match host-inbound-traffic
+  ```
+
+  The gap is open when any `system-services` line, zone-level or under `interfaces <unit>`, allows anything other than `ike`, `ping` or `traceroute` (so `ssh`, `https`, `ftp`, `xnm-clear-text`, `webapi-ssl`, `all` and `any-service` all count). `dhcp` or `dhcpv6` on, or inherited from the zone by, a unit that is a DHCP client does not open this gap or `factory.untrust-system-services`. With a remote-access VPN configured, `tcp-encap` (and `https` where that VPN needs it) is recorded as adopted and does not open it either. A zone-level read alone misses per-interface settings, which replace the zone's for that interface.
+- **Proposal:** one `delete` for each offending entry, **at the level where it was found**:
 
   ```text
   delete security zones security-zone untrust host-inbound-traffic system-services ssh
-  delete security zones security-zone untrust host-inbound-traffic system-services https
-  delete security zones security-zone untrust host-inbound-traffic system-services dhcp
-  delete security zones security-zone untrust host-inbound-traffic system-services tftp
+  delete security zones security-zone untrust interfaces <wan-unit> host-inbound-traffic system-services https
   ```
 
-  **Reasoning:** Allowing SSH and HTTPS from the internet-facing untrust zone exposes management interfaces to external attackers. Management access should be restricted to trusted networks (trust or mgmt zones).
+  - **Check what takes effect afterwards.** Removing the last entry of an interface's own stanza makes the zone-level set apply to that interface again, so clean both levels in the same commit.
+  - **`all` and `any-service`:** delete them and add back only what is needed (for example `ike`, or `dhcp` on a DHCP client) in the same commit.
+  - **Inherited from a configuration group:** change the group, not the zone.
+  - **`dhcp` is conditional.** A unit that is a DHCP client needs it. Keep it and record it as adopted; delete it only in the same commit that removes the DHCP client (see `factory.untrust-system-services`).
 
-  If remote management from the internet is required, use a VPN tunnel with the management interface in a VPN zone, not unrestricted access from untrust.
+  **Reasoning:** Allowing management services from the internet-facing untrust zone exposes the device to external attackers. Management access should come from trusted networks (trust or mgmt zones).
+
+  If remote management from the internet is required, use a VPN tunnel with the management interface in a VPN zone, not unrestricted access from untrust. Verify that path before applying this gap.
 
   **Source:** This is a security hardening principle documented in Branch factory-default references. The syntax for deletion is the inverse of the creation syntax from the CLI reference above.
 
@@ -189,7 +198,7 @@ If the new and old management paths use the same physical interface but differen
 - **Evidence:** LAN-facing interfaces exist and are configured with addresses, but `show configuration security zones security-zone trust interfaces` reports no interfaces assigned
 - **Proposal:**
 
-  For a Branch deployment where ge-0/0/1 through ge-0/0/7 are LAN ports:
+  For a Branch deployment where ge-0/0/1 through ge-0/0/6 are LAN ports (leave out any port used for `mgmt`):
 
   ```text
   set security zones security-zone trust interfaces ge-0/0/1.0
@@ -198,7 +207,6 @@ If the new and old management paths use the same physical interface but differen
   set security zones security-zone trust interfaces ge-0/0/4.0
   set security zones security-zone trust interfaces ge-0/0/5.0
   set security zones security-zone trust interfaces ge-0/0/6.0
-  set security zones security-zone trust interfaces ge-0/0/7.0
   ```
 
   Or, if using an IRB interface for a VLAN:
@@ -295,7 +303,7 @@ After this stage closes, verify:
 3. **Host-inbound-traffic configured correctly:**
 
    ```text
-   show configuration security zones | display set | match host-inbound-traffic
+   show configuration security zones | display inheritance | display set | match host-inbound-traffic
    ```
 
    Expect SSH, HTTPS, and ping (at minimum) enabled for trust and mgmt zones. Expect untrust to have no management services enabled (or only those explicitly required and secured, such as IKE for VPN).

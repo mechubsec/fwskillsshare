@@ -16,9 +16,9 @@ Each stage defines specific verification commands and success criteria. This tab
 
 | Stage | What Is Verified | Commands | Success Criteria |
 |---|---|---|---|
-| **Stage 1: Access and Recovery** | Root and named admin authentication work; NETCONF access (if enabled); out-of-band recovery path confirmed | `ssh root@<device>`, `ssh admin@<device>`, `configure`, NETCONF client connection test | Successful authentication for root and admin; configuration mode accessible; NETCONF connection returns `True` (if enabled); operator confirms console or equivalent recovery access via `sis_console` |
+| **Stage 1: Access and Recovery** | Root and named admin authentication work; NETCONF access (if enabled); out-of-band recovery path confirmed | root login on the console, `ssh admin@<device>`, `configure`, NETCONF client connection test | Successful authentication for root (console) and admin (SSH); configuration mode accessible; NETCONF connection returns `True` (if enabled); operator confirms console or equivalent recovery access via `sis_console` |
 | **Stage 2: Management Plane** | Hostname and domain configured; DNS resolution works; NTP synchronized; management interface reachable; default route active | `show configuration system host-name`, `show configuration system domain-name`, `ping pool.ntp.org`, `show ntp associations`, `show ntp status`, `ping <mgmt-interface-address>`, `ssh admin@<mgmt-interface-address>`, `show route 0.0.0.0/0` | Configured values present; DNS resolves domain names; at least one NTP server shows `*` (synchronized) with offset < 1000ms; management interface responds to ping and SSH; at least one active default route |
-| **Stage 3: Interfaces and Zones** | All zones exist; interfaces assigned to zones; host-inbound-traffic configured correctly; management access still works; zone-to-zone traffic flow prerequisites met | `show security zones`, `show configuration security zones \| display set \| match host-inbound-traffic`, `ssh admin@<management-interface-address>` | trust, untrust, and mgmt (if applicable) zones exist; each configured interface appears under its intended zone; SSH/HTTPS/ping enabled for trust and mgmt zones; untrust has no management services enabled; SSH connection succeeds from management network |
+| **Stage 3: Interfaces and Zones** | All zones exist; interfaces assigned to zones; host-inbound-traffic configured correctly; management access still works; zone-to-zone traffic flow prerequisites met | `show security zones`, `show configuration security zones \| display inheritance \| display set \| match host-inbound-traffic`, `ssh admin@<management-interface-address>` | trust, untrust, and mgmt (if applicable) zones exist; each configured interface appears under its intended zone; SSH/HTTPS/ping enabled for trust and mgmt zones; untrust has no management services enabled at zone or interface level, other than those adopted for a remote-access VPN; SSH connection succeeds from management network |
 | **Stage 4: Screens** | Starter profile exists; screens bound to zones; screen statistics show expected behavior; logs show screen hits only for actual attacks | `show security screen ids-option STARTER-SCREENS`, `show security screen ids-option STARTER-SCREENS-UNTRUST`, `show security zones`, `show security screen statistics`, `show log messages \| match "screen"` | Screen options configured in both profiles; untrust shows `Screen: STARTER-SCREENS-UNTRUST` and trust shows `Screen: STARTER-SCREENS` (the zones bind **different** profiles — untrust carries threshold screens, trust is signature-only); threshold screens on the untrust profile match those observed on the profile it replaced; zero or very low drop counts unless attack is occurring; log entries only when attacks detected (continuous logs from legitimate sources indicate false positive) |
 | **Stage 5: Baseline Policy** | Global policy table exists; policy order correct; policy hit counts reflect traffic; session logging working | `show security policies global`, `show configuration security policies global \| display set`, `show security policies hit-count`, `show log messages \| match RT_FLOW` | At least three permit policies (DNS, web, NTP) and one default-deny; permit policies appear before default-deny in configuration order; non-zero hit counts on permit policies after LAN clients generate traffic; `RT_FLOW_SESSION_CLOSE` log entries present for permitted sessions, `RT_FLOW_SESSION_DENY` entries present for denied sessions. **External connectivity tests (`nslookup example.com`, `curl http://example.com`, `curl https://example.com`) require source NAT, which this skill does not configure — see `srx-nat` for NAT configuration. Without NAT, these tests fail even when the baseline policy is correct. Test policy effectiveness via hit counts and log entries, not external reachability.** |
 
@@ -32,11 +32,11 @@ If verification requires more time than the default timer allows, the operator m
 
 ## The finished-device matrix
 
-When this skill is re-run against a device where all gaps are already closed, the assessment phase produces a verification matrix showing the device's configured state:
+When this skill is re-run against a device with no open blocking gaps, the assessment phase produces a verification matrix showing the device's configured state:
 
 | Area | Status | Evidence |
 |---|---|---|
-| Root authentication | Configured | `show configuration system root-authentication` returns encrypted-password or ssh-rsa |
+| Root authentication | Configured | `show configuration system root-authentication` returns encrypted-password (an SSH key alone does not count) |
 | Named administrative user | Configured | `show configuration system login` returns at least one non-root user; verify the user can enter configuration mode via `configure` (requires a login class with configuration permissions — `super-user` or a custom class with `configure` permission; the built-in `operator` class is read-only and does not satisfy this requirement) |
 | SSH service | Enabled | `show configuration system services ssh` returns configuration |
 | NETCONF service | Enabled or Not Required | `show configuration system services netconf ssh` returns configuration, or service is not required for this deployment |
@@ -49,12 +49,13 @@ When this skill is re-run against a device where all gaps are already closed, th
 | Default route | Active | `show route 0.0.0.0/0` returns at least one active route |
 | Security zones | Configured | `show security zones` returns trust, untrust, and mgmt (if applicable) |
 | Zone interface assignments | Complete | `show security zones` shows all production interfaces assigned to zones; no interfaces in null zone |
-| Host-inbound-traffic | Configured | SSH, HTTPS, ping enabled for trust and mgmt zones; untrust has no management services |
+| Host-inbound-traffic | Configured | SSH, HTTPS, ping enabled for trust and mgmt zones; untrust has no management services at zone or interface level, other than those adopted for a remote-access VPN |
 | Screens | Applied | `show security zones` shows `Screen: STARTER-SCREENS` on trust and `Screen: STARTER-SCREENS-UNTRUST` on untrust — different profiles per zone by design |
 | Global policy table | Configured | `show security policies global` returns at least three permit policies and one default-deny |
+| Permit-any policy | None | no active any/any/any permit, except within one trusted zone |
 | Policy logging | Enabled | Permit policies have `session-close` logging; default-deny has `session-init` logging |
 
-When the device is in this state, the skill reports "No gaps detected. Device meets baseline configuration criteria." and proposes no changes.
+When the device is in this state, the skill reports "No blocking gaps detected. Device meets baseline configuration criteria.", lists any open advisory gaps, and proposes no changes.
 
 ## When verification fails after a commit
 
