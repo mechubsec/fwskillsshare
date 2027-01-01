@@ -55,7 +55,7 @@ Firewall: SRX-CUI-EDGE-01
 Scope: CUI engineering enclave, VPN remote access, vendor SFTP DMZ
 NIST/CMMC mapping: 3.1.3, 3.1.12, 3.1.13, 3.1.20, 3.3.1, 3.4.7, 3.13.1, 3.13.8, 3.14.6
 Evidence: SSP-SEC-BOUNDARY-02, CHG-20441, SIEM-CUI-FW, VPN-MFA-2026Q2, RULE-REVIEW-2026Q2
-Open gap: Legacy vendor tunnel uses broad destination group; remediation POAM-117 narrows access by 2026-08-15
+Open gap: Legacy vendor tunnel uses broad destination group; remediation CHG-20455 narrows access by 2026-08-15
 ```
 
 ### 3. Review Rulebase for CUI Intent

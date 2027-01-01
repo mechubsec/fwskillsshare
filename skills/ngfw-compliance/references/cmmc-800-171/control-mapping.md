@@ -68,6 +68,7 @@ For Conditional Level 2 status (self-assessment or certification):
   System Security Plan, and 3.10.3, 3.10.4 and 3.10.5 (physical protection);
 - a closeout assessment must confirm closure within 180 days of the Conditional status date.
 
-For each firewall gap, state its point value from 170.24 or say it was not checked. A gap that
+170.24 lists the 5 and 3 point requirements and the special scoring cases; other derived
+requirements are 1 point. For each firewall gap, state its value or say it was not checked. A gap that
 is not eligible must be fixed before the status can be granted; tracking it internally does
 not change that.
