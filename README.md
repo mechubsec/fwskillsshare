@@ -178,7 +178,7 @@ upstream configurations. Linked third-party material remains under its owners' t
 and is not relicensed by this repository.
 
 <!-- brand:trademark:start -->
-**Trademark / affiliation disclaimer.** This repository is an independent, community-driven project. It is not affiliated with, endorsed by, sponsored by, or supported by Hewlett Packard Enterprise, Cisco, Palo Alto Networks, Fortinet, Check Point, SonicWall, the OPNsense project (Deciso), or Juniper Networks. "HPE", "Juniper", "Cisco", "Fortinet", "Palo Alto Networks", and "Juniper SRX" are trademarks of their respective owners and are used here only to describe what this software interoperates with. Please direct support and licensing questions about those products to the respective vendors.
+**Trademark / affiliation disclaimer.** This repository is an independent, community-driven project. It is not affiliated with, endorsed by, sponsored by, or supported by Hewlett Packard Enterprise, Cisco, Palo Alto Networks, Fortinet, Check Point, SonicWall, the OPNsense project (Deciso), or Juniper Networks. "HPE", "Juniper", "Cisco", "Fortinet", "Palo Alto Networks", "SonicWall", and "Juniper SRX" are trademarks of their respective owners and are used here only to describe what this software interoperates with. Please direct support and licensing questions about those products to the respective vendors.
 <!-- brand:trademark:end -->
 
 ## Contributing

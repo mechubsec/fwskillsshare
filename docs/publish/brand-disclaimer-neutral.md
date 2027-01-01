@@ -1,1 +1,1 @@
-> **Community project.** Not affiliated with, endorsed by, or supported by Cisco, Fortinet, or Palo Alto Networks. See [License and Provenance](#license-and-provenance) for the full notice and the trademark disclaimer.
+> **Community project.** Not affiliated with, endorsed by, or supported by Cisco, Fortinet, Palo Alto Networks, or SonicWall. See [License and Provenance](#license-and-provenance) for the full notice and the trademark disclaimer.
