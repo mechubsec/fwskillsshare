@@ -116,7 +116,7 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.11 | Static route-based IPsec hub-and-spoke |
 | [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.12 | MPLS L3VPN in flow mode (secure PE/CPE) |
 | [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.7 | Dynamic IP objects from HTTPS feeds |
-| [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.5 | AppID and IDP licensing and offline signature updates |
+| [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.6 | AppID and IDP licensing and offline signature updates |
 | [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.9 | External syslog and SIEM delivery |
 
 ### Cross-vendor tooling

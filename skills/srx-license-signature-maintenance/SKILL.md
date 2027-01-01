@@ -3,7 +3,7 @@ name: srx-license-signature-maintenance
 description: Audit and maintain Juniper SRX AppID and IDP/IPS licensing and offline signature content. Use when reporting entitlement or expiry, installing a license from a supplied file, updating IDP or AppID signatures offline, checking chassis-cluster license or content parity, or verifying signature versions after a change. Not for Junos software upgrades or IDP policy design.
 license: MIT
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, licensing, entitlement, appid, application-identification, idp, ips, security-package, offline-signatures, chassis-cluster, secret-handling, approval-gate, fleet-maintenance]
@@ -48,6 +48,9 @@ separate mutations with separate blast radii, so they take separate approvals:
 |---|---|---|
 | **A — licensing** | `request system license add` on named devices | any signature change |
 | **B — signatures** | offline extraction and `security-package install` | any further licensing |
+
+Neither gate authorizes a rollback or a reinstall of an earlier bundle; each
+needs its own approval.
 
 Read-only inventory, entitlement checks, version checks, and reporting authorize
 **neither**. Approval for one gate never carries to the other, and neither
@@ -178,7 +181,8 @@ Before asking, establish and present:
 > completion, and `In progress` is not a terminal state. Parse exact terminal
 > strings or structured fields; avoid fragile over-escaped regular expressions.
 
-Bundle layout, exact terminal states, and batching: `references/offline-signatures.md`.
+Bundle layout, how to read terminal states, rollback, and batching:
+`references/offline-signatures.md`.
 
 ## 5. Post-change verification
 
@@ -213,7 +217,7 @@ warning*. Do **not** claim IDP enforcement is active. Full matrix:
 | Cluster aggregate hides node state | Verify every node directly |
 | Offline archive absent, invalid, or checksum mismatch (staging host or device) | Stop before extraction or install |
 | Offline download still in progress | Keep condition-based polling to the defined timeout |
-| Install fails | Stop fan-out, preserve sanitized status, follow vendor rollback guidance |
+| Install fails | Stop fan-out, preserve sanitized status, see Rollback in `references/offline-signatures.md` |
 | Secondary waiting for primary validation | Normal; keep polling both nodes |
 | Secondary disabled or unhealthy | Verify content directly; report HA health separately |
 | No active IDP policy | Report successful install **plus** data-plane warning |
@@ -245,7 +249,7 @@ addresses, or local secret paths.
 - `references/offline-signatures.md` — bundle validation, extraction, terminal
   states, pilot-then-batch rollout, cluster sequencing.
 - `references/verification-troubleshooting.md` — per-node verification matrix,
-  version-qualifier normalization, failure interpretation, rollback.
+  version-qualifier normalization, failure interpretation.
 - `references/runtime-intake.md` — intake question catalog.
 
 ## Verification checklist
