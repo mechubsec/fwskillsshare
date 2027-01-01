@@ -114,7 +114,7 @@ set security policies global policy ALLOW-WEB match source-address any
 set security policies global policy ALLOW-WEB match destination-address host-A
 set security policies global policy ALLOW-WEB match application junos-https
 set security policies global policy ALLOW-WEB then permit
-set security policies global policy ALLOW-WEB then permit application-services security-intelligence-policy SECINTEL
+set security policies global policy ALLOW-WEB then permit application-services idp-policy IDP-WEB
 set security ike proposal IKE-PROP encryption-algorithm aes-256-cbc
 set security ike proposal IKE-PROP authentication-algorithm sha-256
 set security ike proposal IKE-PROP dh-group group14
@@ -148,7 +148,7 @@ set security ipsec vpn VPN-SITEB ike gateway GW-SITEB
 Section: address_objects     unchanged 1  added 0  removed 0  changed 0
     (10.0.1.10/32 present on both — paired by value, not name)
 Section: security_policies   unchanged 0  added 0  removed 0  changed 1
-  ~ [A→B] any → 10.0.1.10/32, https, allow: threat inspection none → attached (SecIntel)
+  ~ [A→B] any → 10.0.1.10/32, https, allow: threat inspection none → attached (IDP)
     (same tuple after app + zone normalization; both sides match tcp/443 by port)
 Section: vpn_tunnels         unchanged 1  added 0  removed 0  changed 0  (proposal fields only)
     (peer 198.51.100.7 pairs; IKE proposal normalizes EQUAL both sides — enc aes-256,

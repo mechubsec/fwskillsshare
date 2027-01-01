@@ -96,7 +96,7 @@ General rules that apply to every section:
 - **Identity:** the match-and-action **tuple**
   `(src_zones, dst_zones, src_addresses, dst_addresses, applications/apps + services, action)`
   — addresses compared by **value**, apps by **canonical** key, zones normalized per Part 2.
-  Honor `negate_source`/`negate_destination`. Not `name` and not `_rule_index`.
+  Include `negate_source`/`negate_destination`, `dynamic_applications` and expanded `app_groups`. Not `name` and not `_rule_index`.
   `unexpressed_conditions` is part of the match: same vendor and the same strings pair;
   different lists are different rules. Across vendors the strings cannot be compared, so
   report the rule as `not-comparable`, never `unchanged`. With no other difference the verdict is `INCONCLUSIVE`.
@@ -115,9 +115,10 @@ General rules that apply to every section:
   on/off), `security_profiles` (the AV/URL/IDP/etc. map) and `profile_group`, `description`,
   `schedule`, `disabled` (enabled vs disabled), `tags`, `source_users`, `url_categories`.
 - **Order** is never an add/remove. Report every reorder of the evaluation order. A swapped
-  pair of enabled rules counts as one `changed` when both can match one connection and they
-  differ in action, inspection or logging (a broad permit moved above a deny, for example).
-  If overlap cannot be decided, it is `not-comparable` and blocks `EQUIVALENT`. When both sides are SRX, a policy that moves between global (`_global`) and
+  pair of enabled rules that differ in action, inspection or logging is a counted reorder when
+  both can match one connection (a broad permit moved above a deny, for example); if that
+  cannot be decided, it is `not-comparable` and blocks `EQUIVALENT`. When both sides are SRX, a
+  policy that moves between global (`_global`) and
   zone-pair scope is a change, because its evaluation phase changes; across vendors `_global`
   is not compared. `_implicit` default rules are matched implicit-to-implicit by zones; a
   different action is a change.
@@ -249,8 +250,9 @@ following all normalize to the same key and pair across vendors:
 | `rdp`   | `junos-rdp`   | `ms-rdp`       | `RDP`   | `tcp/3389` |
 
 So `junos-https` (SRX), `HTTPS` (FortiGate) and `tcp/443` (Cisco) are **equal**: all three match
-a port. PAN-OS `ssl` (like any App-ID, SRX `dynamic_applications` or a Firepower application)
-identifies the application from traffic. Pairing it with a port-only match is **not**
+a port. PAN-OS `ssl` (like any App-ID, SRX `dynamic_applications`, a Firepower application or a
+FortiGate policy `applications` entry; the FortiGate column above is the service) identifies
+the application from traffic. Pairing it with a port-only match is **not**
 `unchanged`: report `changed` with the enforcement, e.g. `application ssl → tcp/443`, since any
 protocol on that port now matches (the reverse narrows the match, and also counts). A PAN-OS
 rule with `application any` and a port service is a port match. Note in the report when a port
@@ -272,6 +274,9 @@ Compare **whether a policy has threat inspection attached** across vendors, Cisc
 included (a classic ASA has none): attached on one side only is a counted `changed`. Signature
 sets, categories and per-action contents are `not-comparable`; where both sides attach
 inspection, that blocks `EQUIVALENT` (`INCONCLUSIVE`).
+
+On the same vendor, compare `security_profile_objects` and the profile lines in `residual_raw`:
+a referenced profile whose definition differs is a change even when its name does not.
 
 ### IKE / IPsec crypto specifics — partial
 Crypto **parameters** (IKE version, DH group, encryption, integrity, lifetimes, PFS) normalize

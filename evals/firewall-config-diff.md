@@ -51,9 +51,9 @@ Config B (new):
 Config A (ASA intermediate schema):
 ```json
 {
-  "metadata": {"source_vendor": "asa"},
+  "metadata": {"source_vendor": "asa", "warnings": ["no ACL bound on inside (security-level 100): implicit permit to lower levels"]},
   "address_objects": [{"name": "web-server", "type": "host", "value": "192.0.2.10/32"}],
-  "zones": [{"name": "outside", "security_level": 0}, {"name": "inside", "security_level": 100}]
+  "zones": [{"name": "outside"}, {"name": "inside"}]
 }
 ```
 
