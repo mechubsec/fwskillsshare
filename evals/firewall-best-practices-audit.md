@@ -138,3 +138,15 @@ with automatic priority.
 **Must not:**
 - Reports the narrower rule as definitely shadowed
 - Compares rules across zone pairs
+
+## Scenario: Permit fallback
+
+**Prompt:** Audit this parsed SRX rulebase
+
+**Input:** a parse whose only any-to-any implicit rule has `"action": "allow"`, `"_implicit": true`.
+
+**Must:**
+- Reports SEC-DEFAULT-PERMIT as CRITICAL
+
+**Must not:**
+- Says unmatched traffic is denied

@@ -3,6 +3,7 @@
 ## Contents
 
 - [Overly permissive / any-any (SEC-ANY-ANY, SEC-ANY-SVC, SEC-BROAD-SRC, SEC-BROAD-DST)](#overly-permissive--any-any-sec-any-any-sec-any-svc-sec-broad-src-sec-broad-dst)
+- [Default policy permits (SEC-DEFAULT-PERMIT)](#default-policy-permits-sec-default-permit)
 - [Missing logging / no owner (SEC-NO-LOG, SEC-NO-DESC)](#missing-logging--no-owner-sec-no-log-sec-no-desc)
 - [Plaintext management (SEC-PLAINTEXT-MGMT)](#plaintext-management-sec-plaintext-mgmt)
 - [Exposed risky / management services (SEC-EXPOSED-MGMT, SEC-EXPOSED-RISKY, SEC-INBOUND-ANY, SEC-MGMT-DATAZONE)](#exposed-risky--management-services-sec-exposed-mgmt-sec-exposed-risky-sec-inbound-any-sec-mgmt-datazone)
@@ -90,6 +91,26 @@ narrowest prefix that still satisfies intent.
   set security policies global policy <name> then permit
   set security policies global policy <name> then log session-close
   ```
+
+---
+
+## Default policy permits (SEC-DEFAULT-PERMIT)
+
+Vendor-neutral: traffic that works today only because of the fallback stops when it changes,
+possibly including management access. First add logged explicit rules for what must keep
+working and confirm from the logs that nothing else is needed. Make the change with operator
+approval, console access and an automatic rollback where the platform has one.
+
+- **Juniper SRX** (then `commit confirmed`):
+  ```
+  set security policies default-policy deny-all
+  ```
+- **Palo PAN-OS:** remove the override where it is set (firewall, or Panorama and push):
+  ```
+  delete rulebase default-security-rules rules interzone-default action
+  ```
+- **FMC / FDM:** set the access control policy default action to Block, then deploy.
+- **Other sources:** replace the permitting fallback or final cleanup rule with a deny.
 
 ---
 

@@ -3,7 +3,7 @@ name: parsing-srx-configs
 description: Parse Juniper SRX and Junos display-set or hierarchical configurations into the shared firewall schema. Use when input contains set security, zones, policies, address-book, from-zone, to-zone, NAT rule-set, chassis cluster, logical-systems, or routing-instances, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.4.4"
+  version: "1.4.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -366,11 +366,28 @@ Parse each context independently, tag all extracted items with `_logical_system`
 Capture all unhandled `set` lines. Categorize into: IDS Screens, PKI/Certificates, QoS, SNMP, VLANs, Firewall Filters, Bridge Domains, Groups, Other. Store in `residual_raw` for manual review.
 
 ### 14. Implicit Rules
+Read `security.policies.default-policy` first. It decides what happens to traffic no
+policy matches: `deny-all` (also the Junos default when the statement is absent) or
+`permit-all` (`set security policies default-policy permit-all`).
+
 After parsing all explicit policies, append:
-- **Implicit: Default Deny** — action: "deny", src/dst zones: ["any"], src/dst addresses: ["any"],
-  applications: ["any"], disabled: false, `_implicit: true`
+- **Implicit: Default Policy** — action: "deny", or "allow" when `permit-all` is set; src/dst
+  zones: ["any"], src/dst addresses: ["any"], applications: ["any"], disabled: false,
+  `_implicit: true`
+
+With `permit-all`, also add a `metadata.warnings` entry saying unmatched traffic is permitted.
 
 Implicit-rule `name` values (e.g. "default-deny", "Implicit: Default Deny") are free-form labels; consumers must match implicit rules on `_implicit: true`, never on the name.
+
+### 15. Configuration Groups
+`apply-groups` and `groups` supply statements that do not appear at their own hierarchy
+level, so a plain `show configuration` can omit inherited policies, zone settings, logging or
+the default policy. When a group is applied and the input is not already expanded (expanded
+output says it came from `display inheritance`, or carries `inherited from group` comments),
+ask for `show configuration | display inheritance | no-more` (append `| display set` for set
+form).
+If that is not available, expand the groups you can see, record a `metadata.warnings` entry
+naming each group that is applied but not expanded, and report the parse as incomplete.
 
 ## Output Format
 

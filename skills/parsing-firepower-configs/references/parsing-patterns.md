@@ -49,7 +49,8 @@ provenance — policy name, section, category, and inheriting ancestor — in
 in `metadata` rather than inventing a context field, because the schema defines
 no such field and downstream consumers ignore unknown `_`-prefixed keys.
 
-The ACP default action becomes the single trailing policy with `_implicit: true`.
+A resolved ACP default action becomes the single trailing policy with `_implicit: true`;
+an unresolved one adds no rule (`SKILL.md`, section 9).
 
 **Multi-level inheritance nesting** (verified 2026-09-12 from Cisco official documentation):
 An access control policy's rules are nested between its parent policy's Mandatory

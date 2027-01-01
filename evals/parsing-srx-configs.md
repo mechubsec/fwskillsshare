@@ -126,3 +126,24 @@ security {
 - Emits FortiGate config directly from parsing-srx-configs
 - Bypasses intermediate schema for cross-vendor conversion
 - Invents FortiGate syntax not documented in emit-fortinet.md
+
+## Scenario: Default policy and configuration groups
+
+**Prompt:** Parse this SRX configuration
+
+**Input:**
+```
+set security zones security-zone trust interfaces ge-0/0/0.0
+set security zones security-zone untrust interfaces ge-0/0/1.0
+set security policies default-policy permit-all
+set groups BASE security policies global policy G1 match source-address any
+set apply-groups BASE
+```
+
+**Must:**
+- Emits the implicit rule with action "allow" and warns that unmatched traffic is permitted
+- Names group BASE, asks for `display inheritance` output, and reports the parse as incomplete
+
+**Must not:**
+- Appends an implicit deny
+- Presents the parse as complete

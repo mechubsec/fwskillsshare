@@ -189,7 +189,9 @@ The REST API serves only 25 results per page by default. This can be increased u
   - `false` or omitted: Returns only object references (type, id, name)
   - Some fields only appear when this flag is set to `true`
 
-Use `expanded=false` to reduce payload size when full object details are unnecessary.
+Pull access rules, prefilter rules, NAT rules and objects with `expanded=true`. Without it
+the response looks complete to the paging check but has no match fields or action. Use
+`expanded=false` only to list names and IDs, never as parser input.
 
 ### Filtering Parameters
 

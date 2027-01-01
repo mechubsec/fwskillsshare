@@ -3,7 +3,7 @@ name: firewall-best-practices-audit
 description: Audit normalized Cisco, Fortinet, Palo Alto, Juniper, Check Point, SonicWall, and OPNsense firewall rulebases for security hygiene. Use when finding any-any, shadowed, redundant, or orphaned rules, missing deny or logging, exposed management, weak VPN crypto, hardening gaps, or unused objects. Parse raw configs first.
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, audit, best-practices, hardening, rulebase-review, security-hygiene, shadowed-rules, least-privilege, logging, vpn-crypto, object-cleanup, vendor-neutral, ssh-hardening, host-inbound, screens, device-hardening, ipv6-posture]
@@ -70,8 +70,9 @@ All active-risk, order, logging, exposure, shadow, redundancy, and overlap
 checks operate on `enabled_explicit_rules`. Cleanup/state checks may inspect
 `explicit_rules` or `disabled_explicit_rules`, but never `implicit_rules`.
 Reference and object-usage checks must likewise exclude `implicit_rules` and
-state whether disabled explicit rules count as references. Never emit a finding
-against an implicit rule or compare one with an explicit rule.
+state whether disabled explicit rules count as references. Never compare an
+implicit rule with an explicit rule, and never emit a finding against one except
+`SEC-DEFAULT-PERMIT` (the fallback itself permits unmatched traffic).
 
 `SEC-EMPTY-POLICYSET` fires when `explicit_rules` is empty, even if a parser
 appended an implicit default.

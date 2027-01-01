@@ -3,7 +3,7 @@ name: parsing-fortinet-configs
 description: Parse FortiGate and FortiOS full-configuration or backup exports into the shared firewall schema. Use when input contains config/edit/set/next/end blocks, VDOM, firewall policy or address, srcintf, dstintf, UTM profiles, or VIPs, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.1.8"
+  version: "1.1.9"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -204,7 +204,9 @@ FortiGate per-policy source NAT (`set nat enable`, optionally with `set ippool e
 - If the source-NAT intent cannot be resolved to a concrete `nat_rules[]` entry, preserve it as a `metadata.warnings` / `residual_raw` note rather than inventing a policy field.
 
 **Default values** when fields are omitted from config:
-- `action` defaults to `accept` (→ "allow")
+- `action` defaults to `deny` (→ "deny"). `show` output and backups omit default values
+  (`show full-configuration` prints them), so a policy with no `set action` line is a deny.
+  Record a `metadata.warnings` entry naming each policy where the default was applied
 - `logtraffic` defaults to `utm` on accept policies (→ log_end: false; UTM-event logging only)
 - `status` defaults to `enable` (→ disabled: false)
 

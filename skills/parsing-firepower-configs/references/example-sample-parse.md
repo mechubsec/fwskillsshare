@@ -134,7 +134,7 @@ Firepower evaluates rules in a specific order **that does not match their array 
 1. **Prefilter policy rules** (evaluated first, before the ACP)
 2. **ACP Mandatory section rules**
 3. **ACP Default section rules**
-4. **ACP default action** (becomes the implicit deny-all)
+4. **ACP default action** (becomes the implicit rule; deny-all here because it is `BLOCK`)
 
 The input presents the access rules in this order:
 
@@ -192,9 +192,9 @@ The access policy `test-policy` declares:
 }
 ```
 
-The parser appends a trailing rule with `_rule_index: 6`, `_implicit: true`, `action: "deny"`, and `description: "Implicit deny from default action BLOCK"`. This ensures the schema always terminates with an explicit default action, matching the on-device behavior.
+The parser appends a trailing rule with `_rule_index: 6`, `_implicit: true`, `action: "deny"`, and `description: "Implicit deny from default action BLOCK"`. This makes the schema terminate with the default action the device applies. An unresolved default action adds no rule, only a warning.
 
-If the default action were `ALLOW`, the implicit rule would have `action: "allow"` instead.
+For other default-action values see the table in `SKILL.md`, section 9.
 
 ## 8. Warnings Block
 
