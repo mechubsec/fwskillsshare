@@ -185,11 +185,11 @@ Signature list corrected against live SRX345 output on 2026-08-25; see the valid
 
 ### `configured`
 
-Evaluate **every** gap in every stage reference, then classify. `configured` means no gap is open. An advisory gap the operator has declined or adopted is recorded and does not count as open; a blocking gap always counts.
+Evaluate **every** gap in every stage reference, then classify. `configured` means no gap is open. Advisory gaps are listed in the report but do not prevent `configured`; every blocking gap does.
 
 The list below is the minimum to look for, not a sufficient test:
 - Management plane: root authentication set, reachable management interface, DNS and NTP configured
-- Access control: at least two zones exist (one for management, one for services), with no management services open on `untrust` at zone or interface level
+- Access control: at least two zones exist (one for management, one for services), with no management services open on `untrust` at zone or interface level (`dhcp` on a DHCP client unit is expected)
 - Screening: the screen gaps are closed
 - Policy: the policy gaps are closed, including `policy.permit-any`
 

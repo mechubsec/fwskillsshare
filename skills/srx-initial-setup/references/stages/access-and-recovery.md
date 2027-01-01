@@ -17,20 +17,20 @@ This stage establishes authenticated access to the device and confirms out-of-ba
 - **Severity:** `blocking`
 - **Depends on:** None
 - **Lockout risk:** `false` (setting root auth does not remove an existing path; it creates the initial one)
-- **Evidence:** `show configuration system root-authentication` returns no configured password or SSH key
+- **Evidence:** `show configuration system root-authentication` returns no `encrypted-password`
 - **Proposal:**
 
   ```text
   set system root-authentication encrypted-password "$6$EXAMPLE_HASH"
   ```
 
-  Or, for SSH key-based authentication:
+  A password is required: console login cannot use an SSH key. A key may be added alongside it:
 
   ```text
   set system root-authentication ssh-rsa "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ..."
   ```
 
-  The operator must supply the actual encrypted password hash or SSH public key. Junos OS requires root authentication to be configured before it accepts a commit operation.
+  The operator must supply the actual encrypted password hash, and the SSH public key if one is added. Junos OS requires root authentication to be configured before it accepts a commit operation.
 
   **Source:** Juniper Networks, "Root Password" (Junos OS User Access and Authentication), retrieved 2026-08-20.
   URL: https://www.juniper.net/documentation/us/en/software/junos/user-access/topics/topic-map/user-access-root-password.html

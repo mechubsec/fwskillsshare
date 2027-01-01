@@ -148,7 +148,7 @@ If the new and old management paths use the same physical interface but differen
   show configuration security zones security-zone untrust | display inheritance | display set | match host-inbound-traffic
   ```
 
-  The gap is open when any line, zone-level or under `interfaces <unit>`, allows `ssh`, `telnet`, `http`, `https`, `netconf`, `snmp`, `tftp`, `all`, `any-service` or `dhcp` (but see the `dhcp` condition below). A zone-level read alone misses per-interface settings, which replace the zone's for that interface.
+  The gap is open when any `system-services` line, zone-level or under `interfaces <unit>`, allows anything other than `ike`, `ping` or `traceroute` (so `ssh`, `https`, `ftp`, `xnm-clear-text`, `webapi-ssl`, `all` and `any-service` all count). `dhcp` or `dhcpv6` on a unit that is a DHCP client does not open this gap or `factory.untrust-system-services`. A zone-level read alone misses per-interface settings, which replace the zone's for that interface.
 - **Proposal:** one `delete` for each offending entry, **at the level where it was found**:
 
   ```text
@@ -198,7 +198,7 @@ If the new and old management paths use the same physical interface but differen
 - **Evidence:** LAN-facing interfaces exist and are configured with addresses, but `show configuration security zones security-zone trust interfaces` reports no interfaces assigned
 - **Proposal:**
 
-  For a Branch deployment where ge-0/0/1 through ge-0/0/7 are LAN ports:
+  For a Branch deployment where ge-0/0/1 through ge-0/0/6 are LAN ports (leave out any port used for `mgmt`):
 
   ```text
   set security zones security-zone trust interfaces ge-0/0/1.0
@@ -207,8 +207,7 @@ If the new and old management paths use the same physical interface but differen
   set security zones security-zone trust interfaces ge-0/0/4.0
   set security zones security-zone trust interfaces ge-0/0/5.0
   set security zones security-zone trust interfaces ge-0/0/6.0
-  set security zones security-zone trust interfaces ge-0/0/7.0
-  ```
+    ```
 
   Or, if using an IRB interface for a VLAN:
 

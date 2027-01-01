@@ -24,7 +24,7 @@ A usable Branch SRX requires:
 - This is not application-aware. The baseline uses port-based applications (HTTP, HTTPS, DNS) because AppID signatures, dynamic applications, and deep inspection are out of scope for initial setup.
 - This is not segmented. The baseline assumes a simple trust-to-untrust flow. Multi-zone policies, DMZ isolation, and cross-zone LAN segmentation are later work.
 
-**All gaps in this stage have `lockout_risk: false`.** Adding permit policies and default-deny does not affect management reachability. The gate protocol in `references/write-safety.md` applies to this skill's lockout-risk changes in other stages.
+**All gaps in this stage except `policy.permit-any` have `lockout_risk: false`.** Adding permit policies and default-deny does not affect management reachability. The gate protocol in `references/write-safety.md` applies to this skill's lockout-risk changes in other stages.
 
 ## Default deny and logging
 
@@ -254,8 +254,9 @@ The three named exceptions are:
 - **Severity:** `blocking`
 - **Depends on:** `policy.explicit-outbound`
 - **Lockout risk:** `true` (traffic that relies on the broad rule, which may include the management path, stops)
-- **Evidence:** `show configuration security policies | display inheritance | display set` shows an active permit policy, global or zone-pair, with `source-address any`, `destination-address any` and `application any`
-- **Proposal:** List what the rule is carrying (hit counts and sessions), add the explicit permits that are needed, then `deactivate` the broad policy at the path where it was found. Do not deactivate it before the explicit permits are in place.
+- **Evidence:** `show configuration security policies | display inheritance | display set` shows an active permit policy, global or zone-pair, with source and destination `any` (or `any-ipv4`/`any-ipv6`) and `application any`, whose zones include `untrust`, `any` or are unmatched. A permit within one trusted zone (`trust` to `trust`) does not count.
+- **Proposal:** List what the rule is carrying (hit counts and sessions), then in **one** commit add the explicit permits that are needed, `insert` them before the default deny (a new policy is appended after it), and `deactivate` the broad policy at the path where it was found.
+- **Zone-pair opt-out handoff:** When a zone-pair exception is selected, this gap is transferred to `srx-policy`, on Branch and non-Branch platforms alike. The gap is satisfied when that party verifies no such permit remains.
 
 ### `policy.logging-unconfigured`
 

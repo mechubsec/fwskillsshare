@@ -143,11 +143,11 @@ Establishes authenticated access and confirms out-of-band recovery capability be
 - SSH and NETCONF access enabled
 - Out-of-band access confirmation (console or equivalent recovery path)
 
-**Gaps:** `access.root-auth-absent`, `access.no-named-admin`, `access.ssh-disabled`, `access.netconf-disabled`.
+**Gaps:** `access.root-auth-absent`, `access.no-named-admin`, `access.ssh-disabled`, `access.netconf-disabled`, `access.root-ssh-login`.
 
-**All gaps except `access.netconf-disabled` are blocking.** NETCONF is advisory for manual workflows but required for automation.
+**All gaps except `access.netconf-disabled` and `access.root-ssh-login` are blocking.** NETCONF is advisory for manual workflows but required for automation.
 
-**Lockout risk:** Setting root auth or creating the first named admin does not remove an existing path; it creates the initial one. These gaps carry `lockout_risk: false`. SSH/NETCONF enablement carries no lockout risk either.
+**Lockout risk:** Setting root auth or creating the first named admin does not remove an existing path; it creates the initial one. These gaps carry `lockout_risk: false`. SSH/NETCONF enablement carries no lockout risk either. `access.root-ssh-login` carries `lockout_risk: true`.
 
 Full stage reference: `references/stages/access-and-recovery.md`.
 
@@ -228,9 +228,9 @@ Establishes the minimum security policy required to make the device usable: outb
 - Default-deny is required for security (explicit deny-all policy with logging makes the security posture measurable).
 - Logging is required for operations (without session logs, the operator cannot troubleshoot connectivity or verify policy is working).
 
-**Gaps:** `policy.outbound-dns-absent`, `policy.outbound-web-absent`, `policy.outbound-ntp-absent`, `policy.default-deny-absent`.
+**Gaps:** `policy.outbound-dns-absent`, `policy.outbound-web-absent`, `policy.outbound-ntp-absent`, `policy.default-deny-absent`, `policy.permit-any`.
 
-**Lockout risk:** Baseline policies do not affect management traffic. Policy gaps carry `lockout_risk: false`.
+**Lockout risk:** Adding baseline policies does not affect management traffic, so those gaps carry `lockout_risk: false`. `policy.permit-any` removes a permit and carries `lockout_risk: true`.
 
 A global policy names its zones inside `match`; `from-zone`/`to-zone` directly after the policy name is zone-pair syntax and fails as a global policy:
 

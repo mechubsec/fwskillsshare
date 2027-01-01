@@ -250,6 +250,7 @@ A device whose clock is skewed still completes mTLS to a log collector and still
   set security zones security-zone mgmt interfaces <interface-name>.0 host-inbound-traffic system-services ssh
   set security zones security-zone mgmt interfaces <interface-name>.0 host-inbound-traffic system-services https
   set security zones security-zone mgmt interfaces <interface-name>.0 host-inbound-traffic system-services netconf
+  set security zones security-zone mgmt interfaces <interface-name>.0 host-inbound-traffic system-services ping
   ```
 
   Never use a WAN port (on Branch platforms `ge-0/0/0`, `ge-0/0/15` or `dl0`) or any interface in `untrust`: these settings would offer management to the internet.
@@ -262,6 +263,7 @@ A device whose clock is skewed still completes mTLS to a log collector and still
   set security zones security-zone mgmt interfaces ge-0/0/7.0 host-inbound-traffic system-services ssh
   set security zones security-zone mgmt interfaces ge-0/0/7.0 host-inbound-traffic system-services https
   set security zones security-zone mgmt interfaces ge-0/0/7.0 host-inbound-traffic system-services netconf
+  set security zones security-zone mgmt interfaces ge-0/0/7.0 host-inbound-traffic system-services ping
   ```
 
   **Lockout-risk mitigation:** Apply via `commit confirmed 3`, verify SSH reachability from the new address before the timer expires, then issue the confirming commit. If verification fails, the automatic rollback restores the previous configuration.
