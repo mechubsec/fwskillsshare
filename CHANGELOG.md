@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **srx-ips** (0.1.11): the global policy example that attaches an IDP policy now includes the zone and address matches, and says that zones are `match from-zone` and `match to-zone`. Local models guessed `match source-zone`, which Junos does not have.
+- **srx-autovpn-full-tunnel** (1.2.4): shows the IKE lines for certificate authentication, until now only in `srx-advpn`.
+- The new lines in both skills passed a commit check on vSRX 26.2R1.7 (nothing committed).
+
 ## 1.18.1 — DNS and NTP with a management instance, standalone installer fix
 
 - **srx-initial-setup** (1.4.8): on a device with `system management-instance`, DNS and NTP servers reached through the management port need `routing-instance mgmt_junos`. Without it, a plain `name-server` commits cleanly and names do not resolve. The stage reference now gives both forms and how to check them. Juniper's DNS guide says the option is not supported on SRX, while in the lab it worked on SRX1600, SRX440 and vSRX and failed on SRX345: the skill states both. The NTP form comes from Juniper's documentation and has not been tested on an SRX in the lab.
