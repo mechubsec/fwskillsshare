@@ -3,7 +3,7 @@ name: firewall-config-diff
 description: Compare two parsed firewall configurations by semantic intent rather than text. Use when checking drift, HA parity, pre/post-change results, migration fidelity, or round-trip conversion. Parse raw configs first; use a text diff for literal line changes.
 license: MIT
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, diff, compare, drift, parity, ha-pair, migration-validation, round-trip, cross-vendor, intermediate-schema, semantic-diff]
@@ -29,9 +29,9 @@ metadata:
 
 Use this skill to compare two firewall or NGFW configurations and report how they differ, by pivoting both through the `parsing-*` intermediate JSON schema. Each side is normalized to the same vendor-neutral sections — `address_objects`, `address_groups`, `service_objects`, `service_groups`, `security_policies`, `nat_rules`, `zones`, `interfaces`, `static_routes` / `virtual_routers` / routing, `vpn_tunnels`, `ha_config`, `admin_users`, and `system` — and then compared section by section. Because the comparison happens on the schema pivot rather than the raw text, same-vendor and cross-vendor diffs are one mechanism: the only cross-vendor addition is a normalization step for constructs that two vendors model differently.
 
-The comparison is always semantic, never textual. Items are paired by what they mean — an address object by its value, a policy by its match-and-action tuple — so a rename, a reorder, or a different vendor's syntax does not register as a difference. A plain `diff` of two config files would flag every cosmetic and ordering change and miss the fact that two differently-named objects describe the same subnet; it would add nothing here and actively mislead. This skill compares meaning; it does not emit a target config (that is `firewall-config-conversion`) and does not judge the rulebase against best practice (that is `firewall-best-practices-audit`).
+The comparison is always semantic, never textual. Items are paired by what they mean — an address object by its value, a policy by its match-and-action tuple — so a rename, a different vendor's syntax, or a reorder that cannot change what happens to traffic does not register as a difference. A plain `diff` of two config files would flag every cosmetic and ordering change and miss the fact that two differently-named objects describe the same subnet; it would add nothing here and actively mislead. This skill compares meaning; it does not emit a target config (that is `firewall-config-conversion`) and does not judge the rulebase against best practice (that is `firewall-best-practices-audit`).
 
-The output is always two parts: a per-section report listing what was added, removed, and changed, followed by a single parity verdict (`EQUIVALENT`, `DIFFERENCES FOUND` or `INCONCLUSIVE`). Where a feature on one side has no equivalent on the other — common in cross-vendor comparisons — it is flagged `not-comparable` and excluded from the diff rather than reported as a false difference. The report never claims more than the schema supports and always lists what could not be compared.
+The output is always two parts: a per-section report listing what was added, removed, and changed, followed by a single parity verdict (`EQUIVALENT`, `DIFFERENCES FOUND` or `INCONCLUSIVE`). Where a feature on one side has no equivalent on the other — common in cross-vendor comparisons — it is flagged `not-comparable` and left out of the counts rather than reported as a false difference; one that can change what traffic is allowed, translated or inspected also rules out `EQUIVALENT`. The report never claims more than the schema supports and always lists what could not be compared.
 
 ## Scope and routing
 
@@ -75,7 +75,18 @@ a stable name is a valid anchor only in the same-vendor case (see the convention
 - interfaces: by name/unit + address. static routes: by prefix + next-hop. OSPF/BGP: by area/AS + neighbor.
 - system / admin_users / dhcp_config / ha_config / screen_config / schedules / security_services: by their natural key (name or the field identity).
 A matched pair is `unchanged` (all attributes equal) or `changed` (same identity, ≥1 differing attribute — e.g. logging, profile, description). Unmatched in A only = `removed`; in B only = `added`.
-Security-policy ORDER differences are reported separately (order affects shadowing) and do NOT count as add/remove.
+ORDER: compare the evaluation order (SRX runs zone-pair policies before global ones), not the listing order.
+A reorder is never add/remove. Report it, and for each pair of enabled rules that swapped places:
+- they can match the same connection and differ in action, inspection or logging → count one `changed`;
+- overlap cannot be decided (FQDN, geo or dynamic objects, unresolved apps, unexpressed_conditions)
+  and they so differ → `not-comparable`;
+- otherwise (disjoint, or same treatment) → not counted.
+Assume overlap unless a zone, address, protocol/port or application field is clearly disjoint.
+The same applies to nat_rules whose translations differ.
+APPLICATION vs PORT: a side that identifies the application from traffic (PAN-OS App-ID, SRX
+dynamic_applications, Firepower applications) and a side that matches only its port still pair,
+but count as `changed` (application → port lets any protocol use that port). SRX `junos-*`
+predefined applications and FortiGate and ASA services are port matches.
 
 Name-anchoring convention (resolves how value changes are reported):
 - CROSS-vendor → identity is strictly value/tuple-based (names differ across platforms), so a
@@ -90,7 +101,7 @@ Name-anchoring convention (resolves how value changes are reported):
 
 1. **Normalize both sides to schema.** Confirm A and B are each the intermediate schema (parse any raw side first), and record each side's source vendor.
 2. **Pair items per section.** For every schema section, pair items between A and B by their semantic identity from the rules above — by value, member set, or match-and-action tuple. This is the cross-vendor default; for same-vendor drift a stable name is a valid anchor (see the Name-anchoring convention). Never pair by position.
-3. **Classify each pairing.** Mark each pair `unchanged` (all attributes equal) or `changed` (same identity, differing attributes); items unmatched in A are `removed`, in B are `added`. Note `security_policies` rule-order differences separately, since order affects shadowing — a reorder is not an add/remove.
+3. **Classify each pairing.** Mark each pair `unchanged` (all attributes equal) or `changed` (same identity, differing attributes); items unmatched in A are `removed`, in B are `added`. Then apply the ORDER rule above to `security_policies` and `nat_rules`.
 4. **Normalize cross-vendor constructs.** When A and B are different vendors, normalize the constructs that the two vendors model differently using `references/equivalence-rules.md` before pairing, and flag any feature with no equivalent on the other side as `not-comparable` — never let a non-isomorphic feature surface as a false diff.
 5. **Emit the report and verdict.** Produce the per-section report and the single parity verdict in the templates below, and list everything that could not be compared.
 
@@ -107,11 +118,16 @@ Parity verdict: <EQUIVALENT | DIFFERENCES FOUND (<n>) | INCONCLUSIVE (<reason>)>
 
 The per-section report comes first; the single `Parity verdict:` line is always last (the
 worked examples follow this order). `<n>` in the verdict equals the total
-added + removed + changed across all sections (comparable items only — `not-comparable`
-entries are listed but never counted). Use `INCONCLUSIVE` when `<n>` is 0 but a policy or
-NAT rule could not be compared: its `unexpressed_conditions` have no counterpart in the other
-vendor's terms, one parse has no NAT `services`, or it is unknown which address a published
-server's policy matches. Never call that `EQUIVALENT`.
+added + removed + changed across all sections (`not-comparable` entries are listed but never
+counted). Use `INCONCLUSIVE` when `<n>` is 0 but something that can change what traffic is
+allowed, translated or inspected could not be compared, and name it. Examples: profile
+contents where both sides attach inspection (cross-vendor); a rule's application with no
+equivalent or `confidence: 0.0`; `unexpressed_conditions` across vendors; an undecided
+reorder; NAT `services` missing from one parse; a published server's matched address; an ASA
+higher-security interface with no inbound ACL (its implicit permit). Never call that
+`EQUIVALENT`. Interface names, container shapes and unused objects do not block it.
+Inspection attached to a policy on one side only is not `not-comparable`: count it as
+`changed`, including when the other side is a classic ASA.
 
 **Published servers on Check Point or Firepower:** whether their policy matches the address
 before or after destination NAT is not verified in these skills. In a cross-vendor diff,
@@ -130,7 +146,8 @@ Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → e
 ## Common Pitfalls
 
 - Doing a textual or line diff — this skill compares by MEANING over the schema; never diff raw text.
-- Treating a rename or a reorder as add+remove — match by semantic identity, and report order separately.
+- Treating a rename or a reorder as add+remove — match by semantic identity; a reorder is judged by the ORDER rule.
+- Calling an App-ID rule and a port rule equal, or calling lost threat inspection `not-comparable`.
 - Emitting false diffs on cross-vendor non-isomorphic features — flag them `not-comparable` instead.
 - Re-implementing parsing instead of delegating to the matching `parsing-*` skill.
 - Comparing object NAMES instead of VALUES across vendors — two configs can use different names for the same subnet (same-vendor drift may anchor by stable name — see Name-anchoring convention).
@@ -143,7 +160,8 @@ Framings: **drift** (A=old, B=new → what changed) and **parity** (A vs B → e
 - [ ] Confirm both inputs are intermediate schema (parse raw first); note each side's vendor.
 - [ ] Cross-vendor with Check Point or Firepower: policies for published servers are `Not comparable`, and the verdict is not `EQUIVALENT`.
 - [ ] Items paired by semantic identity (value/tuple), not name or order.
-- [ ] Each section reports unchanged/added/removed/changed; rule-order changes reported separately.
+- [ ] Each section reports unchanged/added/removed/changed; reorders reported, and counted when they can change what happens to traffic.
 - [ ] Cross-vendor non-isomorphic features flagged not-comparable, not as false diffs.
+- [ ] Nothing that affects allowed, translated or inspected traffic was left uncompared under an `EQUIVALENT` verdict.
 - [ ] Output has a parity verdict and lists everything that could not be compared.
 - [ ] No textual line-diff; no secrets surfaced in the report.

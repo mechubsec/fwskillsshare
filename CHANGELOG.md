@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **firewall-config-diff** (1.1.3): a reorder that changes what happens to traffic is counted; a PAN-OS App-ID or other application match paired with a port match is a change; inspection on one side only is a change; anything affecting traffic that could not be compared gives `INCONCLUSIVE`, not `EQUIVALENT`.
 - **firewall-best-practices-audit** (1.5.2): remediation snippets edit the rule in place and remove `any`, warn before changes that can cut off access, remove only exact duplicates, and disable SNMP communities on FortiGate. The worked example is one ordered block with the deny last. DH groups 22-24 count as weak.
 - **srx-initial-setup** (1.4.9): the `untrust` host-inbound check reads zone and interface level and keeps `dhcp` on DHCP clients; the management example no longer uses a WAN port; `configured` means no open gaps, with a new gap for permit-any policies; root is verified on the console, with a root SSH login gap; IPv6 screen statements are under `ip`.
 - **firewall-config-conversion** (1.1.4): one rule for every target against matching more than the source (users, URL categories, applications, schedules, negation, monitor-only rules). The ASA emitter keeps the destination zone, PAN-OS output sets the intrazone default, FortiGate NAT no longer adds a policy, and the ASA NAT section and SRX disabled-rule forms are corrected.

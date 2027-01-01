@@ -24,8 +24,8 @@ FortiGate/FortiOS, Cisco ASA/FTD) — do not path-reference another skill.
 
 General rules that apply to every section:
 
-- **Pair by meaning, never by position.** A rename, a reorder, or a different vendor's syntax
-  is not a difference. Identity is value/tuple-based by default; a stable name is a valid
+- **Pair by meaning, never by position.** A rename or a different vendor's syntax is not a
+  difference; a reorder is one only as the security_policies **Order** rule says. Identity is value/tuple-based by default; a stable name is a valid
   anchor only for same-vendor drift (next bullet).
 - **Same-vendor drift exception (name-anchoring).** When A and B are the SAME vendor and the
   object/policy NAMES are stable, you MAY anchor pairs by name and report the value/attribute
@@ -39,8 +39,8 @@ General rules that apply to every section:
 - **Groups compare by their fully expanded member set** (recursively flatten nested groups),
   order-insensitive.
 - **Internal fields (`_rule_index`, `_implicit`, `_vsys`, `_vdom`, `added_by_fpic`, …) are
-  metadata, not change-attributes.** Rule *order* is reported separately because it affects
-  shadowing; it is never an add/remove.
+  metadata, not change-attributes.** Rule *order* is never an add/remove; see the
+  security_policies **Order** rule for when it counts.
 - **Secrets (`psk`, certs, passwords, ssh_keys) are never printed in the diff.** Compare a
   presence/changed flag only ("psk changed"), never the value.
 
@@ -82,7 +82,7 @@ General rules that apply to every section:
 ### applications (resolved L7 apps)
 - **Identity:** the **canonical** app key (`https`, `ssh`, `ms-teams`, …), not the
   vendor_name. `junos-https`, Palo `ssl`, FortiGate `HTTPS`, Cisco `tcp/443` all normalize to
-  canonical `https` and compare **equal** (see Part 2).
+  canonical `https` and pair (see Part 2, including when the pair still counts as `changed`).
 - **Change-attrs:** `category`; a drop in `confidence` is worth noting but not a diff by
   itself. An app present only on one side (no canonical equivalent on the other vendor) is
   `not-comparable`, not `removed` (see Part 2).
@@ -114,8 +114,10 @@ General rules that apply to every section:
 - **Change-attrs** (same tuple, ≥1 differs → `changed`): `log_start`, `log_end` (logging
   on/off), `security_profiles` (the AV/URL/IDP/etc. map) and `profile_group`, `description`,
   `schedule`, `disabled` (enabled vs disabled), `tags`, `source_users`, `url_categories`.
-- **Order** is reported separately (a reorder changes shadowing) and is **not** an
-  add/remove. When both sides are SRX, a policy that moves between global (`_global`) and
+- **Order** is never an add/remove. Report every reorder of the evaluation order. A swapped
+  pair of enabled rules counts as one `changed` when both can match one connection and they
+  differ in action, inspection or logging (a broad permit moved above a deny, for example).
+  If overlap cannot be decided, it is `not-comparable` and blocks `EQUIVALENT`. When both sides are SRX, a policy that moves between global (`_global`) and
   zone-pair scope is a change, because its evaluation phase changes; across vendors `_global`
   is not compared. `_implicit` default rules are matched implicit-to-implicit by zones; a
   different action is a change.
@@ -236,7 +238,7 @@ non-isomorphic feature become a false diff.
 ### Canonical-app normalization (these compare EQUAL)
 
 Resolve every application to its **canonical** key, then compare canonical-to-canonical. The
-following all normalize to the same key and are `unchanged` across vendors:
+following all normalize to the same key and pair across vendors:
 
 | Canonical | Junos SRX | Palo Alto PAN-OS | FortiGate | Cisco ASA/FTD |
 |-----------|-----------|------------------|-----------|---------------|
@@ -246,10 +248,13 @@ following all normalize to the same key and are `unchanged` across vendors:
 | `dns`   | `junos-dns-udp` | `dns`        | `DNS`   | `udp/53`  |
 | `rdp`   | `junos-rdp`   | `ms-rdp`       | `RDP`   | `tcp/3389` |
 
-So `junos-https` (SRX) == `ssl` (Palo) == `HTTPS` (FortiGate) == `tcp/443` (Cisco) — they are
-**not** a diff. A port-based side (FortiGate base policy, Cisco ASA) carries the canonical app
-only as a well-known port; treat the canonical match as equal but note confidence in the
-report when a port maps to more than one app. An application that resolves on one side but has
+So `junos-https` (SRX), `HTTPS` (FortiGate) and `tcp/443` (Cisco) are **equal**: all three match
+a port. PAN-OS `ssl` (like any App-ID, SRX `dynamic_applications` or a Firepower application)
+identifies the application from traffic. Pairing it with a port-only match is **not**
+`unchanged`: report `changed` with the enforcement, e.g. `application ssl → tcp/443`, since any
+protocol on that port now matches (the reverse narrows the match, and also counts). A PAN-OS
+rule with `application any` and a port service is a port match. Note in the report when a port
+maps to more than one app. An application that resolves on one side but has
 **no canonical equivalent** on the other vendor's platform (e.g. a Palo App-ID like `ms-teams`
 with no ASA representation) is `not-comparable`, not `removed`.
 
@@ -263,9 +268,10 @@ and do not compare:
   `application-list`, `ssl-ssh-profile`).
 - **Cisco ASA** — **none** (classic ASA has no NGFW UTM; FTD differs, out of scope).
 
-Compare only **whether a policy has threat inspection attached** (a coarse boolean) across
-vendors. Signature sets, categories, and per-action contents are `not-comparable`. To/from
-Cisco ASA, all profile content is `not-comparable` (there is nothing on the ASA side).
+Compare **whether a policy has threat inspection attached** across vendors, Cisco ASA
+included (a classic ASA has none): attached on one side only is a counted `changed`. Signature
+sets, categories and per-action contents are `not-comparable`; where both sides attach
+inspection, that blocks `EQUIVALENT` (`INCONCLUSIVE`).
 
 ### IKE / IPsec crypto specifics — partial
 Crypto **parameters** (IKE version, DH group, encryption, integrity, lifetimes, PFS) normalize
@@ -284,7 +290,8 @@ traffic-selector scoping — as `not-comparable`; compare only the normalizable 
 - **Cisco ASA** — **no zone object**: each interface has a `nameif` name + `security-level`
   (0–100), with an implicit high→low permit. Derive pseudo-zones from `nameif`; the
   **security-level trust ordering and its implicit permit have no equivalent** on
-  SRX/Palo/FortiGate and are `not-comparable` (do not diff them as missing policies).
+  SRX/Palo/FortiGate and are `not-comparable` (do not diff them as missing policies). Where a
+  higher-security interface has no inbound ACL, that permit decides traffic: `EQUIVALENT` is ruled out.
 
 ### routing-instances / VRF vs vsys / contexts — not comparable as containers
 Routing-table separation maps loosely but the **boundaries and scoping differ**, so the
