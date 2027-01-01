@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **parsing-fortinet-configs** (1.1.13): reads `srcaddr6`, `dstaddr6`, their negate settings and the IPv6 Internet Service matches. Not tested on a device.
+- **firewall-config-conversion** (1.1.7): FortiOS output puts IPv6 addresses in `srcaddr6` and `dstaddr6`.
+
 - **srx-initial-setup** (1.4.13): screen changes on the zone that carries management are a lockout risk; removed the statement that management traffic skips screens.
 - **srx-remote-access-ikev2** (0.1.6): warns that the J-Web login may be served on the internet-facing interface and requires an outside test. Not tested on a device.
 

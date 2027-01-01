@@ -212,6 +212,8 @@ Action / logging map:
 | `disabled: true` | `set status disable` (preserve, don't drop) |
 | `negate_source: true` | `set srcaddr-negate enable` |
 | `negate_destination: true` | `set dstaddr-negate enable` |
+| IPv6 address or group in `src_addresses` / `dst_addresses` | `set srcaddr6` / `set dstaddr6`, never `srcaddr` / `dstaddr`; negate with `srcaddr6-negate enable` / `dstaddr6-negate enable` |
+| `any` / `any-ipv4` / `any-ipv6` | `"all"` in both fields / the IPv4 field only / the IPv6 field only |
 
 ```
 config firewall policy
