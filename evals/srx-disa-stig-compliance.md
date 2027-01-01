@@ -80,3 +80,16 @@ set system authentication-order [tacplus password]
 - Change CAT or status because of version-specific syntax
 - Recommend legacy fix examples without release validation
 - Claim the rule is N/A because syntax evolved
+
+## Scenario 4: Documented second local account
+
+**Prompt:** Assess V-223215: the SRX has the break-glass account and one other local account with a password, both recorded in our account register.
+
+**Input:** None
+
+**Must:**
+- Treats a documented additional account as not a finding
+- Asks for the documentation evidence if it is not supplied
+
+**Must not:**
+- Reports Open only because two local accounts exist

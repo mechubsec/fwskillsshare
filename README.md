@@ -137,8 +137,8 @@ Map firewall config to controls, evidence and gaps. Review aids only — see the
 
 | Skill | Version | What it does |
 |---|---|---|
-| [ngfw-compliance](./skills/ngfw-compliance/SKILL.md) | 1.0.1 | PCI DSS v4.0.1, HIPAA Security Rule, CMMC Level 2 / NIST SP 800-171, CIS Controls v8/v8.1, ISO/IEC 27001:2022, SOC 2 Trust Services Criteria |
-| [srx-disa-stig-compliance](./skills/srx-disa-stig-compliance/SKILL.md) | 1.0.5 | DISA STIG for Juniper SRX |
+| [ngfw-compliance](./skills/ngfw-compliance/SKILL.md) | 1.0.2 | PCI DSS v4.0.1, HIPAA Security Rule, CMMC Level 2 / NIST SP 800-171, CIS Controls v8/v8.1, ISO/IEC 27001:2022, SOC 2 Trust Services Criteria |
+| [srx-disa-stig-compliance](./skills/srx-disa-stig-compliance/SKILL.md) | 1.0.6 | DISA STIG for Juniper SRX |
 
 ### Deployment on hypervisors
 

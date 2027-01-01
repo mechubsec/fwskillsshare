@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `ngfw-compliance`: added CMMC Level 2 POA&M eligibility limits and 3.13.7 split tunneling; added PCI DSS 1.4.3, 1.4.5, 10.5.1 and 10.6 rows with the log retention minimum.
+- `srx-disa-stig-compliance`: the V-223215 decision text now follows the check's allowance for documented accounts.
+
 - `deploy-vsrx-kvm`: the rugged-box redeploy flow now verifies the new SSH host key over the serial console, and configuration archival to the host uses a restricted upload-only account.
 - `deploy-sd-onprem-proxmox`: the log-gateway policy now matches zones, device addresses and the log VIP; added a step to remove the seed ISO and `kvm-env.ini` and change the passwords.
 - `deploy-clearpass-proxmox`: marked the API findings as single-build observations and added token handling guidance.

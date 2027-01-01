@@ -128,7 +128,7 @@ Red flags:
 - CUI enclave reachable from guest, public, wireless, lab, dev/test, OT/manufacturing, or general user networks without documented need;
 - vendor/customer/subcontractor VPN access without MFA, source restriction, named owner, approval, monitoring, or expiry;
 - remote access that bypasses managed access points or uses weak encryption;
-- split tunneling that permits unmanaged paths to CUI without documented control rationale;
+- split tunneling permitted on remote devices that reach CUI systems (3.13.7 requires preventing it; a written rationale does not meet the requirement);
 - unlogged high-risk access or disabled logging on CUI-relevant rules;
 - firewall admins using shared accounts or management access from untrusted networks;
 - rules with no owner, business purpose, ticket, SSP/control reference, or review date;
@@ -159,7 +159,7 @@ For 3.1.12, 3.1.13, 3.1.14, 3.1.20, and 3.13.8, validate:
 - remote access terminates through managed access points such as VPN, ZTNA, bastion/jump host, or SASE control;
 - remote users and admins use MFA where required by the environment and assessment basis;
 - remote access uses approved secure protocols and current cryptographic settings;
-- routes and split-tunnel behavior do not bypass monitoring or boundary controls;
+- split tunneling is prevented (3.13.7) and routes do not bypass monitoring or boundary controls;
 - external connections to customers, primes, subcontractors, cloud services, vendors, and MSP/MSSP/SOC providers are documented and authorized;
 - third-party and vendor access is least privilege, named, logged, approved, time-bound, and periodically reviewed;
 - customer or contractual connection requirements are captured as evidence references, not embedded as sensitive details in firewall descriptions.
@@ -221,4 +221,4 @@ Ask for:
 - incident response runbooks and sample firewall-related investigations;
 - firewall backup, restore, HA/failover, and DR evidence;
 - cloud shared-responsibility evidence for cloud firewalls/security groups/WAF/SASE/ZTNA/SIEM providers;
-- POA&M/gap register entries for firewall-related findings, with owner, target date, status, and compensating controls where applicable.
+- POA&M/gap register entries for firewall-related findings, with owner, target date, status, and compensating controls where applicable (see POA&M Eligibility in `control-mapping.md`).

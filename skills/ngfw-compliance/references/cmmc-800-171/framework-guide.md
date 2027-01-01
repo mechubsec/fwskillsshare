@@ -152,7 +152,7 @@ Do not include CUI, contract-sensitive detail, secrets, credentials, vulnerabili
 
 10. **Reviewing only the Internet edge.** Internal segmentation, cloud security groups, wireless, management, backup, logging, public DMZ, and vendor/customer paths matter.
 
-11. **Treating POA&M-style gaps as closure.** Open gaps need owner, target date, status, risk/compensating controls, and evidence of completion when remediated.
+11. **Treating POA&M-style gaps as closure.** Open gaps need owner, target date, status, risk/compensating controls, and evidence of completion when remediated. Some gaps are not eligible for a CMMC POA&M at all (see `control-mapping.md`).
 
 12. **Leaving CMMC/CUI-relevant firewall config unmarked.** Where possible, policy, NAT, zone/segment, object, VPN, and security-profile descriptions/tags should carry concise `CMMC:`/`NIST:` evidence markers.
 
