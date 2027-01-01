@@ -12,9 +12,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CHECKER = ROOT / "scripts" / "check-version-bumps.py"
 
-# Ignore the developer's global config and signing setup.
+# Ignore the developer's global config and signing setup. Drop inherited GIT_*
+# variables too: git sets them for hooks, and they would aim the fixtures at
+# the real repository.
 GIT_ENV = {
-    **os.environ,
+    **{key: value for key, value in os.environ.items() if not key.startswith("GIT_")},
     "GIT_CONFIG_GLOBAL": os.devnull,
     "GIT_CONFIG_SYSTEM": os.devnull,
     "GIT_CONFIG_NOSYSTEM": "1",
@@ -63,6 +65,25 @@ class VersionBumpTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout)
         for needle in needles:
             self.assertIn(needle, result.stdout + result.stderr)
+
+    def test_inherited_git_dir_is_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            decoy = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(decoy)], env=GIT_ENV, check=True)
+            result = subprocess.run(
+                ["python3", __file__, "VersionBumpTests.test_unchanged_passes"],
+                env={
+                    # Filtered here too, so a regression in GIT_ENV can only
+                    # reach the decoy.
+                    **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+                    "GIT_DIR": str(decoy / ".git"),
+                },
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            refs = subprocess.run(["git", "for-each-ref"], cwd=decoy, env=GIT_ENV,
+                                  capture_output=True, text=True, check=True)
+            self.assertEqual(refs.stdout, "")
 
     def test_unchanged_passes(self) -> None:
         self.tag_release()
