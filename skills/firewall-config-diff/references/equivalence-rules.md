@@ -289,8 +289,15 @@ by value**. Flag the structural pieces — crypto-map vs route-based binding, pr
 traffic-selector scoping — as `not-comparable`; compare only the normalizable proposal fields.
 
 ### Zone models — structurally different
-- **SRX / Palo** — named `security-zone` / `zone`, interfaces bound per zone. **Isomorphic**:
-  zone names compare directly.
+- **SRX / Palo** — named `security-zone` / `zone`, interfaces bound per zone. Zone names
+  compare directly, but **the default within a zone differs**: PAN-OS `intrazone-default`
+  allows traffic inside a zone unless overridden; SRX denies it unless a policy permits it or
+  `default-policy permit-all` is set. For each zone on both sides, compare what happens to
+  intrazone traffic: PAN-OS takes the zone's `_implicit` intrazone rule (`allow` if the parse
+  records none), SRX its `_implicit` default rule. Where the actions differ, count one
+  `changed` for that zone (`intrazone default allow → deny`, or the reverse). Do not count it
+  when, on both sides, an earlier match-all rule for that zone (no narrowing field) takes the
+  same action on all its traffic. Explicit intrazone rules are still compared as usual.
 - **FortiGate** — zones optional; policies often match **interfaces** (`port1`) directly, or a
   `config system zone`. Normalize FortiGate interface-matched policies by synthesizing a
   pseudo-zone per interface before pairing.

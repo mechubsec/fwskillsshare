@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **firewall-config-diff** (1.1.5): counts a difference when SRX and PAN-OS treat traffic within a zone differently by default.
+
 - **parsing-fortinet-configs** (1.1.13): reads `srcaddr6`, `dstaddr6`, their negate settings and the IPv6 Internet Service matches. Not tested on a device.
 - **firewall-config-conversion** (1.1.8): the ASA ACL and manual NAT examples now follow the destination-zone and `after-auto` rules.
 - **firewall-config-conversion** (1.1.7): FortiOS output puts IPv6 addresses in `srcaddr6` and `dstaddr6`.
