@@ -44,6 +44,7 @@ Use this table as a first-pass mapping for CMMC Level 2 / NIST SP 800-171 Rev. 2
 | 3.13.1 Boundary protection | Monitor, control, and protect communications at boundaries | Boundary diagrams, firewall policy, IDS/IPS, deny logs, external paths |
 | 3.13.3 Separate user/functionality | Separate user functions from system management functions | Management network, jump hosts, admin policy separation |
 | 3.13.5 Public-access separation | Keep public-access systems separate from internal systems | DMZ, NAT, reverse proxy/WAF, no direct CUI database exposure |
+| 3.13.7 Split tunneling | Prevent remote devices from connecting to organizational systems while also communicating with external networks over another connection | VPN client/gateway settings with split tunneling disabled, pushed routes, gateway policy for client internet traffic, endpoint configuration evidence |
 | 3.13.8 Transmission confidentiality | Protect CUI in transit with cryptography where required | VPN/TLS/IPsec/SSH evidence, cipher/protocol inventory |
 | 3.13.11 FIPS-validated cryptography | When the firewall uses cryptography (VPN/TLS/IPsec) to protect CUI confidentiality, it must be FIPS-validated | FIPS mode enabled, validated module/cert, approved cipher/algorithm config |
 | 3.13.13 Mobile code | Control/monitor risky mobile code and content paths | Egress filtering, URL/app controls, sandbox/threat-prevention profiles |
@@ -51,3 +52,23 @@ Use this table as a first-pass mapping for CMMC Level 2 / NIST SP 800-171 Rev. 2
 | 3.14.3 Security alerts/advisories | Use firewall/IPS/vendor alerts in vulnerability response | Firmware/advisory tracking, signature updates, emergency changes |
 | 3.14.6 Monitor communications | Monitor inbound/outbound traffic for attacks and indicators | IDS/IPS/threat logs, SIEM alerts, detection tuning |
 | 3.14.7 Identify unauthorized use | Detect unauthorized access or anomalous CUI network use | Deny events, impossible travel/VPN anomalies, egress anomalies |
+
+## POA&M Eligibility (CMMC Level 2)
+
+Not every gap can go on a POA&M. Check before recommending one. Source:
+[32 CFR 170.21](https://www.law.cornell.edu/cfr/text/32/170.21), with point values in
+[170.24](https://www.law.cornell.edu/cfr/text/32/170.24); confirm against the current eCFR.
+
+For Conditional Level 2 status (self-assessment or certification):
+
+- the assessment score divided by the total number of Level 2 requirements is at least 0.8;
+- no requirement on the POA&M is worth more than 1 point, except 3.13.11 when encryption is
+  employed but is not FIPS-validated;
+- these are never eligible: 3.1.20 external connections, 3.1.22 public information, 3.12.4
+  System Security Plan, and 3.10.3, 3.10.4 and 3.10.5 (physical protection);
+- a closeout assessment must confirm closure within 180 days of the Conditional status date.
+
+170.24 lists the 5 and 3 point requirements and the special scoring cases; other derived
+requirements are 1 point. For each firewall gap, state its value or say it was not checked. A gap that
+is not eligible must be fixed before the status can be granted; tracking it internally does
+not change that.

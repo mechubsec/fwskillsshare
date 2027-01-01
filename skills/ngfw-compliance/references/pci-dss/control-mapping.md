@@ -22,7 +22,9 @@ Use this table as the first-pass mapping. Always verify exact text against the c
 | 1.3.3 Wireless to CDE | NSCs between all wireless networks and CDE | Wireless zone diagrams, policy denies/allows, test results |
 | 1.4.1 Trusted/untrusted boundaries | NSCs between trusted and untrusted networks | Internet/DMZ/VPN/cloud edge architecture and configs |
 | 1.4.2 Inbound from untrusted | Only authorized public services or stateful responses; all else denied | DMZ policy, NAT, published services, stateful inspection proof |
+| 1.4.3 Anti-spoofing | Detect and block forged source addresses entering the trusted network | Screen/zone-protection or uRPF settings on untrusted interfaces, drop logs, test results |
 | 1.4.4 CHD storage exposure | Systems storing cardholder data not directly accessible from untrusted networks | Asset list + inbound path review + external scan results |
+| 1.4.5 Internal address disclosure | Internal IP addresses and routing information disclosed only to authorized parties | NAT design, route advertisement filters, banner/ICMP/DNS exposure review |
 | 1.5.1 Dual-connected devices | Controls for devices connecting to untrusted networks and CDE | Endpoint firewall/VPN posture/route control evidence |
 | 2.2.7 Admin encryption | Non-console admin access encrypted using strong cryptography | SSH/HTTPS config, disabled Telnet/HTTP, cipher standards |
 | 4.2.1 PAN over public networks | Strong cryptography/security protocols protect PAN in transit | TLS/IPsec configs, certificate/cipher reviews, weak protocol removal |
@@ -41,6 +43,8 @@ Use this table as the first-pass mapping. Always verify exact text against the c
 | 10.2.x Audit logs | Logs enabled and capture required security events | Syslog/SIEM forwarding, log categories, sample events |
 | 10.3.x Log protection | Logs protected from unauthorized modification and disclosure | SIEM RBAC, immutable storage, retention config |
 | 10.4.x Daily review | Relevant security logs reviewed at least daily or via automated mechanisms | SIEM use cases, alert workflow, daily review evidence |
+| 10.5.1 Log retention | Audit log history kept at least 12 months, with at least the most recent three months immediately available for analysis | SIEM/archive retention settings, oldest retrievable event, online-search window |
+| 10.6.x Time synchronization | Clocks synchronized from designated time servers; time settings and data protected, with changes logged and reviewed | NTP configuration and status, time-source design, admin access and change logs |
 | 11.3.x Vulnerability scans | Internal/external scans run and findings remediated | ASV reports, internal scan results, remediation tickets |
 | 11.4.x Pen testing | CDE perimeter and segmentation controls tested | Pen test methodology/results, segmentation test evidence |
 | 11.5.1 IDS/IPS | Intrusion detection/prevention monitors CDE perimeter and critical points; signatures current | IPS profiles, update status, alert routing, incident examples |

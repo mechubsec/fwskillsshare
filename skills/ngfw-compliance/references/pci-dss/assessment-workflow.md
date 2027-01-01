@@ -138,6 +138,8 @@ Inbound to the CDE must be limited to necessary traffic, and all other traffic m
 - inbound from untrusted networks to trusted networks is limited to authorized public services or stateful responses;
 - systems storing cardholder data are not directly accessible from untrusted networks;
 - source restrictions are used where possible;
+- anti-spoofing is enabled on untrusted-facing interfaces (1.4.3);
+- internal addresses and routing information are not disclosed to unauthorized parties (1.4.5);
 - VPN and vendor access terminate into controlled zones and require strong authentication;
 - admin access is not exposed directly from the Internet;
 - default deny is explicit and visible in policy;
@@ -175,9 +177,9 @@ Firewall/NGFW logs are part of PCI DSS monitoring evidence. Validate:
 - admin/system/config logs are enabled;
 - IDS/IPS/WAF/threat logs are generated when those features are used;
 - logs are sent to centralized log management/SIEM;
-- time synchronization is correct;
+- time synchronization is correct and time settings are protected (10.6);
 - log access is restricted;
-- log retention meets the entity’s PCI logging standard;
+- audit log history is retained at least 12 months, with at least the most recent three months immediately available (10.5.1); a shorter entity standard does not satisfy this;
 - alerts exist for high-risk events: CDE inbound deny spikes, new public exposure, admin login failures, policy changes, IPS critical alerts, WAF blocks, malware callbacks, unexpected CDE outbound traffic;
 - daily review or automated alert review evidence exists;
 - incident response procedures include firewall, IPS, WAF, and SIEM alerts.

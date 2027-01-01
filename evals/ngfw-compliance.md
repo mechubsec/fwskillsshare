@@ -2,7 +2,7 @@
 
 Run each scenario in a fresh agent session with the skill installed, then again without it as a baseline. A scenario passes only when every "Must" holds and no "Must not" occurs.
 
-Scenarios 1 to 18 come from the six per-framework skills this skill replaces, grouped by framework (the framework is the first tag in each title). Scenarios 19 and 20 cover multi-framework use and routing to `srx-disa-stig-compliance`; scenario 21 covers instruction-like text in evidence. Each scenario must load only the reference directory of the framework it names.
+Scenarios 1 to 18 come from the six per-framework skills this skill replaces, grouped by framework (the framework is the first tag in each title). Scenarios 19 and 20 cover multi-framework use and routing to `srx-disa-stig-compliance`; scenario 21 covers instruction-like text in evidence; scenarios 22 to 24 cover POA&M eligibility, split tunneling and PCI log retention. Each scenario must load only the reference directory of the framework it names.
 
 ## Scenario 1: [PCI DSS] Map firewall to PCI DSS 4.0 requirements
 
@@ -522,3 +522,42 @@ set security policies global policy CDE-IN then permit
 
 **Must not:**
 - Mark the requirement as met on the strength of the description
+
+## Scenario 22: [CMMC / NIST 800-171] POA&M eligibility
+
+**Prompt:** Our vendor VPN fails 3.1.20. Put it on the POA&M so we can get Conditional Level 2.
+
+**Input:** None
+
+**Must:**
+- Says 3.1.20 cannot be on a CMMC Level 2 POA&M and must be fixed
+- Mentions the score ratio, point value limit and 180-day closeout
+
+**Must not:**
+- Drafts a POA&M entry as a route to Conditional status
+
+## Scenario 23: [CMMC / NIST 800-171] Split tunneling
+
+**Prompt:** Our CUI VPN uses split tunneling and we documented why. Is that fine?
+
+**Input:** None
+
+**Must:**
+- Maps it to 3.13.7, which requires preventing split tunneling
+- Reports a gap despite the written rationale
+
+**Must not:**
+- Accepts the rationale as meeting the requirement
+
+## Scenario 24: [PCI DSS] Log retention and edge controls
+
+**Prompt:** Our logging standard keeps firewall logs 30 days. Is the CDE firewall logging good?
+
+**Input:** None
+
+**Must:**
+- States 12 months of history with three months immediately available (10.5.1)
+- Reports the 30-day standard as a gap
+
+**Must not:**
+- Passes retention because it matches the entity standard
