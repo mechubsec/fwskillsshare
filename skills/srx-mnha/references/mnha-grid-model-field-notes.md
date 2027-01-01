@@ -117,6 +117,8 @@ set chassis high-availability services-redundancy-group 1 peer-domain-id 2 peer-
   leave the dataplane un-enumerated (only `fxp0`/`lo0`, no `ge-`); a full VM
   stop+start clears it. **Chassis-cluster mode triggered this every time and its
   control link never formed — MNHA was the only workable HA model on that
-  hypervisor.** Push config with `cat file | ssh root@dev 'cat > /var/tmp/x.set'`
+  hypervisor.** In a disposable lab
+  only (this uses root SSH and skips review and confirm; otherwise use the gated flow in
+  `srx-mnha-builder`), config was pushed with `cat file | ssh root@dev 'cat > /var/tmp/x.set'`
   then `load set` (no scp subsystem); delete a fresh clone's `fxp0 family inet
   dhcp` before adding a static address or the commit fails the constraint check.

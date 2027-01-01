@@ -19,17 +19,17 @@ Verify each capability against your server and version before relying on it.
 | **Execute operational commands** | `execute_junos_command` | `execute_junos_command` | `execute_junos_command` |
 | **Read configuration** | `get_junos_config` | `get_junos_config` | `get_junos_config` |
 | **Commit check (validate without committing)** | `render_and_apply_j2_template` dry\_run=true | `load_and_commit_config` dry\_run=true (or the J2 tool) | `commit_check_config` |
-| **Direct commit (no rollback window)** | `load_and_commit_config` | `load_and_commit_config` (commit check runs first) | `load_and_commit_config` (requires `--allow-direct-commit`) |
+| **Direct commit** (rust-junosmcp adds a confirm window by default: confirm it, or it reverts) | `load_and_commit_config` | `load_and_commit_config` (commit check runs first) | `load_and_commit_config` (requires `--allow-direct-commit`) |
 | **Commit confirmed (auto-rollback)** | Not available | `load_and_commit_config` with `confirm_timeout_mins` | `load_and_commit_config` with `confirm_timeout_mins` |
-| **Confirm a confirmed commit** | Not available | `confirm_commit` | another `load_and_commit_config` with the same config and no `confirm_timeout_mins` (v0.26.0 commits even when the diff is empty) |
+| **Confirm a confirmed commit** | Not available | `confirm_commit` | `confirm_commit` (0.27.0 or later), or `confirm_junos_change_set`; never re-send the config (2.7.4 and later refuse it and the change rolls back) |
 | **Change sets (two-person control)** | Not available | Not available | `create_junos_change_set`, `approve_junos_change_set`, `apply_junos_change_set` with `confirm_timeout_mins`, `confirm_junos_change_set` |
 | **Rollback to previous config** | Not available | Not available (let an unconfirmed commit expire) | `rollback_config` |
 | **Discard uncommitted changes** | Not available | Not available | `discard_candidate` |
 
-Identify the server from its tool list, not its name: `confirm_commit` (with
-`confirm_timeout_mins` on `load_and_commit_config`) marks junos-mcp-server with
-commit confirmed; `commit_check_config` and `create_junos_change_set` mark
-rust-junosmcp; neither marks Juniper v1.1.1.
+Identify the server from its tool list, not its name: `commit_check_config` or
+`create_junos_change_set` marks rust-junosmcp (which also has `confirm_commit` from
+0.27.0); `confirm_commit` without them marks junos-mcp-server with commit confirmed;
+none of the three marks Juniper v1.1.1.
 
 ### A commit check confirms a pending commit (every server)
 
@@ -174,7 +174,8 @@ reported nothing pending.
 
 ## rust-junosmcp
 
-**Version checked:** v0.26.0
+**Version checked:** v0.26.0 (no `confirm_commit`, added in 0.27.0: there, use a change set
+for a confirmed commit, or stop)
 **Repository:** <https://github.com/mechubsec/rustjunosmcp>
 
 ### Tools

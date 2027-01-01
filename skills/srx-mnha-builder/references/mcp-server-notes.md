@@ -16,7 +16,8 @@ server exposes.
 ## Identify the server
 
 - **rust-junosmcp**: exposes `commit_check_config` and `create_junos_change_set`.
-- **junos-mcp-server with commit confirmed**: exposes `confirm_commit`, and
+- **junos-mcp-server with commit confirmed**: exposes `confirm_commit` but not
+  `commit_check_config` (rust-junosmcp has both), and
   `load_and_commit_config` takes `confirm_timeout_mins`, but neither rust-junosmcp
   tool (ten tools). This is Juniper's own `main` since
   [Juniper/junos-mcp-server#34](https://github.com/Juniper/junos-mcp-server/pull/34)
@@ -56,9 +57,9 @@ itself (see its section below); the other servers are not verified to, so the sk
 | **Commit check / dry run** | `render_and_apply_j2_template` with `apply_config: true, dry_run: true` (loads, checks, diffs, rolls back) | `load_and_commit_config` with `dry_run: true`, or `render_and_apply_j2_template` with `apply_config: true, dry_run: true` | `commit_check_config` (never commits) or `render_and_apply_j2_template` with `apply_config: true, dry_run: true` |
 | **Push (direct commit)** | `load_and_commit_config` (**skips commit check**, no commit confirmed) or `render_and_apply_j2_template` with `apply_config: true, dry_run: false` (runs commit check before committing) | `load_and_commit_config` or `render_and_apply_j2_template` with `apply_config: true, dry_run: false` (both run a commit check before committing) | `load_and_commit_config` with optional `confirm_timeout_mins` (commit confirmed N) |
 | **Push with commit confirmed** | **Not available** | `load_and_commit_config` or `render_and_apply_j2_template` with `confirm_timeout_mins` | `load_and_commit_config` with `confirm_timeout_mins` |
-| **Confirm commit** | **Not available** (no confirmed-commit support) | `confirm_commit` (a repeated `load_and_commit_config` does **not** confirm: with no diff it commits nothing) | `load_and_commit_config` (another commit without confirm_timeout_mins) |
+| **Confirm commit** | **Not available** (no confirmed-commit support) | `confirm_commit` (a repeated `load_and_commit_config` does **not** confirm: with no diff it commits nothing) | `confirm_commit` (0.27.0 or later), or `confirm_junos_change_set` for a change set |
 | **Change-set flow** | **Not available** | **Not available** | `create_junos_change_set` → `approve_junos_change_set` → `apply_junos_change_set` (accepts `confirm_timeout_mins`) → `confirm_junos_change_set` |
-| **Rollback** | **Not available** (no `rollback_config` tool; dry-run the pre-rendered `undo-stageN.set` with `render_and_apply_j2_template` (`apply_config: true, dry_run: true`), then push it, or hand off to the operator for `rollback <N>` + `commit` at the CLI/console) | Let a pending confirmed commit expire, or push the `undo-stageN.set` file with `load_and_commit_config` (`dry_run: true` first); no `rollback_config` tool | `rollback_config` with `commit: true` (if `--allow-direct-commit`) or change-set with `rollback_source: <N>` |
+| **Rollback** | **Not available** (no `rollback_config` tool; dry-run the pre-rendered `undo-stageN.set` with `render_and_apply_j2_template` (`apply_config: true, dry_run: true`), then push it, or hand off to the operator for `rollback <N>` + `commit` at the CLI/console) | Let a pending confirmed commit expire, or push the `undo-stageN.set` file with `load_and_commit_config` (`dry_run: true` first); no `rollback_config` tool | `rollback_config` with `commit: true` (if `--allow-direct-commit`) or change-set with `rollback_source: <N>`; both default to a confirm window, so confirm after checking or the rollback reverts |
 
 ## Juniper junos-mcp-server
 
@@ -152,7 +153,8 @@ second `confirm_commit` reported nothing pending.
 
 ## rust-junosmcp
 
-Version checked: **rust-junosmcp v0.26.0**. Re-check after an upgrade.
+Version checked: **rust-junosmcp v0.26.0**. Re-check after an upgrade. It has no
+`confirm_commit` (added in 0.27.0): there, use a change set for a confirmed commit, or stop.
 
 ### Core tool surface
 
@@ -193,10 +195,12 @@ is not user approval.
 
 `load_and_commit_config` supports `confirm_timeout_mins` → Junos `commit confirmed N`.
 The router auto-rolls back after N minutes unless a follow-up commit confirms the change.
-To confirm (prevent rollback), send another `load_and_commit_config` with the **same**
-config and no `confirm_timeout_mins`. v0.26.0 commits even when the diff is empty, so the
-re-send confirms without changing anything. Never confirm with different config: that
-would commit new, unchecked changes in the same step.
+To confirm (prevent rollback), call `confirm_commit` with the device name (rust-junosmcp
+0.27.0 or later), or `confirm_junos_change_set` for a change set. Do **not** re-send the
+config: from 2.7.4 the server refuses it with `commit_confirmed_active` and the change rolls
+back, and earlier versions may only open a new confirm window. `confirm_commit` also refuses
+when the candidate has uncommitted edits or nothing is pending; check before treating the
+change as final.
 
 **Caution:** a pending confirmed commit rolls back across a reboot. Stage 2's HA-activation
 commit must be confirmed **before** the user reboots; otherwise the pair forms in the wrong

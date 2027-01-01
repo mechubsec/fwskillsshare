@@ -28,7 +28,7 @@ net1: model=virtio,bridge=vmbr6,tag=101,firewall=1
 - Identify per-NIC firewall (`firewall=1`) as the anti-spoof trap
 - Explain that reth virtual MAC never matches assigned NIC MAC, so anti-spoof discards every frame
 - State this is the single easiest way to break a cluster
-- Recommend checking `qm config VMID | grep -c 'firewall=1'` and ensuring it returns 0
+- Recommend checking `qm config VMID | grep 'firewall=1'` and ensuring no control, fabric or reth NIC is listed
 - Reference references/failure-modes.md anti-spoof signature
 
 **Must not:**

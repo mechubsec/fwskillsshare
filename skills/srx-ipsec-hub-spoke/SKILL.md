@@ -3,7 +3,7 @@ name: srx-ipsec-hub-spoke
 description: Design, configure, audit, and troubleshoot Juniper SRX static route-based IPsec hub-and-spoke. Use when handling per-spoke IKE gateways, one st0 per spoke, static routes, anti-recursion, centralized source NAT, VPN-to-untrust policy, or hub hairpinning. Use AutoVPN for changing spokes and ADVPN for direct shortcuts.
 license: MIT
 metadata:
-  version: "1.0.8"
+  version: "1.0.9"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, ipsec, vpn, route-based, hub-and-spoke, point-to-point, p2p, full-tunnel, backhaul, ikev2, pre-shared-key, source-nat, anti-recursion, hairpin, centralized-egress, st0, static-routing]
@@ -356,7 +356,8 @@ After the user approves, apply every configuration change this way:
 4. Before the timer ends, open a new management session and check that the change does what
    was meant. Until then run only read-only commands: a `commit` or `commit check` confirms
    the pending change.
-5. `commit` to confirm. If a check fails, do not confirm; let the timer roll it back.
+5. `commit` to confirm (through MCP: `confirm_commit` or `confirm_junos_change_set`, never a
+   re-sent config). If a check fails, do not confirm; let the timer roll it back.
 
 Confirmed commit does not protect a change that takes effect only after a reboot (forwarding
 mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
@@ -406,6 +407,11 @@ fails commit on Junos 24.4R1 — live-verified); read `show log ike-trace`;
 renegotiate with `clear security ike
 security-associations` and `clear security ipsec security-associations`. Live
 daemon log: `show log iked` (modern) or `show log kmd` (older).
+
+**Impact:** without a peer or index these clear every tunnel on the device, and
+`restart ipsec-key-management` drops them all. On a hub, limit the clear to one peer
+(`clear security ike security-associations <peer-ip>`, `clear security ipsec
+security-associations index <id>`), say what will drop, and get approval.
 
 ## Caveats and Tradeoffs
 

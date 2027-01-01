@@ -3,7 +3,7 @@ name: deploy-sd-onprem-proxmox
 description: Deploy and validate Juniper Security Director On-Prem 25/26 as a Proxmox VE KVM guest. Use when planning, installing, rebuilding, validating network connectivity or first-boot seed data, and onboarding SRX/Junos devices. Not for Junos Space Security Director or Security Director Cloud.
 license: MIT
 metadata:
-  version: "1.2.6"
+  version: "1.2.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [security-director, sd-on-prem, juniper, proxmox, kvm, qcow2, vm-deploy, virtio, ntp, log-collector, device-onboarding]
@@ -263,7 +263,7 @@ log-stream (VIP:6514 TLS) sessions, confirms events appear in SD GUI.
 
 **Common pitfalls:**
 - **There is no API-key UI** (SD Cloud only). REST API auth = `x-iam-token` header
-  (browser JWT from sessionStorage, ~30-min TTL). Forgotten web-admin password
+  (browser JWT from sessionStorage, ~30-min TTL; never ask for it in chat or print it). Forgotten web-admin password
   recovered from VM serial console (`qm terminal <vmid>` → `cliadmin` →
   `reset local-user`; console-only, refuses over SSH).
 - **BROWN_FIELD is the onboarding path for existing SRX.** Device-initiated
@@ -271,14 +271,17 @@ log-stream (VIP:6514 TLS) sessions, confirms events appear in SD GUI.
   host block leaves outbound-ssh with nowhere to dial.
 - **SD auto-generates device certs on onboarding — but only if cert controller is
   up.** Devices onboarded in first ~2 min after appliance first boot miss cert
-  step. Fix: delete device entry, re-create BROWN_FIELD; cert regenerates within ~60 s.
+  step. Fix (destructive: needs explicit approval naming what is removed; a 403 is a stop):
+  delete device entry, re-create BROWN_FIELD; cert regenerates within ~60 s.
   **For MNHA or a chassis cluster, delete the cluster entry** (it cascades to the
   children), not a child entry — see `references/gotchas.md`.
 - **Inert factory `default-permit` zone-pair policy silently suppresses logging.**
   Zone-pair policies evaluate BEFORE global. A leftover `from-zone trust to-zone
   untrust policy default-permit` (permit, no log) matches first; traffic never
   reaches global logging policy. Confirm with `show security flow session` (matched
-  policy) and `show security policies hit-count`. Delete shadowing zone-pair policy.
+  policy) and `show security policies hit-count`. It is a live permit: add `then log
+  session-close` to it. Delete it only after showing that a global policy permits the same
+  traffic, with approval and `commit confirmed`.
 - **Stuck `outbound-ssh` after path repair:** Session shows ESTABLISHED, cert valid,
   clock in sync, but device stays "status unknown". Force new session without
   permanent config change: `delete system services outbound-ssh client <name>;

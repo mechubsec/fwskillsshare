@@ -3,7 +3,7 @@ name: srx-mnha-ipsec-builder
 description: Build a route-based IPsec VPN from an SRX MNHA hub, anchored on a floating loopback, to a spoke SRX over a Junos MCP server, with checked configs, commit-confirmed pushes, cutover and failover tests. Use when building, tuning or testing IPsec to an MNHA hub, or asking about process-packet-on-backup, managed-services ipsec, RT_IPSEC_REPLAY after failover, or IPsec convergence on MNHA. To build the pair use srx-mnha-builder; for design or troubleshooting use srx-mnha.
 license: MIT
 metadata:
-  version: "0.1.9"
+  version: "0.1.10"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, mnha, ipsec, ike, hub-and-spoke, floating-loopback, managed-services-ipsec, process-packet-on-backup, anti-replay, ebgp, bfd, floating-static, commit-confirmed, mcp, approval-gate, failover-test, iperf3]
@@ -134,8 +134,8 @@ hand-edit a checked file; change the sheet and rewrite.
 
 Dry-run each file on its device with the server's dry-run capability
 (`references/mcp-server-notes.md`): one router per call, `config_format: "set"`. Also
-dry-run each undo file against the current config to see exactly what it would
-remove. Show the user the diffs and the checklist result.
+compare each undo file with the baseline; a dry run before the push does not test
+it. Dry-run it again after its file is committed and confirmed. Show the user the diffs and the checklist result.
 
 ## Step 5 - Approval gate, then Phase A: build the tunnel
 

@@ -9,16 +9,16 @@ Every commit here follows the repository write policy:
 1. Show the candidate with `show | compare` and confirm it matches the approved
    lines exactly.
 2. Commit with a rollback window — `commit confirmed <minutes>` — where the MCP
-   server supports it, and confirm with a second commit only after verification
-   passes. If the server supports change sets with a confirm window (create,
+   server supports it, and confirm only after verification passes, with the
+   server's confirm tool (never by re-sending the config). If the server supports change sets with a confirm window (create,
    approve, apply with `confirm_timeout_mins`, then confirm), prefer that flow.
 3. **Check whether your transport can do that.** Some Junos MCP servers perform a
    plain `commit` with no confirmed or dry-run option; others support
    `confirm_timeout_mins` on `load_and_commit_config` or change sets with apply-time
    confirm windows. Confirm with the server's own confirm step from
    `references/mcp-server-notes.md` — on a server with a `confirm_commit` tool,
-   use it; re-sending the same config there commits nothing and the rollback still
-   fires. If the tool cannot do a confirmed commit, say so, and get
+   use it; re-sending the same config is refused or commits nothing, and the rollback
+   still fires. If the tool cannot do a confirmed commit, say so, and get
    approval that explicitly accepts a manual rollback plan (`rollback 1` then
    `commit`) before pushing.
 4. **Inside the confirm window, run only read-only commands on that device.** On

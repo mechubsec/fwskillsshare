@@ -118,12 +118,20 @@ show vrrp summary
 show vrrp detail
 show log messages | match jsrp
 show log messages | match vrrp
-request chassis high-availability failover services-redundancy-group 1 peer-id <peer-id>
 ```
 
 Expect: SRG1 ACTIVE node holds every VRRP group as master (`State: master`); the
 BACKUP node shows `State: backup`; priorities match the SRG state; the active
 signal route is present on the active node in `<ha-ri>`.
+
+## Failover test (changes which node forwards traffic)
+
+Not part of verification. Run it only with separate approval, in a maintenance window, after
+both nodes pass the checks above:
+
+```
+request chassis high-availability failover services-redundancy-group 1 peer-id <peer-id>
+```
 
 ## Failover behaviour (article's lab; not guarantees)
 

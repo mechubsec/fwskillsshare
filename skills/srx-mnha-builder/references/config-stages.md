@@ -373,7 +373,8 @@ set protocols bgp group <BGP_GROUP> export <EXPORT_POLICY>
 
 ## Undo Files
 
-Undo files delete only what their corresponding stage **adds** relative to the baseline. Pre-existing configuration that a stage merely re-states (reused interfaces, zones, BGP groups) is never removed by an undo.
+Undo files delete what their corresponding stage **adds** relative to the baseline and restore
+what it **changes**. Pre-existing configuration that a stage merely re-states (reused interfaces, zones, BGP groups) is never removed by an undo.
 
 Apply undo files in **reverse stage order** (undo-stage3, undo-stage2, undo-stage1) when rolling back.
 
@@ -384,6 +385,11 @@ For each line in the stage file (in reverse order):
 2. Find the shortest prefix that does not exist in the baseline
 3. Write `delete <prefix>` to the undo file
 4. Skip the line if it already existed in the baseline
+
+**Changed values:** if a line replaces a single-valued leaf that the baseline sets to another
+value (for example a BGP `local-address`), do not write a `delete` for it. Write the baseline
+`set` line instead, which restores the old value. If you cannot tell whether the leaf takes one
+value or several, stop (Blocking).
 
 ### Example
 

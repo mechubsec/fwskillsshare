@@ -3,7 +3,7 @@ name: deploy-srx-chassis-cluster-proxmox
 description: Build and validate a Juniper SRX or vSRX chassis cluster whose two nodes are Proxmox VE guests. Use when planning bridges and VLANs for the control and fabric links, mapping virtual NICs to Junos interface names, bootstrapping cluster-id, configuring fab interfaces, reth interfaces and redundancy groups, or diagnosing a cluster that forms but passes no traffic. Not for Multi-Node High Availability.
 license: MIT
 metadata:
-  version: "1.2.5"
+  version: "1.2.6"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, chassis-cluster, proxmox, kvm, linux-bridge, reth, fabric-link, control-link, mtu, high-availability, virtualization]
@@ -99,11 +99,12 @@ Two checks close this phase.
 **No per-NIC firewall on any cluster NIC.** This is the single easiest way to break a cluster, because the option is enabled by default when a NIC is added through the web UI.
 
 ```
-qm config VMID | grep -c 'firewall=1'
-ls /etc/pve/firewall/VMID.fw
+qm config VMID | grep 'firewall=1'
 ```
 
-Expected: `0`, and no such file.
+Expected: no control, fabric or reth NIC listed. Change only those NICs, keeping their other
+options (`mtu=`, `queues=`); on a running cluster do one node at a time, secondary first. Do not delete
+`/etc/pve/firewall/VMID.fw`, which may protect the management NIC.
 
 **The two nodes are identical apart from MAC addresses.**
 
