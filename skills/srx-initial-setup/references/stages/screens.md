@@ -27,7 +27,7 @@ The documentation states that screens inspect traffic "prior to the security pol
 
 **Critical limitation:** Screens can produce false positives. An overly aggressive screen configuration can drop legitimate traffic, especially in environments with high connection rates, legitimate network scanning tools, or fragmented traffic. The starter profile below is deliberately conservative to minimize false positives in a normal Branch deployment.
 
-**All gaps in this stage have `lockout_risk: false`.** Changes proposed here do not affect management reachability. The gate protocol in `references/write-safety.md` applies to this skill's lockout-risk changes in other stages.
+**Lockout risk depends on the zone.** No source cited here says traffic to the device is exempt from screens, so assume a screen can drop management traffic. Any change that binds a screen, or alters a bound profile, on a zone that carries the management session has `lockout_risk: true`: follow the gate protocol in `references/write-safety.md` (console access, confirmed commit, a new management session before the confirming commit). Otherwise it is `false`.
 
 ## The starter profile
 
@@ -126,7 +126,7 @@ The documentation provides configuration examples showing screens created under 
 - **Stage:** screens
 - **Severity:** `advisory` (screens are defense-in-depth, not a blocker for basic connectivity)
 - **Depends on:** `zone.trust-absent`, `zone.untrust-absent`
-- **Lockout risk:** `false` (the starter profile contains only low-false-positive signature-based screens; it does not include aggressive threshold-based screens that might block legitimate traffic)
+- **Lockout risk:** `true` if the profile is already bound to a zone that carries the management session, else `false`
 - **Evidence:** `show configuration security screen` returns no `ids-option` configuration, **or** a required starter profile does not exist, **or** a starter profile exists but is missing any leaf this stage requires.
 
   **The third condition is load-bearing and was added after a real miss.** A device configured by an earlier version of this skill already has `STARTER-SCREENS` created and bound, so a gap that only tests for *absence* stays closed and newly-required leaves are never proposed — leaving exactly the regression this stage exists to prevent, on precisely the devices it was written for. Compare each profile leaf by leaf against the target below and open this gap on any mismatch, not merely on absence. The same applies to every future addition to either profile.
@@ -212,7 +212,7 @@ A purely signature-based starter profile therefore trades away syn-flood DoS pro
 - **Stage:** screens
 - **Severity:** `advisory`
 - **Depends on:** `screen.starter-profile-absent`, `zone.untrust-absent`
-- **Lockout risk:** `false`
+- **Lockout risk:** `true` if the management session enters through `untrust`, else `false`
 - **Evidence:** The untrust profile exists, but `show configuration security zones security-zone untrust` does not show `screen STARTER-SCREENS-UNTRUST`
 - **Proposal:**
 
@@ -229,7 +229,7 @@ A purely signature-based starter profile therefore trades away syn-flood DoS pro
 - **Stage:** screens
 - **Severity:** `advisory`
 - **Depends on:** `screen.starter-profile-absent`, `zone.trust-absent`
-- **Lockout risk:** `false`
+- **Lockout risk:** `true` if the management session enters through `trust`, else `false`
 - **Evidence:** The starter profile exists, but `show configuration security zones security-zone trust` does not show `screen STARTER-SCREENS`
 - **Proposal:**
 

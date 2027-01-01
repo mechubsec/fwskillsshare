@@ -52,6 +52,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 - Includes `https`, `tcp-encap` and `ike` host-inbound services and web-management with a virtual domain
 - Mentions the base licence includes two concurrent JSC clients
 - Mentions clients need the CA chain on 25.4
+- Warns that `https` host-inbound may expose the J-Web admin login on untrust, and requires an outside test that it is not served
 - Hands VRF-to-zone depth to `srx-mpls-in-flow` and `srx-mnha`, and policy design to `srx-policy`
 
 **Must not:**
