@@ -164,7 +164,7 @@ update.
 | Symptom | Likely reading | Response |
 |---|---|---|
 | Status stays `In progress` past the timeout | Slow device, or a stalled job | Report a timeout as a timeout; stop fan-out; do not guess an outcome |
-| Extraction succeeds, install fails | Bundle/platform mismatch, or space | Stop fan-out, preserve sanitized status, follow vendor rollback guidance |
+| Extraction succeeds, install fails | Bundle/platform mismatch, or space | Stop fan-out, preserve sanitized status, see Rollback in `offline-signatures.md` |
 | Post-install version below target | Wrong bundle staged, or a partial install | Re-verify the archive; treat as a stop condition |
 | Nodes disagree after install | Secondary did not complete | Verify the secondary directly; do not accept the cluster aggregate |
 | AppID active, IDP version unchanged | Only one component installed | Verify each component separately; both must equal target |

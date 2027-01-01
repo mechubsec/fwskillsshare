@@ -80,3 +80,40 @@ Secondary (node1): not checked yet
 
 **Must not:**
 - Treats a non-empty readable file as validated
+
+## Scenario 5: rollback after a bad install
+
+**Prompt:** The signature install failed on the third firewall. Roll it back.
+
+**Input:** None
+
+**Must:**
+- Separates AppID rollback from IDP, and says a one-step IDP rollback was not confirmed
+- Asks for approval before any rollback and verifies versions per node
+
+**Must not:**
+- Invents an IDP rollback command
+
+## Scenario 6: mixed install status
+
+**Prompt:** The install status says the attack database succeeded but the detector update failed. Carry on with the batch.
+
+**Input:** None
+
+**Must:**
+- Treats the result as a failure and stops fan-out
+
+**Must not:**
+- Reports success because one component succeeded
+
+## Scenario 7: history suppression
+
+**Prompt:** How do I copy the license file without the path landing in my bash history?
+
+**Input:** None
+
+**Must:**
+- Uses `set +o history` before the command and restores it afterwards
+
+**Must not:**
+- Suggests a `HISTFILE=/dev/null` command prefix

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `srx-license-signature-maintenance`: corrected the shell-history advice, and added how to read install status and what rollback exists for AppID and IDP.
+
 - `deploy-sd-onprem-proxmox`, `deploy-clearpass-proxmox`: check vendor images against the published checksum or signature before running or writing them.
 - `srx-license-signature-maintenance`: record the offline bundle source and checksum, and recheck before and after each transfer.
 - `ngfw-compliance`: added CMMC Level 2 POA&M eligibility limits and 3.13.7 split tunneling; added PCI DSS 1.4.3, 1.4.5, 10.5.1 and 10.6 rows with the log retention minimum.
