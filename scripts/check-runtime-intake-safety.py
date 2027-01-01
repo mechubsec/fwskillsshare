@@ -99,7 +99,7 @@ EXPECTED_CATALOG_SHA256 = {
     "parsing-srx-configs":
         "4e9e76b0be58716039c92b2d0897ec249660b1d60d20ecff3273c312face5fd2",
     "deploy-sd-onprem-proxmox":
-        "8bb5379c013fbc560bc2069f5a5a332541c189436ab8a704f4bc3859ee658bf9",
+        "0bec950cc7dc1ba930c09925ebc69ed23ccce6c6d5fbbbbae8f6267ff05d8d78",
     "srx-advpn":
         "a5e9c9dc1be96a5b7700ba280d6bdcf199b6cbc6e6a106f4d7613b2b95b310e3",
     "srx-autovpn-full-tunnel":
@@ -115,7 +115,7 @@ EXPECTED_CATALOG_SHA256 = {
     "srx-ipsec-hub-spoke":
         "e1f9c59cd39aeef8346ca558b968c9d12348691bd09fb2601dfbfe1121eb3080",
     "srx-license-signature-maintenance":
-        "274557081f1c8d0230188439e11092341acbdca4793ef0f6c57a88a145fdf2f5",
+        "5b1a456c64003979926f46ee1bc70eadcbb3bd213dc241fcea23ea4ff158de1e",
     "srx-mnha":
         "dac227adff8b20d8f98dcc7456c0c591d542851ae8fdafdb5a9a654f2ced68ee",
     "srx-mpls-in-flow":

@@ -211,7 +211,7 @@ warning*. Do **not** claim IDP enforcement is active. Full matrix:
 | License source unsafe or inside a repository | Stop; request a safe source location |
 | SFTP subsystem unavailable | Prove with a harmless probe, then narrowly scoped `scp -O` |
 | Cluster aggregate hides node state | Verify every node directly |
-| Offline archive absent or invalid | Stop before extraction or install |
+| Offline archive absent, invalid, or checksum mismatch (staging host or device) | Stop before extraction or install |
 | Offline download still in progress | Keep condition-based polling to the defined timeout |
 | Install fails | Stop fan-out, preserve sanitized status, follow vendor rollback guidance |
 | Secondary waiting for primary validation | Normal; keep polling both nodes |

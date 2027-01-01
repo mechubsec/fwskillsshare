@@ -4,7 +4,6 @@
 
 - `deploy-sd-onprem-proxmox`, `deploy-clearpass-proxmox`: check vendor images against the published checksum or signature before running or writing them.
 - `srx-license-signature-maintenance`: record the offline bundle source and checksum, and recheck before and after each transfer.
-
 - `ngfw-compliance`: added CMMC Level 2 POA&M eligibility limits and 3.13.7 split tunneling; added PCI DSS 1.4.3, 1.4.5, 10.5.1 and 10.6 rows with the log retention minimum.
 - `srx-disa-stig-compliance`: the V-223215 decision text now follows the check's allowance for documented accounts.
 - `deploy-vsrx-kvm`: the rugged-box redeploy flow now verifies the new SSH host key over the serial console, and configuration archival to the host uses a restricted upload-only account.

@@ -1925,11 +1925,13 @@ installable skill.
   exact supplied release and matching guide; `Stop pending details` — Do not
   produce release-dependent deployment steps.
 - `sd_media`; header `Artifacts`; ask when media presence or integrity is
-  unclear; question `How should uncertain release media integrity be handled?`;
-  options: `Verify media first (Recommended)` — Check image and bundle presence,
-  versions, and checksums before deployment; `Use supplied verified media` —
-  Proceed with supplied artifacts and checksum evidence; `Stop pending media`
-  — Block deployment until required artifacts are supplied.
+  unclear; question `How should uncertain release media integrity be
+  handled?`; options: `Verify media first (Recommended)` — Check image and
+  bundle presence and versions and match them to the Juniper-published
+  checksum or signature before deployment; `Use supplied verified media` —
+  Proceed with supplied artifacts and evidence that they match the separately
+  obtained Juniper-published checksum or signature; `Stop pending media` —
+  Block deployment until required artifacts are supplied.
 - `sd_size`; header `Sizing`; ask when appliance flavor is absent; question
   `How should unresolved appliance sizing be handled?`; options: `Measure
   requirements first (Recommended)` — Measure device, traffic, log, retention,
@@ -2333,8 +2335,9 @@ installable skill.
   the bundle is unconfirmed; question `How should the offline signature bundle
   be established?`; options: `Validate archive first (Recommended)` — Verify
   the archive and its target version before staging; `Use supplied archive` —
-  Stage the archive already validated for this run; `Use central staging copy`
-  — Reuse the retained non-secret bundle already staged for this fleet.
+  Stage the archive already validated for this run and matching its recorded
+  source and checksum; `Use central staging copy` — Reuse the retained bundle
+  for this fleet after it matches its recorded source and checksum.
 - `lsm_rollout`; header `Rollout`; ask when signature rollout pacing is
   unconfirmed for multiple targets; question `How should the signature rollout
   be paced?`; options: `Pilot then bounded batches (Recommended)` — Verify one

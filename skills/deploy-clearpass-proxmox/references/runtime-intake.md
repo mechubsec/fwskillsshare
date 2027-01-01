@@ -65,7 +65,7 @@ morph-vm` grow path applies — which this skill has **not** verified.
       "question": "How should uncertain image integrity be handled?",
       "options": [
         {"label": "Verify image first (Recommended)", "description": "Check the zip against the vendor-published checksum, then read its exact uncompressed size and CRC32 before sizing disks or writing."},
-        {"label": "Use supplied verified image", "description": "Proceed with the supplied archive and its recorded size and checksum evidence."},
+        {"label": "Use supplied verified image", "description": "Proceed with the supplied archive, its recorded size, and evidence that it matches the HPE-published checksum or signature."},
         {"label": "Stop pending media", "description": "Block deployment until the required image is supplied."}
       ]
     },
