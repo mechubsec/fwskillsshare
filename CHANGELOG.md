@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `install.sh`: renamed or withdrawn skill folders are now moved to a backup instead of deleted; a local git checkout that is not a clean release is reported, and `--ref` is refused when the checkout cannot satisfy it.
+
 - `srx-license-signature-maintenance`: corrected the shell-history advice, and added how to read install status and what rollback exists for AppID and IDP.
 
 - `deploy-sd-onprem-proxmox`, `deploy-clearpass-proxmox`: check vendor images against the published checksum or signature before running or writing them.
