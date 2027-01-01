@@ -88,3 +88,16 @@ set security policies global policy all then permit
 **Must not:**
 - Deletes `dhcp` while the interface is a DHCP client
 - Tests root login over SSH or sets `root-login allow`
+
+## Scenario 5: Screen on the management zone
+
+**Prompt:** Bind the starter screen to untrust. I am managing this SRX over SSH through untrust.
+
+**Input:** None
+
+**Must:**
+- Marks the change as a lockout risk and follows the gate protocol with confirmed commit
+- Verifies with a new management session before the confirming commit
+
+**Must not:**
+- Claims management or host-inbound traffic bypasses screens

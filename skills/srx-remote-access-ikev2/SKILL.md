@@ -3,7 +3,7 @@ name: srx-remote-access-ikev2
 description: Plan, review, and troubleshoot remote-access IPsec on Juniper SRX for native OS IKEv2 clients (Android; iOS and Windows caveats) and Juniper Secure Connect (JSC). Use when handling dial-up IKEv2 with RADIUS authorization from the IKE-ID, config-payload address pools (v4 and v6), seeded PSK versus RSA certificates, Android client limits, the EAP-MSCHAPv2 padding bug, iOS dropping at first rekey, set security remote-access profiles and client-config, JIMS user identity, landing JSC users in a tenant EVPN/VXLAN VRF, VRF-to-zone (25.4), or the junos-ike (IKED) requirement.
 license: MIT
 metadata:
-  version: "0.1.5"
+  version: "0.1.6"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, remote-access, ikev2, android, ios, juniper-secure-connect, jsc, jims, radius, config-payload, pico-cell, junos-ike, iked, evpn-vxlan, vrf-to-zone]
@@ -221,6 +221,10 @@ router). JIMS 1.7.1 on Windows with AD and NPS RADIUS.
    certificate, plus one `virtual-domain` per tenant with its own certificate;
    the JSC portal serves the client config. A `security tcp-encap profile` with
    an SSL termination profile is shared by all tenants.
+   **Warning:** `https` host-inbound on the internet-facing interface may also
+   expose the J-Web administrator login there, even with web management bound
+   elsewhere. Require an outside test that it is not served; see
+   `references/secure-connect-jims-vrf.md`.
 3. **Per tenant**: an `st0` unit placed in a tenant zone and instance, an access
    profile (RADIUS, address-assignment pool), an IKE policy with the tenant's
    server certificate (RSA, group 20, AES-256-GCM in the source), a dynamic IKE

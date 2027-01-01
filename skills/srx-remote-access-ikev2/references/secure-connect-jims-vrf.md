@@ -13,6 +13,21 @@ result and unverified here.
   the management interface, and one `virtual-domain <tenant-fqdn>` per tenant
   with the tenant's certificate. The vSRX check reports
   "web-management must be enabled for remote-access" without it.
+- **Keep the J-Web admin login off the internet-facing interface.** Name the
+  management interface with `system services web-management https interface`:
+  [Juniper's secure web access page](https://www.juniper.net/documentation/us/en/software/junos/user-access/topics/topic-map/secure-web-access-remote-management.html)
+  says HTTPS without a named interface is enabled on all interfaces. Do not
+  treat that binding as proof: with `https` host-inbound open for Secure
+  Connect, a [Juniper Community
+  thread](https://community.juniper.net/discussion/how-to-restrict-j-web-access-fonly-from-interface-configured-under-system-services-web-management-on-firewall-configured-with-juniper-secure-connect)
+  reports J-Web still reachable from untrust. Treat it as unverified: one user
+  report, seen here only as a search summary (the link redirected on
+  2027-01-01), not confirmed by Juniper documentation or tested here.
+- **Required outside test** before production and after each change to web
+  management, host-inbound or Junos release: from a host outside the untrust
+  interface, browse to `https://<untrust-address>/` and each tenant FQDN. No
+  J-Web administrator login may appear. If one does, do not go live; with
+  approval, remove the exposure and test again.
 - `security tcp-encap profile <name>` with an SSL termination profile and
   server certificate (the `log` option was commit-checked); the same profile
   for all tenants. To exercise the TCP fallback, block UDP 500 and 4500

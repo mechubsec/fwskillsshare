@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **srx-initial-setup** (1.4.13): screen changes on the zone that carries management are a lockout risk; removed the statement that management traffic skips screens.
+- **srx-remote-access-ikev2** (0.1.6): warns that the J-Web login may be served on the internet-facing interface and requires an outside test. Not tested on a device.
+
 ## 1.19.0 — Safer device steps, closer parsing and conversion
 
 **New device steps in this release were not tested on a device.** This includes the new apply, confirm, undo, rollback and recovery steps. The one exception: the added IDP global policy and AutoVPN certificate lines passed a commit check on vSRX 26.2R1.7, with nothing committed. Try the steps on a lab device first.
