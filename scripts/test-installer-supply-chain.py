@@ -8,6 +8,7 @@ files and pass bogus --ref values without touching this repository.
 
 from __future__ import annotations
 
+import atexit
 import os
 import pty
 import re
@@ -24,6 +25,13 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTALL_SH = ROOT / "install.sh"
 GEN_CHECKSUMS = ROOT / "scripts" / "gen-checksums.py"
 SKILL_NAME = "srx-policy"
+# Retired-skill backups must never land in the real home directory.
+STATE_HOME = tempfile.mkdtemp(prefix="fwskills-state-")
+atexit.register(shutil.rmtree, STATE_HOME, ignore_errors=True)
+os.environ["XDG_STATE_HOME"] = STATE_HOME
+# Git sets these for hooks; inherited, they would aim fixtures at the real repo.
+for _name in [name for name in os.environ if name.startswith("GIT_")]:
+    del os.environ[_name]
 
 
 class FakeRepoCase(unittest.TestCase):
@@ -390,6 +398,71 @@ class InstallerSafetyTests(FakeRepoCase):
         self.assertIn("--family srx --target all --force", out)
 
 
+class LocalCheckoutTests(FakeRepoCase):
+    """A git checkout that is not a clean release is reported."""
+
+    def _git_repo(self, tmp: Path, tag: str | None) -> Path:
+        repo = self._build_fake_repo(tmp)
+
+        def git(*args: str) -> None:
+            subprocess.run(
+                ["git", "-c", "user.name=t", "-c", "user.email=t@example.com",
+                 "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false",
+                 "-c", "core.hooksPath=/dev/null", *args],
+                cwd=repo, check=True, capture_output=True,
+            )
+
+        git("init", "-q")
+        git("add", "-A")
+        git("commit", "-qm", "fixture")
+        if tag:
+            git("tag", tag)
+        return repo
+
+    def _install(self, tag: str | None, dirty: bool = False, *args: str):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._git_repo(Path(tmp), tag)
+            if dirty:
+                with (repo / "install.sh").open("a") as handle:
+                    handle.write("# local edit\n")
+            dest = Path(tmp) / "dest"
+            result = self._run_install(repo, dest, *args)
+            return result, (dest / SKILL_NAME / "SKILL.md").is_file()
+
+    def test_clean_release_tag_installs_quietly(self) -> None:
+        for args in ((), ("--ref", "v1.2.3")):
+            result, installed = self._install("v1.2.3", False, *args)
+            self.assertTrue(installed, result.stderr)
+            self.assertNotIn("Warning", result.stderr)
+
+    def test_untagged_or_edited_checkout_warns(self) -> None:
+        for tag, dirty, reason in ((None, False, "not at a release tag"),
+                                   ("v1.2.3", True, "local changes")):
+            with self.subTest(reason=reason):
+                result, installed = self._install(tag, dirty)
+                self.assertTrue(installed, result.stderr)
+                self.assertIn(reason, result.stderr)
+
+    def test_inherited_git_dir_does_not_mislead_the_installer(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._git_repo(Path(tmp), "v1.2.3")
+            result = subprocess.run(
+                ["./install.sh", "--skill", SKILL_NAME, "--dir", str(Path(tmp) / "dest"),
+                 "-y", "--ref", "v1.2.3"],
+                cwd=repo, capture_output=True, text=True,
+                env={**os.environ, "GIT_DIR": str(Path(tmp) / "nowhere")},
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_explicit_ref_the_checkout_cannot_satisfy_is_refused(self) -> None:
+        for tag, dirty in ((None, False), ("v1.2.2", False), ("v1.2.3", True)):
+            with self.subTest(tag=tag, dirty=dirty):
+                result, installed = self._install(tag, dirty, "--ref", "v1.2.3")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(installed)
+                self.assertIn("cannot install v1.2.3", result.stderr)
+
+
 class RetiredSkillSuccessorTests(FakeRepoCase):
     """Retired skills are removed on every run, but never silently."""
 
@@ -437,6 +510,41 @@ class RetiredSkillSuccessorTests(FakeRepoCase):
                 self.assertIn(f"removed retired skill: {name} (replaced by {self.SUCCESSOR})", result.stdout)
             self.assertEqual(result.stdout.count(self._install_command(dest)), 1)
             self.assertFalse((dest / self.SUCCESSOR).exists())
+
+    def test_user_files_in_a_retired_folder_are_kept_in_the_backup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            repo = self._repo_with_successor(tmp_path)
+            dest = tmp_path / "dest"
+            self._plant(dest, "pci-ngfw-compliance")
+            (dest / "pci-ngfw-compliance" / "my-notes.md").write_text("mine\n")
+
+            result = self._run_install(repo, dest)
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse((dest / "pci-ngfw-compliance").exists())
+            backup = Path(re.search(r"backup: (\S+)", result.stdout).group(1))
+            self.assertTrue(backup.is_relative_to(STATE_HOME))
+            self.assertEqual((backup / "my-notes.md").read_text(), "mine\n")
+
+    def test_retired_folder_stays_when_the_backup_cannot_be_made(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            repo = self._repo_with_successor(tmp_path)
+            dest = tmp_path / "dest"
+            self._plant(dest, "pci-ngfw-compliance")
+            blocker = tmp_path / "not-a-directory"
+            blocker.write_text("")
+
+            result = subprocess.run(
+                ["./install.sh", "--skill", SKILL_NAME, "--dir", str(dest), "-y"],
+                cwd=repo, capture_output=True, text=True,
+                env={**os.environ, "XDG_STATE_HOME": str(blocker)},
+            )
+
+            self.assertTrue((dest / "pci-ngfw-compliance" / "SKILL.md").is_file())
+            self.assertIn("could not move retired skill out", result.stderr)
+            self.assertNotEqual(result.returncode, 0)
 
     def test_no_hint_when_successor_is_installed_in_the_same_run(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

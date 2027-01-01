@@ -3,8 +3,11 @@
 
 from __future__ import annotations
 
+import atexit
 import json
+import os
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -13,6 +16,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INSTALLER = ROOT / "install.sh"
 MANIFEST = ROOT / "skills" / "inventory.json"
+# Retired-skill backups must never land in the real home directory.
+STATE_HOME = tempfile.mkdtemp(prefix="fwskills-state-")
+atexit.register(shutil.rmtree, STATE_HOME, ignore_errors=True)
+os.environ["XDG_STATE_HOME"] = STATE_HOME
 
 
 def load_expected_families() -> dict[str, set[str]]:

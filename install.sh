@@ -24,6 +24,7 @@
 #   --dir PATH            Explicit install directory (overrides --target)
 #   --ref TAG             Release tag to install from when downloading (default: GITHUB_REF_DEFAULT below).
 #                         Must match vX.Y.Z; branches, HEAD, and other moving refs are refused.
+#                         A git checkout must be clean and at that tag.
 #   --list                Print the skill inventory (grouped by family) and exit
 #   --uninstall           Remove the selected skills from the selected target(s) instead of installing
 #   --force               Overwrite existing skill directories without prompting
@@ -90,9 +91,10 @@ declare -a DEPLOYMENT=(
 # Retired skills — renamed into, or merged into, another skill.
 # Entries are NEVER removed from this list once added: it is the permanent
 # record of every name this repository has stopped shipping. The installer
-# deletes these directories from the target on every run, install or uninstall,
+# moves these directories out of the target on every run, install or uninstall,
 # so an existing installation cannot keep serving guidance that was corrected
-# or withdrawn. scripts/check-installer.py enforces that this list stays
+# or withdrawn. They are kept under a backup directory, never deleted, because
+# they may hold the user's own files. scripts/check-installer.py enforces that this list stays
 # disjoint from the live inventory.
 declare -a RETIRED_SKILLS=(
     "srx-idp-triage"
@@ -512,6 +514,40 @@ detect_script_dir() {
     fi
 }
 
+# A checkout can be on any branch or hold local edits, and its checksum manifest
+# comes from the same place, so say when it is not a clean release. An explicit
+# --ref that a git checkout cannot satisfy is an error.
+check_local_checkout() {
+    local dir="$1" problem="" tags changes
+
+    if [[ ! -e "$dir/.git" ]]; then
+        if [[ "$REF_EXPLICIT" == true ]]; then
+            echo -e "${C_YELLOW}Warning: local skills/ directory found; ignoring explicit --ref ${GITHUB_REF}${C_RESET}" >&2
+        fi
+        return 0
+    fi
+
+    # Inherited GIT_* variables would point git at another repository.
+    local -a clean_git=(env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$dir")
+    if ! tags=$("${clean_git[@]}" tag --points-at HEAD) \
+        || ! changes=$("${clean_git[@]}" status --porcelain -- install.sh skills); then
+        problem="git could not read its state"
+    elif [[ -n "$changes" ]]; then
+        problem="it has local changes"
+    elif [[ "$REF_EXPLICIT" == true ]]; then
+        grep -qxF "$GITHUB_REF" <<<"$tags" || problem="it is not at $GITHUB_REF"
+    elif ! grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$' <<<"$tags"; then
+        problem="it is not at a release tag"
+    fi
+
+    [[ -z "$problem" ]] && return 0
+    if [[ "$REF_EXPLICIT" == true ]]; then
+        echo -e "${C_RED}Error: cannot install $GITHUB_REF from this checkout: $problem.${C_RESET}" >&2
+        exit 1
+    fi
+    echo -e "${C_YELLOW}Warning: installing from a local checkout that is not a clean release ($problem).${C_RESET}" >&2
+}
+
 find_skills_source() {
     # Sets SKILLS_SOURCE to the skills/ directory (not a $(...) call: TEMP_DIR
     # must be set in the parent shell so the EXIT trap can remove it).
@@ -522,9 +558,7 @@ find_skills_source() {
 
     # Check for local skills/ directory
     if [[ -n "$script_dir" && -d "$script_dir/skills" ]]; then
-        if [[ "$REF_EXPLICIT" == true ]]; then
-            echo -e "${C_YELLOW}Warning: local skills/ directory found; ignoring explicit --ref ${GITHUB_REF}${C_RESET}" >&2
-        fi
+        check_local_checkout "$script_dir"
         SKILLS_SOURCE="$script_dir/skills"
         return 0
     fi
@@ -825,7 +859,11 @@ remove_retired_skills() {
         return 0
     fi
 
-    local retired successor note
+    local retired successor note holder
+    # A relative XDG_STATE_HOME is ignored, as the XDG specification requires.
+    local state_home="${XDG_STATE_HOME:-}"
+    [[ "$state_home" == /* ]] || state_home="$HOME/.local/state"
+    local backup_root="$state_home/fwskills/retired"
     local -a pending_successors=()
     for retired in "${RETIRED_SKILLS[@]}"; do
         local retired_path="$target_dir/$retired"
@@ -838,10 +876,14 @@ remove_retired_skills() {
                 echo -e "  ${C_YELLOW}•${C_RESET} kept retired skill: $retired ($successor did not install)"
                 continue
             fi
-            if rm -rf "$retired_path"; then
+            # Move, never delete: the folder may hold the user's own files.
+            if mkdir -p "$backup_root" \
+                && holder=$(mktemp -d "$backup_root/$retired.XXXXXX") \
+                && mv "$retired_path" "$holder/"; then
                 note=""
                 [[ -n "$successor" ]] && note=" (replaced by $successor)"
                 echo -e "  ${C_YELLOW}•${C_RESET} removed retired skill: $retired$note"
+                echo "      backup: $holder/$retired"
                 # Offer the replacement unless it is already there.
                 if [[ -n "$successor" && "$MODE" == "install" ]] \
                     && [[ ! -e "$target_dir/$successor" ]] \
@@ -849,7 +891,8 @@ remove_retired_skills() {
                     pending_successors+=("$successor")
                 fi
             else
-                echo -e "  ${C_RED}✗${C_RESET} could not remove retired skill: $retired" >&2
+                echo -e "  ${C_RED}✗${C_RESET} could not move retired skill out: $retired" >&2
+                ((failed++)) || true
             fi
         fi
     done

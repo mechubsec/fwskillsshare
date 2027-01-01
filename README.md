@@ -63,7 +63,7 @@ cd fwskillsshare
 
 Install only what you need: a whole family as above (repeat `--family`), single skills with `--skill NAME`, or everything with `--all`. Run `./install.sh` with no arguments to pick interactively.
 
-The installer checks every file against `skills/CHECKSUMS.sha256` and only runs from a release tag. Choose a target — Claude Code, Codex, Hermes, or all three — then paste a config or name a vendor and the right skill loads itself. Flags, manual install, tips and uninstall: [Installation and usage](./guides/installation-and-usage.md).
+The installer checks every file against `skills/CHECKSUMS.sha256`. Run it from a release tag: from a local checkout it installs what is checked out, and warns if that is not a clean release. Choose a target — Claude Code, Codex, Hermes, or all three — then paste a config or name a vendor and the right skill loads itself. Flags, manual install, tips and uninstall: [Installation and usage](./guides/installation-and-usage.md).
 
 ### Install with your agent
 
@@ -133,7 +133,7 @@ Vendor-neutral, driven off the parsed schema.
 
 Map firewall config to controls, evidence and gaps. Review aids only — see the [compliance notice](#compliance-notice).
 
-`ngfw-compliance` replaces the six per-framework skills (`pci-ngfw-compliance`, `hipaa-ngfw-compliance`, `cmmc-nist-800-171-ngfw-compliance`, `cis-controls-ngfw-compliance`, `iso27001-ngfw-compliance`, `soc2-ngfw-compliance`). The installer removes those from existing installs on its next run and prints the command to install the new skill.
+`ngfw-compliance` replaces the six per-framework skills (`pci-ngfw-compliance`, `hipaa-ngfw-compliance`, `cmmc-nist-800-171-ngfw-compliance`, `cis-controls-ngfw-compliance`, `iso27001-ngfw-compliance`, `soc2-ngfw-compliance`). The installer moves those out of existing installs into a backup folder on its next run and prints the command to install the new skill.
 
 | Skill | Version | What it does |
 |---|---|---|
