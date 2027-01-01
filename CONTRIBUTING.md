@@ -103,13 +103,13 @@ python3 scripts/sync-installer-inventory.py            # regenerate the installe
 Every change to a skill bumps its `SKILL.md` `metadata.version` (patch for fixes, minor for new capability) and the version column of its row in the README catalog (a ` draft` suffix while the major version is 0). CI enforces both: `scripts/check-version-bumps.py` fails any skill that differs from the latest release tag without a strictly higher version, and `scripts/check-catalog-counts.py` fails a README row that disagrees with `SKILL.md`.
 
 - **v0.x.x = draft.** Not yet validated.
-- **v1.0.0 and later = validated at least once:** a lab run on real or virtual devices, or, for skills with no device to test, a completed two-stage review.
+- **v1.0.0 and later = validated at least once:** a lab run on real or virtual devices, or, for skills with no device to test, a completed two-stage review. New promotions also meet the checklist below.
 
 ### Promoting a draft to v1.0.0
 
-The pull request that promotes a skill shows all of these:
+This applies to promotions from now on; skills already at v1.0.0 or later are not re-graded by it. The pull request that promotes a skill shows all of these:
 
-- **End-to-end run.** The documented workflow was run as written, against the real platform or the live manager it targets. A skill with nothing to test uses the two-stage review instead.
+- **End-to-end run.** The documented workflow was run as written, against the real platform or the live manager it targets. For a skill with nothing to test, the two-stage review replaces this item and the next two.
 - **Undo steps.** Every configuration the skill applies has a documented rollback or removal, and it was tried in that run.
 - **A check that can fail.** At least one verification step was run against a deliberately broken setup and reported the failure.
 - **Matching versions.** `SKILL.md` metadata, any status banner and the README row state the same version.
@@ -124,6 +124,7 @@ Maintainers use these reports to promote drafts to v1.0.0. Open an issue with th
 - platform/model, and the Junos (or vendor OS) release
 - what you ran (the workflow or scenario)
 - the outcome
+- the undo steps you tried, and any check you saw fail on a broken setup
 - some evidence: redacted command output, a commit-check result, or screenshots. Never include credentials or customer data.
 
 ## Validating your change

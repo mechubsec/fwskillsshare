@@ -269,7 +269,7 @@ It was established on three independent builds (Junos 24.4R1.9 and 26.2R1.7) and
 
 - **Reference cluster** — cluster-id 2, Junos 24.4R1.9, five reths, control and fabric on dedicated VLANs of one portless VLAN-aware bridge. Source of the MTU measurements, port flags, and the anti-spoof forwarding-table evidence.
 - **Proving build** — cluster-id 9, **Junos 26.2R1.7**, on a different host from a factory template, following this skill as written.
-- **Remote-lab build** — VMs 340/341 on a separate remote host, cluster-id 3, **Junos 26.2R1.7**, single VLAN-aware bridge vmbr6 MTU 9000 carrying control VLAN 210, fabric 211, reth0 212, reth1 213.
+- **Remote-lab build** — two VMs on a separate remote host, cluster-id 3, **Junos 26.2R1.7**, single VLAN-aware bridge vmbr6 MTU 9000 carrying control VLAN 210, fabric 211, reth0 212, reth1 213.
 
 Established facts:
 

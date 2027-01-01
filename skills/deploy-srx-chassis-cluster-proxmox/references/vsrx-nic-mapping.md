@@ -83,11 +83,11 @@ bridge fdb show | grep -i '00:10:db'
 From a cluster built with cluster-id 9, five reths, and one VLAN per reth:
 
 ```
-00:10:db:ff:90:00 dev tap330i2 vlan 282 master vmbr7    # reth0 -> net2 -> ge-0/0/0
-00:10:db:ff:90:01 dev tap330i3 vlan 283 master vmbr7    # reth1 -> net3 -> ge-0/0/1
-00:10:db:ff:90:02 dev tap330i4 vlan 284 master vmbr7    # reth2 -> net4 -> ge-0/0/2
-00:10:db:ff:90:03 dev tap330i6 vlan 285 master vmbr7    # reth3 -> net6 -> ge-0/0/4
-00:10:db:ff:90:04 dev tap330i7 vlan 286 master vmbr7    # reth4 -> net7 -> ge-0/0/5
+00:10:db:ff:90:00 dev tap102i2 vlan 282 master vmbr7    # reth0 -> net2 -> ge-0/0/0
+00:10:db:ff:90:01 dev tap102i3 vlan 283 master vmbr7    # reth1 -> net3 -> ge-0/0/1
+00:10:db:ff:90:02 dev tap102i4 vlan 284 master vmbr7    # reth2 -> net4 -> ge-0/0/2
+00:10:db:ff:90:03 dev tap102i6 vlan 285 master vmbr7    # reth3 -> net6 -> ge-0/0/4
+00:10:db:ff:90:04 dev tap102i7 vlan 286 master vmbr7    # reth4 -> net7 -> ge-0/0/5
 ```
 
 Every reth landed on the tap the rule predicts, including the gap at `net5` where the fabric sits. Entries appear only on the primary node's taps, which is also correct.

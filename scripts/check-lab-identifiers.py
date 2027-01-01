@@ -12,13 +12,14 @@ import sys
 from pathlib import Path
 
 PATTERNS = {
-    "home directory": re.compile(r"/home/(?!user\b|you\b)[a-z]\w*"),
-    "private lab file": re.compile(r"~/homelab\b|/etc/jmcp\b"),
-    "numeric VM id in a guest command": re.compile(
-        r"\bqm (?:start|stop|snapshot|listsnapshot|rollback|destroy) (?!100\b)\d{3,}"
+    "home directory": re.compile(r"(?<![\w./])/home/(?!(?:user|you|admin)(?![\w-]))[A-Za-z]\w*"),
+    "private lab file": re.compile(r"~/(?:homelab|\.claude/infra)\b|/etc/" r"jmcp\b"),
+    # 100-109 are the example ids.
+    "numeric VM id": re.compile(
+        r"(?:\b(?:qm|pct) [a-z]+ |\bVM(?:ID)?s? |\btap)(?!10\d(?!\d))\d{3,}"
     ),
 }
-# Skills and evals use 192.168.1.0/24 as a generic example; run records must not.
+# Skills and evals use this range as a generic example; run records must not.
 RECORD_ADDRESS = re.compile(r"\b192\.168\.1\.\d{1,3}\b")
 EXAMPLE_DIRS = ("skills", "evals")
 

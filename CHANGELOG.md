@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Contributing: a checklist for promoting a draft skill to v1.0.0.
-- Records and examples use documentation addresses and placeholders, and `just lint` checks for private lab identifiers (`deploy-sd-onprem-proxmox` 1.2.11, `deploy-srx-chassis-cluster-proxmox` 1.2.10, `firewall-best-practices-audit` 1.5.5, `srx-syslog-logging` 1.1.10).
+- Records and examples use documentation addresses and placeholders, and `just lint` checks for private lab identifiers (`deploy-sd-onprem-proxmox` 1.2.11, `deploy-srx-chassis-cluster-proxmox` 1.2.10, `firewall-best-practices-audit` 1.5.5, `srx-syslog-logging` 1.1.10, `srx-dynamic-ip-feed` 1.1.8).
 - `install.sh`: renamed or withdrawn skill folders are now moved to a backup instead of deleted; a local git checkout that is not a clean release is reported, and `--ref` is refused when the checkout cannot satisfy it.
 
 - `srx-license-signature-maintenance`: corrected the shell-history advice, and added how to read install status and what rollback exists for AppID and IDP.

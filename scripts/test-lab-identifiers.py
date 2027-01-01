@@ -36,13 +36,19 @@ class LabIdentifierTests(unittest.TestCase):
             "see ~/home" + "lab/notes",
             "cat /etc/" + "jmcp/devices.json",
             "qm start " + "221",
+            "qm config " + "221",
+            "VMs " + "340/341",
+            "dev tap" + "221i3",
             "log host 192.168." + "1.210",
         ):
             with self.subTest(text=text):
                 self.assertEqual(len(self.scan("notes.md", text)), 1)
 
+    def test_this_repository_is_clean(self):
+        self.assertEqual(checker.findings(Path(__file__).resolve().parents[1]), [])
+
     def test_placeholders_and_skill_examples_pass(self):
-        self.assertEqual(self.scan("notes.md", "/home/user/x /home/you/y qm start <vmid> 192.0.2.1"), [])
+        self.assertEqual(self.scan("notes.md", "/home/user/x /home/you/y /var/home/admin qm start <vmid> VMID 100 tap101i3 192.0.2.1"), [])
         self.assertEqual(self.scan("skills/a/SKILL.md", "192.168." + "1.10"), [])
 
 

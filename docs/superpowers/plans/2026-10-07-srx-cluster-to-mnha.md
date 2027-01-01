@@ -23,7 +23,7 @@
 - Do NOT add the skill to `scripts/check-runtime-intake-safety.py` `EXPECTED_SKILLS`.
 - Each commit small (~≤300 lines) for the Codex review gate. Commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Validation per task: `just fmt && just lint && just test` (links are only checked for `git add`-ed files — stage before running).
-- Lab work (Tasks 9–11): Proxmox guardrails from `~/.claude/infra/proxmox.md` apply; every device- or guest-changing step needs explicit user approval at that step.
+- Lab work (Tasks 9–11): the lab's Proxmox guardrails apply; every device- or guest-changing step needs explicit user approval at that step.
 
 ## File Structure
 

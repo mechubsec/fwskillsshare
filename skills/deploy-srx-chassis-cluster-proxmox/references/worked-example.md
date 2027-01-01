@@ -128,8 +128,8 @@ Redundant-ethernet Information:
 On the hypervisor, `bridge fdb show | grep -i '00:10:db'` returns the reth virtual MACs learned on the primary's taps:
 
 ```
-00:10:db:ff:20:01 dev tap221i3 vlan 1   master vmbr0
-00:10:db:ff:20:02 dev tap221i4 vlan 284 master vmbr7
+00:10:db:ff:20:01 dev tap101i3 vlan 1   master vmbr0
+00:10:db:ff:20:02 dev tap101i4 vlan 284 master vmbr7
 ```
 
 ## Two known deviations
