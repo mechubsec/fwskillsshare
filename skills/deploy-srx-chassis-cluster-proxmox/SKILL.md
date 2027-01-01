@@ -3,7 +3,7 @@ name: deploy-srx-chassis-cluster-proxmox
 description: Build and validate a Juniper SRX or vSRX chassis cluster whose two nodes are Proxmox VE guests. Use when planning bridges and VLANs for the control and fabric links, mapping virtual NICs to Junos interface names, bootstrapping cluster-id, configuring fab interfaces, reth interfaces and redundancy groups, or diagnosing a cluster that forms but passes no traffic. Not for Multi-Node High Availability.
 license: MIT
 metadata:
-  version: "1.2.4"
+  version: "1.2.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, chassis-cluster, proxmox, kvm, linux-bridge, reth, fabric-link, control-link, mtu, high-availability, virtualization]
@@ -18,6 +18,7 @@ metadata:
 - [Runtime intake](#runtime-intake)
 - [Before you start](#before-you-start)
 - [Procedure](#procedure)
+- [Rollback](#rollback)
 - [Validation](#validation)
 - [Common pitfalls](#common-pitfalls)
 - [Reference material](#reference-material)
@@ -79,15 +80,19 @@ The cluster-id determines the reth virtual MAC. Two clusters sharing a cluster-i
 
 ## Procedure
 
+Get separate approval before each of Phases 1 to 4, naming what it changes and how to undo it
+(see [Rollback](#rollback)). Have console access to both guests and to the hypervisor first.
+
 ### Phase 1 — hypervisor network
 
-Build one portless, VLAN-aware bridge at MTU 9000 and give each function its own VLAN: one for control, one for fabric, one per reth. Verify each chosen VLAN ID is unused on that host before committing to it.
+Back up the host's network configuration first. Build one portless, VLAN-aware bridge at MTU 9000 and give each function its own VLAN: one for control, one for fabric, one per reth. Verify each chosen VLAN ID is unused on that host before committing to it.
 
 Bridge settings that must hold, and why each is load-bearing, are in `references/proxmox-network-invariants.md`. The short version: VLAN-aware, MTU 9000, STP off, forward delay 0, MAC learning on, flooding on, port isolation off, MAC locking off, neighbour suppression off.
 
 ### Phase 2 — guests
 
-Clone from a template, then size the NIC list to the plan: management, control, fabric, and one per reth. Wire every NIC to its bridge and tag.
+Before changing an existing guest, save its config (`qm config VMID`) and take a snapshot
+(`qm snapshot VMID pre-cluster`). Clone from a template, then size the NIC list to the plan: management, control, fabric, and one per reth. Wire every NIC to its bridge and tag.
 
 Two checks close this phase.
 
@@ -170,9 +175,25 @@ Redundancy group 0 owns control-plane mastership; group 1 and above own data. In
 
 Use symmetric priorities such as 200/100. A wide split like 100/1 works but leaves the secondary with almost no margin and unable to preempt; `references/worked-example.md` documents a real cluster running that way and why not to copy it.
 
+**Commit Phase 4 with a timer.** Check each node's `fxp0` address and gateway, then
+`show | compare`, `commit check` and `commit confirmed 10`. Open a new session to the
+management address of both nodes, then `commit`. Until then run only read-only commands: a
+`commit check` also confirms. If you lose access, wait for the rollback.
+
 ### Phase 5 — validate
 
 Run the full sequence below. Do not stop at the first green line.
+
+## Rollback
+
+- Phase 1: restore the saved host network configuration. A wrong reload can cut off the
+  hypervisor, so keep its console open.
+- Phase 2: `qm rollback VMID pre-cluster`, which discards everything since the snapshot.
+- Phase 3: the cluster-id is not configuration and `rollback` does not remove it. From the
+  console of each node run `set chassis cluster disable reboot` (or restore the snapshot).
+  On vSRX the interfaces are renumbered afterwards and `node0`/`node1` groups stop applying,
+  so the management address can disappear.
+- Phase 4: before confirming, let the timer expire; afterwards, `rollback 1` and `commit`.
 
 ## Validation
 

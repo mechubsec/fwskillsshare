@@ -69,13 +69,15 @@ Notes:
 On Juniper junos-mcp-server v1.1.1 nothing auto-reverts. Dry runs and pre-push checks
 still work, but:
 
-- Phase A pushes (hub and spoke files) use the J2 tool with `dry_run: false`, which runs a
-  commit check before committing. Have the undo files dry-run and ready first.
+- **Hand the Phase A pushes (hub and spoke files) to the user at the CLI** with
+  `commit confirmed 5`, followed by `commit` once the checks pass. Dry-run with the tool
+  before the user starts, and not while a commit is pending. Have the undo files ready
+  first. If the user cannot do this, stop.
 - **Hand the cutover and the unplanned-failure trigger to the user at the CLI** with
   `commit confirmed 3` (cutover) or `commit confirmed 2` (uplink down), followed by
-  `commit` once the check passes. These two steps depend on the automatic rollback.
-- Do not use `load_and_commit_config` for a forward push on this server: it commits
-  without a commit check.
+  `commit` once the check passes. These steps depend on the automatic rollback.
+- Do not use `load_and_commit_config` or the J2 tool with `dry_run: false` for a forward
+  push on this server: neither can be rolled back automatically.
 
 ## Field notes
 

@@ -3,7 +3,7 @@ name: srx-autovpn-full-tunnel
 description: Design, configure, audit, and troubleshoot Juniper SRX AutoVPN full-tunnel hub backhaul. Use when handling group-ike-id gateways, traffic selectors, ARI, shared st0, anti-recursion routes, source NAT, VPN hairpinning, NAT-T, or Junos 24.4R1+ PSK and 0.0.0.0/0 commit errors. Use ADVPN for direct spoke shortcuts.
 license: MIT
 metadata:
-  version: "1.2.4"
+  version: "1.2.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, autovpn, ipsec, vpn, hub-and-spoke, full-tunnel, backhaul, traffic-selectors, ari, auto-route-insertion, ikev2, group-ike-id, source-nat, anti-recursion, centralized-egress, st0]
@@ -25,6 +25,7 @@ metadata:
 - [Config Skeleton (hub, `set` format)](#config-skeleton-hub-set-format)
 - [Revoking one spoke: IKE peer blocklists](#revoking-one-spoke-ike-peer-blocklists)
 - [Third-party (strongSwan) spokes](#third-party-strongswan-spokes)
+- [Applying Changes](#applying-changes)
 - [Verification](#verification)
 - [Troubleshooting Matrix](#troubleshooting-matrix)
 - [Caveats and Tradeoffs](#caveats-and-tradeoffs)
@@ -399,6 +400,27 @@ A Linux strongSwan spoke can join a PSK AutoVPN hub (seeded PSK, `group-ike-id`
 suffix match, IKED required, spoke-proposed traffic selectors narrowing the hub
 `0.0.0.0/0`). See `references/strongswan-spoke.md` for IKE-ID rules, selector
 interplay, and the seeded-PSK versus PKI trade-off.
+
+## Applying Changes
+
+After the user approves, apply every configuration change this way:
+
+1. Confirm there is out-of-band (console) access; if there is none, say so before going on.
+2. `show | compare`, then `commit check`.
+3. `commit confirmed 5`, or the tool's confirmed-commit option. If the tool has none, hand
+   these steps to the user at the CLI.
+4. Before the timer ends, open a new management session and check that the change does what
+   was meant. Until then run only read-only commands: a `commit` or `commit check` confirms
+   the pending change.
+5. `commit` to confirm. If a check fails, do not confirm; let the timer roll it back.
+
+Confirmed commit does not protect a change that takes effect only after a reboot (forwarding
+mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
+State their impact and get separate approval.
+
+VPN order: hub first, then one spoke at a time. Move the spoke's default or management-path
+routes into the tunnel last, only after the IKE and IPsec SAs are up. Keep a route to the
+hub's public address, and to the address you manage the spoke from, outside the tunnel.
 
 ## Verification
 

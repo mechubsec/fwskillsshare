@@ -3,7 +3,7 @@ name: srx-dynamic-ip-feed
 description: Configure, audit, and troubleshoot Juniper SRX dynamic IP objects from HTTPS feeds. Use when handling feed archives, dynamic-address mapping, certificate validation, basic auth, mTLS, session scanning, routing-instance reachability, Recovery Mode after reboot, show security dynamic-address, ipfd logs, feed and TLS failures, or keeping feeds when Security Director manages policy. Use srx-policy for SecIntel feeds.
 license: MIT
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, dynamic-address, feed-server, ipfd, feed-name, session-scan, mutual-tls, basic-auth, recovery-mode, reboot-safety, firewall, security-policy, pki, tls, nginx]
@@ -25,6 +25,7 @@ metadata:
 - [Coexisting with Security Director](#coexisting-with-security-director)
 - [Session Scan Tunable](#session-scan-tunable)
 - [Routing Instance Reachability](#routing-instance-reachability)
+- [Applying Changes](#applying-changes)
 - [Verification Commands](#verification-commands)
 - [Update Test Procedure](#update-test-procedure)
 - [Troubleshooting Matrix](#troubleshooting-matrix)
@@ -151,7 +152,7 @@ set security dynamic-address address-name whitelist-1 profile feed-name whitelis
 set security dynamic-address address-name blacklist-1 profile feed-name blacklist-1
 ```
 
-Commit and verify. The nginx access log should show an initial `GET`, then periodic `HEAD` probes. When the archive changes, SRX should perform another `GET`.
+Commit as in [Applying Changes](#applying-changes), then verify. The nginx access log should show an initial `GET`, then periodic `HEAD` probes. When the archive changes, SRX should perform another `GET`.
 
 ## Production TLS and Authentication
 
@@ -277,6 +278,26 @@ For diagnosis only, the interactive syntax was live-verified as `<instance>.inet
 `event-options` is an **unsupported/unverified** workaround for this defect. Juniper documents that an event policy can [change and commit configuration](https://www.juniper.net/documentation/us/en/software/junos/automation-scripting/topics/concept/junos-script-automation-event-policy-change-configuration-overview.html), but not a supported boot trigger/order that waits for this routing table and avoids persisting the pin into the next boot. Do not present it as reboot-safe without a Juniper-confirmed procedure for the exact platform/release and controlled cold-boot validation with console and rollback protection.
 
 Juniper documents the Recovery Mode banner, `UI_DEVICE_IN_RECOVERY_MODE`, and that immediately after recovery `rollback 1` contains the failed configuration in [Rescue and Recovery of Configuration File](https://www.juniper.net/documentation/us/en/software/junos/junos-install-upgrade/topics/topic-map/rescue-and-recovery-config-file.html).
+
+## Applying Changes
+
+After the user approves, apply every configuration change this way:
+
+1. Confirm there is out-of-band (console) access; if there is none, say so before going on.
+2. `show | compare`, then `commit check`.
+3. `commit confirmed 5`, or the tool's confirmed-commit option. If the tool has none, hand
+   these steps to the user at the CLI.
+4. Before the timer ends, open a new management session and check that the change does what
+   was meant. Until then run only read-only commands: a `commit` or `commit check` confirms
+   the pending change.
+5. `commit` to confirm. If a check fails, do not confirm; let the timer roll it back.
+
+Confirmed commit does not protect a change that takes effect only after a reboot (forwarding
+mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
+State their impact and get separate approval.
+
+Feed updates change what a policy matches without a commit, so a configuration rollback does
+not undo bad feed content. To undo it, publish the previous archive.
 
 ## Verification Commands
 

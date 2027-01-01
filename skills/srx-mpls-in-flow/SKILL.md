@@ -3,7 +3,7 @@ name: srx-mpls-in-flow
 description: Design, configure, audit, and troubleshoot Juniper SRX MPLS L3VPN in flow mode. Use when handling Junos 24.2R1+ family mpls with inet or inet6 flow, secure PE or CPE, VRFs, LDP, MP-BGP, l3vpn vrf-group policy, VRF-to-zone mapping, VRF-aware NAT or AppID, PowerMode or RFP, MTU, labels, or policy matching.
 license: MIT
 metadata:
-  version: "1.0.9"
+  version: "1.0.10"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, mpls, l3vpn, flow-mode, vrf, vrf-to-zone, bgp, ldp, nat, appid, powermode]
@@ -24,6 +24,7 @@ metadata:
 - [Security Policy Models](#security-policy-models)
 - [VRF-Aware NAT and AppID](#vrf-aware-nat-and-appid)
 - [PowerMode / RFP Guidance](#powermode--rfp-guidance)
+- [Applying Changes](#applying-changes)
 - [Verification Workflow](#verification-workflow)
 - [Troubleshooting Matrix](#troubleshooting-matrix)
 - [Common Pitfalls](#common-pitfalls)
@@ -342,6 +343,26 @@ For arbitrary performance tests, disabling drop-flow may avoid misleading log/se
 ```junos
 set security flow drop-flow max-sessions 0
 ```
+
+## Applying Changes
+
+After the user approves, apply every configuration change this way:
+
+1. Confirm there is out-of-band (console) access; if there is none, say so before going on.
+2. `show | compare`, then `commit check`.
+3. `commit confirmed 5`, or the tool's confirmed-commit option. If the tool has none, hand
+   these steps to the user at the CLI.
+4. Before the timer ends, open a new management session and check that the change does what
+   was meant. Until then run only read-only commands: a `commit` or `commit check` confirms
+   the pending change.
+5. `commit` to confirm. If a check fails, do not confirm; let the timer roll it back.
+
+Confirmed commit does not protect a change that takes effect only after a reboot (forwarding
+mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
+State their impact and get separate approval.
+
+A forwarding-mode change needs a reboot, so the confirm timer does not protect it: plan
+console access and the reverse configuration before the reboot.
 
 ## Verification Workflow
 

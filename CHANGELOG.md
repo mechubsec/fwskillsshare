@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Apply steps** (srx-advpn 1.1.8, srx-ipsec-hub-spoke 1.0.8, srx-autovpn-full-tunnel 1.2.5, srx-nat 1.1.9, srx-mnha 1.4.3, srx-mpls-in-flow 1.0.10, srx-dynamic-ip-feed 1.1.4): a shared confirmed-commit procedure, with what it does not cover; VPN skills move spoke routes into the tunnel last.
+- **deploy-srx-chassis-cluster-proxmox** (1.2.5): approval per phase, snapshot and host backup, a confirmed commit for cluster configuration, and a rollback section.
+- **deploy-sd-onprem-proxmox** (1.2.6): the `management-instance` note says how to keep management access.
+- **srx-mnha-ipsec-builder** (0.1.9): without confirmed commit on the server, the user applies Phase A at the CLI.
 - **firewall-config-diff** (1.1.3): a reorder that changes what happens to traffic is counted; a PAN-OS App-ID or other application match paired with a port match is a change; inspection on one side only is a change; anything affecting traffic that could not be compared gives `INCONCLUSIVE`, not `EQUIVALENT`.
 - **firewall-best-practices-audit** (1.5.2): remediation snippets edit the rule in place and remove `any`, warn before changes that can cut off access, remove only exact duplicates, and disable SNMP communities on FortiGate. The worked example is one ordered block with the deny last. DH groups 22-24 count as weak.
 - **srx-initial-setup** (1.4.9): the `untrust` host-inbound check reads zone and interface level and keeps `dhcp` on DHCP clients; the management example no longer uses a WAN port; `configured` means no open gaps, with a new gap for permit-any policies; root is verified on the console, with a root SSH login gap; IPv6 screen statements are under `ip`.
