@@ -93,7 +93,7 @@ Before acting, inspect the request, artifacts, and approved read-only evidence. 
 4. Build one ordered global policy table under `security policies global`.
 5. Match source and destination zones inside global policies.
 6. Put narrow deny/reject/block rules first, then explicit permits, then a final logged default deny.
-7. Attach AppFW / NGWF or EWF UTM / web-filtering / SecIntel / other application services only on permitted traffic that needs inspection.
+7. Match applications with `match dynamic-application`, and attach NGWF or EWF UTM / web-filtering / SecIntel / other application services only on permitted traffic that needs inspection.
 8. Add logging and counts intentionally; log high-risk denies and important permits, but do not flood logs on high-volume noise without a reason.
 9. Verify hit counts and live sessions after every policy import or reorder.
 
@@ -170,8 +170,8 @@ Guidance:
 - A port range is one `low-high` value: `set applications application APP-TCP-8080-8090 destination-port 8080-8090`. `destination-port 8080 to 8090` is a syntax error; `to` is NAT pool address-range syntax, not application syntax.
 - Do not blindly translate every vendor service object into an individual Junos application if a predefined Junos application already exists.
 - Use `show applications` to verify predefined application names.
-- For application-identification / AppFW dynamic applications, verify AppID packages and signatures before policy activation.
-- Avoid `application any` on broad permits unless the rule is intentionally coarse and protected by AppFW/UTM or other controls.
+- For AppID dynamic applications, verify AppID packages and signatures before policy activation.
+- Avoid `application any` on broad permits unless the rule is intentionally coarse and protected by dynamic-application rules, UTM or other controls.
 
 ## Application Firewall / AppID Pattern
 
@@ -190,7 +190,7 @@ show services application-identification application summary
 show services application-identification group summary
 ```
 
-Example unified policy (not lab-tested in this repository; `commit check` it on your release). The deny must sit above the broader permit:
+Example unified policy (not lab-tested in this repository; `commit check` it on your release). The deny must sit above the broader permit. `200-USERS-WEB` stands for your existing web permit; use its real name. If `insert` errors, do not commit (the deny would be left at the end of the table), and check the order with `show | compare` first:
 
 ```junos
 set security policies global policy 190-BLOCK-YOUTUBE match from-zone USERS
@@ -243,7 +243,7 @@ SecIntel and ATP-backed enforcement should complement deterministic policy, not 
 Use this layering order:
 
 1. Deterministic segmentation: zones, routes, address objects, applications, explicit allow/deny.
-2. Application-aware controls: AppID/AppFW where L7 application identity matters.
+2. Application-aware controls: AppID (`match dynamic-application`) where L7 application identity matters.
 3. Web/content controls: NGWF preferred on 23.4R1+ (see the web-filtering section).
 4. Dynamic intelligence: SecIntel feeds and ATP verdicts for malicious infrastructure, infected hosts, C&C, malware, and evolving threat indicators.
 5. Logging and operations: hit counts, event logs, SecIntel/ATP dashboards, and incident workflow.
@@ -281,7 +281,7 @@ Read `references/service-discovery.md` when troubleshooting mDNS, SSDP, casting,
 
 ## Migration Workflow from Another Vendor
 
-Migrate by parsing source policy, normalizing zones/objects into SRX global constructs, converting to `security policies global`, preserving rule order and disabled rules, mapping security profiles to NGWF/AppFW/SecIntel (preferring NGWF for 23.4R1+ targets), and lab-validating with hit counts before production cutover. For day-one SRX onboarding, detect and rewrite zone-pair contexts into one global table with explicit cutover approval.
+Migrate by parsing source policy, normalizing zones/objects into SRX global constructs, converting to `security policies global`, preserving rule order and disabled rules, mapping security profiles to NGWF/dynamic-application matches/SecIntel (preferring NGWF for 23.4R1+ targets), and lab-validating with hit counts before production cutover. For day-one SRX onboarding, detect and rewrite zone-pair contexts into one global table with explicit cutover approval.
 
 Complete workflow steps and policy naming convention are in `references/migration-workflow.md`.
 
@@ -391,7 +391,7 @@ commit confirmed 10
 
 5. **Attaching UTM/AppFW to a deny policy.** Application services attach to permitted flows. Deny/reject rules block before those services inspect.
 
-6. **Using `application any` everywhere.** Sometimes needed for migration parity, but it removes useful intent unless paired with AppFW/UTM and a clear reason.
+6. **Using `application any` everywhere.** Sometimes needed for migration parity, but it removes useful intent unless paired with dynamic-application rules or UTM and a clear reason.
 
 7. **Trusting inaccessible or old articles as canonical.** If a source article is 404, JavaScript-only, or old lab material, corroborate with current Juniper docs and device CLI before encoding syntax.
 

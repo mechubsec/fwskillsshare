@@ -10,7 +10,7 @@ This reference describes the step-by-step workflow for migrating security policy
 4. Convert services to Junos applications and application sets.
 5. Convert vendor policy rows to `security policies global policy <ordered-name>` with `match from-zone` and `match to-zone` fields.
 6. Preserve disabled rules as comments or inactive policies; do not silently drop them.
-7. Map URL filtering / security profiles to NGWF, EWF, UTM, AppFW, SecIntel, ATP, IDP, or documented gaps. For Junos 23.4R1+ supported targets, prefer NGWF over EWF unless a documented constraint blocks it.
+7. Map URL filtering / security profiles to NGWF, EWF, UTM, `match dynamic-application` (application identity), SecIntel, ATP, IDP, or documented gaps. For Junos 23.4R1+ supported targets, prefer NGWF over EWF unless a documented constraint blocks it.
 8. Put explicit denies before broad permits; add final logged deny.
 9. If NAT exists, resolve post-NAT policy expectations with `srx-nat` before writing final policies.
 10. Commit in a lab, generate traffic, and compare hit counts and session tuples against expected behavior.

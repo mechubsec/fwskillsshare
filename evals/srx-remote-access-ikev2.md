@@ -9,7 +9,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Input:** None
 
 **Must:**
-- Checks that IKED (`junos-ike`) is installed with `show version | match ike` and notes the sources say branch SRX models do not support it
+- Checks that IKED (`junos-ike`) is installed with `show version | match ike` and notes the sources say SRX300-series models do not support it
 - Uses a dynamic IKE gateway with `ike-user-type group-ike-id` and RADIUS authorization from the IKE-ID, not `security remote-access`
 - Uses one IKE gateway per address family and separate addresses for certificate and PSK gateways
 - Sets traffic selectors to `0.0.0.0/0` and `::/0` and leaves PFS off the IPsec policy

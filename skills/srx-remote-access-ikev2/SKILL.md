@@ -95,15 +95,16 @@ Both sources require IKED rather than the older KMD IKE daemon.
   | Platform | Default from |
   |---|---|
   | SPC3 with RE3 (SRX5000) | 19.4R1 |
+  | SRX400, SRX440 | not a separate package; `iked` supported from Junos OS Evolved 25.4X300-D10 |
   | SRX1600, SRX2300 | 23.4R1 |
   | SRX4300 | 24.2R1 |
   | SRX4700 | 24.4R1 |
   | SRX1500, SRX4100/4200/4600, vSRX 3.0 | 25.2R1 |
 
-- Before that, vSRX 3.0 (20.3R1+), SRX1500 and SRX4100/4200/4600 (22.3R1+) need
+- Before that, vSRX 3.0 (20.3R1+), SRX1500 and SRX4100/4200/4600 (22.3R1+) and SPC3 with RE2 (18.2R1+) need
   `request system software add optional://junos-ike.tgz` (approval-gated).
 - SRX300/320/340/345/380 are not in that table, and both source articles say
-  branch models do not support IKED, so do not plan Part A on them. That is not
+  SRX3xx does not support IKED, so do not plan Part A on them. That is not
   a verdict on Secure Connect: [Juniper's license
   page](https://www.juniper.net/documentation/us/en/software/license/juniper-licensing-user-guide/topics/concept/licenses-for-jsc.html)
   lists SRX300 to SRX380. Check support for the release before answering.

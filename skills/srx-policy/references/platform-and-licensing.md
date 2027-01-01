@@ -69,7 +69,7 @@ entitlements and their offline signature content.
 - **These services are not substitutes for one another, and Branch does not
   change which one you need.** Pick by the control required, then check
   entitlement:
-  - **AppFW** enforces on the identified application —
+  - **Application matching** (`match dynamic-application`) enforces on the identified application —
     `match dynamic-application`. Nothing else in this list does that.
   - **NGWF and EWF** are URL/web filtering. Both are configured *under* UTM
     (`security utm feature-profile web-filtering ...`) and attached with
