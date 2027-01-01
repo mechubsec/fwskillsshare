@@ -136,7 +136,8 @@ end
 
 - `tcp-portrange`/`udp-portrange` accept `<port>`, `<lo>-<hi>`, or `<dst>:<src-range>`.
 - A canonical service mapping to two predefined names (e.g. `dns` → DNS over TCP+UDP) is
-  already covered by the single predefined `DNS` object; otherwise group them (below).
+  covered by the predefined `DNS` object only when the source allows both; for one of them
+  define a custom service. Otherwise group them (below).
 - CAVEAT for a parser-unresolved app (`confidence: 0.0`):
   `# CAVEAT: unresolved source application emitted as residual custom service — define manually, do not trust port guess` → **manual-not-converted** for that object.
 - CAVEAT when an L7 app from SRX/Palo is decomposed to a port:
@@ -180,7 +181,7 @@ end
 ```
 
 - `intrazone allow|deny` governs traffic between members of the same zone (PAN-OS has
-  `intrazone-default`; SRX needs a policy); default `deny` unless the source clearly allowed intra-zone.
+  `intrazone-default`; SRX needs a policy); use `allow` only when the source allows all traffic within that zone, with no denies.
 - `srcintf`/`dstintf` in `config firewall policy` accept either a **zone** name (above) or a
   bare **interface** name (`port1`) — they share one namespace.
 - CAVEAT (mandatory when source had named zones):

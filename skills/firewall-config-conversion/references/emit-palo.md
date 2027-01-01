@@ -133,7 +133,8 @@ set application-group WEB-APPS members [ web-browsing ssl quic ]
   `feature-mapping.md` Part 1.
 - Mixed source groups must be split; nesting is allowed (a group name may be a member).
 - CAVEAT for any member from an unresolved app (`confidence 0.0`):
-  `# CAVEAT: unresolved application dropped from group — add manually` → **manual-not-converted** for that member.
+  `# CAVEAT: unresolved application in group — rules using it not converted` → **manual-not-converted**;
+  every rule using the group is unexpressed (`feature-mapping.md`, "Never widen a rule").
 
 ## zones
 

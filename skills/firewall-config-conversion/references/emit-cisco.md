@@ -242,7 +242,7 @@ access-group outside_in in interface outside
 ```
 
 - One ACL per ingress interface; name it `<nameif>_in` by convention. Bind with
-  `access-group <acl> in interface <nameif>` Do not use a
+  `access-group <acl> in interface <nameif>`. Do not use a
   `global` ACL: it is checked after the interface ACLs, so copy a source rule for any zone into
   every interface ACL at its source position.
 - Give **every** `nameif` an ACL ending in `deny ip any any`, even with no converted rules.
@@ -463,7 +463,9 @@ crypto ikev2 enable outside
 - CAVEAT (mandatory): `# CAVEAT: PSK/certificate not converted — re-key the VPN manually on ASA/FTD before enabling` → **manual-not-converted** item.
 - Decrypted VPN traffic skips the interface ACL by default (`sysopt connection permit-vpn`).
   If the source filtered it by policy, emit `no sysopt connection permit-vpn`, which affects
-  all tunnels, and include those rules in the outside ACL; say so in a manual item.
+  all tunnels, and put those rules in the outside ACL; say so in a manual item. Order them
+  first, scoped to the remote subnets, then `deny ip <remote-subnets> any`, then the outside
+  zone's own rules, so a rule with source `any` does not also admit VPN peers.
 - CAVEAT: `# CAVEAT: route-based tunnel re-modeled as crypto map / VTI — re-validate peer, proxy-id/match-address, and DH/lifetime against source`.
 
 ## screens (threat-protection)

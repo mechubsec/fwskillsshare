@@ -182,7 +182,7 @@ rule as one with unexpressed_conditions (below).
 | `negate_source`, `negate_destination` | SRX, PAN-OS or FortiGate (above) |
 
 An explicit service or port is emitted as written: use an application's Part 1 port only when
-`services` is empty or `application-default`. Use a predefined service or App-ID only when it
+`services` is empty, `any` or `application-default`. Use a predefined service or App-ID only when it
 opens no port or protocol the source did not; otherwise define a custom service. A group with a
 member that cannot be converted, or with no members, makes every rule using it unexpressed.
 
