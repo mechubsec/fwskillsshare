@@ -89,7 +89,11 @@ Import path: *Certificate Store* → certType `Server Certificate` →
 Tested three ways on 6.14, because the obvious conclusion is wrong in both
 directions.
 
-**The OAuth client secret is never displayed.** Not on the create form, not on
+These results come from one appliance build (6.14.0.371380). They were not checked
+against vendor documentation or another build, so check yours before relying on
+them.
+
+**The OAuth client secret was not displayed.** Not on the create form, not on
 the edit page (`Encrypted, not shown`), and not after ticking *Generate a new
 client secret* — each simply returns to the client list. Consequently
 `POST /api/oauth` with `grant_type=client_credentials` always returns
@@ -105,12 +109,24 @@ curl example:
 curl -H "Authorization: Bearer <token>" https://<cppm>/api/api-client   # 200
 ```
 
-`access_token_lifetime` is an editable field (default 8 hours), so a minted
-token can be given a long life for an integration.
+Anyone holding a bearer token can use it, so limit what it is worth:
 
-**Practical consequence:** any client that wants `client_id` + `client_secret`
-cannot authenticate against 6.14. One that accepts a pre-minted bearer token
-can. Check which before designing around it — "the API is unusable" is the wrong
+- Give the API client its own operator profile with only the permissions the
+  integration needs, not a super administrator profile.
+- Keep `access_token_lifetime` (default 8 hours) as short as the job allows. Do
+  not lengthen it to avoid renewing; if an integration cannot renew, tell the
+  operator the risk and let them decide.
+- The operator handles the token. Keep it out of chat, agent context, command
+  arguments and shell history: store the header line
+  `Authorization: Bearer ...` in a mode-600 file, call
+  `curl -H @<header-file> https://<cppm>/api/api-client`, and delete the file
+  afterwards.
+
+The example above shows the request format only.
+
+**Practical consequence:** on the tested build, a client that wants `client_id` +
+`client_secret` could not authenticate. One that accepts a pre-minted bearer token
+could. Check which before designing around it — "the API is unusable" is the wrong
 conclusion, and so is assuming a secret can be retrieved.
 
 ## Driving the GUI headlessly

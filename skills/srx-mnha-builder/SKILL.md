@@ -3,7 +3,7 @@ name: srx-mnha-builder
 description: Build a new two-node SRX/vSRX Multi-Node High Availability pair from standalone nodes over a Junos MCP server, covering routing, switching or hybrid mode, dedicated or shared ICL, pair sheet, staged configs with pre-push checks and approval gates, HA-activation reboot, formation checks and failover test. Use when standing up an MNHA pair or turning two SRXs into HA. For design or troubleshooting a running pair, use srx-mnha.
 license: MIT
 metadata:
-  version: "0.2.15"
+  version: "0.2.16"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, mnha, high-availability, srg, icl, bfd, bgp, signal-route, vip, ha-link-encryption, mcp, approval-gate, failover-test]
@@ -142,7 +142,7 @@ and failover-visibility caveats: without `use-virtual-mac` the VIP answers with 
 | ICL transport | What it is | Skill builds |
 |---|---|---|
 | **Dedicated** (recommended) | Its own back-to-back link, e.g. `ge-0/0/2` ↔ `ge-0/0/2`, /30 | Link addresses in a dedicated ICL zone |
-| **Shared** | Loopback /32s reached over a data segment, used when no spare port or path exists | `lo0.<unit>` in the ICL zone, a static /32 route to the peer loopback, and HA/BFD (+IKE) host-inbound opened on the transport segment's zone |
+| **Shared** | Loopback /32s reached over a data segment, used when no spare port or path exists | `lo0.<unit>` in the ICL zone, a static /32 route to the peer loopback, and HA/BFD (+IKE) host-inbound opened on the transport interface only, with a peer-only filter for the local loopback |
 
 **2. Encrypted or not?** (Not available on a vSRX in default non-FIPS mode: commit check rejects `ha-link-encryption`; lab-verified 2026-10-08; a 24.4R2.21 flat-model pair reported encrypted ICL working on 2026-09-25, see below [unverified]: the two reports conflict and the difference (FIPS mode, release or package state) is not recorded, so the device commit check is the authority. If encryption was requested, stop and ask the user to explicitly accept an unencrypted ICL (fine when local) or pick a FIPS-mode or different platform; never downgrade silently.) ICL encryption is **optional**: an unencrypted ICL is fine when the ICL is local (direct link or same site); it is recommended when the ICL traverses other networks, and always for shared transport. Juniper's overview says "You must encrypt the ICL using IPsec VPN", so record the choice; an unencrypted ICL formed and synced in the lab on 24.4R1.9 and 26.2R1.7. Stage 2 emits the crypto objects only when encryption is chosen. See `srx-mnha` → ICL for conceptual guidance. Two
 prerequisites the skill checks but cannot set:

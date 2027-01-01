@@ -3,7 +3,7 @@ name: deploy-clearpass-proxmox
 description: Deploy, license, and validate HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE KVM. Use when sizing the appliance, driving the VGA-only first-boot wizard, fixing a GRUB menu that never boots, importing an HTTPS certificate, or using the REST API.
 license: MIT
 metadata:
-  version: "0.2.9"
+  version: "0.2.10"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [clearpass, cppm, aruba, hpe, nac, radius, proxmox, kvm, uefi, ovmf, vm-deploy, raw-image, console-automation]
@@ -32,7 +32,7 @@ user tells you, including answers to your questions.
 - [Day-2 operations](#day-2-operations)
 - [Rollback](#rollback)
 
-> **STATUS: draft (v0.2.9).** The procedure below was executed end-to-end once,
+> **STATUS: draft (v0.2.10).** The procedure below was executed end-to-end once,
 > on **CPPM 6.14.0.371380** as a **C1000V**, on Proxmox VE 9.2. Every claim in
 > Gotchas was observed in that build unless explicitly marked
 > **[unverified]**. It needs a repeat run — and ideally one non-C1000V flavor —
@@ -377,9 +377,10 @@ import, and the REST API are covered in
 - **There is no success banner on certificate import.** Verify with
   `openssl s_client`, and build the p12 from fullchain or Android and curl fail
   where desktop browsers pass.
-- **The API client secret is never displayed**, so `client_credentials` cannot
-  be automated — but **Generate Access Token** mints a usable bearer token, so
-  the API itself is not blocked.
+- **The API client secret was not displayed** on the tested build, so
+  `client_credentials` could not be automated there. **Generate Access Token**
+  mints a usable bearer token: use a least-privilege profile, a short lifetime,
+  and keep the token out of chat and command lines.
 
 ## Rollback
 

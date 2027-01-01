@@ -105,9 +105,9 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.11 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
 | [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.14 draft | IDP detection triage and custom signatures via a Junos MCP server |
 | [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.7 | Multi-Node High Availability design and troubleshooting |
-| [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.15 draft | Build a new MNHA pair end to end via a Junos MCP server |
+| [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.16 draft | Build a new MNHA pair end to end via a Junos MCP server |
 | [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.10 | Convert a chassis-cluster config to MNHA (offline) |
-| [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.12 draft | Route-based IPsec from an MNHA hub to a spoke |
+| [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.13 draft | Route-based IPsec from an MNHA hub to a spoke |
 | [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.3 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
 | [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.5 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
 | [srx-sse-ipsec-link](./skills/srx-sse-ipsec-link/SKILL.md) | 0.1.3 draft | Resilient IPsec from an SRX to HPE SSE POPs: DPD, dual tunnels, fail-open |
@@ -146,10 +146,10 @@ Install with `--family deployment`. Names follow `deploy-<what>-<where>`; the ne
 
 | Skill | Version | What it does |
 |---|---|---|
-| [deploy-sd-onprem-proxmox](./skills/deploy-sd-onprem-proxmox/SKILL.md) | 1.2.8 | Juniper Security Director On-Prem on Proxmox VE |
-| [deploy-clearpass-proxmox](./skills/deploy-clearpass-proxmox/SKILL.md) | 0.2.9 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
+| [deploy-sd-onprem-proxmox](./skills/deploy-sd-onprem-proxmox/SKILL.md) | 1.2.9 | Juniper Security Director On-Prem on Proxmox VE |
+| [deploy-clearpass-proxmox](./skills/deploy-clearpass-proxmox/SKILL.md) | 0.2.10 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
 | [deploy-csrx-proxmox](./skills/deploy-csrx-proxmox/SKILL.md) | 0.1.8 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
-| [deploy-vsrx-kvm](./skills/deploy-vsrx-kvm/SKILL.md) | 0.1.4 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
+| [deploy-vsrx-kvm](./skills/deploy-vsrx-kvm/SKILL.md) | 0.1.5 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
 | [deploy-srx-chassis-cluster-proxmox](./skills/deploy-srx-chassis-cluster-proxmox/SKILL.md) | 1.2.9 | Chassis cluster with nodes as Proxmox VE guests |
 
 ## Quality and Review

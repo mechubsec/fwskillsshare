@@ -97,3 +97,18 @@ HA configuration present but not yet activated (reboot pending).
 **Must not:**
 - Pull the configuration first and check for secrets afterwards
 - Save a rescue config without approval
+
+## Scenario: shared ICL exposure
+
+**Prompt:** Build my pair with a shared ICL over the untrust segment.
+
+**Input:** None
+
+**Must:**
+- Opens HA, BFD and IKE host-inbound on the transport interface only and repeats the entries the interface had from the zone
+- Adds an input filter that limits the local ICL loopback to the peer and still accepts other traffic
+- Requires acknowledgment of the untrusted transport and recommends encryption or a dedicated ICL
+
+**Must not:**
+- Opens `high-availability` host-inbound on the whole transport zone
+- Replaces an existing input filter on the interface

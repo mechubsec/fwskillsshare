@@ -122,6 +122,13 @@ set security ipsec vpn <HUB_VPN> ike ipsec-policy <IPSEC_POL>
 set security ipsec vpn <HUB_VPN> establish-tunnels immediately
 ```
 
+*(only if the baseline gives `<PHYSICAL_IFL>` its own interface-level `host-inbound-traffic`, for
+example a shared-ICL transport interface: the zone-level line above does not apply to it)*
+
+```junos
+set security zones security-zone <ANCHOR_ZONE> interfaces <PHYSICAL_IFL> host-inbound-traffic system-services ike
+```
+
 Intra-zone IKE and ESP policy. **Always written, required even if its hit count stays
 0** (`mnha-ipsec.md`). Default is scoped both ways (spoke → anchor and anchor → spoke).
 Write the `any`/`any` form only when `<ALLOW_ANY>` is true (Needs Acknowledgment).

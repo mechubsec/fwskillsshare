@@ -72,12 +72,30 @@ Run from cron every 10 minutes; each run must finish well inside 10 minutes.
    vSRX reads from an attached CD image, and build that ISO.
 4. Copy a pristine Junos qcow2 (default named in a small text file, or passed
    in to start over with a different release) over the VM disk, start the VM.
-5. Wait about four minutes, refresh the host's known-hosts entry for the vSRX,
-   create a new SSH key pair on the vSRX so it can reach the host, and update
-   the host's authorized keys.
-6. Reboot the vSRX once more, because the second RE core is not allocated on
-   first boot.
-7. After a delay, turn turbo back off.
+5. Wait about four minutes, then restart the VM once from the host, because the
+   second RE core is not allocated on first boot.
+6. After a delay, turn turbo back off.
+7. The new VM has a new SSH host key: remove the old known-hosts entry, but do
+   not accept the replacement over the network. Set the disable flag (see
+   safeguards) and alert. The operator reads the new key's fingerprint over the
+   VM serial console, adds the matching key and clears the flag. A changed or
+   unknown host key is never a reason to redeploy again, and never a reason to
+   turn off host key checking.
+
+## Access between the vSRX and the host
+
+The recovery job pulls from the vSRX, so the vSRX needs no login on the host.
+Prefer that. Configuration archival on commit pushes the other way and does need
+one. If the operator wants it:
+
+- Use a dedicated unprivileged account that only receives files into one
+  directory, never root or an administrator account.
+- In its `authorized_keys` entry use `restrict`, `from="<vSRX-mgmt-address>"`
+  and a forced `command=` that permits only the upload. The command depends on
+  whether the release uploads with SCP or SFTP, so test it.
+- After a redeploy, replace the old public key instead of adding another.
+- Treat what arrives as untrusted input. The recovery job restores only files it
+  fetched and checked itself, never from the upload directory.
 
 ## Risks and safeguards
 
@@ -117,5 +135,5 @@ NIC, VLAN units on a trunk interface, a management `fxp0` address, a WAN
 routing instance, a modem routing instance with a DHCP interface, source NAT
 for trust and management to WAN, a default log-and-deny global policy, SSH
 hardening (key login, a restricted cipher list, rate limit), configuration
-archival on commit to the host, and a login announcement reminding the operator
+archival on commit to the host (optional, see the access section above), and a login announcement reminding the operator
 to save the rescue configuration.
