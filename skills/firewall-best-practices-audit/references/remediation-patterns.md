@@ -53,8 +53,10 @@ warning in the finding with the snippet. Before applying one:
 1. Confirm a second way in: console or out-of-band access, and a login that still works
    after the change (for key-only SSH, a key login already tested in another session).
 2. Arm an automatic rollback where the platform has one. SRX: `commit confirmed 5`. ASA:
-   `reload in 10` with the change unsaved, then `reload cancel`. FortiGate: `set cfg-save
-   revert` under `config system global` (verify for your release). Otherwise keep a saved
+   `reload in 10` with the change unsaved, then `reload cancel` (standalone units only: a
+   failover pair replicates the change to its peer, so use console and a prepared backout; the
+   reload is an outage). FortiGate: `set cfg-save revert` and `set cfg-revert-timeout` under
+   `config system global`, then `execute cfg save` to confirm (verify for your release). Otherwise keep a saved
    copy of the configuration and stay on the console.
 3. After applying, test from a **new** session, and only then confirm or save.
 
@@ -110,18 +112,20 @@ sessions first, and add explicit permits for what must keep working.
 - **Juniper SRX:** edit the rule where it is. For a zone-pair rule use `security policies
   from-zone <z> to-zone <z> policy <name>` in place of `security policies global policy
   <name>`; a new global policy would leave the broad rule in force. `set` adds a member to a
-  list, so delete each `any` in the same commit:
+  list, so delete each whole list (an `any` or an over-broad object) and set it again in the
+  same commit:
   ```
-  delete security policies global policy <name> match source-address any
-  delete security policies global policy <name> match destination-address any
-  delete security policies global policy <name> match application any
+  delete security policies global policy <name> match source-address
+  delete security policies global policy <name> match destination-address
+  delete security policies global policy <name> match application
   set security policies global policy <name> match source-address <src-obj>
   set security policies global policy <name> match destination-address <dst-obj>
   set security policies global policy <name> match application <app>
   set security policies global policy <name> then permit
   set security policies global policy <name> then log session-close
   ```
-  Check `show | compare` shows no `any` left, and test with `show security match-policies`
+  Check `show configuration security policies | display set` shows no broad member left, and test
+  with `show security match-policies`
   that traffic you meant to drop no longer matches.
 
 ---
@@ -219,14 +223,14 @@ HTTPS works before removing telnet or HTTP, and that monitoring uses v3 before r
   ```
   config system interface
       edit "<mgmt-intf>"
-          set allowaccess ping ssh https
+          set allowaccess ping ssh https snmp   # snmp only where v3 polling arrives
       next
   end
   config system global
       set admin-telnet disable
   end
   config system snmp community
-      delete <community-id>
+      delete <community-id>   # every v1/v2c community listed by `show`
   end
   config system snmp user
       edit "<user>"
@@ -272,6 +276,9 @@ own session uses until the replacement is tested.
   set network profiles interface-management-profile MGMT-ALLOW permitted-ip <mgmt-subnet>
   set network profiles interface-management-profile MGMT-ALLOW ssh yes https yes ping yes
   set network interface ethernet ethernet1/3 layer3 interface-management-profile MGMT-ALLOW
+  delete rulebase security rules allow-rdp source
+  delete rulebase security rules allow-rdp destination
+  delete rulebase security rules allow-rdp service
   set rulebase security rules allow-rdp source <partner-src> destination <rdp-host> service <rdp-svc> action allow log-end yes
   ```
 - **FortiGate:** strip mgmt protocols from the WAN interface and pin admin access to a
@@ -304,6 +311,10 @@ own session uses until the replacement is tested.
   delete security zones security-zone untrust host-inbound-traffic system-services ssh
   delete security zones security-zone untrust host-inbound-traffic system-services https
   set security zones security-zone mgmt host-inbound-traffic system-services ssh
+  # Existing rule: edit it where it is (zone-pair path if that is what it is), lists first.
+  delete security policies global policy allow-rdp match source-address
+  delete security policies global policy allow-rdp match destination-address
+  delete security policies global policy allow-rdp match application
   set security policies global policy allow-rdp match from-zone untrust
   set security policies global policy allow-rdp match to-zone dmz
   set security policies global policy allow-rdp match source-address <partner-src>
@@ -326,6 +337,7 @@ rotate any weak/shared pre-shared key to a long unique secret stored out of band
 - **Cisco ASA/FTD:** IKEv2 proposal + AES-GCM IPsec proposal, PFS on the crypto map,
   and disable IKEv1 aggressive mode:
   ```
+  no crypto ikev2 policy <weak-policy-number>
   crypto ikev2 policy 10
    encryption aes-256
    integrity sha256
@@ -344,6 +356,8 @@ rotate any weak/shared pre-shared key to a long unique secret stored out of band
   set network ike crypto-profiles ipsec-crypto-profiles STRONG-IPSEC esp encryption aes-256-gcm authentication none
   set network ike crypto-profiles ipsec-crypto-profiles STRONG-IPSEC dh-group group14
   set network ike gateway <gw> protocol version ikev2
+  set network ike gateway <gw> protocol ikev2 ike-crypto-profile STRONG-IKE
+  set network tunnel ipsec <tunnel> auto-key ipsec-crypto-profile STRONG-IPSEC
   set network ike gateway <gw> protocol ikev2 dpd enable yes
   ```
 - **FortiGate:** strong phase1/phase2 proposals, IKEv2, PFS enabled, main mode:
@@ -371,11 +385,16 @@ rotate any weak/shared pre-shared key to a long unique secret stored out of band
   set security ike proposal IKE-PROP authentication-algorithm sha-256
   set security ike proposal IKE-PROP encryption-algorithm aes-256-cbc
   set security ike policy IKE-POL mode main
+  # `set` appends, so clear the weak offers first:
+  delete security ike policy IKE-POL proposals
+  delete security ike policy IKE-POL proposal-set
   set security ike policy IKE-POL proposals IKE-PROP
   set security ike gateway <gw> version v2-only
   set security ipsec proposal IPSEC-PROP protocol esp
   set security ipsec proposal IPSEC-PROP encryption-algorithm aes-256-gcm
   set security ipsec policy IPSEC-POL perfect-forward-secrecy keys group14
+  delete security ipsec policy IPSEC-POL proposals
+  delete security ipsec policy IPSEC-POL proposal-set
   set security ipsec policy IPSEC-POL proposals IPSEC-PROP
   ```
 
@@ -389,13 +408,15 @@ sure the rulebase ends with an explicit logged deny-all. **[lockout risk]** Reor
 deleting and adding a deny-all all change what passes.
 
 - **Cisco ASA/FTD:** insert the specific ACE at a line number ahead of the broad one and add a
-  terminal logged deny. Remove only an exact duplicate (same action, protocol, addresses and
-  ports). The broad rule that shadows another is not a duplicate: tightening it is a separate
+  terminal logged deny. Remove only a redundant line that matches the same traffic as the one
+  you keep (ASA refuses identical ACEs, so it is spelled differently, for example `host`
+  against `object`), by its own text, never the kept line. If the specific line already exists
+  lower down, `no` it and re-add it at the line number in the same session. The broad rule that shadows another is not a duplicate: tightening it is a separate
   step, after `show access-list` hit counts show what it carries.
   ```
   access-list OUTSIDE_IN line 5 extended permit tcp object SRC-OBJ object DST-OBJ eq <port> log
-  ! exact duplicate only:
-  no access-list OUTSIDE_IN extended permit tcp object SRC-OBJ object DST-OBJ eq <port>
+  ! a redundant line only, spelled differently from the one you keep:
+  no access-list OUTSIDE_IN extended permit tcp host <src-ip> host <dst-ip> eq <port>
   access-list OUTSIDE_IN extended deny ip any any log
   ```
 - **Palo PAN-OS:** reorder the rule above the shadowing rule, delete the redundant
@@ -417,6 +438,8 @@ deleting and adding a deny-all all change what passes.
           set srcaddr "all"
           set dstaddr "all"
           set action deny
+          set schedule "always"
+          set service "ALL"
           set logtraffic all
       next
   end
@@ -603,6 +626,8 @@ them only on a dedicated management zone/interface. SRX is authoritative below. 
   ```
   delete security zones security-zone untrust interfaces <if> host-inbound-traffic system-services ssh
   ```
+  If the zone or interface allows `system-services all`, deleting one service does nothing:
+  delete `all` and set only the services needed. Also remove `telnet` and `http` if present.
   Removing an interface's last host-inbound statement makes the zone's set apply again. Check
   what the zone allows, and if it is broader, set the services the interface should keep first.
   Confirm your own session does not use that service, and apply with `commit confirmed`.
@@ -676,7 +701,8 @@ Verify (SRX): `show configuration system login | display set`.
 
 - **Vendor-neutral:** decide explicitly — either manage IPv6 with policies mirroring
   IPv4 intent (including a final logged IPv6 deny), or disable IPv6 on transit
-  interfaces so it cannot bypass IPv4-only policy.
+  interfaces so it cannot bypass IPv4-only policy. **[lockout risk]** Check nobody manages the
+  device over IPv6 first.
 - **SRX:** add `any-ipv6`-scoped policies (or a global IPv6 deny); Cisco: `ipv6
   access-list` bound per interface; Palo: explicit ipv6 rules (wildcard `any` covers
   both — verify intent); FortiGate: `config firewall policy6` (or unified policy) with
@@ -717,7 +743,8 @@ Verify (SRX): `show configuration system login | display set`.
 Vendor-neutral: a rule whose name asserts "deny" or "block" but whose configured action
 is permit (or vice versa) is a real-world misconfiguration that misleads reviewers. Confirm
 the intended behavior, then either change the action to match the name, or rename the rule
-to match its action. Always add logging.
+to match its action. Always add logging. **[lockout risk]** Changing a permit to deny stops
+whatever it carries; check hit counts and sessions first.
 
 - **Cisco ASA/FTD:** to fix a rule named "DENY-X" that incorrectly permits, change the
   ACE to deny and add logging; or rename the ACL entry to "ALLOW-X" if permit was intended:

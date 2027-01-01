@@ -93,7 +93,8 @@ Affected: security_policies (empty — only `policies { policy-rematch }`); no _
 Why it matters: lab-vsrx-3 has zero security policies, so the device falls back to its implicit default-deny — no inter-zone traffic is permitted and, just as important, nothing is logged or inspected. This is a coverage warning rather than a verdict: an empty set can be default-deny-by-design, a partial/in-progress config, or a logical-system/tenant whose policies live elsewhere. Here there are no logical-system or tenant markers and the device has live zones and NAT, so an empty set most likely means the intended permit policies were never applied. Confidence is definitive — the set is observably empty.
 Remediation: Confirm whether this device is intended to pass inter-zone traffic. If so, add explicit permit policies for each intended flow (with logging and the relevant security services) and close the set with a final logged global deny. If it is truly default-deny-by-design, document that intent so future reviewers do not read it as a misconfiguration.
 Fix (SRX):
-  # One ordered block, deny last. Replace the placeholders; apply with commit confirmed.
+  # [lockout risk] One ordered block, deny last. Replace the placeholders. Have console access,
+  # use commit confirmed, and test from a new session before confirming.
   set security policies global policy 200-TRUST-EGRESS match from-zone trust
   set security policies global policy 200-TRUST-EGRESS match to-zone untrust
   set security policies global policy 200-TRUST-EGRESS match source-address <trust-nets>
@@ -179,7 +180,8 @@ Fix (SRX):
   set security policies global policy 250-V6-EGRESS then permit
   set security policies global policy 250-V6-EGRESS then log session-close
   insert security policies global policy 250-V6-EGRESS before policy 999-DENY-REST
-  # If IPv6 is not intended on the edge, instead remove the address:
+  # If IPv6 is not intended on the edge, instead remove the address ([lockout risk] if you
+  # manage the device over IPv6):
   # delete interfaces ge-0/0/0 unit 0 family inet6
 ```
 
