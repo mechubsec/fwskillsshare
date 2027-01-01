@@ -81,6 +81,11 @@ be `ge-0/0/(N+1)` (L1, see [output-format.md](output-format.md#port-names)).
 `node0.load.set` is this file with every `#` line removed (L2), and the IPsec
 lines below are written uncommented to `node0.ipsec.set`.
 
+The ICL encryption lines assume a physical SRX with the Junos IKE package, where
+`ha-link-encryption` is expected to commit; that and the pre-shared-key form are unverified, so
+dry-run first. On a vSRX in default mode `ha-link-encryption` fails commit check (L13): leave
+those lines and `vpn-profile` out and record a gap row.
+
 ```junos
 # Draft output from offline analysis. Not validated on a device and not production-ready.
 # ---- common ----
@@ -98,20 +103,23 @@ set chassis high-availability services-redundancy-group 1 monitor interface ge-0
 set chassis high-availability services-redundancy-group 1 monitor interface ae0
 set chassis high-availability services-redundancy-group 1 active-signal-route <ACTIVE_SIGNAL_ROUTE>
 set chassis high-availability services-redundancy-group 1 backup-signal-route <BACKUP_SIGNAL_ROUTE>
-# ICL zone and encryption: only if the platform accepts ha-link-encryption (L13)
+# ICL zone and encryption (physical SRX; see the note above this block)
 set security zones security-zone ha-icl interfaces <ICL_IFD>.0
 set security zones security-zone ha-icl host-inbound-traffic system-services ike
 set security zones security-zone ha-icl host-inbound-traffic system-services high-availability
+set security zones security-zone ha-icl host-inbound-traffic system-services ping
 set security zones security-zone ha-icl host-inbound-traffic protocols bfd
 set security ike proposal MNHA-ICL-IKE-PROP authentication-method pre-shared-keys
 set security ike proposal MNHA-ICL-IKE-PROP dh-group group20
 set security ike proposal MNHA-ICL-IKE-PROP encryption-algorithm aes-256-gcm
+set security ike proposal MNHA-ICL-IKE-PROP lifetime-seconds 28800
 set security ike policy MNHA-ICL-IKE-POL proposals MNHA-ICL-IKE-PROP
 # set the PSK by hand on each node: security ike policy MNHA-ICL-IKE-POL pre-shared-key
 set security ike gateway MNHA-ICL-IKE-GW ike-policy MNHA-ICL-IKE-POL
 set security ike gateway MNHA-ICL-IKE-GW version v2-only
 set security ipsec proposal MNHA-ICL-IPSEC-PROP protocol esp
 set security ipsec proposal MNHA-ICL-IPSEC-PROP encryption-algorithm aes-256-gcm
+set security ipsec proposal MNHA-ICL-IPSEC-PROP lifetime-seconds 3600
 set security ipsec policy MNHA-ICL-IPSEC-POL perfect-forward-secrecy keys group20
 set security ipsec policy MNHA-ICL-IPSEC-POL proposals MNHA-ICL-IPSEC-PROP
 set security ipsec vpn MNHA-ICL-VPN ha-link-encryption
@@ -130,7 +138,7 @@ set interfaces ge-0/0/5 unit 0 family inet address <NODE0_TRUST_IP>/24
 set protocols bgp group isp neighbor 198.51.100.1 peer-as 64496
 set protocols bgp group isp export <BGP_EXPORT_POLICY>
 set routing-options static route 0.0.0.0/0 next-hop 198.51.100.1
-set interfaces <ICL_IFD> unit 0 family inet address <NODE0_ICL_IP>/30
+set interfaces <ICL_IFD> unit 0 family inet address <NODE0_ICL_IP>/<ICL_PLEN>
 set chassis high-availability local-id 1 local-ip <NODE0_ICL_IP>
 set chassis high-availability peer-id 2 peer-ip <NODE1_ICL_IP>
 set chassis high-availability peer-id 2 interface <ICL_IFD>.0
@@ -194,6 +202,7 @@ addresses, `local-id 2` / `peer-id 1` (and `peer-id 1` on each SRG),
 | T8 | `... redundancy-group 1 interface-monitor ge-0/0/3 weight 255` | `monitor interface ae0` (SRG1) | caveat | Weights do not translate; thresholds re-chosen with the user |
 | T8 | decision record: reth0 detection `BFD + interface` (no cluster source line) | none; BFD monitor is a candidate only | caveat | BFD timers/syntax to verify in a lab; stanza is unconfirmed (vendor-evidence `## Uncertain`) and not emitted |
 | T10 | `set interfaces fab0 fabric-options member-interfaces ge-0/0/2` | ICL stanzas with placeholders | unsupported | Build a routed ICL (IPsec-encrypted here, recommended); do not reuse fab ports |
+| T29 | no cluster source (new ICL zone) | `ha-icl` zone with IKE, HA, ping and BFD host-inbound | caveat | Confirm the zone allows only what the ICL needs |
 | T14 | `set security ike gateway gw-branch external-interface reth2.0` | commented `ipsec-srg` block on SRG1 | caveat | Operator applies after review; branch peer 203.0.113.50 must target `<FLOATING_VPN_IP>`; PSK re-entered |
 | T17 | `set protocols bgp group isp neighbor 198.51.100.1` | node-local BGP neighbor, export `<BGP_EXPORT_POLICY>` | caveat | Re-peer ISP with two node addresses; policy must advertise pool 203.0.113.64/29 from the SRG1 active node (`srx-mnha` mnha-config-patterns.md) |
 | T17 | `set routing-options static route 0.0.0.0/0 next-hop 198.51.100.1` | node-local static default | caveat | Next hop is on the untrust LAG; confirm each node reaches 198.51.100.1 |
@@ -201,7 +210,7 @@ addresses, `local-id 2` / `peer-id 1` (and `peer-id 1` on each SRG),
 | T21 | platform and release | verdict uncertain | caveat | Check Feature Explorer (E7) |
 ```
 
-Totals: 4 converted, 12 caveat, 0 manual, 3 unsupported. Open manual items: none.
+Totals: 4 converted, 13 caveat, 0 manual, 3 unsupported. Open manual items: none.
 
 The fixture has no `system login`, `snmp` or `syslog` stanzas outside the node groups, so there is no T24 row; a real cluster with them gets one `manual` row (system baseline preserved by the runbook's targeted deletes).
 
@@ -217,6 +226,8 @@ The fixture has no `system login`, `snmp` or `syslog` stanzas outside the node g
 | <NODE0_ICL_IP> | node0 ICL local address | node0.set, runbook phase 4 | user | needed |
 | <NODE1_ICL_IP> | node1 ICL local address | node1.set, runbook phase 2 | user | needed |
 | <LIVENESS_MIN>, <LIVENESS_MULT> | ICL liveness timers | both, runbook phase 2 | user | needed |
+| <ICL_PLEN> | ICL subnet prefix length | both | user | needed |
+| <ICL_PSK> | pre-shared key, typed on each node and never written to a file | runbook phases 2, 4 | user | needed if encrypted |
 | <ICL_IFD> | ICL dedicated port or LAG | both, runbook phase 2 | user | needed |
 | <DEVICE_COUNT> | `aggregated-devices ethernet device-count` for ae0 | both, runbook phase 2 | user | needed |
 | <BFD_MIN_INTERVAL> | BFD minimum interval for SRG1 detection (candidate only, syntax unconfirmed) | none emitted | user | n/a until BFD syntax verified (T8 caveat) |

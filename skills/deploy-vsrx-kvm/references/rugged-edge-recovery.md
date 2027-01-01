@@ -68,7 +68,7 @@ Run from cron every 10 minutes; each run must finish well inside 10 minutes.
 
 1. Raise the CPU clock to speed boot (turbo on).
 2. Destroy the VM and delete its disk and old init ISO.
-3. Choose the saved rescue config, else a default one; write it as the file the
+3. Choose the newest saved rescue config that passed the check, else a default one; write it as the file the
    vSRX reads from an attached CD image, and build that ISO.
 4. Copy a pristine Junos qcow2 (default named in a small text file, or passed
    in to start over with a different release) over the VM disk, start the VM.

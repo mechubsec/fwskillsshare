@@ -181,7 +181,7 @@ translation and output generation verbatim.
 ```
 | Segment / reth | Purpose | Mode | Upstream | SRG | Detection | Decision source |
 |---|---|---|---|---|---|---|
-| reth1 (trust) | Routers, OSPF | routed | per-node LAG ae1 | SRG2 | BFD | user-confirmed (round 1) |
+| reth1 (trust) | Routers, OSPF | routed | per-node LAG ae1 | SRG1 | BFD | user-confirmed (round 1) |
 | reth2 (dmz) | Static-gateway servers | default-gateway | per-node LAG ae2, MAC move ok | SRG1 | IP monitoring | user-confirmed (round 3) |
 ```
 
@@ -203,13 +203,12 @@ RG priorities as the proposal; the user confirms them.
 ```
 | SRG | Segments | Deployment type | Priority node0 / node1 | Preempt | Decision source |
 |---|---|---|---|---|---|
-| SRG1 | reth2 | switching | 200 / 100 | no | user-confirmed (round 3) |
-| SRG2 | reth1 | routing | 200 / 100 | no | user-confirmed (round 3) |
+| SRG1 | reth1, reth2 | hybrid | 200 / 100 | no | user-confirmed (round 3) |
 ```
 
 SRG0 (active/active L4-L7 services, no IPsec) is chosen per topic 3 and gets a
 row here only when the user opts into it; the decision-record example above
-uses SRG1 and SRG2 only.
+uses one hybrid SRG1.
 
 ### Global decisions
 

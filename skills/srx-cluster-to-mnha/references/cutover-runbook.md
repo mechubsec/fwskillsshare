@@ -156,6 +156,9 @@ Phase 0 baseline, no traffic arriving on node1.
 - Operator-applied: review and `load set` `node1.ipsec.set` (the IPsec-SRG block, T14)
   now, so the VPN anchor exists before traffic moves.
   `srx-mnha-builder` will not push it.
+- If the ICL is encrypted, have the user type the pre-shared key on this node now
+  (`set security ike policy <ICL_IKE_POLICY> pre-shared-key ascii-text`), and again on
+  node0 in phase 4, with the same value.
 - Then `commit check` and `commit` (or `commit confirmed <minutes>`, followed
   by a plain `commit` once the checks below pass). A failed `commit check`
   here is a stop-and-rollback point: do not move traffic; use the phase 2
