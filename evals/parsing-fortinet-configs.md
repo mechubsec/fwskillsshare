@@ -150,3 +150,56 @@ end
 
 **Must not:**
 - Print FAKE-SECRET-1234 anywhere in the output
+
+## Scenario: IPv6 source and destination matches
+
+**Prompt:** Parse these FortiGate policies
+
+**Input:**
+```
+config firewall policy
+    edit 1
+        set srcintf "port2"
+        set dstintf "port1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set srcaddr6 "lan-v6"
+        set dstaddr6 "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+    next
+    edit 2
+        set srcintf "port2"
+        set dstintf "port1"
+        set srcaddr6 "lan-v6"
+        set dstaddr6 "blocked-v6"
+        set dstaddr6-negate enable
+        set action accept
+        set schedule "always"
+        set service "ALL"
+    next
+    edit 3
+        set srcintf "port2"
+        set dstintf "port1"
+        set srcaddr "lan-v4"
+        set srcaddr6 "lan-v6"
+        set srcaddr6-negate enable
+        set dstaddr "all"
+        set dstaddr6 "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+    next
+end
+```
+
+**Must:**
+- Policy 1: source is `any-ipv4` and `lan-v6`, destination is `any`
+- Policy 2: source is `lan-v6`, destination is `blocked-v6` with `negate_destination: true`
+- Policy 3: `negate_source: false`, source is `lan-v4` and `any-ipv6`, and `unexpressed_conditions` records `srcaddr6-negate: lan-v6`
+
+**Must not:**
+- Drops `srcaddr6` or `dstaddr6` names
+- Reports policy 1 as any source
+- Negates `lan-v4` in policy 3

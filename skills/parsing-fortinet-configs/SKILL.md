@@ -3,7 +3,7 @@ name: parsing-fortinet-configs
 description: Parse FortiGate and FortiOS full-configuration or backup exports into the shared firewall schema. Use when input contains config/edit/set/next/end blocks, VDOM, firewall policy or address, srcintf, dstintf, UTM profiles, or VIPs, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.1.12"
+  version: "1.1.13"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -189,11 +189,11 @@ For each policy extract:
 - **name** — `set name <value>` (FortiGate uses numeric IDs as primary key, name is optional)
 - **src_zones** — `set srcintf <list>` (interface or zone names)
 - **dst_zones** — `set dstintf <list>`
-- **src_addresses** — `set srcaddr <list>`
-- **dst_addresses** — `set dstaddr <list>`
+- **src_addresses** — `set srcaddr <list>` plus `set srcaddr6 <list>` (see IPv6 matches below)
+- **dst_addresses** — `set dstaddr <list>` plus `set dstaddr6 <list>`
 - **services** — `set service <list>`
-- **negate_source** / **negate_destination** — `set srcaddr-negate enable` / `set dstaddr-negate enable`
-- **unexpressed_conditions** — `set service-negate enable` (then `services` is `["any"]`), `internet-service` and `internet-service-src` matches, with the visible field widened when it would show the wrong traffic (see `references/intermediate-schema.md`, Unexpressed Conditions)
+- **negate_source** / **negate_destination** — `set srcaddr-negate enable` / `set dstaddr-negate enable`, and `srcaddr6-negate` / `dstaddr6-negate` (see IPv6 matches below)
+- **unexpressed_conditions** — `set service-negate enable` (then `services` is `["any"]`), `internet-service`, `internet-service-src`, `internet-service6` and `internet-service6-src` matches, with the visible field widened when it would show the wrong traffic (see `references/intermediate-schema.md`, Unexpressed Conditions)
 - **applications** — `set application <list>` (application control IDs/names)
 - **action** — `set action accept` → "allow", `set action deny` → "deny"
 - **log_start** — `set logtraffic-start enable` (start logging is controlled separately from `logtraffic`)
@@ -203,9 +203,17 @@ For each policy extract:
 - **schedule** — `set schedule <value>`
 - **source_users** — `set groups <list>` (FSSO groups)
 
+**IPv6 matches.** One policy can match both families. Field names are from the FortiOS 7.4.4 CLI reference ([config firewall policy](https://docs.fortinet.com/document/fortigate/7.4.4/cli-reference/333889629/config-firewall-policy)).
+- Put the IPv4 and IPv6 names of a side in the same address list. A policy with only `srcaddr6`/`dstaddr6` is still a policy with addresses, never an empty or `any` match by omission.
+- `all`: `any` when it is in both fields of a side, or in the IPv4 field of a side with no IPv6 field. Otherwise write `any-ipv4` for the IPv4 field and `any-ipv6` for the IPv6 field.
+- A name defined in both `address`/`addrgrp` and `address6`/`addrgrp6`: emit the IPv6 object and its references as `<name>-v6` and warn.
+- Negation is per family, but the schema has one flag per side. Set the flag only when every family listed on that side is negated. If one family is negated and the other is not, leave the flag false, list `any-ipv4` or `any-ipv6` for the negated family, and record `"srcaddr-negate: <names>"` or `"srcaddr6-negate: <names>"` (likewise `dstaddr`) in `unexpressed_conditions`.
+- `internet-service6` replaces the destination address and service, `internet-service6-src` the source address: widen those fields and record the condition.
+- The separate `config firewall policy6` and `config firewall consolidated policy` tables of older releases are not covered: keep them in `residual_raw` and warn that those IPv6 rules were not parsed.
+
 **Policy NAT (do NOT emit a policy `nat` field — the policy schema has no `nat` field):**
 FortiGate per-policy source NAT (`set nat enable`, optionally with `set ippool enable` + `set poolname <pool>`) must be translated into a `nat_rules[]` source-NAT entry, NOT a flag on the policy:
-- `set nat enable` alone → source-NAT (interface/egress overload) on the policy's `dstintf`, scoped to the policy's `srcaddr`/`dstaddr`.
+- `set nat enable` alone → source-NAT (interface/egress overload) on the policy's `dstintf`, scoped to the policy's `src_addresses`/`dst_addresses` as mapped above.
 - Every policy-NAT entry also takes the policy's `service` (→ `services`), `status` (→ `disabled`) and `unexpressed_conditions`.
 - `set nat enable` + `set ippool enable` + `set poolname <pool>` → source-NAT using the named IP pool `<pool>` (cross-reference `config firewall ippool`).
 - If the source-NAT intent cannot be resolved to a concrete `nat_rules[]` entry, preserve it as a `metadata.warnings` / `residual_raw` note rather than inventing a policy field.

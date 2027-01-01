@@ -88,7 +88,7 @@ Normalize a vendor config into the shared schema that everything else builds on.
 | [parsing-checkpoint-configs](./skills/parsing-checkpoint-configs/SKILL.md) | 0.1.4 draft | Check Point R80+ `show` exports, ShowPolicyPackage and Gaia clish. **Untested on real exports** |
 | [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.12 | Cisco ASA and FTD `show running-config` |
 | [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.12 draft | Cisco Secure Firewall FMC/FDM JSON exports |
-| [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.12 | FortiGate / FortiOS `show full-configuration` |
+| [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.13 | FortiGate / FortiOS `show full-configuration` |
 | [parsing-opnsense-configs](./skills/parsing-opnsense-configs/SKILL.md) | 0.1.4 draft | OPNsense `config.xml` and firewall REST API JSON. **Untested apart from one lab firewall** |
 | [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) | 1.1.12 | PAN-OS and Panorama, XML or set format |
 | [parsing-sonicwall-configs](./skills/parsing-sonicwall-configs/SKILL.md) | 0.1.4 draft | SonicWall SonicOS 7 API JSON and CLI exports. **Untested on real exports** |
@@ -126,7 +126,7 @@ Vendor-neutral, driven off the parsed schema.
 | Skill | Version | What it does |
 |---|---|---|
 | [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.5.5 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
-| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.1.6 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
+| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.1.7 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
 | [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.1.4 | Compare two configs by meaning: drift, HA parity, migration checks |
 
 ### NGFW compliance playbooks
