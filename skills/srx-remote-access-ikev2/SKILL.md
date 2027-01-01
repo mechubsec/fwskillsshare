@@ -3,7 +3,7 @@ name: srx-remote-access-ikev2
 description: Plan, review, and troubleshoot remote-access IPsec on Juniper SRX for native OS IKEv2 clients (Android; iOS and Windows caveats) and Juniper Secure Connect (JSC). Use when handling dial-up IKEv2 with RADIUS authorization from the IKE-ID, config-payload address pools (v4 and v6), seeded PSK versus RSA certificates, Android client limits, the EAP-MSCHAPv2 padding bug, iOS dropping at first rekey, set security remote-access profiles and client-config, JIMS user identity, landing JSC users in a tenant EVPN/VXLAN VRF, VRF-to-zone (25.4), or the junos-ike (IKED) requirement.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, remote-access, ikev2, android, ios, juniper-secure-connect, jsc, jims, radius, config-payload, pico-cell, junos-ike, iked, evpn-vxlan, vrf-to-zone]
@@ -26,7 +26,7 @@ metadata:
 - [Hand-offs](#hand-offs)
 - [References](#references)
 
-> **STATUS: draft (v0.1.1).** Built from two HPE TechPost articles by Karel
+> **STATUS: draft (v0.1.2).** Built from two HPE TechPost articles by Karel
 > Hendrych, credited with permission: "com.android.ipsec IKEv2 vs SRX"
 > (2025-04-13) and "SRX Secure Fabric Entry Point" (2026-03-04), plus a
 > commit-check run on vSRX 26.2R1.7 on 2026-12-18. Both articles describe lab
@@ -88,14 +88,29 @@ sidenote); factor that into a native-client decision.
 Both sources require IKED rather than the older KMD IKE daemon.
 
 - Check: `show version | match ike` should list a `JUNOS ike` package.
-- Source statement (Android article): SRX1600, SRX2300, SRX4300 and SPC3 ship
-  with IKED; branch SRX models do not support it.
-- Source statement (Secure Fabric article, newer): SRX1600, SRX2300, SRX4120,
-  SRX4300, SRX4700 and SPC3/RE3 ship with IKED; branch SRX3xx do not support it.
-  vSRX and SRX4100/4200/4600 need `request system software add
-  optional://junos-ike.tgz` (an approval-gated software change).
+- `junos-ike` is installed by default from these releases ([Juniper IPsec VPN
+  overview](https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/topics/topic-map/security-ipsec-vpn-overview.html),
+  checked 2027-01-01):
+
+  | Platform | Default from |
+  |---|---|
+  | SPC3 with RE3 (SRX5000) | 19.4R1 |
+  | SRX1600, SRX2300 | 23.4R1 |
+  | SRX4300 | 24.2R1 |
+  | SRX4700 | 24.4R1 |
+  | SRX1500, SRX4100/4200/4600, vSRX 3.0 | 25.2R1 |
+
+- Before that, vSRX 3.0 (20.3R1+), SRX1500 and SRX4100/4200/4600 (22.3R1+) need
+  `request system software add optional://junos-ike.tgz` (approval-gated).
+- SRX300/320/340/345/380 are not in that table, and both source articles say
+  branch models do not support IKED, so do not plan Part A on them. That is not
+  a verdict on Secure Connect: [Juniper's license
+  page](https://www.juniper.net/documentation/us/en/software/license/juniper-licensing-user-guide/topics/concept/licenses-for-jsc.html)
+  lists SRX300 to SRX380. Check support for the release before answering.
+- SRX4120 is named as shipping with IKED by the Secure Fabric article; the
+  Juniper table does not list it.
 - The default vSRX 3.0 image in the Android article ran KMD until the package
-  was added. The lab vSRX 26.2R1.7 used for commit checks lists no IKE package;
+  was added. The lab vSRX 26.2R1.7 used for commit checks lists no IKE package, which the table above does not explain;
   see [What vSRX can and cannot check](#what-vsrx-can-and-cannot-check).
 
 ## Part A: native IKEv2 clients

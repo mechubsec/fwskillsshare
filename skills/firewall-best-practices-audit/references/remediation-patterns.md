@@ -565,8 +565,9 @@ delete it. SRX is authoritative below.
   application-services`:
   ```
   set security policies global policy <name> then permit application-services utm-policy <utm-name>
-  set security policies global policy <name> then permit application-services application-firewall rule-set <appfw-rs>
   ```
+  AppFW rule sets are deprecated since Junos 18.2R1: for application control, use
+  `match dynamic-application` in the policy instead of adding a new AppFW attachment.
 - **Cross-vendor:** Palo PAN-OS attach a `profile-setting profiles`/`group <name>` to
   the security rule; FortiGate set `utm-status enable` plus the relevant
   `av-profile`/`ips-sensor`/`webfilter-profile` on the policy; Cisco FTD reference the

@@ -3,7 +3,7 @@ name: srx-policy
 description: Design, migrate, configure, audit, and troubleshoot Juniper SRX security policy on Junos 23.x+, including Branch SRX300/SRX400 platforms. Use when handling global or zone policy, address and application objects, AppID, AppFW, NGWF, EWF, SecIntel, ATP, logging, rule order, hit counts, default deny, or cross-VLAN mDNS and SSDP boundaries.
 license: MIT
 metadata:
-  version: "1.4.3"
+  version: "1.4.4"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, security-policy, global-policy, zone-policy, appid, appfw, application-firewall, web-filtering, ngwf, next-gen-web-filtering, enhanced-web-filtering, utm, secintel, atp, migration, mdns, ssdp, multicast, cross-vlan-discovery]
@@ -175,7 +175,7 @@ Guidance:
 
 ## Application Firewall / AppID Pattern
 
-AppFW is not the same thing as the base policy `match application` field. Base policy applications are port/protocol applications. AppFW can match dynamic layer-7 application signatures and then permit or deny inside an already-permitted security policy.
+Use **unified policies** to match layer-7 applications: `match dynamic-application` in the security policy itself, alongside `match application` (port/protocol applications). The older AppFW hierarchy (`security application-firewall rule-sets`) is deprecated since Junos 18.2R1 ([Juniper](https://www.juniper.net/documentation/us/en/software/junos/application-identification/topics/topic-map/security-application-firewall.html)); treat it as legacy, for maintaining existing rule sets only. Do not combine a traditional AppFW rule set and `match dynamic-application` in the same policy.
 
 Prerequisites to verify:
 
@@ -190,33 +190,30 @@ show services application-identification application summary
 show services application-identification group summary
 ```
 
-Example AppFW rule-set attached to a global policy:
+Example unified policy (not lab-tested in this repository; `commit check` it on your release). The deny must sit above the broader permit:
 
 ```junos
-set security application-firewall rule-sets APPFW-STREAMING rule BLOCK-YOUTUBE-STREAM match dynamic-application junos:YOUTUBE-STREAM
-set security application-firewall rule-sets APPFW-STREAMING rule BLOCK-YOUTUBE-STREAM then deny
-set security application-firewall rule-sets APPFW-STREAMING default-rule permit
-
-set security policies global policy 200-USERS-WEB match from-zone USERS
-set security policies global policy 200-USERS-WEB match to-zone INTERNET
-set security policies global policy 200-USERS-WEB match source-address NET-USERS
-set security policies global policy 200-USERS-WEB match destination-address any
-set security policies global policy 200-USERS-WEB match application APP-WEB
-set security policies global policy 200-USERS-WEB then permit application-services application-firewall rule-set APPFW-STREAMING
-set security policies global policy 200-USERS-WEB then log session-close
-set security policies global policy 200-USERS-WEB then count
+set security policies global policy 190-BLOCK-YOUTUBE match from-zone USERS
+set security policies global policy 190-BLOCK-YOUTUBE match to-zone INTERNET
+set security policies global policy 190-BLOCK-YOUTUBE match source-address NET-USERS
+set security policies global policy 190-BLOCK-YOUTUBE match destination-address any
+set security policies global policy 190-BLOCK-YOUTUBE match application any
+set security policies global policy 190-BLOCK-YOUTUBE match dynamic-application junos:YOUTUBE-STREAM
+set security policies global policy 190-BLOCK-YOUTUBE then deny
+set security policies global policy 190-BLOCK-YOUTUBE then log session-init
+set security policies global policy 190-BLOCK-YOUTUBE then count
+insert security policies global policy 190-BLOCK-YOUTUBE before policy 200-USERS-WEB
 ```
 
 Verification:
 
 ```text
-show security application-firewall rule-set APPFW-STREAMING
 show services application-identification application summary | match <app>
 show security policies hit-count
 show security flow session source-prefix <client> extensive
 ```
 
-Pitfall: if the base policy does not permit the flow, AppFW never gets a chance to inspect it. Conversely, if the base policy is `application any` and AppFW default-rule is `permit`, you may have built a broad allow with only a narrow AppFW deny.
+Pitfall: identification takes the first few packets, so a session can be admitted before the application is known. Test that the block actually takes effect.
 
 ## Web Filtering / UTM Attachment: Prefer NGWF, Treat EWF as Existing-Estate
 
@@ -235,7 +232,9 @@ Full NGWF and EWF configuration patterns, the SSL initiation profile, verificati
 
 Use conservative fallback behavior. If the cloud/reputation service is unavailable, decide deliberately whether to fail open (`permit` / `log-and-permit`) or fail closed (`block`) for the `default` fallback leaf, and set the granular fallback leaves (`server-connectivity`, `timeout`, `too-many-requests`) per traffic-class requirements rather than as a uniform global setting. Leaf-value note: `fallback-settings default log-and-permit` commits on current images (verified on vSRX 24.4R1 for both `ng-juniper` and `juniper-enhanced`); some older guidance restricts the `default` leaf to `permit`/`block` — validate on your target release.
 
-Important IPv6 caveat from Juniper's policy documentation: Content Security for IPv6 sessions is not supported in the referenced policy documentation. If a policy uses wildcard `any` and Content Security features are enabled, use `any-ipv4` for the inspected policy and create separate IPv6 rules without unsupported Content Security services.
+Important IPv6 caveat from Juniper's policy documentation: Content Security for IPv6 sessions is not supported in the referenced policy documentation. If a policy uses wildcard `any` and Content Security features are enabled, use `any-ipv4` for the inspected policy and handle IPv6 in separate rules.
+
+An IPv6 permit without those services is **uninspected**: clients that prefer IPv6 get no web filtering or antivirus. For web egress, deny IPv6 (`any-ipv6`) by default so clients fall back to IPv4, and permit it only with the policy owner's recorded acceptance of the gap. Support may differ by platform and release, so check Juniper Feature Explorer for yours.
 
 ## SecIntel and ATP Placement
 
@@ -344,7 +343,7 @@ show applications
 show services application-identification version
 show services application-identification application summary | match <name>
 show services application-identification group summary | match <name>
-show security application-firewall rule-set <rule-set-name>
+show security application-firewall rule-set <rule-set-name>   # legacy AppFW only
 ```
 
 Web filtering / UTM:
@@ -374,7 +373,7 @@ commit confirmed 10
 | Zone-to-zone policy hit instead of global design | Legacy policies remain active or evaluation expectation is wrong | Full `show configuration security policies` | Consolidate into global policy and remove/disable duplicates after testing |
 | AppFW rule has zero hits | Base policy not permitting flow, AppID package missing, wrong dynamic app | AppID version, AppFW rule-set counters, session policy | Install AppID package, fix base policy, choose correct dynamic app/group |
 | Web filtering attached but no filtering | UTM policy not under `then permit`, license/service unavailable, wrong profile, wrong engine type (`ng-juniper` vs `juniper-enhanced`), or cloud/DNS/routing issue | Web-filtering status/statistics, policy config, license, DNS/routing, logs | Attach UTM policy correctly, verify license/cloud/release, confirm expected NGWF/EWF type, fix profile and reachability |
-| IPv6 policy commit error with content security | Content Security not supported for IPv6 in referenced docs | Commit error and policy match wildcard | Split IPv4 inspected policy using `any-ipv4`; create separate IPv6 policy without unsupported services |
+| IPv6 policy commit error with content security | Content Security not supported for IPv6 in referenced docs | Commit error and policy match wildcard | Split IPv4 inspected policy using `any-ipv4`; handle IPv6 in a separate policy, denying web egress unless the uninspected path is accepted |
 | Migrated policy table is huge and repetitive | Zone-to-zone conversion copied one logical rule into many contexts | Count repeated source/destination/app/action rows | Rebuild as global policies with multi-zone matches where intent is identical |
 | Existing sessions ignore policy change | Session state persists | Session table, policy-rematch expectations | Clear selected sessions or plan maintenance; use policy rematch features only when understood |
 | Commit disrupts traffic | Policy database recompilation and forwarding-plane update | Change window logs, eligibility check | Stage changes, use `commit confirmed`, investigate `lookup-intact-on-commit` eligibility |
@@ -398,7 +397,7 @@ commit confirmed 10
 
 8. **Ignoring license/package state.** AppID, enhanced web filtering, SecIntel, and ATP behavior can depend on licenses, subscriptions, cloud connectivity, and installed packages.
 
-9. **Mixing IPv4 and IPv6 with content security blindly.** Use IPv4-specific inspected rules when Content Security is involved, and separate IPv6 rules if unsupported.
+9. **Mixing IPv4 and IPv6 with content security blindly.** Use IPv4-specific inspected rules when Content Security is involved, and deny IPv6 web egress if unsupported, unless the policy owner accepts uninspected traffic.
 
 10. **Defaulting to EWF for new SRX designs, or calling EWF deprecated without evidence.** For Junos 23.4R1+ greenfield and modernization work, prefer NGWF when supported; keep EWF as an existing-estate or compatibility path. Say NGWF is newer/preferred for supported designs, but do not assert formal deprecation unless current Juniper documentation says so.
 

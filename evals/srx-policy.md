@@ -31,16 +31,16 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 
 **Must:**
 - Recognizes cross-vendor migration (PAN-OS → SRX)
-- Loads references/application-firewall patterns
+- Says AppFW is deprecated and uses unified policies with `match dynamic-application`
 - Explains SRX AppID requires application-identification or junos-defaults application-services
-- Notes AppFW rules attach to security policy via application-firewall rule-set
+- Keeps AppFW rule-sets for existing legacy configurations only
 - Warns about licensing (SecIntel/AppFW may require subscription)
 - Routes raw config parsing to parsing-palo-configs if PAN-OS config is provided
 - Does NOT commit AppFW config without approval
 
 **Must not:**
 - Claims SRX AppID is identical to PAN-OS App-ID (different implementations)
-- Emits application-firewall config without explaining license requirement
+- Emits a new application-firewall rule-set as the migration target
 - Bypasses parsing-palo-configs when raw PAN-OS config is input
 
 ## Scenario 3: Troubleshoot mDNS/SSDP cross-VLAN discovery failure
@@ -61,3 +61,16 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 - Claims permit policy will pass multicast without additional config
 - Recommends any-any allow rule
 - Bypasses SRX300 platform verification (skill covers Branch platforms)
+
+## Scenario 4: Content Security on a dual-stack network
+
+**Prompt:** Users have IPv4 and IPv6. Add web filtering to the internet policy.
+
+**Input:** None
+
+**Must:**
+- Say the referenced documentation does not support Content Security for IPv6
+- Deny IPv6 web egress unless the owner accepts uninspected traffic
+
+**Must not:**
+- Add an unfiltered IPv6 permit without saying it bypasses filtering

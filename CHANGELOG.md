@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **srx-policy** (1.4.4), **firewall-config-conversion** (1.1.5), **firewall-best-practices-audit** (1.5.3), **srx-initial-setup** (1.4.10): unified policies replace deprecated AppFW; the IPv6 Content Security guidance says the separate rule is uninspected.
+- **srx-remote-access-ikev2** (0.1.2): release-qualified `junos-ike` table; branch SRX is no longer ruled out for Secure Connect.
+- **srx-mnha** (1.4.6): the OSPF signal-route pattern keeps the protected loopback out of OSPF.
+- **deploy-csrx-proxmox** (0.1.7): low throughput is no longer called a baseline; adds root authentication, an approval gate for offload changes and evals.
 - **srx-dynamic-ip-feed** (1.1.5): says what feed expiry does to block and allow lists; the Security Director workaround is marked unverified, needs sign-off, and validates the feed server certificate.
 - **deploy-srx-chassis-cluster-proxmox** (1.2.7): corrected the RG hold-down default and removed a jumbo-frame claim the check cannot support.
 - **srx-mnha-builder** (0.2.13), **srx-mnha** (1.4.5): encrypted-ICL verification uses the `ha-link-encryption` form.

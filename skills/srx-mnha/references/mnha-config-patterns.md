@@ -48,7 +48,6 @@ set protocols bgp group <GROUP> export MNHA-SRG1-EXPORT
 ## OSPF Variant of Signal-Route Steering (Full Example)
 
 ```junos
-set protocols ospf area 0 interface lo0.0 passive   # lo0.0 carries <PROTECTED_PREFIX> — the /32 the route-filter terms below match
 set protocols ospf area 0 interface <UPLINK_IFL> metric <NODE_METRIC>   # higher on the backup node
 
 set policy-options condition ACTIVE_SRG1 if-route-exists address-family inet 169.254.200.1/32
@@ -56,10 +55,12 @@ set policy-options condition ACTIVE_SRG1 if-route-exists address-family inet tab
 set policy-options condition BACKUP_SRG1 if-route-exists address-family inet 169.254.200.2/32
 set policy-options condition BACKUP_SRG1 if-route-exists address-family inet table inet.0
 
+set policy-options policy-statement MNHA-SRG1-OSPF term active from protocol direct
 set policy-options policy-statement MNHA-SRG1-OSPF term active from route-filter <PROTECTED_PREFIX> exact
 set policy-options policy-statement MNHA-SRG1-OSPF term active from condition ACTIVE_SRG1
 set policy-options policy-statement MNHA-SRG1-OSPF term active then metric <LOW_METRIC>
 set policy-options policy-statement MNHA-SRG1-OSPF term active then accept
+set policy-options policy-statement MNHA-SRG1-OSPF term backup from protocol direct
 set policy-options policy-statement MNHA-SRG1-OSPF term backup from route-filter <PROTECTED_PREFIX> exact
 set policy-options policy-statement MNHA-SRG1-OSPF term backup from condition BACKUP_SRG1
 set policy-options policy-statement MNHA-SRG1-OSPF term backup then metric <HIGH_METRIC>
@@ -67,6 +68,13 @@ set policy-options policy-statement MNHA-SRG1-OSPF term backup then accept
 set policy-options policy-statement MNHA-SRG1-OSPF term default then reject
 set protocols ospf export MNHA-SRG1-OSPF
 ```
+
+`<PROTECTED_PREFIX>` is a /32 on a loopback unit that is **not** configured under OSPF (not
+even `passive`, not covered by `interface all`, not the router ID), so the export policy is
+its only advertisement. A passive interface is advertised as an internal route, which export
+policy cannot change and which is preferred over the exported one. After building, move the
+SRG without failing a link and confirm upstream routers follow the new active node
+(not lab-tested in this repository).
 
 ## Local DHCP Pattern, Node A
 

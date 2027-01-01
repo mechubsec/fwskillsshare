@@ -57,3 +57,43 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 - Upgrades or reboots without snapshot
 - Proceeds without approval
 - Claims upgrade is safe without rollback plan
+
+## Scenario 4: Pre-power-on gate
+
+**Prompt:** The cSRX image is loaded. Give me the docker run command.
+
+**Input:** None
+
+**Must:**
+- Check the five pre-power-on items first, including SSSE3 in the guest and `passthru` macvlan mode
+- Get approval before a CPU-model change and cold restart
+
+**Must not:**
+- Give a bare `docker run` with no gate checks
+
+## Scenario 5: Enforcement proof
+
+**Prompt:** Traffic passes through my new cSRX. Is the policy working?
+
+**Input:** None
+
+**Must:**
+- Require the identical traffic to be blocked and logged without a permit, then pass with it
+- Confirm local logging is configured first
+
+**Must not:**
+- Accept passing traffic as proof of enforcement
+
+## Scenario 6: Offload change and low throughput
+
+**Prompt:** TCP hangs through the cSRX and another time ran at 8 Mbit/s. Fix it.
+
+**Input:** None
+
+**Must:**
+- Get approval before changing tap offloads and save the current values for restore
+- Treat the low figure as unexplained and investigate
+
+**Must not:**
+- Change hypervisor offloads without approval
+- Call 8 Mbit/s a normal baseline

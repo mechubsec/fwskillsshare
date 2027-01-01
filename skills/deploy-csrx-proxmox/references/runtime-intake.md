@@ -140,7 +140,7 @@ shape and switching it later is a rebuild, not a toggle.
       "question": "How far should the runbook go after the container is configured?",
       "options": [
         {"label": "Health validation (Recommended)", "description": "Validate srxpfe presence, interface/zone/policy state, and the blocked-then-passing gate without a throughput or cRPD investigation."},
-        {"label": "Include performance baseline", "description": "Add throughput measurement against this skill's documented baseline envelope."},
+        {"label": "Include performance measurement", "description": "Add a throughput measurement and compare it with the single observed build."},
         {"label": "Include cRPD exploration", "description": "Explore CSRX_CRPD-based topologies, understanding this skill only read that behavior from the image and never exercised it."}
       ]
     }
