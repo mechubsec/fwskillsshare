@@ -213,8 +213,8 @@ files in the report.
 
 ## Guardrails
 
-- Every push uses commit confirmed where the server supports it; confirm only after the
-  checks pass. After any timeout or disconnect, read `show system commit` before
+- Every push uses commit confirmed; where the server has none, the user runs it at the CLI
+  (`references/mcp-server-notes.md`). Confirm only after the checks pass. After any timeout or disconnect, read `show system commit` before
   retrying: a call can complete on the device while its reply is lost.
 - While a commit confirmed is pending on a device, run only read-only commands there. On
   Junos a dry run, commit check or commit confirms it (see

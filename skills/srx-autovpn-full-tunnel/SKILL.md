@@ -228,7 +228,7 @@ Two caveats regardless of choice:
 > the hub's WAN IP. If that traffic also followed the default into the tunnel you
 > get infinite recursion and an instant black-hole. Keep the host route
 > `HUB_WAN/32 → <underlay next-hop>` (and the connected WAN `/30`) **more-specific**
-> than the new default.
+> than the new default. Commit the default last, as in [Applying Changes](#applying-changes).
 
 ### Hub
 
@@ -418,9 +418,10 @@ Confirmed commit does not protect a change that takes effect only after a reboot
 mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
 State their impact and get separate approval.
 
-VPN order: hub first, then one spoke at a time. Move the spoke's default or management-path
-routes into the tunnel last, only after the IKE and IPsec SAs are up. Keep a route to the
-hub's public address, and to the address you manage the spoke from, outside the tunnel.
+VPN order: hub first, then one spoke at a time. Before a tunnel comes up, give the spoke
+routes to the hub's public address and to the address you manage it from that are more
+specific than anything the tunnel installs (static, routing-protocol or ARI routes). Commit a
+static default into the tunnel last and on its own, after the IKE and IPsec SAs are up.
 
 ## Verification
 

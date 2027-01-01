@@ -258,9 +258,10 @@ Confirmed commit does not protect a change that takes effect only after a reboot
 mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
 State their impact and get separate approval.
 
-VPN order: hub first, then one spoke at a time. Move the spoke's default or management-path
-routes into the tunnel last, only after the IKE and IPsec SAs are up. Keep a route to the
-hub's public address, and to the address you manage the spoke from, outside the tunnel.
+VPN order: hub first, then one spoke at a time. Before a tunnel comes up, give the spoke
+routes to the hub's public address and to the address you manage it from that are more
+specific than anything the tunnel installs (static, routing-protocol or ARI routes). Commit a
+static default into the tunnel last and on its own, after the IKE and IPsec SAs are up.
 
 ## Verification
 

@@ -50,6 +50,9 @@ routing table.
 
 **Reasons to be careful**
 
+- Enabling it can drop your management session: static routes with a next hop on the
+  management network stay in the main table. Have console access, move those routes into
+  `mgmt_junos` in the same commit, and use `commit confirmed`.
 - The non-default management instance supports only the management interface
   (em0/fxp0). It is not a general-purpose management-segmentation tool and cannot
   be extended to other interfaces.

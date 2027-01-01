@@ -339,7 +339,7 @@ set security policies global policy TUNNEL-TO-LAN match application any
 set security policies global policy TUNNEL-TO-LAN then permit
 
 # Routing: default into the tunnel + ANTI-RECURSION host route to the hub WAN
-set routing-options static route 0.0.0.0/0 next-hop st0.0
+set routing-options static route 0.0.0.0/0 next-hop st0.0         # later, own commit: see Applying Changes
 set routing-options static route 10.0.0.2/32 next-hop 10.0.1.1   # anti-recursion (CRITICAL)
 ```
 
@@ -362,9 +362,10 @@ Confirmed commit does not protect a change that takes effect only after a reboot
 mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
 State their impact and get separate approval.
 
-VPN order: hub first, then one spoke at a time. Move the spoke's default or management-path
-routes into the tunnel last, only after the IKE and IPsec SAs are up. Keep a route to the
-hub's public address, and to the address you manage the spoke from, outside the tunnel.
+VPN order: hub first, then one spoke at a time. Before a tunnel comes up, give the spoke
+routes to the hub's public address and to the address you manage it from that are more
+specific than anything the tunnel installs (static, routing-protocol or ARI routes). Commit a
+static default into the tunnel last and on its own, after the IKE and IPsec SAs are up.
 
 ## Verification
 

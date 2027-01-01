@@ -723,6 +723,7 @@ Only when every device passes does onboarding begin.
 > delete routing-options static route <MGMT-SOURCE-NET>
 > ```
 >
+> Do not delete a route that transit traffic also uses, such as a shared default.
 > Get approval, then `commit check` and `commit confirmed 5`. Reconnect in a new
 > session before `commit`. Services that use `fxp0` (syslog, NTP, SNMP and others)
 > may also need `routing-instance mgmt_junos`.

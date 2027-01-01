@@ -340,7 +340,8 @@ State their impact and get separate approval.
 
 On an MNHA pair change one node at a time, backup first, and check SRG state between nodes.
 With `peers-synchronize` one commit reaches both nodes, and how `commit confirmed` behaves on
-the peer is not verified here: do not rely on it to restore the peer.
+the peer is not verified here: do not rely on it to restore the peer. Have console access to
+both nodes and note each node's current revision (`show system commit`) first.
 
 ## Verification Checklist
 
