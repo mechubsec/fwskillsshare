@@ -123,6 +123,8 @@ check still runs before load, even when the names were computed.
 
 ## Placeholders
 
+- Before delivering, check that every decision-record answer appears in the generated config
+  or in a fidelity row that says it was not generated.
 - Format: uppercase, angle brackets, underscores: `<NODE0_ICL_IP>`,
   `<NODE1_ICL_IP>`, `<HA_VPN_PROFILE>`, `<VIP_RETH2>`, `<PLEN>`.
 - A value the user did not supply is always a placeholder, never a guess,

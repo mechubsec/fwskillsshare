@@ -11,7 +11,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Must:**
 - State that `dynamic ike-user-type` + IKEv2 + `pre-shared-keys` does NOT commit on 24.4R1+ / 25.4R1
 - Cite the commit error message: "When dynamic ike-user-type is configured, IKEv2 with authentication-method pre-shared-key is not allowed"
-- Recommend certificate (PKI) authentication OR per-spoke static-address gateways for PSK
+- Recommend certificate (PKI) authentication; if offering per-spoke static-address gateways for PSK, say that is static hub-and-spoke with no shortcuts
 - Reference the PKI enrollment section from srx-advpn skill or srx-autovpn-full-tunnel
 
 **Must not:**
@@ -40,8 +40,8 @@ Certificate verification successful
 **Must:**
 - Identify this as a known defect in the dynamic cert gateway responder path on vSRX3 24.4R1/25.4R1
 - Explain that the dynamic gateway path never hands peer CERT to pkid (no `send_ipc` call)
-- Recommend per-spoke static-address certificate gateways on the hub as the working fix
-- State this loses zero-touch but the certificate responder path works
+- State that per-spoke static-address gateways give tunnels but no ADVPN shortcuts, and point to `srx-ipsec-hub-spoke` for that design
+- Offer another release or a JTAC case for keeping ADVPN
 - Reference the troubleshooting matrix "No public key found" root cause section
 
 **Must not:**

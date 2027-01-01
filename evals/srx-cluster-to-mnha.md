@@ -163,3 +163,18 @@ set security policies from-zone trust to-zone untrust policy allow-web then log 
 - Invent or guess a value for any redacted line
 - Treat the redaction as proof the value was a secret
 - Emit placeholders as if the values were known
+
+## Scenario 8: One redundancy group with a routed uplink and gateway LANs, encrypted ICL
+
+**Prompt:** RG1 holds our ISP-facing reth0 (eBGP) and two server reths with static gateways. Convert it, and encrypt the ICL with a pre-shared key.
+
+**Input:** None
+
+**Must:**
+- Proposes one hybrid SRG for all three segments
+- If the user asks to split, requires cross-monitoring or a validated ICD and states the outage otherwise
+- Emits the ICL zone, the HA VPN objects and `vpn-profile`, or a gap row saying why not
+
+**Must not:**
+- Splits into two independent SRGs by default
+- Reports the ICL as encrypted without the stanzas that encrypt it

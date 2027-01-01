@@ -95,9 +95,11 @@ Ask, per candidate group:
 If the user wants SRG0 only but the inventory has an IKE gateway, do not accept it: state that IPsec cannot anchor on SRG0 (E2, E3), propose an SRG1+ for the IPsec anchor, and generate nothing for IPsec under SRG0.
 
 If one redundancy group owns reths whose segments got different modes in topic 1
-(for example routed upstream plus default-gateway hosts), propose splitting it
-into one SRG per mode, because `deployment-type` is per SRG, and say that the
-split lets ownership of the two SRGs diverge.
+(for example routed upstream plus default-gateway hosts), propose **one hybrid SRG**, so they
+fail over together as they did in the cluster. Split into one SRG per mode only if the user asks,
+and then require each SRG to monitor the other's links (cross-monitoring) or a validated ICD:
+otherwise an uplink failure moves one SRG and leaves the hosts' gateway on the node with no
+uplink, and traffic is lost.
 
 Changes in output: SRG ids, priorities and preempt, VIP-to-SRG ownership, IPsec
 anchor SRG, and RG priority translation rows.
@@ -179,7 +181,7 @@ translation and output generation verbatim.
 ```
 | Segment / reth | Purpose | Mode | Upstream | SRG | Detection | Decision source |
 |---|---|---|---|---|---|---|
-| reth1 (trust) | Routers, OSPF | routed | per-node LAG ae1 | SRG2 | BFD | user-confirmed (round 1) |
+| reth1 (trust) | Routers, OSPF | routed | per-node LAG ae1 | SRG1 | BFD | user-confirmed (round 1) |
 | reth2 (dmz) | Static-gateway servers | default-gateway | per-node LAG ae2, MAC move ok | SRG1 | IP monitoring | user-confirmed (round 3) |
 ```
 
@@ -201,13 +203,12 @@ RG priorities as the proposal; the user confirms them.
 ```
 | SRG | Segments | Deployment type | Priority node0 / node1 | Preempt | Decision source |
 |---|---|---|---|---|---|
-| SRG1 | reth2 | switching | 200 / 100 | no | user-confirmed (round 3) |
-| SRG2 | reth1 | routing | 200 / 100 | no | user-confirmed (round 3) |
+| SRG1 | reth1, reth2 | hybrid | 200 / 100 | no | user-confirmed (round 3) |
 ```
 
 SRG0 (active/active L4-L7 services, no IPsec) is chosen per topic 3 and gets a
 row here only when the user opts into it; the decision-record example above
-uses SRG1 and SRG2 only.
+uses one hybrid SRG1.
 
 ### Global decisions
 

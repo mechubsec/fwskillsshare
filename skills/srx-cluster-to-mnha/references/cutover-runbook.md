@@ -142,7 +142,9 @@ Phase 0 baseline, no traffic arriving on node1.
   `external-interface`) as listed in the inventory. Then `load set node1.set`
   (the marker-free `node1.load.set`, merge; the merge keeps the cluster config
   already on the node, so statements it already holds need not be loaded and
-  redacted-value lines are omitted, L6), `commit check`; the check names any dangling reth or group
+  redacted-value lines are omitted, L6). If the ICL is encrypted, have the user type the
+  pre-shared key now, before the first check
+  (`set security ike policy <ICL_IKE_POLICY> pre-shared-key ascii-text`). Then `commit check`; the check names any dangling reth or group
   reference, which you delete and repeat. Do not commit `needed` placeholders.
   Confirm before commit that `show configuration system` still has the
   operator's login, services, snmp and syslog (the system baseline). Uncertain:
@@ -250,7 +252,9 @@ Verify on node1, and compare with the Phase 0 baseline:
 - Then `set chassis cluster disable reboot` on node0 (E11).
 - After reboot, apply the Phase 2 **MAC-map STOP check** (L1) and the same
   targeted cleanup and shared-`configure` handling (L5; never a bare `delete`),
-  install the IKE package if encrypting, then `load set node0.load.set`,
+  install the IKE package if encrypting, then `load set node0.load.set`. If the ICL is
+  encrypted, have the user type the same pre-shared key as on node1
+  (`set security ike policy <ICL_IKE_POLICY> pre-shared-key ascii-text`). Then
   `commit check`, `commit`. Revenue ports stay down until Phase 5 verification,
   except any port that carries the ICL.
 - Committing `chassis high-availability` needs the HA-activation reboot here as

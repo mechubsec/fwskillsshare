@@ -54,9 +54,11 @@ Run from cron every 10 minutes; each run must finish well inside 10 minutes.
 
 1. Over SSH to the vSRX `fxp0` address (up to 5 tries, 40 s apart, connect
    timeout 20 s), fetch the rescue configuration.
-2. If the rescue config is absent on the vSRX, delete the host's non-default
-   copy so the default is used. If present and different, store it; if no host
-   copy exists, store it.
+2. Never delete a stored host copy. A failed or empty fetch is an error, not
+   "no rescue config": log it and keep what is stored. If the vSRX positively
+   reports no rescue config, alert and still keep the copy. If the fetch is
+   complete and differs, store it as a new version, keeping earlier ones.
+   (The source deletes the host copy in the absent case; do not copy that.)
 3. Check `show chassis fpc pic-status` for an Online PIC. If not online, repeat
    up to 5 times, 30 s apart.
 4. Trigger redeploy when SSH keeps failing or the PIC stays offline.
@@ -66,7 +68,7 @@ Run from cron every 10 minutes; each run must finish well inside 10 minutes.
 
 1. Raise the CPU clock to speed boot (turbo on).
 2. Destroy the VM and delete its disk and old init ISO.
-3. Choose the saved rescue config, else a default one; write it as the file the
+3. Choose the newest saved rescue config that passed the check, else a default one; write it as the file the
    vSRX reads from an attached CD image, and build that ISO.
 4. Copy a pristine Junos qcow2 (default named in a small text file, or passed
    in to start over with a different release) over the VM disk, start the VM.
@@ -88,6 +90,8 @@ The recovery job destroys a VM. The source relies on the host staying healthy,
 - Never redeploy on a single failed check; keep the retry counts, and add a
   cap on redeploys per day so a boot loop does not run forever.
 - Keep a copy of the replaced disk until the new VM is verified.
+- Check a fetched config before storing it (not empty, has the expected top-level
+  sections and no error text), and keep several versions.
 - The rescue config only holds what you saved with `request system
   configuration rescue save`; remind the operator on the login announcement.
   Configuration committed but never rescue-saved is lost on redeploy.

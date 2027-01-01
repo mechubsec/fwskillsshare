@@ -122,7 +122,7 @@ set security ike gateway <GW> local-address <FLOATING_VPN_IP>
 
 Every IKE and IPsec statement that depends on the gateway (proposals, policies, `ipsec vpn`, `st0` zone membership, and the PSK, which stays `<redacted>` and is re-entered by the operator) moves into the operator-applied block with it, so the common block never references an uncommitted gateway. Also add the prefix-list binding from the `srx-mnha` floating-loopback pattern.
 
-**T10/T11 replacement (new ICL, not a translation):** flat form from builder `config-stages.md`. The `vpn-profile` line is optional: emit it only when encryption is chosen (interview topic 5). `vpn-profile` placement is flat-form only; under the optional four-node-style syntax it is not field-confirmed, so rely on a device dry run.
+**T10/T11 replacement (new ICL, not a translation):** flat form from builder `config-stages.md`. The `vpn-profile` line is optional: emit it only when encryption is chosen (interview topic 5) and the platform accepts it (L13). It names an IPsec VPN, so emit it only together with that VPN and its IKE objects: copy the "ICL Encryption Block" from builder `config-stages.md` (`<HA_VPN_PROFILE>` is the `ipsec vpn` name there, `MNHA-ICL-VPN`). Always emit the ICL interface address and the ICL zone (T29) with `ike` (if encrypted), `high-availability` and `ping` system services and the `bfd` protocol. `vpn-profile` placement is flat-form only; under the optional four-node-style syntax it is not field-confirmed, so rely on a device dry run.
 
 ```junos
 set chassis high-availability local-id <LOCAL_ID> local-ip <LOCAL_ICL_IP>

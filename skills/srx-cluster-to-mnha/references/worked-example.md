@@ -36,9 +36,9 @@ Open facts: platform model and Junos release are `<UNKNOWN>`; asked through runt
 |---|---|---|---|
 | 1 | Purpose and mode | reth0 has an eBGP router: routed. reth1, reth2 host static gateways: default-gateway | Confirmed. No proxy ARP in source; NAT pool 203.0.113.64/29 is off-subnet, so it is routed (advertised by BGP); hosts have a static gateway |
 | 2 | Upstream and port names | Per-node LAG on reth0; single link elsewhere | Own LAG per node, switch tolerates MAC move, same port names after cluster break (`ge-0/0/3`...) |
-| 3 | SRG design | RG1 owns three modes, so split: SRG2 routed for reth0, SRG1 switching for reth1 and reth2 and the IPsec anchor | Confirmed; node0 owns both, no preempt |
-| 4 | Detection | BFD to the ISP on SRG2, interface monitor on SRG1 | Confirmed |
-| 5 | ICL and encryption | Dedicated ports, PKI, no ICD | Confirmed; ICL addresses not supplied |
+| 3 | SRG design | RG1 has a routed uplink and gateway LANs: one hybrid SRG1 so they fail over together; IPsec anchor | Confirmed; node0 owns both, no preempt |
+| 4 | Detection | BFD to the ISP and interface monitors on SRG1 | Confirmed |
+| 5 | ICL and encryption | Dedicated ports, pre-shared key, no ICD | Confirmed; ICL addresses not supplied |
 | 6 | Config-sync split | Policy, NAT, zones common; interfaces, routing, hostname node-local | Confirmed |
 | 7 | Platform | Ask model and release | Not decided, so verdict uncertain |
 
@@ -47,7 +47,7 @@ Open facts: platform model and Junos release are `<UNKNOWN>`; asked through runt
 ```
 | Segment / reth | Purpose | Mode | Upstream | SRG | Detection | Decision source |
 |---|---|---|---|---|---|---|
-| reth0 (untrust) | ISP router, eBGP | routed | per-node LAG ae0 | SRG2 | BFD + interface | user-confirmed (round 1) |
+| reth0 (untrust) | ISP router, eBGP | routed | per-node LAG ae0 | SRG1 | BFD + interface | user-confirmed (round 1) |
 | reth1 (trust) | Static-gateway hosts | default-gateway | single link, MAC move ok | SRG1 | interface | user-confirmed (round 1) |
 | reth2 (dmz) | Static-gateway servers, IPsec to branch | default-gateway | single link, MAC move ok | SRG1 (IPsec anchor) | interface | user-confirmed (round 3) |
 ```
@@ -55,8 +55,7 @@ Open facts: platform model and Junos release are `<UNKNOWN>`; asked through runt
 ```
 | SRG | Segments | Deployment type | Priority node0 / node1 | Preempt | Decision source |
 |---|---|---|---|---|---|
-| SRG1 | reth1, reth2 | switching | 200 / 100 | no | user-confirmed (round 3) |
-| SRG2 | reth0 | routing | 200 / 100 | no | user-confirmed (round 3) |
+| SRG1 | reth0, reth1, reth2 | hybrid | 200 / 100 | no | user-confirmed (round 3) |
 ```
 
 ```
@@ -64,8 +63,8 @@ Open facts: platform model and Junos release are `<UNKNOWN>`; asked through runt
 |---|---|---|
 | ICL (ports or loopback, addressing) | dedicated ports `<ICL_IFD>`, addresses not supplied | user-confirmed (round 5) |
 | ICD | none | user-confirmed (round 5) |
-| HA link encryption | PKI | user-confirmed (round 5) |
-| NAT proxy ARP / DHCP handling | no proxy ARP in source; pool routed via BGP from the SRG2 active node; no DHCP | user-confirmed (round 1) |
+| HA link encryption | PSK | user-confirmed (round 5) |
+| NAT proxy ARP / DHCP handling | no proxy ARP in source; pool routed via BGP from the SRG1 active node; no DHCP | user-confirmed (round 1) |
 | Config-sync split (common vs node-local) | policy, NAT, zones, SRG settings common; rest node-local (the skill's output separates common and node-local sections itself; MNHA's `commit peers-synchronize` scope is unverified, see vendor-evidence.md Uncertain) | user-confirmed (round 6) |
 | Platform / release verdict | uncertain | user-confirmed (round 7) |
 ```
@@ -82,6 +81,11 @@ be `ge-0/0/(N+1)` (L1, see [output-format.md](output-format.md#port-names)).
 `node0.load.set` is this file with every `#` line removed (L2), and the IPsec
 lines below are written uncommented to `node0.ipsec.set`.
 
+The ICL encryption lines assume a physical SRX with the Junos IKE package, where
+`ha-link-encryption` is expected to commit; that and the pre-shared-key form are unverified, so
+dry-run first. On a vSRX in default mode `ha-link-encryption` fails commit check (L13): leave
+those lines and `vpn-profile` out and record a gap row.
+
 ```junos
 # Draft output from offline analysis. Not validated on a device and not production-ready.
 # ---- common ----
@@ -90,16 +94,37 @@ set security zones security-zone trust interfaces ge-0/0/5.0
 set security zones security-zone dmz interfaces ge-0/0/6.0
 set security policies from-zone trust to-zone untrust policy allow-web then permit
 set security nat source rule-set trust-to-untrust rule snat-web then source-nat pool snat-pool
-set chassis high-availability services-redundancy-group 1 deployment-type switching
+set chassis high-availability services-redundancy-group 1 deployment-type hybrid
 set chassis high-availability services-redundancy-group 1 virtual-ip 1 ip 10.10.10.1/24
 set chassis high-availability services-redundancy-group 1 virtual-ip 1 interface ge-0/0/5.0
 set chassis high-availability services-redundancy-group 1 virtual-ip 2 ip 203.0.113.1/28
 set chassis high-availability services-redundancy-group 1 virtual-ip 2 interface ge-0/0/6.0
 set chassis high-availability services-redundancy-group 1 monitor interface ge-0/0/5
-set chassis high-availability services-redundancy-group 2 deployment-type routing
-set chassis high-availability services-redundancy-group 2 monitor interface ae0
-set chassis high-availability services-redundancy-group 2 active-signal-route <ACTIVE_SIGNAL_ROUTE>
-set chassis high-availability services-redundancy-group 2 backup-signal-route <BACKUP_SIGNAL_ROUTE>
+set chassis high-availability services-redundancy-group 1 monitor interface ae0
+set chassis high-availability services-redundancy-group 1 active-signal-route <ACTIVE_SIGNAL_ROUTE>
+set chassis high-availability services-redundancy-group 1 backup-signal-route <BACKUP_SIGNAL_ROUTE>
+# ICL zone and encryption (physical SRX; see the note above this block)
+set security zones security-zone ha-icl interfaces <ICL_IFD>.0
+set security zones security-zone ha-icl host-inbound-traffic system-services ike
+set security zones security-zone ha-icl host-inbound-traffic system-services high-availability
+set security zones security-zone ha-icl host-inbound-traffic system-services ping
+set security zones security-zone ha-icl host-inbound-traffic protocols bfd
+set security ike proposal MNHA-ICL-IKE-PROP authentication-method pre-shared-keys
+set security ike proposal MNHA-ICL-IKE-PROP dh-group group20
+set security ike proposal MNHA-ICL-IKE-PROP encryption-algorithm aes-256-gcm
+set security ike proposal MNHA-ICL-IKE-PROP lifetime-seconds 28800
+set security ike policy MNHA-ICL-IKE-POL proposals MNHA-ICL-IKE-PROP
+# set the PSK by hand on each node: security ike policy MNHA-ICL-IKE-POL pre-shared-key
+set security ike gateway MNHA-ICL-IKE-GW ike-policy MNHA-ICL-IKE-POL
+set security ike gateway MNHA-ICL-IKE-GW version v2-only
+set security ipsec proposal MNHA-ICL-IPSEC-PROP protocol esp
+set security ipsec proposal MNHA-ICL-IPSEC-PROP encryption-algorithm aes-256-gcm
+set security ipsec proposal MNHA-ICL-IPSEC-PROP lifetime-seconds 3600
+set security ipsec policy MNHA-ICL-IPSEC-POL perfect-forward-secrecy keys group20
+set security ipsec policy MNHA-ICL-IPSEC-POL proposals MNHA-ICL-IPSEC-PROP
+set security ipsec vpn MNHA-ICL-VPN ha-link-encryption
+set security ipsec vpn MNHA-ICL-VPN ike gateway MNHA-ICL-IKE-GW
+set security ipsec vpn MNHA-ICL-VPN ike ipsec-policy MNHA-ICL-IPSEC-POL
 # ---- node-local ----
 set system host-name srx-cl-a
 set interfaces fxp0 unit 0 family inet address 192.0.2.10/24
@@ -113,14 +138,17 @@ set interfaces ge-0/0/5 unit 0 family inet address <NODE0_TRUST_IP>/24
 set protocols bgp group isp neighbor 198.51.100.1 peer-as 64496
 set protocols bgp group isp export <BGP_EXPORT_POLICY>
 set routing-options static route 0.0.0.0/0 next-hop 198.51.100.1
+set interfaces <ICL_IFD> unit 0 family inet address <NODE0_ICL_IP>/<ICL_PLEN>
 set chassis high-availability local-id 1 local-ip <NODE0_ICL_IP>
 set chassis high-availability peer-id 2 peer-ip <NODE1_ICL_IP>
-set chassis high-availability peer-id 2 interface <ICL_IFD>
+set chassis high-availability peer-id 2 interface <ICL_IFD>.0
+set chassis high-availability peer-id 2 liveness-detection minimum-interval <LIVENESS_MIN>
+set chassis high-availability peer-id 2 liveness-detection multiplier <LIVENESS_MULT>
+set chassis high-availability peer-id 2 vpn-profile MNHA-ICL-VPN
+set chassis high-availability services-redundancy-group 0 peer-id 2
 set chassis high-availability services-redundancy-group 1 peer-id 2
 set chassis high-availability services-redundancy-group 1 activeness-priority 200
-set chassis high-availability services-redundancy-group 2 peer-id 2
-set chassis high-availability services-redundancy-group 2 activeness-priority 200
-set chassis high-availability services-redundancy-group 2 activeness-probe dest-ip <PROBE_DST> src-ip <NODE0_PROBE_SRC>
+set chassis high-availability services-redundancy-group 1 activeness-probe dest-ip <PROBE_DST> src-ip <NODE0_PROBE_SRC>
 # ---- operator-applied: ipsec-srg ----
 # Every IPsec line belongs here (T14); lines are commented until reviewed.
 # set interfaces lo0 unit <UNIT> family inet address <FLOATING_VPN_IP>/32
@@ -169,19 +197,20 @@ addresses, `local-id 2` / `peer-id 1` (and `peer-id 1` on each SRG),
 | T2 | `set interfaces reth2 unit 0 family inet address 203.0.113.1/28` | SRG1 `virtual-ip 2` plus per-node address | caveat | Same MAC-move check |
 | T4 | `set security zones security-zone trust interfaces reth1.0` | common zone bindings | converted | none |
 | T5 | `set chassis cluster redundancy-group 0 node 0 priority 200` | none | unsupported | Per-node RE; manage each node separately |
-| T6 | `set chassis cluster redundancy-group 1 node 0 priority 200` | SRG1 and SRG2 priority 200 / 100 | caveat | RG1 split by mode, so ownership of SRG1 and SRG2 can diverge |
+| T6 | `set chassis cluster redundancy-group 1 node 0 priority 200` | SRG1 priority 200 / 100 | caveat | One hybrid SRG keeps all three segments failing over together |
 | T7 | `set chassis cluster redundancy-group 1 preempt` | no `preemption` | caveat | Cluster preempted; user chose none to avoid failback blackholes |
-| T8 | `... redundancy-group 1 interface-monitor ge-0/0/3 weight 255` | `monitor interface ae0` (SRG2) | caveat | Weights do not translate; thresholds re-chosen with the user |
+| T8 | `... redundancy-group 1 interface-monitor ge-0/0/3 weight 255` | `monitor interface ae0` (SRG1) | caveat | Weights do not translate; thresholds re-chosen with the user |
 | T8 | decision record: reth0 detection `BFD + interface` (no cluster source line) | none; BFD monitor is a candidate only | caveat | BFD timers/syntax to verify in a lab; stanza is unconfirmed (vendor-evidence `## Uncertain`) and not emitted |
 | T10 | `set interfaces fab0 fabric-options member-interfaces ge-0/0/2` | ICL stanzas with placeholders | unsupported | Build a routed ICL (IPsec-encrypted here, recommended); do not reuse fab ports |
+| T29 | no cluster source (new ICL zone) | `ha-icl` zone with IKE, HA, ping and BFD host-inbound | caveat | Confirm the zone allows only what the ICL needs |
 | T14 | `set security ike gateway gw-branch external-interface reth2.0` | commented `ipsec-srg` block on SRG1 | caveat | Operator applies after review; branch peer 203.0.113.50 must target `<FLOATING_VPN_IP>`; PSK re-entered |
-| T17 | `set protocols bgp group isp neighbor 198.51.100.1` | node-local BGP neighbor, export `<BGP_EXPORT_POLICY>` | caveat | Re-peer ISP with two node addresses; policy must advertise pool 203.0.113.64/29 from the SRG2 active node (`srx-mnha` mnha-config-patterns.md) |
+| T17 | `set protocols bgp group isp neighbor 198.51.100.1` | node-local BGP neighbor, export `<BGP_EXPORT_POLICY>` | caveat | Re-peer ISP with two node addresses; policy must advertise pool 203.0.113.64/29 from the SRG1 active node (`srx-mnha` mnha-config-patterns.md) |
 | T17 | `set routing-options static route 0.0.0.0/0 next-hop 198.51.100.1` | node-local static default | caveat | Next hop is on the untrust LAG; confirm each node reaches 198.51.100.1 |
 | T22 | `set security policies from-zone trust to-zone untrust policy allow-web ...` | common policy, NAT pool and rule-set | converted | none |
 | T21 | platform and release | verdict uncertain | caveat | Check Feature Explorer (E7) |
 ```
 
-Totals: 4 converted, 12 caveat, 0 manual, 3 unsupported. Open manual items: none.
+Totals: 4 converted, 13 caveat, 0 manual, 3 unsupported. Open manual items: none.
 
 The fixture has no `system login`, `snmp` or `syslog` stanzas outside the node groups, so there is no T24 row; a real cluster with them gets one `manual` row (system baseline preserved by the runbook's targeted deletes).
 
@@ -196,12 +225,15 @@ The fixture has no `system login`, `snmp` or `syslog` stanzas outside the node g
 | <NODE1_TRUST_IP> | node1 trust address | node1.set, runbook phase 2 | user | needed |
 | <NODE0_ICL_IP> | node0 ICL local address | node0.set, runbook phase 4 | user | needed |
 | <NODE1_ICL_IP> | node1 ICL local address | node1.set, runbook phase 2 | user | needed |
+| <LIVENESS_MIN>, <LIVENESS_MULT> | ICL liveness timers | both, runbook phase 2 | user | needed |
+| <ICL_PLEN> | ICL subnet prefix length | both | user | needed |
+| <ICL_PSK> | pre-shared key, typed on each node and never written to a file | runbook phases 2, 4 | user | needed if encrypted |
 | <ICL_IFD> | ICL dedicated port or LAG | both, runbook phase 2 | user | needed |
 | <DEVICE_COUNT> | `aggregated-devices ethernet device-count` for ae0 | both, runbook phase 2 | user | needed |
-| <BFD_MIN_INTERVAL> | BFD minimum interval for SRG2 detection (candidate only, syntax unconfirmed) | none emitted | user | n/a until BFD syntax verified (T8 caveat) |
-| <BFD_MULTIPLIER> | BFD multiplier for SRG2 detection (candidate only, syntax unconfirmed) | none emitted | user | n/a until BFD syntax verified (T8 caveat) |
+| <BFD_MIN_INTERVAL> | BFD minimum interval for SRG1 detection (candidate only, syntax unconfirmed) | none emitted | user | n/a until BFD syntax verified (T8 caveat) |
+| <BFD_MULTIPLIER> | BFD multiplier for SRG1 detection (candidate only, syntax unconfirmed) | none emitted | user | n/a until BFD syntax verified (T8 caveat) |
 | <SYSTEM_BASELINE> | login, root-authentication, services, snmp, syslog kept on each node (T24) | runbook phases 2, 4 | user | needed |
-| <PROBE_DST> | SRG2 activeness-probe destination | both, runbook phase 2 | user | needed |
+| <PROBE_DST> | SRG1 activeness-probe destination | both, runbook phase 2 | user | needed |
 | <NODE0_PROBE_SRC> | node0 probe source address | node0.set, runbook phase 4 | user | needed |
 | <NODE1_PROBE_SRC> | node1 probe source address | node1.set, runbook phase 2 | user | needed |
 | <ACTIVE_SIGNAL_ROUTE> | reserved active signal prefix | both, runbook phase 2 | user | needed |
