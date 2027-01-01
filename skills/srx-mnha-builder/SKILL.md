@@ -3,7 +3,7 @@ name: srx-mnha-builder
 description: Build a new two-node SRX/vSRX Multi-Node High Availability pair from standalone nodes over a Junos MCP server, covering routing, switching or hybrid mode, dedicated or shared ICL, pair sheet, staged configs with pre-push checks and approval gates, HA-activation reboot, formation checks and failover test. Use when standing up an MNHA pair or turning two SRXs into HA. For design or troubleshooting a running pair, use srx-mnha.
 license: MIT
 metadata:
-  version: "0.2.13"
+  version: "0.2.14"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, mnha, high-availability, srg, icl, bfd, bgp, signal-route, vip, ha-link-encryption, mcp, approval-gate, failover-test]
@@ -84,12 +84,18 @@ Tool mappings and server-specific behavior are in `references/mcp-server-notes.m
 
 ## Step 1 - Baseline and safety net
 
-1. Run `get_junos_config` on both nodes and save the output as `<router>.set`.
-2. Run `show system configuration rescue` on both nodes. If none exists, run
-   `request system configuration rescue save`. If one already exists, **Approval gate:**
-   stop and get explicit operator approval before replacing it (`request system
-   configuration rescue save` overwrites the known-good rescue).
-3. From the baselines, note:
+1. **Secrets check, before any config read** (blocking). Show that secrets will not come
+   back: the server documents that it redacts them, or the user confirms the account
+   cannot read secrets (they show as `SECRET-DATA`). `$9$` strings are reversible, so
+   they count as secrets. If neither can be shown, do not pull; ask the user for a
+   redacted `display set` baseline.
+2. Run `get_junos_config` on both nodes and save the output as `<router>.set`, outside any
+   repository and readable only by you (`chmod 600`). A redacted baseline cannot restore
+   secret lines; use rollback or the rescue config for those.
+3. Run `show system configuration rescue` on both nodes. **Approval gate:** whether one
+   exists or not, get the user's confirmation that the running config is known-good and
+   explicit approval before `request system configuration rescue save`.
+4. From the baselines, note:
    - free interfaces, and the interfaces that already exist with their addresses and
      zones
    - the `fxp0` addressing
@@ -137,7 +143,7 @@ prerequisites the skill checks but cannot set:
 - **The pre-shared key, set by the user on both nodes via CLI**, before the baseline is
   taken:
   `set security ike policy MNHA-ICL-IKE-POL pre-shared-key ascii-text <key>`.
-  The key never goes into the sheet, the chat or an MCP push. The pre-push checklist
+  The key never goes into the sheet, the chat or an MCP push, and the Step 1 secrets check keeps it from coming back in a read. The pre-push checklist
   blocks until the line appears in both baselines. The skill then adds everything else:
   proposals, gateway, VPN, `vpn-profile`, and IKE host-inbound.
 

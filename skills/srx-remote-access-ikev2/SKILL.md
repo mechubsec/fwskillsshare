@@ -3,7 +3,7 @@ name: srx-remote-access-ikev2
 description: Plan, review, and troubleshoot remote-access IPsec on Juniper SRX for native OS IKEv2 clients (Android; iOS and Windows caveats) and Juniper Secure Connect (JSC). Use when handling dial-up IKEv2 with RADIUS authorization from the IKE-ID, config-payload address pools (v4 and v6), seeded PSK versus RSA certificates, Android client limits, the EAP-MSCHAPv2 padding bug, iOS dropping at first rekey, set security remote-access profiles and client-config, JIMS user identity, landing JSC users in a tenant EVPN/VXLAN VRF, VRF-to-zone (25.4), or the junos-ike (IKED) requirement.
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, remote-access, ikev2, android, ios, juniper-secure-connect, jsc, jims, radius, config-payload, pico-cell, junos-ike, iked, evpn-vxlan, vrf-to-zone]
@@ -26,7 +26,7 @@ metadata:
 - [Hand-offs](#hand-offs)
 - [References](#references)
 
-> **STATUS: draft (v0.1.2).** Built from two HPE TechPost articles by Karel
+> **STATUS: draft (v0.1.3).** Built from two HPE TechPost articles by Karel
 > Hendrych, credited with permission: "com.android.ipsec IKEv2 vs SRX"
 > (2025-04-13) and "SRX Secure Fabric Entry Point" (2026-03-04), plus a
 > commit-check run on vSRX 26.2R1.7 on 2026-12-18. Both articles describe lab
@@ -142,7 +142,7 @@ the client's IKE-ID, and IKEv2 configuration-payload addressing.
 | Choice | Result in the source | Use |
 |---|---|---|
 | RSA certificates (mutual) | Best fit; Android labels it IKEv2/IPSec RSA. Server DNS SAN must match the client's server address; client cert email SAN must match the IPsec identifier | Preferred |
-| Seeded PSK (`seeded-pre-shared-key`) | Per-user PSK derived from seed, IKE-ID and salt; read per user with `show security ike pre-shared-key gateway-name <gw> user-id <id>` | Basic scenarios; PSK leakage and manageability are weaker |
+| Seeded PSK (`seeded-pre-shared-key`) | Per-user PSK derived from seed, IKE-ID and salt; the user reads it at the console with `show security ike pre-shared-key gateway-name <gw> user-id <id>` (never the agent) | Basic scenarios; PSK leakage and manageability are weaker |
 | ECDSA certificates | Not supported by vanilla Android | Do not offer |
 | EAP-TLS | Not in vanilla Android; Samsung (Android 14, S21 and Tab S6 Lite) supports it; with a RADIUS server doing EAP-TLS the SRX is transparent for strongSwan clients | Vendor-specific; test per device |
 | EAP-MSCHAPv2 | Native Android client has a padding issue still present on Android 13; same SRX config works with the strongSwan app | Avoid on native Android |
@@ -257,11 +257,14 @@ Read-only checks (approved device access only):
 |---|---|
 | `show version \| match ike` | A `JUNOS ike` package |
 | `show security ike active-peer detail` | Peer IKE-ID, assigned IPv4/IPv6 address and DNS from the pool |
-| `show security ike pre-shared-key gateway-name <gw> user-id <id>` | The per-user seeded PSK (sensitive: do not paste into chat or tickets) |
 | `show security ike security-associations`, `show security ipsec security-associations` | IKE and IPsec SA up on the expected `st0` unit |
 | `show security user-identification authentication-table` (JSC with JIMS) | Username, group and tunnel IP after the poll interval |
 | Syslog file for `iked` and `REMOTE_ACCESS_VPN_` events | `IKE_GATEWAY_ID_VALIDATION_SUCCESS`, `IKE_VPN_UP_ALARM_USER`; use a separate vpn log file as in the source |
 | `show security flow session` with the client address | Session in the expected zone and VRF |
+
+**Never run `show security ike pre-shared-key ...` yourself, through a CLI tool
+or MCP:** it prints a live per-user key. If the key is needed, the user runs it at
+the console and does not paste the output.
 
 Failure ladder, first match wins:
 

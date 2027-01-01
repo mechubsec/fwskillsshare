@@ -3,7 +3,7 @@ name: parsing-palo-configs
 description: Parse PAN-OS and Panorama XML or set-format exports into the shared firewall schema. Use when input contains vsys, device-group, security rulebase, address-group, application-default, security-profile-group, set deviceconfig, or XML entry/member elements, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.1.10"
+  version: "1.1.11"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -335,7 +335,7 @@ If multiple vsys entries found:
 - Re-index `_rule_index` sequentially
 
 ### 18. Residual Config Capture
-Capture unhandled configuration sections. In XML mode, serialize unhandled elements back to XML strings. Categorize into: VPN Tunnels, IKE, IPsec Crypto, QoS, DNS Proxy, Shared Objects, PKI/Certificates, Security Profiles, Custom Applications, Policy-Based Forwarding, Panorama Config, Other. Store in `residual_raw`.
+Capture unhandled configuration sections, with secrets masked first (see [Secret Handling](#secret-handling)). In XML mode, serialize unhandled elements back to XML strings. Categorize into: VPN Tunnels, IKE, IPsec Crypto, QoS, DNS Proxy, Shared Objects, PKI/Certificates, Security Profiles, Custom Applications, Policy-Based Forwarding, Panorama Config, Other. Store in `residual_raw`.
 
 ### 19. Implicit Rules
 The two default rules, `intrazone-default` and `interzone-default`, can be overridden. Read
@@ -400,6 +400,13 @@ Run these lightweight checks only when the user asks for analysis; for a full au
 - `references/fixture-expected-output.json` — Expected high-level intermediate-schema output for the minimal fixture
 
 ## Secret Handling
+
+**Mask before capture.** Mask secrets before anything is copied to `residual_raw`,
+`metadata.warnings` or a report, unrecognised blocks included: replace the value with
+`"****"` and keep the rest of the line. Treat as secret any value whose statement or field
+name contains password, secret, key, community, passphrase, psk or token (on/off flags
+and key IDs aside), including `<key>` under pre-shared keys, `<phash>`, `<secret>`, `<password>`, `<bind-password>`, `<private-key>`, SNMP community strings, and encrypted values such as those starting `-AQ==`. Drop private-key bodies entirely, leaving a
+one-line note.
 
 Never emit secrets raw. IKE/VPN pre-shared keys, routing-protocol authentication keys (BGP/OSPF), and user password hashes must be masked as `"****"` (or reduced to a presence flag) with a `metadata.warnings` entry noting the redaction — matching the shared-schema convention (`"psk": "****"`).
 

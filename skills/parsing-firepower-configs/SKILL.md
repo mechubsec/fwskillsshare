@@ -3,7 +3,7 @@ name: parsing-firepower-configs
 description: Parse Cisco Secure Firewall (Firepower) FMC and FDM management exports into the shared firewall schema. Use when input is JSON from the FMC or FDM REST API or an FDM configexport bundle and contains accessPolicy, accessrules, securityZones, prefilterpolicies, intrusionPolicy, filePolicy, variableSet, ftdnatpolicies, applicationFilters, or urlCategories, including audit, conversion, diff, summary, and explanation tasks. For ASA-style LINA running-config text such as access-list, nameif, or object network, use parsing-cisco-configs instead.
 license: MIT
 metadata:
-  version: "0.2.10"
+  version: "0.2.11"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -437,6 +437,13 @@ Run these lightweight checks only when the user asks for analysis; for a full au
 - `references/fixture-expected-output.json` — Expected high-level intermediate-schema output for the minimal fixture
 
 ## Secret Handling
+
+**Mask before capture.** Mask secrets before anything is copied to `residual_raw`,
+`metadata.warnings` or a report, unrecognised blocks included: replace the value with
+`"****"` and keep the rest of the line. Treat as secret any value whose statement or field
+name contains password, secret, key, community, passphrase, psk or token (on/off flags
+and key IDs aside), including `preSharedKey`, `manualPreSharedKey`, `password`, `secret`, `secretKey`, `community`, `privateKey` and `passPhrase` fields. Drop private-key bodies entirely, leaving a
+one-line note.
 
 Never emit secrets raw. FMC/FDM pre-shared keys, user passwords, BGP neighbor passwords, and SNMP community strings must be masked as `"****"` with a `metadata.warnings` entry noting the secret was redacted.
 

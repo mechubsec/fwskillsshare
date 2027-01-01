@@ -3,7 +3,7 @@ name: srx-policy
 description: Design, migrate, configure, audit, and troubleshoot Juniper SRX security policy on Junos 23.x+, including Branch SRX300/SRX400 platforms. Use when handling global or zone policy, address and application objects, AppID, AppFW, NGWF, EWF, SecIntel, ATP, logging, rule order, hit counts, default deny, or cross-VLAN mDNS and SSDP boundaries.
 license: MIT
 metadata:
-  version: "1.4.4"
+  version: "1.4.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, security-policy, global-policy, zone-policy, appid, appfw, application-firewall, web-filtering, ngwf, next-gen-web-filtering, enhanced-web-filtering, utm, secintel, atp, migration, mdns, ssdp, multicast, cross-vlan-discovery]
@@ -182,13 +182,11 @@ Prerequisites to verify:
 ```text
 show system license
 show services application-identification version
-request services application-identification download
-request services application-identification download status
-request services application-identification install
-request services application-identification install status
 show services application-identification application summary
 show services application-identification group summary
 ```
+
+Downloading or installing a signature package changes the device: do it only with explicit approval, through `srx-license-signature-maintenance`.
 
 Example unified policy (not lab-tested in this repository; `commit check` it on your release). The deny must sit above the broader permit. `200-USERS-WEB` stands for your existing web permit; use its real name. If `insert` errors, do not commit (the deny would be left at the end of the table), and check the order with `show | compare` first:
 
@@ -315,10 +313,11 @@ show security policies
 show security policies detail
 show security policies hit-count
 show security policies hit-count from-zone <src-zone> to-zone <dst-zone>
-clear security policies hit-count
 ```
 
 The `from-zone` and `to-zone` hit-count filters are for zone-based policies only. Use the unfiltered command for global policies and identify the `junos-global` rows.
+
+`clear security policies hit-count` resets the counters used to find unused rules. It is not a verification step: run it only with explicit approval, after saving the current counts.
 
 Sessions and flow:
 
