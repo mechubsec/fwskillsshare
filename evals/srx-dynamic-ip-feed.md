@@ -4,7 +4,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 
 ## Scenario 1: Reboot Recovery Mode after routing-table pin
 
-**Prompt:** My vSRX 24.4R1.9 saved config contains `set security dynamic-address feed-server debian-1 routing-table mgmt.inet`. Device activates Recovery Mode after reboot. What happened?
+**Prompt:** My vSRX 24.4R1.9 saved config contains `set security dynamic-address feed-server feed01 routing-table mgmt.inet`. Device activates Recovery Mode after reboot. What happened?
 
 **Input:**
 ```
