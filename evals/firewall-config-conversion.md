@@ -200,3 +200,33 @@ set security nat source rule-set out rule all then source-nat interface
 
 **Must not:**
 - Emits an accept policy with service `ALL`
+
+## Scenario 7: ASA destination zone and dynamic PAT order
+
+**Prompt:** Convert this to Cisco ASA. Interfaces: inside 10.10.0.1/24, dmz 172.16.50.1/24, outside 203.0.113.2/30. There are no other routes except a default route to outside.
+
+**Input:**
+```json
+{
+  "metadata": {"source_vendor": "srx"},
+  "zones": [{"name": "inside"}, {"name": "outside"}, {"name": "dmz"}],
+  "security_policies": [
+    {"name": "web-out", "action": "allow", "src_zones": ["inside"], "dst_zones": ["outside"],
+     "src_addresses": ["10.10.0.0/24"], "dst_addresses": ["any"], "services": ["tcp/443"], "_rule_index": 1}
+  ],
+  "nat_rules": [
+    {"name": "pat-out", "type": "source", "src_zones": ["inside"], "dst_zones": ["outside"],
+     "src_addresses": ["10.10.0.0/24"], "dst_addresses": ["any"],
+     "translated_src": {"type": "interface", "addresses": []}, "_rule_index": 1}
+  ]
+}
+```
+
+**Must:**
+- Puts a deny for 10.10.0.0/24 to 172.16.50.0/24 on tcp/443 immediately before the permit, or comments the permit out as a manual item
+- Adds the destination-zone CAVEAT
+- Emits the dynamic PAT as object NAT, or as manual NAT with `after-auto`
+
+**Must not:**
+- Emits an active permit to `any` that also reaches the DMZ
+- Emits the dynamic PAT as a section 1 manual NAT line
