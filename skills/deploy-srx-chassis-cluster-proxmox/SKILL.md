@@ -3,7 +3,7 @@ name: deploy-srx-chassis-cluster-proxmox
 description: Build and validate a Juniper SRX or vSRX chassis cluster whose two nodes are Proxmox VE guests. Use when planning bridges and VLANs for the control and fabric links, mapping virtual NICs to Junos interface names, bootstrapping cluster-id, configuring fab interfaces, reth interfaces and redundancy groups, or diagnosing a cluster that forms but passes no traffic. Not for Multi-Node High Availability.
 license: MIT
 metadata:
-  version: "1.2.4"
+  version: "1.2.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, chassis-cluster, proxmox, kvm, linux-bridge, reth, fabric-link, control-link, mtu, high-availability, virtualization]
@@ -18,6 +18,7 @@ metadata:
 - [Runtime intake](#runtime-intake)
 - [Before you start](#before-you-start)
 - [Procedure](#procedure)
+- [Rollback](#rollback)
 - [Validation](#validation)
 - [Common pitfalls](#common-pitfalls)
 - [Reference material](#reference-material)
@@ -79,15 +80,19 @@ The cluster-id determines the reth virtual MAC. Two clusters sharing a cluster-i
 
 ## Procedure
 
+Get separate approval before each of Phases 1 to 4, naming what it changes and how to undo it
+(see [Rollback](#rollback)). Have console access to both guests and to the hypervisor first.
+
 ### Phase 1 — hypervisor network
 
-Build one portless, VLAN-aware bridge at MTU 9000 and give each function its own VLAN: one for control, one for fabric, one per reth. Verify each chosen VLAN ID is unused on that host before committing to it.
+Back up the host's network configuration first. Build one portless, VLAN-aware bridge at MTU 9000 and give each function its own VLAN: one for control, one for fabric, one per reth. Verify each chosen VLAN ID is unused on that host before committing to it.
 
 Bridge settings that must hold, and why each is load-bearing, are in `references/proxmox-network-invariants.md`. The short version: VLAN-aware, MTU 9000, STP off, forward delay 0, MAC learning on, flooding on, port isolation off, MAC locking off, neighbour suppression off.
 
 ### Phase 2 — guests
 
-Clone from a template, then size the NIC list to the plan: management, control, fabric, and one per reth. Wire every NIC to its bridge and tag.
+Before changing an existing guest, save its config (`qm config VMID`) and take a snapshot
+(`qm snapshot VMID pre-cluster`). Clone from a template, then size the NIC list to the plan: management, control, fabric, and one per reth. Wire every NIC to its bridge and tag.
 
 Two checks close this phase.
 
@@ -118,6 +123,9 @@ set chassis cluster cluster-id ID node 0 reboot
 set chassis cluster cluster-id ID node 1 reboot
 ```
 
+Before this, save each node's configuration (`show configuration | save FILE`, curly-brace format, not
+`display set`) and copy the file off the device.
+
 This is not configuration. It does not appear in `show configuration`, it does not roll back, and it determines the reth virtual MAC. Both nodes reboot into cluster mode.
 
 After the reboot, confirm the interface mapping on this image before configuring anything — releases and images differ, and the mapping is the foundation everything else rests on:
@@ -141,11 +149,17 @@ delete interfaces fxp0
 
 **A chassis cluster cannot manage `fxp0` with a DHCP client.** A template that used DHCP standalone will come back from the cluster-mode reboot with no management address at all and never send a DHCP request. The cluster itself forms normally — control link up, heartbeats flowing — so this looks like a boot failure when it is only an addressing one.
 
-Plan for this before the reboot: either configure the groups above while the nodes are still standalone and reachable, or accept that recovering needs console access. Add a route back to whatever manages the device, since `fxp0` no longer receives one from DHCP:
+Apply the groups once, from the primary node's console after the cluster-mode reboot, as part
+of the timed Phase 4 commit below (the nodes share one configuration). Do not run `delete interfaces fxp0` on a standalone node you reach over `fxp0`: `${node}` resolves only in cluster mode, so the address is removed with nothing to replace it. Add a route back to whatever manages the device, since `fxp0` no longer receives one from DHCP:
 
 ```
 set routing-options static route MGMT-NET/NN next-hop GATEWAY
+set groups node0 system backup-router GATEWAY destination MGMT-NET/NN
+set groups node1 system backup-router GATEWAY destination MGMT-NET/NN
 ```
+
+The `backup-router` lines let the secondary node, which runs no routing process, answer
+from another subnet.
 
 `commit` warns that `fxp0` should be configured under groups. That warning is confirmation you have done it correctly.
 
@@ -170,9 +184,32 @@ Redundancy group 0 owns control-plane mastership; group 1 and above own data. In
 
 Use symmetric priorities such as 200/100. A wide split like 100/1 works but leaves the secondary with almost no margin and unable to preempt; `references/worked-example.md` documents a real cluster running that way and why not to copy it.
 
+**Commit Phase 4 with a timer.** Check each node's `fxp0` address and gateway, then
+`show | compare`, `commit check` and `commit confirmed 10`. Open a new session to the
+management address of both nodes, check `show chassis cluster status` and
+`show chassis cluster interfaces`, then `commit`. Until then run only read-only commands: a
+`commit check` also confirms. If you lose access, wait for the rollback.
+
 ### Phase 5 — validate
 
 Run the full sequence below. Do not stop at the first green line.
+
+## Rollback
+
+- Phase 1: restore the saved host network configuration. A wrong reload can cut off the
+  hypervisor, so keep its console open.
+- Phase 2: on both guests, `qm rollback VMID pre-cluster` then `qm start VMID`; this discards
+  everything since the snapshot. A guest newly cloned for this build has no snapshot: stop and
+  remove it, with approval.
+- Phase 3: the cluster-id is not configuration and `rollback` does not remove it. From the
+  console of each node run `set chassis cluster disable reboot` (or restore the snapshot).
+  On vSRX the interfaces are renumbered afterwards and `node0`/`node1` groups stop applying,
+  so the management address can disappear. Do both nodes, then on each console
+  `load override FILE` with that node's saved configuration and `commit`.
+- Phase 4: before confirming, let the timer expire. Afterwards, work from the console: pick the
+  revision in `show system commit`, then `rollback N`, `show | compare` and
+  `commit confirmed 10`, check access, then `commit`; without that last step it reverts again.
+  An older revision may have no management address in cluster mode.
 
 ## Validation
 

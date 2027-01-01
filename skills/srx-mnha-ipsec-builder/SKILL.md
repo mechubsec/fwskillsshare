@@ -3,7 +3,7 @@ name: srx-mnha-ipsec-builder
 description: Build a route-based IPsec VPN from an SRX MNHA hub, anchored on a floating loopback, to a spoke SRX over a Junos MCP server, with checked configs, commit-confirmed pushes, cutover and failover tests. Use when building, tuning or testing IPsec to an MNHA hub, or asking about process-packet-on-backup, managed-services ipsec, RT_IPSEC_REPLAY after failover, or IPsec convergence on MNHA. To build the pair use srx-mnha-builder; for design or troubleshooting use srx-mnha.
 license: MIT
 metadata:
-  version: "0.1.8"
+  version: "0.1.9"
   author: "fastrevmd-lab, Claude, GPT, jgrizzuti"
   hermes:
     tags: [srx, vsrx, junos, mnha, ipsec, ike, hub-and-spoke, floating-loopback, managed-services-ipsec, process-packet-on-backup, anti-replay, ebgp, bfd, floating-static, commit-confirmed, mcp, approval-gate, failover-test, iperf3]
@@ -213,8 +213,8 @@ files in the report.
 
 ## Guardrails
 
-- Every push uses commit confirmed where the server supports it; confirm only after the
-  checks pass. After any timeout or disconnect, read `show system commit` before
+- Every push uses commit confirmed; where the server has none, the user runs it at the CLI
+  (`references/mcp-server-notes.md`). Confirm only after the checks pass. After any timeout or disconnect, read `show system commit` before
   retrying: a call can complete on the device while its reply is lost.
 - While a commit confirmed is pending on a device, run only read-only commands there. On
   Junos a dry run, commit check or commit confirms it (see

@@ -3,7 +3,7 @@ name: srx-nat
 description: Design, configure, audit, and troubleshoot Juniper SRX NAT. Use when handling source, destination, static, NAT64, DNS64, CGN, PBA, persistent or address-persistent NAT, hairpinning, proxy ARP, rule order, pool exhaustion, security nat configuration, show security nat output, sessions, or RT_NAT logs.
 license: MIT
 metadata:
-  version: "1.1.8"
+  version: "1.1.9"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, nat, source-nat, destination-nat, static-nat, nat64, dns64, cgn, pba, persistent-nat, hairpin, proxy-arp]
@@ -24,6 +24,7 @@ metadata:
 - [Proxy ARP Decision](#proxy-arp-decision)
 - [Hairpin NAT](#hairpin-nat)
 - [Advanced NAT](#advanced-nat)
+- [Applying Changes](#applying-changes)
 - [Verification Commands](#verification-commands)
 - [Troubleshooting Matrix](#troubleshooting-matrix)
 - [Common Pitfalls](#common-pitfalls)
@@ -296,6 +297,26 @@ For CGN or persistent NAT hairpin cases, use a dedicated inside-to-inside policy
 ## Advanced NAT
 
 Read `references/advanced-nat.md` for NAT64/DNS64, CGN capacity planning, port block allocation, persistent NAT, pool port behavior, and address-persistent troubleshooting. Load only the relevant subsection for the task.
+
+## Applying Changes
+
+After the user approves, apply every configuration change this way:
+
+1. Confirm there is out-of-band (console) access; if there is none, say so before going on.
+2. `show | compare`, then `commit check`.
+3. `commit confirmed 5`, or the tool's confirmed-commit option. If the tool has none, hand
+   these steps to the user at the CLI.
+4. Before the timer ends, open a new management session and check that the change does what
+   was meant. Until then run only read-only commands: a `commit` or `commit check` confirms
+   the pending change.
+5. `commit` to confirm. If a check fails, do not confirm; let the timer roll it back.
+
+Confirmed commit does not protect a change that takes effect only after a reboot (forwarding
+mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
+State their impact and get separate approval.
+
+For NAT, verify with a real flow: a changed rule order can send traffic to another rule
+while every commit succeeds.
 
 ## Verification Commands
 

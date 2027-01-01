@@ -102,22 +102,22 @@ Junos commands, design guidance, verification and troubleshooting.
 |---|---|---|
 | [srx-initial-setup](./skills/srx-initial-setup/SKILL.md) | 1.4.9 | First-time bring-up of a new or factory-reset SRX |
 | [srx-policy](./skills/srx-policy/SKILL.md) | 1.4.3 | Security policy, AppID/AppFW, web filtering, SecIntel, hit counts |
-| [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.8 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
+| [srx-nat](./skills/srx-nat/SKILL.md) | 1.1.9 | Source, destination, static NAT, NAT64, CGN, hairpin, proxy ARP |
 | [srx-ips](./skills/srx-ips/SKILL.md) | 0.1.11 draft | IDP detection triage and custom signatures via a Junos MCP server |
-| [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.2 | Multi-Node High Availability design and troubleshooting |
+| [srx-mnha](./skills/srx-mnha/SKILL.md) | 1.4.3 | Multi-Node High Availability design and troubleshooting |
 | [srx-mnha-builder](./skills/srx-mnha-builder/SKILL.md) | 0.2.11 draft | Build a new MNHA pair end to end via a Junos MCP server |
 | [srx-cluster-to-mnha](./skills/srx-cluster-to-mnha/SKILL.md) | 1.0.7 | Convert a chassis-cluster config to MNHA (offline) |
-| [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.8 draft | Route-based IPsec from an MNHA hub to a spoke |
+| [srx-mnha-ipsec-builder](./skills/srx-mnha-ipsec-builder/SKILL.md) | 0.1.9 draft | Route-based IPsec from an MNHA hub to a spoke |
 | [srx-inline-ipsec](./skills/srx-inline-ipsec/SKILL.md) | 0.1.1 draft | SRX4700 inline IPsec, IPsec-in-IPsec, IPsec over MACsec |
 | [srx-remote-access-ikev2](./skills/srx-remote-access-ikev2/SKILL.md) | 0.1.1 draft | Native IKEv2 (Android) and Juniper Secure Connect remote access |
 | [srx-sse-ipsec-link](./skills/srx-sse-ipsec-link/SKILL.md) | 0.1.2 draft | Resilient IPsec from an SRX to HPE SSE POPs: DPD, dual tunnels, fail-open |
-| [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.7 | ADVPN spoke-to-spoke shortcuts |
-| [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.4 | AutoVPN hub-and-spoke full-tunnel backhaul |
-| [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.7 | Static route-based IPsec hub-and-spoke |
-| [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.9 | MPLS L3VPN in flow mode (secure PE/CPE) |
-| [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.3 | Dynamic IP objects from HTTPS feeds |
+| [srx-advpn](./skills/srx-advpn/SKILL.md) | 1.1.8 | ADVPN spoke-to-spoke shortcuts |
+| [srx-autovpn-full-tunnel](./skills/srx-autovpn-full-tunnel/SKILL.md) | 1.2.5 | AutoVPN hub-and-spoke full-tunnel backhaul |
+| [srx-ipsec-hub-spoke](./skills/srx-ipsec-hub-spoke/SKILL.md) | 1.0.8 | Static route-based IPsec hub-and-spoke |
+| [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.10 | MPLS L3VPN in flow mode (secure PE/CPE) |
+| [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.4 | Dynamic IP objects from HTTPS feeds |
 | [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.3 | AppID and IDP licensing and offline signature updates |
-| [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.5 | External syslog and SIEM delivery |
+| [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.6 | External syslog and SIEM delivery |
 
 ### Cross-vendor tooling
 
@@ -146,11 +146,11 @@ Install with `--family deployment`. Names follow `deploy-<what>-<where>`; the ne
 
 | Skill | Version | What it does |
 |---|---|---|
-| [deploy-sd-onprem-proxmox](./skills/deploy-sd-onprem-proxmox/SKILL.md) | 1.2.5 | Juniper Security Director On-Prem on Proxmox VE |
+| [deploy-sd-onprem-proxmox](./skills/deploy-sd-onprem-proxmox/SKILL.md) | 1.2.6 | Juniper Security Director On-Prem on Proxmox VE |
 | [deploy-clearpass-proxmox](./skills/deploy-clearpass-proxmox/SKILL.md) | 0.2.8 draft | HPE Aruba ClearPass Policy Manager 6.14 on Proxmox VE |
 | [deploy-csrx-proxmox](./skills/deploy-csrx-proxmox/SKILL.md) | 0.1.6 draft | Juniper cSRX as a Docker workload on a Proxmox VE guest |
 | [deploy-vsrx-kvm](./skills/deploy-vsrx-kvm/SKILL.md) | 0.1.2 draft | Juniper vSRX on generic Linux KVM and HPE hypervisor hosts |
-| [deploy-srx-chassis-cluster-proxmox](./skills/deploy-srx-chassis-cluster-proxmox/SKILL.md) | 1.2.4 | Chassis cluster with nodes as Proxmox VE guests |
+| [deploy-srx-chassis-cluster-proxmox](./skills/deploy-srx-chassis-cluster-proxmox/SKILL.md) | 1.2.5 | Chassis cluster with nodes as Proxmox VE guests |
 
 ## Quality and Review
 

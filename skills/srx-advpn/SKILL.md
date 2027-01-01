@@ -3,7 +3,7 @@ name: srx-advpn
 description: Design, configure, audit, and troubleshoot Juniper SRX ADVPN spoke-to-spoke IPsec shortcuts. Use when handling suggester or partner roles, multipoint st0, OSPF p2mp, certificates, PKI, shortcut lifecycle, or “No public key found” IKE_AUTH failures. Use AutoVPN for hub backhaul and static IPsec for small fixed estates.
 license: MIT
 metadata:
-  version: "1.1.7"
+  version: "1.1.8"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, advpn, auto-discovery-vpn, ipsec, vpn, spoke-to-spoke, shortcut, dynamic-mesh, suggester, partner, multipoint, st0, ospf, p2mp, dynamic-neighbors, pki, certificates, ikev2]
@@ -22,6 +22,7 @@ metadata:
 - [Routing over the Overlay (OSPF p2mp)](#routing-over-the-overlay-ospf-p2mp)
 - [PKI Enrollment](#pki-enrollment)
 - [Config Skeleton (`set` format)](#config-skeleton-set-format)
+- [Applying Changes](#applying-changes)
 - [Verification](#verification)
 - [Troubleshooting Matrix](#troubleshooting-matrix)
 - [Choose ADVPN vs AutoVPN vs Static](#choose-advpn-vs-autovpn-vs-static)
@@ -239,6 +240,28 @@ sibling and equally applicable here):
 - The **anti-recursion host route** to the hub WAN (and, with shortcuts, the
   underlay path to partner WANs) must stay more specific than any default
   pointing into `st0`.
+
+## Applying Changes
+
+After the user approves, apply every configuration change this way:
+
+1. Confirm there is out-of-band (console) access; if there is none, say so before going on.
+2. `show | compare`, then `commit check`.
+3. `commit confirmed 5`, or the tool's confirmed-commit option. If the tool has none, hand
+   these steps to the user at the CLI.
+4. Before the timer ends, open a new management session and check that the change does what
+   was meant. Until then run only read-only commands: a `commit` or `commit check` confirms
+   the pending change.
+5. `commit` to confirm. If a check fails, do not confirm; let the timer roll it back.
+
+Confirmed commit does not protect a change that takes effect only after a reboot (forwarding
+mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
+State their impact and get separate approval.
+
+VPN order: hub first, then one spoke at a time. Before a tunnel comes up, give the spoke
+routes to the hub's public address and to the address you manage it from that are more
+specific than anything the tunnel installs (static, routing-protocol or ARI routes). Commit a
+static default into the tunnel last and on its own, after the IKE and IPsec SAs are up.
 
 ## Verification
 

@@ -3,7 +3,7 @@ name: srx-ipsec-hub-spoke
 description: Design, configure, audit, and troubleshoot Juniper SRX static route-based IPsec hub-and-spoke. Use when handling per-spoke IKE gateways, one st0 per spoke, static routes, anti-recursion, centralized source NAT, VPN-to-untrust policy, or hub hairpinning. Use AutoVPN for changing spokes and ADVPN for direct shortcuts.
 license: MIT
 metadata:
-  version: "1.0.7"
+  version: "1.0.8"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, ipsec, vpn, route-based, hub-and-spoke, point-to-point, p2p, full-tunnel, backhaul, ikev2, pre-shared-key, source-nat, anti-recursion, hairpin, centralized-egress, st0, static-routing]
@@ -22,6 +22,7 @@ metadata:
 - [Routing — the entire story](#routing--the-entire-story)
 - [Hub NAT and Security Policies](#hub-nat-and-security-policies)
 - [Config Skeleton (`set` format)](#config-skeleton-set-format)
+- [Applying Changes](#applying-changes)
 - [Verification](#verification)
 - [Troubleshooting Matrix](#troubleshooting-matrix)
 - [Caveats and Tradeoffs](#caveats-and-tradeoffs)
@@ -338,11 +339,33 @@ set security policies global policy TUNNEL-TO-LAN match application any
 set security policies global policy TUNNEL-TO-LAN then permit
 
 # Routing: default into the tunnel + ANTI-RECURSION host route to the hub WAN
-set routing-options static route 0.0.0.0/0 next-hop st0.0
+set routing-options static route 0.0.0.0/0 next-hop st0.0         # later, own commit: see Applying Changes
 set routing-options static route 10.0.0.2/32 next-hop 10.0.1.1   # anti-recursion (CRITICAL)
 ```
 
 See `references/source-design-summary.md` for full per-device detail.
+
+## Applying Changes
+
+After the user approves, apply every configuration change this way:
+
+1. Confirm there is out-of-band (console) access; if there is none, say so before going on.
+2. `show | compare`, then `commit check`.
+3. `commit confirmed 5`, or the tool's confirmed-commit option. If the tool has none, hand
+   these steps to the user at the CLI.
+4. Before the timer ends, open a new management session and check that the change does what
+   was meant. Until then run only read-only commands: a `commit` or `commit check` confirms
+   the pending change.
+5. `commit` to confirm. If a check fails, do not confirm; let the timer roll it back.
+
+Confirmed commit does not protect a change that takes effect only after a reboot (forwarding
+mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
+State their impact and get separate approval.
+
+VPN order: hub first, then one spoke at a time. Before a tunnel comes up, give the spoke
+routes to the hub's public address and to the address you manage it from that are more
+specific than anything the tunnel installs (static, routing-protocol or ARI routes). Commit a
+static default into the tunnel last and on its own, after the IKE and IPsec SAs are up.
 
 ## Verification
 

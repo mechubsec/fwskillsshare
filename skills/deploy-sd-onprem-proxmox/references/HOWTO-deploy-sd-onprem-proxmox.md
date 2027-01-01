@@ -712,6 +712,21 @@ Only when every device passes does onboarding begin.
 >
 > The clean fix is `set system management-instance`, which moves `fxp0` into
 > `mgmt_junos` and out of `inet.0`, so no data-plane route can resolve to it.
+>
+> **This can lock you out.** Static routes with a next hop on the management network
+> stay in the main table, so a session from another subnet drops on commit. Use
+> console access, and in the same commit move those routes:
+>
+> ```
+> set system management-instance
+> set routing-instances mgmt_junos routing-options static route <MGMT-SOURCE-NET> next-hop <MGMT-GW>
+> delete routing-options static route <MGMT-SOURCE-NET>
+> ```
+>
+> Do not delete a route that transit traffic also uses, such as a shared default.
+> Get approval, then `commit check` and `commit confirmed 5`. Reconnect in a new
+> session before `commit`. Services that use `fxp0` (syslog, NTP, SNMP and others)
+> may also need `routing-instance mgmt_junos`.
 > Verified in this lab: `dc-fw` is managed at revenue leg `ge-0/0/3.0`
 > (`203.0.113.50`) with `fxp0` in the management instance, and the branches are
 > managed at `lo0` reached in-band over the IPsec tunnel.

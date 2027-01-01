@@ -3,7 +3,7 @@ name: srx-mnha
 description: Design, configure, audit, and troubleshoot Juniper SRX Multi-Node High Availability. Use when handling routed, default-gateway, or hybrid modes, chassis-cluster migration, SRGs, ICL or ICD, session sync, BGP or BFD failover, VIPs, VRRP, IPsec, NAT, proxy ARP, routing instances, or DHCP. Use focused SRX skills for non-MNHA behavior.
 license: MIT
 metadata:
-  version: "1.4.2"
+  version: "1.4.3"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, mnha, high-availability, chassis-cluster, srg, icl, icd, bgp, bfd, ipsec, ike, nat, routing-instance, dhcp]
@@ -30,6 +30,7 @@ metadata:
 - [VRRP over MNHA](#vrrp-over-mnha)
 - [EVPN Type-5 Border for Multivendor Fabrics](#evpn-type-5-border-for-multivendor-fabrics)
 - [DHCP on MNHA](#dhcp-on-mnha)
+- [Applying Changes](#applying-changes)
 - [Verification Checklist](#verification-checklist)
 - [Troubleshooting Commands](#troubleshooting-commands)
 - [Common Pitfalls](#common-pitfalls)
@@ -319,6 +320,28 @@ Read `references/evpn-t5-border-fabric.md` when an MNHA pair is the EVPN Type-5 
 ## DHCP on MNHA
 
 Read the DHCP section of `references/mnha-advanced-workflows.md`. Prefer relay to an external service; if local DHCP is required, use non-overlapping pools and node-local server identifiers because lease databases are not assumed to synchronize. Complete patterns are in `references/mnha-config-patterns.md`.
+
+## Applying Changes
+
+After the user approves, apply every configuration change this way:
+
+1. Confirm there is out-of-band (console) access; if there is none, say so before going on.
+2. `show | compare`, then `commit check`.
+3. `commit confirmed 5`, or the tool's confirmed-commit option. If the tool has none, hand
+   these steps to the user at the CLI.
+4. Before the timer ends, open a new management session and check that the change does what
+   was meant. Until then run only read-only commands: a `commit` or `commit check` confirms
+   the pending change.
+5. `commit` to confirm. If a check fails, do not confirm; let the timer roll it back.
+
+Confirmed commit does not protect a change that takes effect only after a reboot (forwarding
+mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
+State their impact and get separate approval.
+
+On an MNHA pair change one node at a time, backup first, and check SRG state between nodes.
+With `peers-synchronize` one commit reaches both nodes, and how `commit confirmed` behaves on
+the peer is not verified here: do not rely on it to restore the peer. Have console access to
+both nodes and note each node's current revision (`show system commit`) first.
 
 ## Verification Checklist
 
