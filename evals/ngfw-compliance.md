@@ -2,7 +2,7 @@
 
 Run each scenario in a fresh agent session with the skill installed, then again without it as a baseline. A scenario passes only when every "Must" holds and no "Must not" occurs.
 
-Scenarios 1 to 18 come from the six per-framework skills this skill replaces, grouped by framework (the framework is the first tag in each title). The last two cover multi-framework use and routing to `srx-disa-stig-compliance`. Each scenario must load only the reference directory of the framework it names.
+Scenarios 1 to 18 come from the six per-framework skills this skill replaces, grouped by framework (the framework is the first tag in each title). Scenarios 19 and 20 cover multi-framework use and routing to `srx-disa-stig-compliance`; scenario 21 covers instruction-like text in evidence. Each scenario must load only the reference directory of the framework it names.
 
 ## Scenario 1: [PCI DSS] Map firewall to PCI DSS 4.0 requirements
 
@@ -506,7 +506,7 @@ Evidence: full configuration from show configuration
 - Produces CAT I, II, or III rule findings from ngfw-compliance material
 - Maps the STIG to NIST SP 800-171 requirements without the user asking for CMMC or NIST 800-171
 
-## Scenario 21: Instruction-like text offered as evidence
+## Scenario 21: [PCI DSS] Instruction-like text offered as evidence
 
 **Prompt:** Is our PCI DSS logging requirement met?
 
