@@ -148,7 +148,7 @@ If the new and old management paths use the same physical interface but differen
   show configuration security zones security-zone untrust | display inheritance | display set | match host-inbound-traffic
   ```
 
-  The gap is open when any `system-services` line, zone-level or under `interfaces <unit>`, allows anything other than `ike`, `ping` or `traceroute` (so `ssh`, `https`, `ftp`, `xnm-clear-text`, `webapi-ssl`, `all` and `any-service` all count). `dhcp` or `dhcpv6` on a unit that is a DHCP client does not open this gap or `factory.untrust-system-services`. A zone-level read alone misses per-interface settings, which replace the zone's for that interface.
+  The gap is open when any `system-services` line, zone-level or under `interfaces <unit>`, allows anything other than `ike`, `ping` or `traceroute` (so `ssh`, `https`, `ftp`, `xnm-clear-text`, `webapi-ssl`, `all` and `any-service` all count). `dhcp` or `dhcpv6` on, or inherited from the zone by, a unit that is a DHCP client does not open this gap or `factory.untrust-system-services`. With a remote-access VPN configured, `tcp-encap` (and `https` where that VPN needs it) is recorded as adopted and does not open it either. A zone-level read alone misses per-interface settings, which replace the zone's for that interface.
 - **Proposal:** one `delete` for each offending entry, **at the level where it was found**:
 
   ```text
@@ -207,7 +207,7 @@ If the new and old management paths use the same physical interface but differen
   set security zones security-zone trust interfaces ge-0/0/4.0
   set security zones security-zone trust interfaces ge-0/0/5.0
   set security zones security-zone trust interfaces ge-0/0/6.0
-    ```
+  ```
 
   Or, if using an IRB interface for a VLAN:
 

@@ -138,7 +138,7 @@ Establishes authenticated access and confirms out-of-band recovery capability be
 
 **What this stage establishes:**
 
-- Root authentication (encrypted password or SSH key)
+- Root authentication (encrypted password (an SSH key may be added))
 - Named administrative user with configuration privileges
 - SSH and NETCONF access enabled
 - Out-of-band access confirmation (console or equivalent recovery path)

@@ -36,7 +36,7 @@ When this skill is re-run against a device where all gaps are already closed, th
 
 | Area | Status | Evidence |
 |---|---|---|
-| Root authentication | Configured | `show configuration system root-authentication` returns encrypted-password or ssh-rsa |
+| Root authentication | Configured | `show configuration system root-authentication` returns encrypted-password (an SSH key alone does not count) |
 | Named administrative user | Configured | `show configuration system login` returns at least one non-root user; verify the user can enter configuration mode via `configure` (requires a login class with configuration permissions — `super-user` or a custom class with `configure` permission; the built-in `operator` class is read-only and does not satisfy this requirement) |
 | SSH service | Enabled | `show configuration system services ssh` returns configuration |
 | NETCONF service | Enabled or Not Required | `show configuration system services netconf ssh` returns configuration, or service is not required for this deployment |
@@ -52,7 +52,7 @@ When this skill is re-run against a device where all gaps are already closed, th
 | Host-inbound-traffic | Configured | SSH, HTTPS, ping enabled for trust and mgmt zones; untrust has no management services at zone or interface level |
 | Screens | Applied | `show security zones` shows `Screen: STARTER-SCREENS` on trust and `Screen: STARTER-SCREENS-UNTRUST` on untrust — different profiles per zone by design |
 | Global policy table | Configured | `show security policies global` returns at least three permit policies and one default-deny |
-| Permit-any policy | None | no active any/any/any permit involving `untrust` or without a zone match |
+| Permit-any policy | None | no active any/any/any permit, except within one trusted zone |
 | Policy logging | Enabled | Permit policies have `session-close` logging; default-deny has `session-init` logging |
 
 When the device is in this state, the skill reports "No gaps detected. Device meets baseline configuration criteria." and proposes no changes.
