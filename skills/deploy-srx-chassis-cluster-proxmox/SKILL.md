@@ -123,7 +123,8 @@ set chassis cluster cluster-id ID node 0 reboot
 set chassis cluster cluster-id ID node 1 reboot
 ```
 
-Before this, save each node's configuration off the device (`show configuration | display set`).
+Before this, save each node's configuration (`show configuration | save FILE`, curly-brace format, not
+`display set`) and copy the file off the device.
 
 This is not configuration. It does not appear in `show configuration`, it does not roll back, and it determines the reth virtual MAC. Both nodes reboot into cluster mode.
 
@@ -148,7 +149,8 @@ delete interfaces fxp0
 
 **A chassis cluster cannot manage `fxp0` with a DHCP client.** A template that used DHCP standalone will come back from the cluster-mode reboot with no management address at all and never send a DHCP request. The cluster itself forms normally — control link up, heartbeats flowing — so this looks like a boot failure when it is only an addressing one.
 
-Apply the groups from each node's console after the cluster-mode reboot. Do not run `delete interfaces fxp0` on a standalone node you reach over `fxp0`: `${node}` resolves only in cluster mode, so the address is removed with nothing to replace it. Add a route back to whatever manages the device, since `fxp0` no longer receives one from DHCP:
+Apply the groups once, from the primary node's console after the cluster-mode reboot, as part
+of the timed Phase 4 commit below (the nodes share one configuration). Do not run `delete interfaces fxp0` on a standalone node you reach over `fxp0`: `${node}` resolves only in cluster mode, so the address is removed with nothing to replace it. Add a route back to whatever manages the device, since `fxp0` no longer receives one from DHCP:
 
 ```
 set routing-options static route MGMT-NET/NN next-hop GATEWAY
@@ -202,11 +204,12 @@ Run the full sequence below. Do not stop at the first green line.
 - Phase 3: the cluster-id is not configuration and `rollback` does not remove it. From the
   console of each node run `set chassis cluster disable reboot` (or restore the snapshot).
   On vSRX the interfaces are renumbered afterwards and `node0`/`node1` groups stop applying,
-  so the management address can disappear. Do both nodes, then restore each saved
-  configuration from its console.
+  so the management address can disappear. Do both nodes, then on each console
+  `load override FILE` with that node's saved configuration and `commit`.
 - Phase 4: before confirming, let the timer expire. Afterwards, work from the console: pick the
   revision in `show system commit`, then `rollback N`, `show | compare` and
-  `commit confirmed 10`. An older revision may have no management address in cluster mode.
+  `commit confirmed 10`, check access, then `commit`; without that last step it reverts again.
+  An older revision may have no management address in cluster mode.
 
 ## Validation
 
