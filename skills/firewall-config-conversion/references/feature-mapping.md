@@ -142,6 +142,18 @@ An `_implicit` rule describes the source's fallback and is not emitted as a rule
 action differs from the target's own default (a permit for unmatched traffic, or a deny
 within a zone), list it as a manual item saying how the converted config will behave.
 
+### Per-interface host-inbound
+An `interface_host_inbound` entry replaces the zone's `host_inbound` for that interface. SRX
+takes it at `security-zone <z> interfaces <if> host-inbound-traffic`. On other targets, apply
+that interface's own set or list it as a manual item; never apply the zone set to it.
+
+### Negated addresses
+`negate_source` / `negate_destination` reverses the match, so it must never be dropped. Use the
+target's form (SRX `match source-address-excluded` / `destination-address-excluded`, PAN-OS
+`negate-source` / `negate-destination`, FortiGate `set srcaddr-negate enable` /
+`set dstaddr-negate enable`). Where there is none (ASA), treat the rule as one with
+unexpressed_conditions: commented out and manual.
+
 ### Rules with unexpressed_conditions
 
 A security or NAT rule whose `unexpressed_conditions` is not empty matches less than

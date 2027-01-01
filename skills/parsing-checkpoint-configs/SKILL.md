@@ -3,7 +3,7 @@ name: parsing-checkpoint-configs
 description: (Draft, untested on real exports.) Parse Check Point R80+ management exports (mgmt_cli show-* JSON, ShowPolicyPackage, Gaia clish) into the shared firewall schema. Use when input contains access-rulebase, nat-rulebase, objects-dictionary, access-layers, inline-layer, rule-number, source-negate, CpmiAnyObject, service-tcp, security-zone, or set static-route.
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:

@@ -87,9 +87,9 @@ When a service is defined by protocol/port only, check if it matches a predefine
 
 ## Global Policies
 
-Global policies (`set security policies global policy <name>`) apply to all zone pairs.
-They are evaluated after all zone-specific policies.
-Set `src_zones: ["any"]` and `dst_zones: ["any"]`.
+Global policies (`set security policies global policy <name>`) are evaluated after all
+zone-specific policies. Without `match from-zone` / `match to-zone` they apply to all zone
+pairs (`["any"]`); with them, only to the listed zones. Mark each with `_global: true`.
 
 ## Action Mapping
 

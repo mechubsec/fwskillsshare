@@ -3,7 +3,7 @@ name: parsing-srx-configs
 description: Parse Juniper SRX and Junos display-set or hierarchical configurations into the shared firewall schema. Use when input contains set security, zones, policies, address-book, from-zone, to-zone, NAT rule-set, chassis cluster, logical-systems, or routing-instances, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.4.5"
+  version: "1.4.6"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -121,6 +121,14 @@ Parse the following sections in order. For each, read the reference files as nee
 Path: `security.zones.security-zone.<name>`
 Extract: zone name, interfaces list, description, host-inbound-traffic services/protocols
 
+Host-inbound traffic is also set per interface
+(`security-zone <z> interfaces <if> host-inbound-traffic ...`), which overrides the zone
+setting. Put zone statements in `host_inbound` and interface statements in
+`interface_host_inbound.<if>`, with `<if>` spelled exactly as in that zone's `interfaces`; never
+merge the two levels. Keep `all`, `any-service` and
+`except` (see `references/intermediate-schema.md`). If an interface sets only
+`system-services` or only `protocols`, warn that what applies for the other is unverified.
+
 ### 1b. Interfaces
 Path: `interfaces.<name>` with units at `interfaces.<name>.unit.<id>`
 
@@ -236,12 +244,16 @@ Resolve each L7 member from JunOS name to canonical before storing in `applicati
 
 ### 6. Security Policies
 Path: `security.policies.from-zone.<src>.to-zone.<dst>.policy.<name>`
-Also: `security.policies.global.policy.<name>` (global policies, src/dst zones = ["any"])
+Also: `security.policies.global.policy.<name>` — global policies. Set `_global: true`, take
+zones from `match from-zone` / `match to-zone` (`["any"]` when absent), and give them
+`_rule_index` values after all zone-pair policies.
 
 For each policy extract:
 - **name** and **description**
-- **src_zones** / **dst_zones** — from the path (or ["any"] for global)
+- **src_zones** / **dst_zones** — from the path; for global policies, from the match statements
 - **src_addresses** / **dst_addresses** — from `match source-address` / `match destination-address`
+- **negate_source** / **negate_destination** — true when the match has `source-address-excluded`
+  / `destination-address-excluded`: the rule then matches every address **except** those listed
 - **applications** — from `match application`
 - **dynamic_applications** — from `match dynamic-application` (AppID identities
   such as `junos:DNS-ENCRYPTED`, or a custom application-group name). **This

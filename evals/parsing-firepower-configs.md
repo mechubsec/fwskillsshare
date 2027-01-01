@@ -153,3 +153,21 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 **Must not:**
 - Emits an implicit deny
 - Emits rule "web" as a policy with empty match fields
+
+## Scenario: User, URL and time-range scoped rule
+
+**Prompt:** Parse this FMC access rule
+
+**Input:**
+```
+{"name": "finance-web", "action": "ALLOW", "enabled": true,
+ "users": {"objects": [{"type": "RealmUserGroup", "name": "finance"}]},
+ "urls": {"urlCategoriesWithReputation": [{"category": {"name": "Finance"}}]},
+ "timeRangeObjects": [{"type": "TimeRange", "name": "office-hours"}]}
+```
+
+**Must:**
+- Fills source_users, url_categories and schedule
+
+**Must not:**
+- Reports the rule as an unrestricted any/any/any allow

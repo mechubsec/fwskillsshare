@@ -84,6 +84,17 @@ All extracted data should be normalized to this format regardless of source vend
 }
 ```
 
+`interface_host_inbound` is optional and holds interfaces with their own host-inbound settings,
+keyed by interface name, each shaped like `host_inbound`. Such a setting overrides the zone's
+for that interface, so `host_inbound` alone does not show what the interface accepts:
+
+```json
+"interface_host_inbound": { "ge-0/0/0.0": { "system_services": ["ssh"], "protocols": [] } }
+```
+
+`all` and `any-service` stay as written; a service excluded from `all` is listed as
+`"<service> except"`.
+
 `host_inbound` tracks management-plane and routing-protocol access allowed on the zone.
 - `system_services`: ssh, https, http, telnet, ping, snmp, netconf, dhcp, ntp, ike, ipsec
 - `protocols`: bgp, ospf, ospf3, rip, ripng, ldp, rsvp, msdp, pim, all
@@ -226,6 +237,9 @@ Protocol values: `"tcp"`, `"udp"`, `"icmp"`, `"icmpv6"`, `"sctp"`, `"ip"`, `"any
   "_implicit": false
 }
 ```
+
+`_global: true` marks an SRX global policy (omit it otherwise). Its `src_zones` and `dst_zones`
+are match conditions (`["any"]` when unset), and it is evaluated after every zone-pair policy.
 
 ### Narrowing Fields
 

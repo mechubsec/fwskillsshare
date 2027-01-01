@@ -3,7 +3,7 @@ name: parsing-palo-configs
 description: Parse PAN-OS and Panorama XML or set-format exports into the shared firewall schema. Use when input contains vsys, device-group, security rulebase, address-group, application-default, security-profile-group, set deviceconfig, or XML entry/member elements, including audit, conversion, diff, summary, and explanation tasks.
 license: MIT
 metadata:
-  version: "1.1.9"
+  version: "1.1.10"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags:
@@ -169,6 +169,12 @@ For each rule extract:
 - **name** — from `@name`
 - **src_zones** — `<from><member>` list
 - **dst_zones** — `<to><member>` list
+- **rule type** — `<rule-type>`: `universal` (default when absent), `intrazone` or
+  `interzone`. `intrazone` matches only traffic within one zone: set `dst_zones` to the source
+  zones, and with more than one source zone or `any` add `rule-type: intrazone` to
+  `unexpressed_conditions`. `interzone` never matches traffic within a zone: add
+  `rule-type: interzone` to `unexpressed_conditions` unless the source and destination zone
+  lists are explicit and share no zone
 - **src_addresses** — `<source><member>` list
 - **dst_addresses** — `<destination><member>` list
 - **negate_source** — `<negate-source>yes</negate-source>` → true

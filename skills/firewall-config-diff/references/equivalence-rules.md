@@ -115,7 +115,9 @@ General rules that apply to every section:
   on/off), `security_profiles` (the AV/URL/IDP/etc. map) and `profile_group`, `description`,
   `schedule`, `disabled` (enabled vs disabled), `tags`, `source_users`, `url_categories`.
 - **Order** is reported separately (a reorder changes shadowing) and is **not** an
-  add/remove. `_implicit` default rules are matched implicit-to-implicit by zones; a
+  add/remove. When both sides are SRX, a policy that moves between global (`_global`) and
+  zone-pair scope is a change, because its evaluation phase changes; across vendors `_global`
+  is not compared. `_implicit` default rules are matched implicit-to-implicit by zones; a
   different action is a change.
 - **SAME-vendor (drift):** when the policy name is stable, anchor by name and report
   attribute deltas as `changed`. If a referenced object's value shifts (e.g. a destination
@@ -318,6 +320,6 @@ matching anchor, are `not-comparable` — never reported as a removed feature.
 - **Management-service containers** — SRX zone `host-inbound-traffic` vs Palo
   interface-mgmt-profile vs FortiGate `allowaccess` vs ASA `http`/`ssh` permit lines express
   the same intent in non-isomorphic containers; compare the *set of allowed services* per
-  interface/zone, flag the container shape as `not-comparable`.
+  interface/zone (an `interface_host_inbound` entry replaces the zone's set), flag the container shape as `not-comparable`.
 - **Unresolved applications** (`confidence: 0.0`) — cannot be normalized to canonical; list as
   `not-comparable`, never as a false add/remove.

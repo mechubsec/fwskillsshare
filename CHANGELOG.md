@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **parsing-srx-configs** (1.4.6): takes zones from global policies and marks them, reads excluded addresses and per-interface host-inbound settings.
+- **parsing-palo-configs** (1.1.10): reads the security rule type (`intrazone`, `interzone`).
+- **parsing-firepower-configs** (0.2.9): extracts users, URL categories, time ranges and dynamic objects from access rules. The FMC field names are not verified.
+- **parsing-cisco-configs** (1.1.10): shared schema adds `_global` and `interface_host_inbound`.
+- **parsing-fortinet-configs** (1.1.10): shared schema update.
+- **parsing-checkpoint-configs** (0.1.3): shared schema update.
+- **parsing-sonicwall-configs** (0.1.3): shared schema update.
+- **parsing-opnsense-configs** (0.1.3): shared schema update.
+- **firewall-best-practices-audit** (1.5.1): host-inbound checks evaluate per-interface settings; global policies with zones are handled as global.
+- **firewall-config-diff** (1.1.2): compares per-interface host-inbound settings.
+- **firewall-config-conversion** (1.1.3): handles per-interface host-inbound settings.
 - **srx-ips** (0.1.11): the global policy example that attaches an IDP policy now includes the zone and address matches, and says that zones are `match from-zone` and `match to-zone`. Local models guessed `match source-zone`, which Junos does not have.
 - **srx-autovpn-full-tunnel** (1.2.4): shows the IKE lines for certificate authentication, until now only in `srx-advpn`.
 - The new lines in both skills passed a commit check on vSRX 26.2R1.7 (nothing committed).
