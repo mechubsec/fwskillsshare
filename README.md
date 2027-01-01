@@ -125,7 +125,7 @@ Vendor-neutral, driven off the parsed schema.
 
 | Skill | Version | What it does |
 |---|---|---|
-| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.5.1 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
+| [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.5.2 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
 | [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.1.4 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
 | [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.1.2 | Compare two configs by meaning: drift, HA parity, migration checks |
 

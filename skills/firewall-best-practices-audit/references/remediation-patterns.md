@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [Before a lockout-capable change](#before-a-lockout-capable-change)
 - [Overly permissive / any-any (SEC-ANY-ANY, SEC-ANY-SVC, SEC-BROAD-SRC, SEC-BROAD-DST)](#overly-permissive--any-any-sec-any-any-sec-any-svc-sec-broad-src-sec-broad-dst)
 - [Default policy permits (SEC-DEFAULT-PERMIT)](#default-policy-permits-sec-default-permit)
 - [Missing logging / no owner (SEC-NO-LOG, SEC-NO-DESC)](#missing-logging--no-owner-sec-no-log-sec-no-desc)
@@ -44,6 +45,23 @@ parsing/`srx-*` skills so it stays idiomatic.
 
 ---
 
+## Before a lockout-capable change
+
+Snippets marked **[lockout risk]** can cut off your own access or working traffic. Put this
+warning in the finding with the snippet. Before applying one:
+
+1. Confirm a second way in: console or out-of-band access, and a login that still works
+   after the change (for key-only SSH, a key login already tested in another session).
+2. Arm an automatic rollback where the platform has one. SRX: `commit confirmed 5`. ASA:
+   `reload in 10` with the change unsaved, then `reload cancel` (standalone units only: a
+   failover pair replicates the change to its peer, so use console and a prepared backout; the
+   reload is an outage). FortiGate: `set cfg-save revert` and `set cfg-revert-timeout` under
+   `config system global`, then `execute cfg save` to confirm (verify for your release). Otherwise keep a saved
+   copy of the configuration and stay on the console.
+3. After applying, test from a **new** session, and only then confirm or save.
+
+---
+
 ## Overly permissive / any-any (SEC-ANY-ANY, SEC-ANY-SVC, SEC-BROAD-SRC, SEC-BROAD-DST)
 
 Vendor-neutral: replace `any` with the specific source zones/subnets, destination
@@ -51,25 +69,35 @@ hosts, and named services the business actually needs; add per-rule logging; and
 record an owner/description. Collapse broad supernets (≤ /8 or 0.0.0.0/0) into the
 narrowest prefix that still satisfies intent.
 
-- **Cisco ASA/FTD:** define objects, then a scoped ACE, and remove the any/any line:
+**[lockout risk]** Narrowing a rule drops whatever else it was carrying; check hit counts and
+sessions first, and add explicit permits for what must keep working.
+
+- **Cisco ASA/FTD:** define objects, then a scoped ACE at the broad line's position (a plain
+  add lands at the end, possibly after a deny), and remove the any/any line:
   ```
   object network SRC-OBJ
    subnet <src-net> <mask>
   object network DST-OBJ
    host <dst-ip>
-  access-list OUTSIDE_IN extended permit tcp object SRC-OBJ object DST-OBJ eq <port> log
+  access-list OUTSIDE_IN line <number> extended permit tcp object SRC-OBJ object DST-OBJ eq <port> log
   no access-list OUTSIDE_IN extended permit ip any any
   access-group OUTSIDE_IN in interface outside
   ```
 - **Palo PAN-OS:** narrow the security rule's `source`, `destination`, and `service`
-  to specific objects; keep `action allow` with `log-end yes`; drop the `any` members:
+  to specific objects; keep `action allow` with `log-end yes`. `set` adds to a list, so clear
+  each `any` list before setting it, in the same commit:
   ```
+  delete rulebase security rules <name> source
+  delete rulebase security rules <name> destination
+  delete rulebase security rules <name> service
+  delete rulebase security rules <name> application
   set rulebase security rules <name> source <src-obj> destination <dst-obj>
   set rulebase security rules <name> service <svc-obj> application <app>
   set rulebase security rules <name> action allow log-end yes
   set rulebase security rules <name> description "<owner/ticket>"
   ```
-- **FortiGate:** scope the policy to named address/service objects and enable logging:
+- **FortiGate:** scope the policy to named address/service objects and enable logging (`set`
+  replaces the list here):
   ```
   config firewall policy
       edit <id>
@@ -81,16 +109,24 @@ narrowest prefix that still satisfies intent.
       next
   end
   ```
-- **Juniper SRX:** match specific address/application objects, permit with logging:
+- **Juniper SRX:** edit the rule where it is. For a zone-pair rule use `security policies
+  from-zone <z> to-zone <z> policy <name>` in place of `security policies global policy
+  <name>`; a new global policy would leave the broad rule in force. `set` adds a member to a
+  list, so delete each whole list (an `any` or an over-broad object) and set it again in the
+  same commit:
   ```
-  set security policies global policy <name> match from-zone <zone>
-  set security policies global policy <name> match to-zone <zone>
+  delete security policies global policy <name> match source-address
+  delete security policies global policy <name> match destination-address
+  delete security policies global policy <name> match application
   set security policies global policy <name> match source-address <src-obj>
   set security policies global policy <name> match destination-address <dst-obj>
   set security policies global policy <name> match application <app>
   set security policies global policy <name> then permit
   set security policies global policy <name> then log session-close
   ```
+  Check `show configuration security policies | display set` shows no broad member left, and test
+  with `show security match-policies`
+  that traffic you meant to drop no longer matches.
 
 ---
 
@@ -99,7 +135,7 @@ narrowest prefix that still satisfies intent.
 Vendor-neutral: traffic that works today only because of the fallback stops when it changes,
 possibly including management access. First add logged explicit rules for what must keep
 working and confirm from the logs that nothing else is needed. Make the change with operator
-approval, console access and an automatic rollback where the platform has one.
+approval, console access and an automatic rollback where the platform has one. **[lockout risk]**
 
 - **Juniper SRX** (then `commit confirmed`):
   ```
@@ -156,7 +192,8 @@ description tying the rule to an owner or change ticket.
 ## Plaintext management (SEC-PLAINTEXT-MGMT)
 
 Vendor-neutral: disable telnet, plaintext HTTP admin, and SNMP v1/v2c community
-strings; enable SSHv2, HTTPS, and SNMPv3 (authPriv) instead.
+strings; enable SSHv2, HTTPS, and SNMPv3 (authPriv) instead. **[lockout risk]** Confirm SSH or
+HTTPS works before removing telnet or HTTP, and that monitoring uses v3 before removing v2c.
 
 - **Cisco ASA/FTD:** kill telnet, force SSHv2, move ASDM/HTTPS to the mgmt subnet,
   replace SNMP community with v3:
@@ -186,11 +223,14 @@ strings; enable SSHv2, HTTPS, and SNMPv3 (authPriv) instead.
   ```
   config system interface
       edit "<mgmt-intf>"
-          set allowaccess ping ssh https
+          set allowaccess ping ssh https snmp   # snmp only where v3 polling arrives
       next
   end
   config system global
       set admin-telnet disable
+  end
+  config system snmp community
+      delete <community-id>   # every v1/v2c community listed by `show`
   end
   config system snmp user
       edit "<user>"
@@ -218,7 +258,8 @@ strings; enable SSHv2, HTTPS, and SNMPv3 (authPriv) instead.
 Vendor-neutral: device management (SSH/HTTPS/SNMP) must not be reachable from
 untrusted/data zones — restrict it to a dedicated management subnet/zone. Risky
 services (RDP/SMB/DB/telnet) and any inbound-from-internet permits must be scoped
-to specific sources and destinations, never `any`.
+to specific sources and destinations, never `any`. **[lockout risk]** Do not remove the path your
+own session uses until the replacement is tested.
 
 - **Cisco ASA/FTD:** confine SSH/HTTPS to the mgmt interface + subnet, and scope any
   inbound RDP/DB ACE to known sources:
@@ -235,6 +276,9 @@ to specific sources and destinations, never `any`.
   set network profiles interface-management-profile MGMT-ALLOW permitted-ip <mgmt-subnet>
   set network profiles interface-management-profile MGMT-ALLOW ssh yes https yes ping yes
   set network interface ethernet ethernet1/3 layer3 interface-management-profile MGMT-ALLOW
+  delete rulebase security rules allow-rdp source
+  delete rulebase security rules allow-rdp destination
+  delete rulebase security rules allow-rdp service
   set rulebase security rules allow-rdp source <partner-src> destination <rdp-host> service <rdp-svc> action allow log-end yes
   ```
 - **FortiGate:** strip mgmt protocols from the WAN interface and pin admin access to a
@@ -262,11 +306,17 @@ to specific sources and destinations, never `any`.
   end
   ```
 - **Juniper SRX:** remove host-inbound management from the untrust zone (keep it on a
-  dedicated mgmt zone / fxp0), and scope risky inbound policies:
+  dedicated mgmt zone / fxp0), and scope risky inbound policies. If untrust allows `system-services all`, `telnet` or
+  `http`, handle those too (see the Host-inbound section):
   ```
   delete security zones security-zone untrust host-inbound-traffic system-services ssh
   delete security zones security-zone untrust host-inbound-traffic system-services https
   set security zones security-zone mgmt host-inbound-traffic system-services ssh
+  # Existing rule: edit it where it is, lists first. For a zone-pair rule use that path and
+  # omit the `match from-zone` / `match to-zone` lines.
+  delete security policies global policy allow-rdp match source-address
+  delete security policies global policy allow-rdp match destination-address
+  delete security policies global policy allow-rdp match application
   set security policies global policy allow-rdp match from-zone untrust
   set security policies global policy allow-rdp match to-zone dmz
   set security policies global policy allow-rdp match source-address <partner-src>
@@ -280,13 +330,16 @@ to specific sources and destinations, never `any`.
 
 ## Weak IKE / IPsec (SEC-WEAK-IKE, SEC-WEAK-IPSEC, SEC-PSK-WEAK)
 
-Vendor-neutral: raise DH to group 14 or higher, use AES-256 (prefer AES-GCM), SHA-256+
+**[lockout risk]** Change both peers together, or the tunnel (possibly your path in) drops.
+
+Vendor-neutral: use DH group 14-21, 31 or 32 (not 22-24), use AES-256 (prefer AES-GCM), SHA-256+
 integrity, enable PFS on Phase 2, force IKEv2 (disable IKEv1 aggressive mode), and
 rotate any weak/shared pre-shared key to a long unique secret stored out of band.
 
 - **Cisco ASA/FTD:** IKEv2 proposal + AES-GCM IPsec proposal, PFS on the crypto map,
   and disable IKEv1 aggressive mode:
   ```
+  no crypto ikev2 policy <weak-policy-number>
   crypto ikev2 policy 10
    encryption aes-256
    integrity sha256
@@ -298,6 +351,9 @@ rotate any weak/shared pre-shared key to a long unique secret stored out of band
   crypto map MAP 10 set ikev2 ipsec-proposal AES-GCM
   crypto map MAP 10 set pfs group14
   crypto ikev1 am-disable
+  ! second step, only after IKEv2 is confirmed up on both peers (uncomment then):
+  ! no crypto map MAP 10 set ikev1 transform-set
+  ! no crypto ikev1 policy <weak-policy-number>
   ```
 - **Palo PAN-OS:** strong IKE and IPsec crypto profiles, IKEv2 only on the gateway:
   ```
@@ -305,6 +361,8 @@ rotate any weak/shared pre-shared key to a long unique secret stored out of band
   set network ike crypto-profiles ipsec-crypto-profiles STRONG-IPSEC esp encryption aes-256-gcm authentication none
   set network ike crypto-profiles ipsec-crypto-profiles STRONG-IPSEC dh-group group14
   set network ike gateway <gw> protocol version ikev2
+  set network ike gateway <gw> protocol ikev2 ike-crypto-profile STRONG-IKE
+  set network tunnel ipsec <tunnel> auto-key ipsec-crypto-profile STRONG-IPSEC
   set network ike gateway <gw> protocol ikev2 dpd enable yes
   ```
 - **FortiGate:** strong phase1/phase2 proposals, IKEv2, PFS enabled, main mode:
@@ -332,11 +390,16 @@ rotate any weak/shared pre-shared key to a long unique secret stored out of band
   set security ike proposal IKE-PROP authentication-algorithm sha-256
   set security ike proposal IKE-PROP encryption-algorithm aes-256-cbc
   set security ike policy IKE-POL mode main
+  # `set` appends, so clear the weak offers first:
+  delete security ike policy IKE-POL proposals
+  delete security ike policy IKE-POL proposal-set
   set security ike policy IKE-POL proposals IKE-PROP
   set security ike gateway <gw> version v2-only
   set security ipsec proposal IPSEC-PROP protocol esp
   set security ipsec proposal IPSEC-PROP encryption-algorithm aes-256-gcm
   set security ipsec policy IPSEC-POL perfect-forward-secrecy keys group14
+  delete security ipsec policy IPSEC-POL proposals
+  delete security ipsec policy IPSEC-POL proposal-set
   set security ipsec policy IPSEC-POL proposals IPSEC-PROP
   ```
 
@@ -346,13 +409,19 @@ rotate any weak/shared pre-shared key to a long unique secret stored out of band
 
 Vendor-neutral: move specific rules above the broader rule that shadows them, delete
 exact-duplicate and dead/disabled rules, fix references to missing objects, and make
-sure the rulebase ends with an explicit logged deny-all.
+sure the rulebase ends with an explicit logged deny-all. **[lockout risk]** Reordering,
+deleting and adding a deny-all all change what passes.
 
-- **Cisco ASA/FTD:** insert the specific ACE at a line number ahead of the broad one,
-  remove the duplicate, and add a terminal logged deny:
+- **Cisco ASA/FTD:** insert the specific ACE at a line number ahead of the broad one and add a
+  terminal logged deny. Remove only a redundant line that matches the same traffic as the one
+  you keep (ASA refuses identical ACEs, so it is spelled differently, for example `host`
+  against `object`), by its own text, never the kept line. If the specific line already exists
+  lower down, `no` it and re-add it at the line number in the same session. The broad rule that shadows another is not a duplicate: tightening it is a separate
+  step, after `show access-list` hit counts show what it carries.
   ```
   access-list OUTSIDE_IN line 5 extended permit tcp object SRC-OBJ object DST-OBJ eq <port> log
-  no access-list OUTSIDE_IN extended permit ip any object DST-OBJ
+  ! a redundant line only, spelled differently from the one you keep:
+  no access-list OUTSIDE_IN extended permit tcp host <src-ip> host <dst-ip> eq <port>
   access-list OUTSIDE_IN extended deny ip any any log
   ```
 - **Palo PAN-OS:** reorder the rule above the shadowing rule, delete the redundant
@@ -374,6 +443,8 @@ sure the rulebase ends with an explicit logged deny-all.
           set srcaddr "all"
           set dstaddr "all"
           set action deny
+          set schedule "always"
+          set service "ALL"
           set logtraffic all
       next
   end
@@ -447,7 +518,8 @@ is identical.
 
 Vendor-neutral: never allow direct root/admin SSH login; force key-based auth where
 possible, cap concurrent sessions, and rate-limit new connections so the management
-plane resists brute-force and exhaustion. SRX is authoritative below.
+plane resists brute-force and exhaustion. SRX is authoritative below. **[lockout risk]** Drop
+password login only after a named user's key login works in a second session.
 
 - **Juniper SRX:** deny root SSH, drop password auth, and add connection/rate limits:
   ```
@@ -506,6 +578,8 @@ Verify (SRX): `show security policies policy-name <name> detail`.
 
 ## Zones/NAT without policy + empty policy set (SEC-ZONES-NAT-NO-POLICY, SEC-EMPTY-POLICYSET)
 
+**[lockout risk]** A new deny-all goes last; if one already exists, `insert` permits before it.
+
 Vendor-neutral: zones and NAT rules with no security policies referencing them pass no
 traffic (or, on default-permit platforms, pass it unfiltered) — add explicit permit
 policies for each intended flow and close the set with a logged global deny. An empty
@@ -543,7 +617,7 @@ Verify (SRX): `show security policies` / `show security match-policies`.
 
 Vendor-neutral: management and sensitive services must not be reachable on an
 untrusted/data zone's host-inbound surface — strip them from the untrust zone and keep
-them only on a dedicated management zone/interface. SRX is authoritative below.
+them only on a dedicated management zone/interface. SRX is authoritative below. **[lockout risk]**
 
 - **Juniper SRX:** remove mgmt system-services from the untrust zone host-inbound
   traffic (keep them on the mgmt zone / fxp0):
@@ -557,6 +631,8 @@ them only on a dedicated management zone/interface. SRX is authoritative below.
   ```
   delete security zones security-zone untrust interfaces <if> host-inbound-traffic system-services ssh
   ```
+  If the zone or interface allows `system-services all`, deleting one service does nothing:
+  delete `all` and set only the services needed. Also remove `telnet` and `http` if present.
   Removing an interface's last host-inbound statement makes the zone's set apply again. Check
   what the zone allows, and if it is broader, set the services the interface should keep first.
   Confirm your own session does not use that service, and apply with `commit confirmed`.
@@ -594,7 +670,8 @@ Verify (SRX): `show security screen status` / `show configuration security zones
 
 Vendor-neutral: enforce a password-complexity/length policy and a login lockout (retry
 limit + backoff) so local accounts resist guessing. Use placeholders; never commit a
-real password. SRX is authoritative below.
+real password. SRX is authoritative below. **[lockout risk]** A lockout policy can lock you
+out; keep console access.
 
 - **Juniper SRX:** set a login password policy and retry-options lockout:
   ```
@@ -629,7 +706,8 @@ Verify (SRX): `show configuration system login | display set`.
 
 - **Vendor-neutral:** decide explicitly — either manage IPv6 with policies mirroring
   IPv4 intent (including a final logged IPv6 deny), or disable IPv6 on transit
-  interfaces so it cannot bypass IPv4-only policy.
+  interfaces so it cannot bypass IPv4-only policy. **[lockout risk]** Check nobody manages the
+  device over IPv6 first.
 - **SRX:** add `any-ipv6`-scoped policies (or a global IPv6 deny); Cisco: `ipv6
   access-list` bound per interface; Palo: explicit ipv6 rules (wildcard `any` covers
   both — verify intent); FortiGate: `config firewall policy6` (or unified policy) with
@@ -639,6 +717,9 @@ Verify (SRX): `show configuration system login | display set`.
 
 - **Vendor-neutral:** apply a management-plane ACL/filter that permits only approved
   management sources/protocols to the device itself and drops the rest, with logging.
+  **[lockout risk]** A filter ends in an implicit discard: before applying it, write accept
+  terms for everything the device needs (management, routing protocols such as BGP and OSPF,
+  IKE/IPsec, HA, NTP, DNS, monitoring).
 - **SRX:** stateless lo0 input filter (`set firewall family inet filter RE-PROTECT ...`
   then `set interfaces lo0 unit 0 family inet filter input RE-PROTECT`); Cisco ASA:
   scoped `ssh`/`http` statements + `icmp` interface rules; Palo: interface-mgmt
@@ -667,7 +748,8 @@ Verify (SRX): `show configuration system login | display set`.
 Vendor-neutral: a rule whose name asserts "deny" or "block" but whose configured action
 is permit (or vice versa) is a real-world misconfiguration that misleads reviewers. Confirm
 the intended behavior, then either change the action to match the name, or rename the rule
-to match its action. Always add logging.
+to match its action. Always add logging. **[lockout risk]** Changing a permit to deny stops
+whatever it carries; check hit counts and sessions first.
 
 - **Cisco ASA/FTD:** to fix a rule named "DENY-X" that incorrectly permits, change the
   ACE to deny and add logging; or rename the ACL entry to "ALLOW-X" if permit was intended:
@@ -758,8 +840,8 @@ feed source that does.
 - **Juniper SRX:** change the feed-server URL to HTTPS **and** authenticate the
   server. HTTPS alone only encrypts the transport; without a trusted-CA profile and
   hostname validation the device will accept any certificate, so the feed is still
-  spoofable. There is no separate `hostname` statement — the server authority belongs
-  in the URL:
+  spoofable. With certificate validation, give the server in the `url` by the name on its
+  certificate:
   ```
   set security dynamic-address feed-server <name> url https://<feed-server>/<path>/bundle.tgz
   set security dynamic-address feed-server <name> update-interval 60
