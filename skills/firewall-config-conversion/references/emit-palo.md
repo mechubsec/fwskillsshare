@@ -91,8 +91,9 @@ set address-group AUTO-WEB dynamic filter "'production' and 'web'"
 
 - Schema `members` → `static [ … ]`. A tag-based group (rare in conversion) uses `dynamic
   filter`.
-- Empty group → emit the group with a placeholder member and
-  `# CAVEAT: empty address-group — add members or remove`.
+- Empty group → do not add a placeholder member (a negated rule would then match nearly
+  everything). Treat rules using it as unexpressed (`feature-mapping.md`, "Never widen a
+  rule") and emit `# CAVEAT: empty address-group — add members or remove`.
 
 ## service_objects
 
@@ -112,6 +113,8 @@ set service CUSTOM-HTTPS description "Custom HTTPS port"
   service object** — for ICMP/IP-proto match the corresponding **App-ID** (`ping`,
   `icmp`, `ipv6-icmp`, `ospf`, …) in the rule instead, and emit
   `# CAVEAT: non-TCP/UDP service has no PAN-OS service object — matched via App-ID/application instead` (classify **converted-with-caveats**).
+- A rule ANDs `application` with `service`, so a source list mixing ports with ICMP or an IP
+  protocol becomes two rules at the same position, or the rule loses half its match.
 - This is the **landing spot for port-based Cisco/FortiGate services** — render them here as
   `service` objects rather than guessing an App-ID.
 
@@ -130,7 +133,8 @@ set application-group WEB-APPS members [ web-browsing ssl quic ]
   `feature-mapping.md` Part 1.
 - Mixed source groups must be split; nesting is allowed (a group name may be a member).
 - CAVEAT for any member from an unresolved app (`confidence 0.0`):
-  `# CAVEAT: unresolved application dropped from group — add manually` → **manual-not-converted** for that member.
+  `# CAVEAT: unresolved application in group — rules using it not converted` → **manual-not-converted**;
+  every rule using the group is unexpressed (`feature-mapping.md`, "Never widen a rule").
 
 ## zones
 
@@ -158,7 +162,8 @@ set zone UNTRUST network layer3 ethernet1/3
 
 **Classification: converted-with-caveats** (action/logging map cleanly; L7 apps and any
 unresolved apps are lossy). **Preserve source rule order** — PAN-OS evaluates rules
-top-down in config order; emit rules in `_rule_index` order and keep names ordered (e.g.
+top-down in config order; apply `feature-mapping.md`, "Never widen a rule" and "Monitor-only
+rules", before emitting, and its intrazone override under "zones". Emit rules in `_rule_index` order and keep names ordered (e.g.
 `010-…`, `100-…`) so order is unambiguous.
 
 Field map:

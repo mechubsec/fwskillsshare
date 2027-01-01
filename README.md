@@ -87,7 +87,7 @@ Normalize a vendor config into the shared schema that everything else builds on.
 |---|---|---|
 | [parsing-checkpoint-configs](./skills/parsing-checkpoint-configs/SKILL.md) | 0.1.3 draft | Check Point R80+ `show` exports, ShowPolicyPackage and Gaia clish. **Untested on real exports** |
 | [parsing-cisco-configs](./skills/parsing-cisco-configs/SKILL.md) | 1.1.10 | Cisco ASA and FTD `show running-config` |
-| [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.9 draft | Cisco Secure Firewall FMC/FDM JSON exports |
+| [parsing-firepower-configs](./skills/parsing-firepower-configs/SKILL.md) | 0.2.10 draft | Cisco Secure Firewall FMC/FDM JSON exports |
 | [parsing-fortinet-configs](./skills/parsing-fortinet-configs/SKILL.md) | 1.1.10 | FortiGate / FortiOS `show full-configuration` |
 | [parsing-opnsense-configs](./skills/parsing-opnsense-configs/SKILL.md) | 0.1.3 draft | OPNsense `config.xml` and firewall REST API JSON. **Untested apart from one lab firewall** |
 | [parsing-palo-configs](./skills/parsing-palo-configs/SKILL.md) | 1.1.10 | PAN-OS and Panorama, XML or set format |
@@ -126,7 +126,7 @@ Vendor-neutral, driven off the parsed schema.
 | Skill | Version | What it does |
 |---|---|---|
 | [firewall-best-practices-audit](./skills/firewall-best-practices-audit/SKILL.md) | 1.5.1 | Rulebase hygiene: any-any, shadowed rules, logging, hardening |
-| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.1.3 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
+| [firewall-config-conversion](./skills/firewall-config-conversion/SKILL.md) | 1.1.4 | Migrate between vendors with a fidelity report (draft output, never production-ready) |
 | [firewall-config-diff](./skills/firewall-config-diff/SKILL.md) | 1.1.2 | Compare two configs by meaning: drift, HA parity, migration checks |
 
 ### NGFW compliance playbooks

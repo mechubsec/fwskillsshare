@@ -32,6 +32,8 @@ false duplicates and made a scoped deny read as a terminal deny-all.
 Required behavior:
 
 - Emit one `metadata.warnings` entry per MONITOR rule, naming the rule.
+- Add `"non-terminal: monitor"` to the rule's `unexpressed_conditions`, so that
+  consumers never treat it as a plain allow.
 - State in the parse output that shadowing and terminal-deny conclusions are
   unreliable across a MONITOR rule.
 - Never silently map MONITOR to a plain `allow` with no warning.

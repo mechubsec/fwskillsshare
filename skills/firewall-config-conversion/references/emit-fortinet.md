@@ -136,7 +136,9 @@ end
 
 - `tcp-portrange`/`udp-portrange` accept `<port>`, `<lo>-<hi>`, or `<dst>:<src-range>`.
 - A canonical service mapping to two predefined names (e.g. `dns` → DNS over TCP+UDP) is
-  already covered by the single predefined `DNS` object; otherwise group them (below).
+  covered by the predefined `DNS` object only when the source allows both; for one of them
+  define a custom service. Where no single predefined object covers exactly what the source
+  allows, group only objects that match it (below).
 - CAVEAT for a parser-unresolved app (`confidence: 0.0`):
   `# CAVEAT: unresolved source application emitted as residual custom service — define manually, do not trust port guess` → **manual-not-converted** for that object.
 - CAVEAT when an L7 app from SRX/Palo is decomposed to a port:
@@ -179,8 +181,8 @@ config system zone
 end
 ```
 
-- `intrazone allow|deny` governs traffic between members of the same zone — it has **no**
-  SRX/Palo analog; default `deny` unless the source clearly allowed intra-zone.
+- `intrazone allow|deny` governs traffic between members of the same zone (PAN-OS has
+  `intrazone-default`; SRX needs a policy); use `allow` only when the source allows all traffic within that zone, with no denies.
 - `srcintf`/`dstintf` in `config firewall policy` accept either a **zone** name (above) or a
   bare **interface** name (`port1`) — they share one namespace.
 - CAVEAT (mandatory when source had named zones):
@@ -193,6 +195,7 @@ end
 **Classification: converted-with-caveats** (action/logging map cleanly; L7/profile intent is
 lossy). **Preserve source rule order** — FortiGate evaluates `config firewall policy`
 top-to-bottom by `edit <id>`; emit ascending IDs in source order.
+Apply `feature-mapping.md`, "Never widen a rule" and "Monitor-only rules", before emitting.
 
 Action / logging map:
 
@@ -207,6 +210,8 @@ Action / logging map:
 | UTM logging only | `set logtraffic utm` |
 | no logging | `set logtraffic disable` |
 | `disabled: true` | `set status disable` (preserve, don't drop) |
+| `negate_source: true` | `set srcaddr-negate enable` |
+| `negate_destination: true` | `set dstaddr-negate enable` |
 
 ```
 config firewall policy
@@ -291,16 +296,9 @@ config firewall ippool
         set endip 203.0.113.20
     next
 end
+# On the converted allow policy that this NAT rule covers, add only:
 config firewall policy
-    edit 10
-        set name "SNAT-USERS-OUT"
-        set srcintf "TRUST"
-        set dstintf "UNTRUST"
-        set srcaddr "NET-USERS"
-        set dstaddr "all"
-        set action accept
-        set schedule "always"
-        set service "ALL"
+    edit 1
         set nat enable
         set ippool enable
         set poolname "PNAT-EGRESS"
@@ -308,6 +306,12 @@ config firewall policy
 end
 ```
 
+- **A NAT rule never creates an accept policy** and never changes a policy's addresses or
+  services to anything broader. Add NAT to the policies converted from the source's allows.
+  Where NAT covers only part of a policy's traffic, split that policy in place into parts that
+  together match no more than it did, and enable NAT on the covered part. Use
+  `set nat disable` for `no-nat` exemptions. If no converted allow matches the NAT rule, or
+  the split cannot be expressed, emit no policy and list a manual item.
 - Omit `ippool`/`poolname` to NAT to the egress-interface IP (simple PAT) — just `set nat enable`.
 - Pool `type`: `overload` (PAT), `one-to-one`, `fixed-port-range`.
 

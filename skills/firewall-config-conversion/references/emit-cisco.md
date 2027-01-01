@@ -198,6 +198,22 @@ top-to-bottom, first match wins.
 
 A policy becomes an `access-list <name> extended permit|deny <proto> <src> <dst> [port]`
 entry, with the ACL bound to the **ingress** interface (source zone) via `access-group`.
+Apply `feature-mapping.md`, "Never widen a rule" and "Monitor-only rules", before emitting.
+
+**Destination zone.** An ingress or global ACL does not name the egress interface, so
+`dst_zones` survives only through the destination addresses. When `dst_zones` is not `any`, an
+allow is emitted active only if one of these holds:
+
+1. Every destination address is reached through the destination zones' interfaces, by
+   longest-prefix match over connected and static routes, with no more specific route inside it
+   leading to another zone. `any` never qualifies here, whatever the default route says.
+2. `deny` ACEs for the other zones' subnets, with the same source and service, go immediately
+   before the permit, those zones' subnets are fully known, and no later rule allows any of the
+   traffic they deny. Typical for an "inside to internet, destination any" rule.
+
+Otherwise (for example dynamic routing, or a later allow that overlaps), comment the rule out
+and list it as a manual item. Always add `# CAVEAT: destination zone <z> expressed by
+addresses; verify routes` (with the `!` comment character).
 
 Action / logging map:
 
@@ -209,6 +225,7 @@ Action / logging map:
 | `action: reset-both` | `... deny ...` + `# CAVEAT: source action reset-both — ASA ACL has no per-rule TCP reset; emitted as deny (silent drop). A global `service resetinbound`/`set connection ... reset` is the closest, manual` |
 | `log_*` set | append `log` (optionally `log <level> interval <n>`) |
 | `disabled: true` | append `inactive` (preserve, don't drop) |
+| `negate_source` / `negate_destination` | no ASA form: comment the rule out, manual |
 | `schedule` ref | append `time-range <name>` (see schedules) |
 
 ```
@@ -225,7 +242,11 @@ access-group outside_in in interface outside
 ```
 
 - One ACL per ingress interface; name it `<nameif>_in` by convention. Bind with
-  `access-group <acl> in interface <nameif>` (or `... global` for a global ACL).
+  `access-group <acl> in interface <nameif>`. Do not use a
+  `global` ACL: it is checked after the interface ACLs, so copy a source rule for any zone into
+  every interface ACL at its source position.
+- Give **every** `nameif` an ACL ending in `deny ip any any`, even with no converted rules.
+  An interface without one falls back to security-level defaults and passes traffic.
 - Source/dest take `any`, `host <ip>`, `object <name>`, or `object-group <name>`; ports
   use `eq/range/gt/lt` or `object-group <svc>`.
 - Emit an explicit terminating `deny ip any any log` to preserve a source default-deny +
@@ -272,7 +293,10 @@ nat (inside,outside) 1 source static HOST-WEB-01 SVC-MAP-50 service tcp-svc tcp-
   `dynamic <pool>` = pool PAT.
 - `source static A A destination static B B` with identical real/mapped = **NAT exemption**
   (common for VPN traffic).
-- Section: `1` = before auto-NAT, `2`/omitted = after.
+- Sections: manual NAT is section 1, **before** object (auto) NAT, unless the line has
+  `after-auto`, which puts it in section 3, after it. Object NAT is section 2. A number such as
+  `1` is the line's position within its section, not the section. Give a broad dynamic PAT
+  `after-auto` so it cannot override a server's static object NAT.
 - CAVEAT (mandatory): `# CAVEAT: source NAT rule-set re-anchored to ASA object-NAT (auto) / twice-NAT (manual); verify (real,mapped) interface pairs, rule section/order, and proxy-ARP behavior`.
 
 ## interfaces
@@ -437,6 +461,17 @@ crypto ikev2 enable outside
   (`interface Tunnel<n>` + `tunnel protection ipsec profile`) **or** policy-based crypto map;
   re-validate selectors either way.
 - CAVEAT (mandatory): `# CAVEAT: PSK/certificate not converted — re-key the VPN manually on ASA/FTD before enabling` → **manual-not-converted** item.
+- Decrypted VPN traffic skips the interface ACL by default (`sysopt connection permit-vpn`).
+  If the source filtered it by policy, emit `no sysopt connection permit-vpn`, which affects
+  all tunnels, and put those rules in the outside ACL; say so in a manual item. Order them
+  first, scoped to the remote subnets, then `deny ip <remote-subnets> any`, then the outside
+  zone's own rules, so a rule with source `any` does not also admit VPN peers. The VPN block
+  includes the any-zone rules that apply to VPN traffic, scoped the same way, in source order. With a VTI, put
+  these rules in the VTI interface's own ACL instead; the ordering above is for crypto maps. For
+  a crypto map whose remote subnets are unknown or `any`, comment the VPN rules out, list them
+  as manual items and keep `sysopt` disabled; never put `any` in their place. Outside allows
+  with source `any` then still admit VPN peers: name them, and say the draft must not be
+  deployed until the subnets are supplied.
 - CAVEAT: `# CAVEAT: route-based tunnel re-modeled as crypto map / VTI — re-validate peer, proxy-id/match-address, and DH/lifetime against source`.
 
 ## screens (threat-protection)
