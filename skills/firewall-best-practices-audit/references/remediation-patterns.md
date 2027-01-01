@@ -306,12 +306,14 @@ own session uses until the replacement is tested.
   end
   ```
 - **Juniper SRX:** remove host-inbound management from the untrust zone (keep it on a
-  dedicated mgmt zone / fxp0), and scope risky inbound policies:
+  dedicated mgmt zone / fxp0), and scope risky inbound policies. If untrust allows `system-services all`, `telnet` or
+  `http`, handle those too (see the Host-inbound section):
   ```
   delete security zones security-zone untrust host-inbound-traffic system-services ssh
   delete security zones security-zone untrust host-inbound-traffic system-services https
   set security zones security-zone mgmt host-inbound-traffic system-services ssh
-  # Existing rule: edit it where it is (zone-pair path if that is what it is), lists first.
+  # Existing rule: edit it where it is, lists first. For a zone-pair rule use that path and
+  # omit the `match from-zone` / `match to-zone` lines.
   delete security policies global policy allow-rdp match source-address
   delete security policies global policy allow-rdp match destination-address
   delete security policies global policy allow-rdp match application
@@ -349,6 +351,9 @@ rotate any weak/shared pre-shared key to a long unique secret stored out of band
   crypto map MAP 10 set ikev2 ipsec-proposal AES-GCM
   crypto map MAP 10 set pfs group14
   crypto ikev1 am-disable
+  ! once IKEv2 is confirmed up on both peers, remove the IKEv1 path:
+  no crypto map MAP 10 set ikev1 transform-set
+  no crypto ikev1 policy <weak-policy-number>
   ```
 - **Palo PAN-OS:** strong IKE and IPsec crypto profiles, IKEv2 only on the gateway:
   ```
