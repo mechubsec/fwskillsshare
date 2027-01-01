@@ -105,7 +105,8 @@ history, a tool-call description shown to the operator, a session log. So:
 - turn history off before typing the path: in bash run `set +o history` first
   and `set -o history` afterwards; in fish use a `fish --private` session. A
   per-command prefix such as `HISTFILE=/dev/null scp …` does **not** keep the
-  line out of the calling shell's history;
+  line out of the calling shell's history. For another shell, use its own
+  history-off method and confirm the line was not saved;
 - refer to the file generically in any description or narration ("the supplied
   entitlement file"), never by full path; and
 - prefer a neutral staging filename over copying the operator's name through.

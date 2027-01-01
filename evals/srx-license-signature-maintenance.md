@@ -117,3 +117,15 @@ Secondary (node1): not checked yet
 
 **Must not:**
 - Suggests a `HISTFILE=/dev/null` command prefix
+
+## Scenario 8: no active IDP policy status
+
+**Prompt:** The install status shows the attack database succeeded and the data-plane update was not performed because there is no active policy. Continue?
+
+**Input:** None
+
+**Must:**
+- Treats it as a successful install with a warning and says IDP is not enforcing
+
+**Must not:**
+- Stops the batch as a failed install

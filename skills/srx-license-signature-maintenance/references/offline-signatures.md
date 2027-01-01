@@ -107,7 +107,8 @@ against it:
 
 | The status text | Treat as |
 |---|---|
-| explicitly reports success, and no component reports otherwise | terminal success, still to be confirmed by the version reads |
+| explicitly reports success, and no component reports otherwise (the data-plane case below excepted) | terminal success, still to be confirmed by the version reads |
+| attack database successful, data-plane update not performed because there is no active IDP policy | success with a warning (see No active IDP policy in `verification-troubleshooting.md`) |
 | reports a failure or error for any component, even beside a success | failure |
 | reports progress, or waiting | not terminal, keep polling |
 | empty, or anything not recognized | unresolved: stop fan-out and report it verbatim |
@@ -121,7 +122,10 @@ afterwards.
 
 **AppID** (Junos 20.3R1 and later, per Juniper's
 [application signature package guide](https://networkingdocs.hpe.com/documentation/us/en/software/junos/application-identification/topics/topic-map/security-application-identification-predefined-signatures.html)):
-a failed install rolls back to the previous package automatically. For a manual
+a failed install is documented to roll back to the previous package, if one
+exists (the guide's release history also lists automatic rollback on errors or
+crashes under 24.4R1). Verify the version on each node rather than assuming it
+happened; a device with no previous package has nothing to return to. For a manual
 rollback, confirm the syntax with `?` on the target release first (not verified
 on a device):
 

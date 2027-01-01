@@ -49,6 +49,9 @@ separate mutations with separate blast radii, so they take separate approvals:
 | **A — licensing** | `request system license add` on named devices | any signature change |
 | **B — signatures** | offline extraction and `security-package install` | any further licensing |
 
+Neither gate authorizes a rollback or a reinstall of an earlier bundle; each
+needs its own approval.
+
 Read-only inventory, entitlement checks, version checks, and reporting authorize
 **neither**. Approval for one gate never carries to the other, and neither
 survives into a later run.
