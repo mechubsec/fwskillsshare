@@ -117,7 +117,7 @@ Junos commands, design guidance, verification and troubleshooting.
 | [srx-mpls-in-flow](./skills/srx-mpls-in-flow/SKILL.md) | 1.0.11 | MPLS L3VPN in flow mode (secure PE/CPE) |
 | [srx-dynamic-ip-feed](./skills/srx-dynamic-ip-feed/SKILL.md) | 1.1.4 | Dynamic IP objects from HTTPS feeds |
 | [srx-license-signature-maintenance](./skills/srx-license-signature-maintenance/SKILL.md) | 1.0.3 | AppID and IDP licensing and offline signature updates |
-| [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.6 | External syslog and SIEM delivery |
+| [srx-syslog-logging](./skills/srx-syslog-logging/SKILL.md) | 1.1.7 | External syslog and SIEM delivery |
 
 ### Cross-vendor tooling
 

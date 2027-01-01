@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Confirming a pending commit** (srx-mnha-builder 0.2.12, srx-ips 0.1.12, srx-mnha-ipsec-builder 0.1.10): use `confirm_commit` or `confirm_junos_change_set`, never a re-sent config; corrected how the server is identified.
+- **Confirming a pending commit** (srx-mnha-builder 0.2.12, srx-ips 0.1.12, srx-mnha-ipsec-builder 0.1.10, srx-syslog-logging 1.1.7, and the shared apply steps): use `confirm_commit` or `confirm_junos_change_set`, never a re-sent config; corrected how the server is identified.
 - **Undo files** (srx-mnha-builder, srx-mnha-ipsec-builder): restore changed values, and test an undo after its stage, not before.
 - **Impact warnings** (srx-advpn 1.1.9, srx-ipsec-hub-spoke 1.0.9, srx-autovpn-full-tunnel 1.2.6, srx-mnha 1.4.4, srx-mpls-in-flow 1.0.11): SA clears, restarts, the VRRP failover test, `peers-synchronize` and packet mode now state what they affect.
 - **deploy-srx-chassis-cluster-proxmox** (1.2.6): change the per-NIC firewall flag on cluster NICs only and keep the rule file.

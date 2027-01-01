@@ -3,7 +3,7 @@ name: srx-syslog-logging
 description: Configure and troubleshoot Juniper SRX/vSRX logging to an external collector or SIEM. Use when system syslog or security logs are not arriving, when choosing between fxp0 and a revenue interface as the log source, when working with mgmt_junos, or when onboarding to Security Director Cloud. Covers the RE vs PFE logging split and why a non-default syslog port can silently fail.
 license: MIT
 metadata:
-  version: "1.1.6"
+  version: "1.1.7"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, syslog, logging, siem, fxp0, mgmt_junos, management-vrf, security-log, stream-mode, security-director-cloud, troubleshooting]
@@ -407,7 +407,8 @@ Every change here is a config commit. Follow the repo's write policy:
 2. Use `show | compare` to review the diff before committing.
 3. Prefer `commit confirmed <minutes>` when a change could affect the management
    path — an interface address, a routing instance, or a policy on the interface
-   you are connected through. Confirm with a second commit once verified.
+   you are connected through. Once verified, confirm with `commit` at the CLI, or with
+   `confirm_commit` / `confirm_junos_change_set` through MCP; never re-send the config.
 4. Verify against the collector afterwards, not just the device.
 
 Adding an address to an interface, changing a routing instance, or altering a

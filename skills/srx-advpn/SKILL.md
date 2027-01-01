@@ -252,7 +252,8 @@ After the user approves, apply every configuration change this way:
 4. Before the timer ends, open a new management session and check that the change does what
    was meant. Until then run only read-only commands: a `commit` or `commit check` confirms
    the pending change.
-5. `commit` to confirm. If a check fails, do not confirm; let the timer roll it back.
+5. `commit` to confirm (through MCP: `confirm_commit` or `confirm_junos_change_set`, never a
+   re-sent config). If a check fails, do not confirm; let the timer roll it back.
 
 Confirmed commit does not protect a change that takes effect only after a reboot (forwarding
 mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).

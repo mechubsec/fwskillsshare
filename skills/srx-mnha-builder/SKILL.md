@@ -243,7 +243,8 @@ is committed and confirmed (never while a commit is pending).
 3. If verification fails: with a confirmed commit still pending, do not confirm, let it
    roll back, wait past the window with margin and check the diff against the baseline;
    otherwise **Approval gate:** stop and get explicit operator approval before running
-   `undo-stage1`, then verify against the baseline after it. Diagnose before going on.
+   `undo-stage1`, then verify against the baseline after it. rust-junosmcp commits with a
+   confirm window by default: confirm the undo with `confirm_commit` or it reverts. Diagnose before going on.
 
 While a stage is pending on a node, run only read-only checks there: no dry run or other
 push, because a commit check confirms the pending commit (see

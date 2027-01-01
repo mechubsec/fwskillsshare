@@ -112,7 +112,8 @@ Use packet mode for all relevant families when the SRX is being used as a lab or
 **This turns the firewall off for those families:** after the reboot, security policies, NAT and
 screens no longer apply to them, and zone `host-inbound-traffic` no longer protects the device.
 Do not use it on a device that carries customer or untrusted traffic. Get approval that says so,
-apply a `lo0` firewall filter that protects management first, plan the reboot with console
+first apply a `lo0` firewall filter with `commit confirmed` that protects the device while still
+permitting management and the protocols in use (LDP, BGP, IGP, RSVP, BFD), plan the reboot with console
 access, and check `show security flow status` afterwards.
 
 ```junos
@@ -361,7 +362,8 @@ After the user approves, apply every configuration change this way:
 4. Before the timer ends, open a new management session and check that the change does what
    was meant. Until then run only read-only commands: a `commit` or `commit check` confirms
    the pending change.
-5. `commit` to confirm. If a check fails, do not confirm; let the timer roll it back.
+5. `commit` to confirm (through MCP: `confirm_commit` or `confirm_junos_change_set`, never a
+   re-sent config). If a check fails, do not confirm; let the timer roll it back.
 
 Confirmed commit does not protect a change that takes effect only after a reboot (forwarding
 mode, HA activation), or actions that are not configuration (`clear`, `request`, `restart`).
@@ -448,7 +450,7 @@ Verify unidentified or pre-ID sessions are not silently bypassing intended contr
 |---|---|---|
 | `MPLS forwarding mode` is not packet based | Missing forwarding-options stanza or wrong platform/release | Configure `set security forwarding-options family mpls mode packet-based`; confirm platform/Junos support |
 | Customer traffic bypasses policy | Device is in global packet mode or traffic is not entering flow path | Check `show security flow status`; ensure inet/inet6 are flow based |
-| IPv4 traffic unexpectedly flow-processed (or bypassing flow) after upgrade to 24.2R1+ | Pre-24.2 `family mpls mode packet-based` silently set IPv4 to packet mode too; 24.2R1+ defaults inet/inet6 to flow | If packet-mode IPv4 is intended, set `family inet mode packet-based`, commit, and reboot (24.2R1 SRX known limitations); otherwise leave inet in flow |
+| IPv4 traffic unexpectedly flow-processed (or bypassing flow) after upgrade to 24.2R1+ | Pre-24.2 `family mpls mode packet-based` silently set IPv4 to packet mode too; 24.2R1+ defaults inet/inet6 to flow | If packet-mode IPv4 is intended, set `family inet mode packet-based`, commit, and reboot (24.2R1 SRX known limitations; read the firewall-off warning under Forwarding Mode Baselines first); otherwise leave inet in flow |
 | VRF local interface traffic fails | Missing `vrf-table-label`, route target mismatch, interface not bound to VRF | Check VRF config and `show route table <vrf>.inet.0` |
 | VPN routes are absent | MP-BGP not established, missing `family inet-vpn`, next-hop unresolved, route-target mismatch | Check `show bgp summary`, `bgp.l3vpn.0`, `inet.3`, route targets |
 | MPLS labels absent on wire | LDP/MPLS not enabled on interface, IGP loopback reachability broken, MTU problem | Check `show ldp neighbor`, `show mpls interface`, captures, MTU |

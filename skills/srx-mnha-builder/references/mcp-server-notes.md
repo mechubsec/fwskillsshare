@@ -59,7 +59,7 @@ itself (see its section below); the other servers are not verified to, so the sk
 | **Push with commit confirmed** | **Not available** | `load_and_commit_config` or `render_and_apply_j2_template` with `confirm_timeout_mins` | `load_and_commit_config` with `confirm_timeout_mins` |
 | **Confirm commit** | **Not available** (no confirmed-commit support) | `confirm_commit` (a repeated `load_and_commit_config` does **not** confirm: with no diff it commits nothing) | `confirm_commit` (0.27.0 or later), or `confirm_junos_change_set` for a change set |
 | **Change-set flow** | **Not available** | **Not available** | `create_junos_change_set` → `approve_junos_change_set` → `apply_junos_change_set` (accepts `confirm_timeout_mins`) → `confirm_junos_change_set` |
-| **Rollback** | **Not available** (no `rollback_config` tool; dry-run the pre-rendered `undo-stageN.set` with `render_and_apply_j2_template` (`apply_config: true, dry_run: true`), then push it, or hand off to the operator for `rollback <N>` + `commit` at the CLI/console) | Let a pending confirmed commit expire, or push the `undo-stageN.set` file with `load_and_commit_config` (`dry_run: true` first); no `rollback_config` tool | `rollback_config` with `commit: true` (if `--allow-direct-commit`) or change-set with `rollback_source: <N>` |
+| **Rollback** | **Not available** (no `rollback_config` tool; dry-run the pre-rendered `undo-stageN.set` with `render_and_apply_j2_template` (`apply_config: true, dry_run: true`), then push it, or hand off to the operator for `rollback <N>` + `commit` at the CLI/console) | Let a pending confirmed commit expire, or push the `undo-stageN.set` file with `load_and_commit_config` (`dry_run: true` first); no `rollback_config` tool | `rollback_config` with `commit: true` (if `--allow-direct-commit`) or change-set with `rollback_source: <N>`; both default to a confirm window, so confirm after checking or the rollback reverts |
 
 ## Juniper junos-mcp-server
 
@@ -153,7 +153,8 @@ second `confirm_commit` reported nothing pending.
 
 ## rust-junosmcp
 
-Version checked: **rust-junosmcp v0.26.0**. Re-check after an upgrade.
+Version checked: **rust-junosmcp v0.26.0**. Re-check after an upgrade. It has no
+`confirm_commit` (added in 0.27.0): there, use a change set for a confirmed commit, or stop.
 
 ### Core tool surface
 

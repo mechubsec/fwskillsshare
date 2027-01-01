@@ -102,7 +102,8 @@ Two checks close this phase.
 qm config VMID | grep 'firewall=1'
 ```
 
-Expected: no control, fabric or reth NIC listed. Change only those NICs; do not delete
+Expected: no control, fabric or reth NIC listed. Change only those NICs, keeping their other
+options (`mtu=`, `queues=`); on a running cluster do one node at a time, secondary first. Do not delete
 `/etc/pve/firewall/VMID.fw`, which may protect the management NIC.
 
 **The two nodes are identical apart from MAC addresses.**
