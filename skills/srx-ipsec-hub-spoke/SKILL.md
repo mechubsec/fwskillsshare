@@ -3,7 +3,7 @@ name: srx-ipsec-hub-spoke
 description: Design, configure, audit, and troubleshoot Juniper SRX static route-based IPsec hub-and-spoke. Use when handling per-spoke IKE gateways, one st0 per spoke, static routes, anti-recursion, centralized source NAT, VPN-to-untrust policy, or hub hairpinning. Use AutoVPN for changing spokes and ADVPN for direct shortcuts.
 license: MIT
 metadata:
-  version: "1.0.10"
+  version: "1.0.11"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, ipsec, vpn, route-based, hub-and-spoke, point-to-point, p2p, full-tunnel, backhaul, ikev2, pre-shared-key, source-nat, anti-recursion, hairpin, centralized-egress, st0, static-routing]
@@ -173,8 +173,10 @@ hub's **VPN** zone, that hairpin is an intra-zone `VPN → VPN` flow.
 
 > **Caveat — competing management default (gotcha #2, ECMP trap).** Many vSRX
 > images carry `0.0.0.0/0 → <mgmt-gw> via fxp0` in `inet.0`. Adding a second
-> `0.0.0.0/0` does **not** override it — Junos installs both as **ECMP**, so half
-> the traffic leaks out `fxp0` and NAT / the `untrust` policy never applies.
+> `0.0.0.0/0` does **not** override it: the two are equal, and without a
+> forwarding-table load-balancing export policy Junos installs only **one** next
+> hop, which may be `fxp0`. Traffic can then leak out `fxp0`, where NAT and the
+> `untrust` policy never apply; check `show route forwarding-table destination 0.0.0.0/0`.
 > Production fix: put `fxp0` in a **management routing-instance**. Lab shortcut
 > (validated): route the specific internet destination — `<sim-internet>/32 →
 > st0.0` on spokes, `<sim-internet>/32 → <WAN nh>` on the hub — plus
@@ -213,7 +215,7 @@ stay un-NAT'd — real private IPs preserved between sites.
 
 All tunnel interfaces share one **VPN** zone, so the spoke-to-spoke hairpin
 (srx02's `st0.0` → srx03's `st0.1`) is an **intra-zone** `VPN → VPN` flow — one
-policy covers every spoke pair. Return traffic is stateful — no reverse policy.
+policy covers every pair of spokes listed in `SPOKE-LANS`. Return traffic is stateful — no reverse policy.
 On the **spoke**, all LAN egress now exits via zone `VPN` (`st0.0`), so the
 spoke's `trust → VPN` policy must permit the **full backhaul scope**
 (`destination-address any` or the intended backhauled prefixes) — a policy
@@ -270,6 +272,15 @@ set security zones security-zone VPN interfaces st0.1
 set security zones security-zone VPN interfaces st0.2
 
 # --- Hub security policies (full-tunnel: add VPN->untrust egress + VPN->VPN hairpin) ---
+# `application any` is for lab bring-up: in production list the applications spokes need.
+# For inspection, attach IDP to these permits (see srx-ips).
+set security address-book global address HUB-LAN 192.168.1.0/24   # your hub LAN subnet
+set security address-book global address SPOKE02-LAN 192.168.2.0/24
+set security address-book global address SPOKE03-LAN 192.168.3.0/24
+set security address-book global address SPOKE04-LAN 192.168.4.0/24
+set security address-book global address-set SPOKE-LANS address SPOKE02-LAN
+set security address-book global address-set SPOKE-LANS address SPOKE03-LAN
+set security address-book global address-set SPOKE-LANS address SPOKE04-LAN
 # (source-NAT rule-set SNAT-INTERNET, zone VPN->untrust, is shown in "Hub NAT and Security Policies")
 set security policies global policy trust-untrust match from-zone trust
 set security policies global policy trust-untrust match to-zone untrust
@@ -279,16 +290,32 @@ set security policies global policy trust-untrust match application any
 set security policies global policy trust-untrust then permit
 set security policies global policy vpn-internet match from-zone VPN
 set security policies global policy vpn-internet match to-zone untrust
-set security policies global policy vpn-internet match source-address any
+set security policies global policy vpn-internet match source-address SPOKE-LANS
 set security policies global policy vpn-internet match destination-address any
 set security policies global policy vpn-internet match application any
 set security policies global policy vpn-internet then permit
+set security policies global policy vpn-internet then log session-close
 set security policies global policy spoke-to-spoke match from-zone VPN
 set security policies global policy spoke-to-spoke match to-zone VPN
-set security policies global policy spoke-to-spoke match source-address any
-set security policies global policy spoke-to-spoke match destination-address any
+set security policies global policy spoke-to-spoke match source-address SPOKE-LANS
+set security policies global policy spoke-to-spoke match destination-address SPOKE-LANS
 set security policies global policy spoke-to-spoke match application any
 set security policies global policy spoke-to-spoke then permit
+set security policies global policy spoke-to-spoke then log session-close
+set security policies global policy hub-to-spokes match from-zone trust
+set security policies global policy hub-to-spokes match to-zone VPN
+set security policies global policy hub-to-spokes match source-address HUB-LAN
+set security policies global policy hub-to-spokes match destination-address SPOKE-LANS
+set security policies global policy hub-to-spokes match application any
+set security policies global policy hub-to-spokes then permit
+set security policies global policy hub-to-spokes then log session-close
+set security policies global policy spokes-to-hub match from-zone VPN
+set security policies global policy spokes-to-hub match to-zone trust
+set security policies global policy spokes-to-hub match source-address SPOKE-LANS
+set security policies global policy spokes-to-hub match destination-address HUB-LAN
+set security policies global policy spokes-to-hub match application any
+set security policies global policy spokes-to-hub then permit
+set security policies global policy spokes-to-hub then log session-close
 
 # --- Hub routing: explicit per-spoke LAN routes (no ARI) + egress default ---
 set routing-options static route 192.168.2.0/24 next-hop st0.0
@@ -332,18 +359,24 @@ set security zones security-zone trust interfaces ge-0/0/1.0
 set security zones security-zone VPN interfaces st0.0
 
 # --- Policy: ALL LAN egress now exits via zone VPN — destination must be any ---
+# Use this spoke's own LAN; narrow CORP-LANS and `application any` for production, and add
+# any outside monitoring or management sources that must reach the LAN through the tunnel.
+set security address-book global address LOCAL-LAN 192.168.2.0/24
+set security address-book global address CORP-LANS 192.168.0.0/16
 set security policies global policy LAN-TO-TUNNEL match from-zone trust
 set security policies global policy LAN-TO-TUNNEL match to-zone VPN
-set security policies global policy LAN-TO-TUNNEL match source-address any
+set security policies global policy LAN-TO-TUNNEL match source-address LOCAL-LAN
 set security policies global policy LAN-TO-TUNNEL match destination-address any
 set security policies global policy LAN-TO-TUNNEL match application any
 set security policies global policy LAN-TO-TUNNEL then permit
+set security policies global policy LAN-TO-TUNNEL then log session-close
 set security policies global policy TUNNEL-TO-LAN match from-zone VPN
 set security policies global policy TUNNEL-TO-LAN match to-zone trust
-set security policies global policy TUNNEL-TO-LAN match source-address any
-set security policies global policy TUNNEL-TO-LAN match destination-address any
+set security policies global policy TUNNEL-TO-LAN match source-address CORP-LANS
+set security policies global policy TUNNEL-TO-LAN match destination-address LOCAL-LAN
 set security policies global policy TUNNEL-TO-LAN match application any
 set security policies global policy TUNNEL-TO-LAN then permit
+set security policies global policy TUNNEL-TO-LAN then log session-close
 
 # Routing: default into the tunnel + ANTI-RECURSION host route to the hub WAN
 set routing-options static route 0.0.0.0/0 next-hop st0.0         # later, own commit: see Applying Changes
@@ -402,7 +435,7 @@ the flow **entering on one `st0` unit and leaving on another**, zone `VPN → VP
 | Phase 1 (IKE) | No IKE SA / stuck | PSK mismatch, proposal/DH mismatch, **wrong peer `address`**, IKEv1-vs-v2 mismatch |
 | Phase 2 (IPsec) | IKE up, no IPsec SA | IPsec proposal/PFS mismatch, proxy-id mismatch |
 | Routing | Spoke LAN unreachable from hub | **Missing/incorrect per-spoke static route** to the right `st0` unit (no ARI here) |
-| Data plane | Tunnel up, no traffic | Spoke default not into `st0`, `st0` in wrong zone, `VPN→untrust`/`VPN→VPN` policy missing |
+| Data plane | Tunnel up, no traffic | Spoke default not into `st0`, `st0` in wrong zone, `VPN→untrust`/`VPN→VPN` policy missing, or the spoke LAN missing from `SPOKE-LANS` |
 | Internet egress | NAT zero hits / traffic leaks | **Management-default ECMP** out `fxp0`; NAT rule-set not `VPN→untrust` |
 | Recursion | Tunnel flaps / black-hole | **Missing anti-recursion host route** `HUB_WAN/32` |
 | Spoke-to-spoke | One direction only | Hub missing the destination spoke's `/24 → st0.n` route or `VPN→VPN` policy |
@@ -425,7 +458,8 @@ security-associations index <id>`), say what will drop, and get approval.
 1. **Anti-recursion route** — the single most common break (see the anti-recursion
    callout above).
 2. **Adding a spoke is a hub change** — a new IKE gateway, IPsec VPN, `st0` unit,
-   and static route on the hub. The defining tradeoff of the static approach: fine
+   static route and `SPOKE-LANS` address entry on the hub (without the last the tunnel
+   comes up but policy drops the traffic). The defining tradeoff of the static approach: fine
    for a few stable sites, painful at scale.
 3. **No local breakout** — all spoke internet traffic concentrates on the hub's
    WAN, CPU, and NAT table. Upside: centralized inspection/logging.
@@ -443,7 +477,7 @@ security-associations index <id>`), say what will drop, and get approval.
 | Hub tunnel interfaces | One `st0` unit per spoke | Single shared `st0.0` |
 | What scopes the tunnel | **Routing only — no selectors** | Traffic selectors |
 | Hub → spoke-LAN routes | Static, one per spoke | Auto Route Insertion (`ARI-TS`) |
-| Add a new spoke | Hub change: +gateway +VPN +`st0` +route | **Zero hub change** |
+| Add a new spoke | Hub change: +gateway +VPN +`st0` +route +address | **Zero hub change** |
 | Best for | A few small, stable, explicit sites | Many or churning sites |
 
 Backhaul behavior, NAT, anti-recursion, and the management-default caveat are
@@ -460,6 +494,7 @@ three-way ADVPN vs AutoVPN vs Static comparison.
 - [ ] Hub has an explicit `192.168.x.0/24 → st0.n` route for **every** spoke (no ARI)
 - [ ] Spoke has `0.0.0.0/0 → st0.0` AND the anti-recursion `HUB_WAN/32` host route
 - [ ] Hub egress default does not ECMP with a management default
+- [ ] Every spoke LAN is in the hub's `SPOKE-LANS` address set
 - [ ] Source-NAT rule-set is `VPN → untrust` only; `VPN→untrust` and `VPN→VPN` policies permit
 - [ ] `show system core-dumps` is zero
 

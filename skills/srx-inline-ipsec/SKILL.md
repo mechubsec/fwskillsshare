@@ -3,7 +3,7 @@ name: srx-inline-ipsec
 description: Plan, review, and verify hardware-offloaded inline IPsec on the Juniper SRX4700 (Trio YT silicon, Junos 25.2R1+), including IPsec-in-IPsec enclaves, ESP service offload, RFC 8784 PPK, and IPsec over MACsec on 26.2. Use when handling inline IPsec licensing (250 or 500 Gbps), AES-GCM offload, a single 100 Gbps elephant-flow tunnel, nested inner and outer virtual-router tunnels, CSfC-style double encryption, Hardware Offloaded or Service Offload checks, uneven slice distribution, ESN or anti-replay-window-size 4096, gcm-aes-xpn-256, or per-unit MACsec.
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, srx4700, junos, ipsec, inline-ipsec, ike, ikev2, esp, service-offload, ppk, rfc8784, macsec, double-encryption, csfc, elephant-flow]
@@ -36,7 +36,7 @@ user tells you, including answers to your questions.
 - [Hand-offs](#hand-offs)
 - [References](#references)
 
-> **STATUS: draft (v0.1.2).** Built from two HPE TechPost articles by Karel
+> **STATUS: draft (v0.1.3).** Built from two HPE TechPost articles by Karel
 > Hendrych (the second with Mark Barrett), credited with permission, and a
 > commit-check run on vSRX 26.2R1.7 on 2026-12-18. The articles describe
 > SRX4700 lab runs on Junos 25.2R1.9 (single tunnel) and 26.2R1-S2.3
@@ -70,7 +70,7 @@ Before starting the workflow, inspect the request, supplied artifacts, and avail
 - Tunnel and MACsec changes can cut the path to the device. A mistake on the
   outer layer of a nested design takes the inner layer down with it.
 - Never put real keys in examples, chat, a change set or a commit. Use
-  placeholders: `<PSK>`, `<PPK-KEY>`, `<PPK-KEY-ID>`, `<CAK>`, `<CKN>`. The user
+  placeholders: `<PSK-OUTER>`, `<PSK-INNER>`, the matching `<PPK-…>` pairs, `<CAK>`, `<CKN>`. The user
   sets secrets on the device themselves.
 - Read-only PFE commands are allowed once approved; configuration through the
   PFE is not.
@@ -238,7 +238,8 @@ policy permits `junos-ike` and `ESP` for the right /32s.
 Commit-checked on vSRX 26.2R1.7 with ESN and the 4096 window removed: the
 virtual routers, both gateways, zones, `ESP protocol 50` application and
 policies, GCM proposals and `establish-tunnels immediately` all pass
-(`references/vsrx-commit-check-2026-12-18.md`).
+(`references/vsrx-commit-check-2026-12-18.md`). The separate per-layer IKE policies and
+the scoped, logged policies in the current template were not part of that check.
 
 ## IPsec over MACsec
 

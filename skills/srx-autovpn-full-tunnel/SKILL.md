@@ -3,7 +3,7 @@ name: srx-autovpn-full-tunnel
 description: Design, configure, audit, and troubleshoot Juniper SRX AutoVPN full-tunnel hub backhaul. Use when handling group-ike-id gateways, traffic selectors, ARI, shared st0, anti-recursion routes, source NAT, VPN hairpinning, NAT-T, or Junos 24.4R1+ PSK and 0.0.0.0/0 commit errors. Use ADVPN for direct spoke shortcuts.
 license: MIT
 metadata:
-  version: "1.2.8"
+  version: "1.2.9"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, autovpn, ipsec, vpn, hub-and-spoke, full-tunnel, backhaul, traffic-selectors, ari, auto-route-insertion, ikev2, group-ike-id, source-nat, anti-recursion, centralized-egress, st0]
@@ -247,9 +247,10 @@ Two caveats regardless of choice:
 
 > **Caveat — competing management default (ECMP trap).** Many vSRX images carry a
 > management default `0.0.0.0/0 → <mgmt-gw> via fxp0` in `inet.0`. Adding a second
-> `0.0.0.0/0` does **not** override it — Junos installs both next-hops as **ECMP**,
-> so half the traffic wrongly egresses `fxp0` and NAT / the `untrust` policy never
-> applies. *Removing* the management default risks cutting OOB access.
+> `0.0.0.0/0` does **not** override it: the two are equal, and without a
+> forwarding-table load-balancing export policy Junos installs only **one** next
+> hop, which may be `fxp0`. Traffic can then egress `fxp0`, where NAT and the
+> `untrust` policy never apply; check `show route forwarding-table destination 0.0.0.0/0`. *Removing* the management default risks cutting OOB access.
 > - **Production fix:** put `fxp0` in a dedicated **management routing-instance**
 >   so `inet.0`'s default can legitimately point into the WAN/tunnel.
 > - **Lab shortcut:** route the specific internet destination instead
@@ -324,6 +325,11 @@ set security ike gateway AUTOVPN-HUB-GW ike-policy AUTOVPN-IKE-POL
 set security ike gateway AUTOVPN-HUB-GW dynamic hostname homelab.local
 set security ike gateway AUTOVPN-HUB-GW dynamic ike-user-type group-ike-id
 set security ike gateway AUTOVPN-HUB-GW dynamic reject-duplicate-connection
+# Keep DPD with the line above: otherwise a spoke that lost power or changed address can be
+# refused while the hub still holds its old SA. (Not commit-checked in this repository.)
+set security ike gateway AUTOVPN-HUB-GW dead-peer-detection probe-idle-tunnel
+set security ike gateway AUTOVPN-HUB-GW dead-peer-detection interval 10
+set security ike gateway AUTOVPN-HUB-GW dead-peer-detection threshold 3
 set security ike gateway AUTOVPN-HUB-GW local-identity hostname srx01.homelab.local
 set security ike gateway AUTOVPN-HUB-GW external-interface ge-0/0/0.0
 set security ike gateway AUTOVPN-HUB-GW version v2-only
@@ -405,7 +411,7 @@ daemon; not yet verified on a device (the lab vSRX lacks `junos-ike`): read
 
 A Linux strongSwan spoke can join a PSK AutoVPN hub (seeded PSK, `group-ike-id`
 suffix match, IKED required, spoke-proposed traffic selectors narrowing the hub
-`0.0.0.0/0`). See `references/strongswan-spoke.md` for IKE-ID rules, selector
+selector). See `references/strongswan-spoke.md` for IKE-ID rules, selector
 interplay, and the seeded-PSK versus PKI trade-off.
 
 ## Applying Changes

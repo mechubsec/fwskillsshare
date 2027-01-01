@@ -30,7 +30,8 @@ set security ipsec vpn vpn-1 bind-interface st0.0
 set security ipsec vpn vpn-1 ike gateway gw-01
 set security ipsec vpn vpn-1 ike ipsec-policy ipsec-pol-1
 set security ipsec vpn vpn-1 traffic-selector ts-1 local-ip 0.0.0.0/0
-set security ipsec vpn vpn-1 traffic-selector ts-1 remote-ip 0.0.0.0/0
+# the spoke supernet; 0.0.0.0/0 would let any spoke propose any prefix (route hijack, see SKILL.md)
+set security ipsec vpn vpn-1 traffic-selector ts-1 remote-ip 192.168.0.0/16
 ```
 
 ## IKE-ID and group-IKE-ID expectations
@@ -87,7 +88,7 @@ NAT is in the path.
 ## Traffic selector and route-based interplay
 
 - The Linux side here is policy-based: it proposes its own `local_ts` and
-  `remote_ts`. The hub's configured `0.0.0.0/0` / `0.0.0.0/0` selector is
+  `remote_ts`. The hub's configured `local-ip 0.0.0.0/0` / `remote-ip 192.168.0.0/16` selector is
   **narrowed** to what the spoke proposes; `show security ipsec traffic-selector
   interface-name st0.0` shows the narrowed result per IKE ID.
 - The hub inserts ARI (`ARI-TS`) routes via `st0.0` for the spoke's `local_ts`

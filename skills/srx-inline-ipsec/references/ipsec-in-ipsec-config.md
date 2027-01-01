@@ -19,8 +19,9 @@ Contents:
 
 | Placeholder | Meaning |
 |---|---|
-| `<PSK>` | IKE pre-shared key, set by the user on each device |
-| `<PPK-KEY-ID>`, `<PPK-KEY>` | RFC 8784 static profile values, set by the user |
+| `<PSK-OUTER>`, `<PSK-INNER>` | IKE pre-shared key per layer, set by the user on each device |
+| `<PPK-OUTER-KEY-ID>`, `<PPK-OUTER-KEY>`, `<PPK-INNER-KEY-ID>`, `<PPK-INNER-KEY>` | RFC 8784 static profile values per layer, set by the user |
+| `<ENCLAVE-A-SUBNET>`, `<ENCLAVE-B-SUBNET>`, `<ENCLAVE-APPS>` | Enclave prefixes and the applications allowed between them |
 | `<CKN>`, `<CAK>` | MACsec connectivity association key name and key |
 | `<PORT-PROFILE>` | 400G port profile name valid for the installed release |
 | `<TRANSPORT-IF>`, `<ENCLAVE-IF>` | Physical interface names |
@@ -111,7 +112,8 @@ set security zones security-zone inner-vpn interfaces st0.1 host-inbound-traffic
 set security zones security-zone outer-vpn interfaces st0.0 host-inbound-traffic system-services ping
 ```
 
-IKE. Both gateways use the same proposal: GCM is required for offload, group
+IKE. Each layer has its **own** IKE policy and pre-shared key, so one leaked key does
+not open both. Both use the same proposal: GCM is required for offload, group
 20 for the exchange. Each gateway names the interface that sends its IKE (a unit
 in a virtual router) and the local address on it:
 
@@ -120,15 +122,17 @@ set security ike proposal ike-gcm authentication-method pre-shared-keys
 set security ike proposal ike-gcm dh-group group20
 set security ike proposal ike-gcm encryption-algorithm aes-256-gcm
 set security ike proposal ike-gcm lifetime-seconds 28800
-set security ike policy ike-pol proposals ike-gcm
-set security ike policy ike-pol pre-shared-key ascii-text "<PSK>"
-set security ike gateway gw-outer ike-policy ike-pol
+set security ike policy ike-pol-outer proposals ike-gcm
+set security ike policy ike-pol-outer pre-shared-key ascii-text "<PSK-OUTER>"
+set security ike policy ike-pol-inner proposals ike-gcm
+set security ike policy ike-pol-inner pre-shared-key ascii-text "<PSK-INNER>"
+set security ike gateway gw-outer ike-policy ike-pol-outer
 set security ike gateway gw-outer address 203.0.113.2
 set security ike gateway gw-outer local-address 203.0.113.1
 set security ike gateway gw-outer external-interface <TRANSPORT-IF>.102
 set security ike gateway gw-outer version v2-only
 set security ike gateway gw-outer dead-peer-detection
-set security ike gateway gw-inner ike-policy ike-pol
+set security ike gateway gw-inner ike-policy ike-pol-inner
 set security ike gateway gw-inner address 192.0.2.74
 set security ike gateway gw-inner local-address 192.0.2.10
 set security ike gateway gw-inner external-interface <ENCLAVE-IF>.101
@@ -136,14 +140,16 @@ set security ike gateway gw-inner version v2-only
 set security ike gateway gw-inner dead-peer-detection
 ```
 
-Optional PPK (RFC 8784), **[unverified on vSRX]**. Same profile contents on both
-peers; add `ppk-profile` to each gateway that should mix it:
+Optional PPK (RFC 8784), **[unverified on vSRX]**. One profile per layer, with different
+keys; each layer's profile has the same contents on both peers:
 
 ```
-set security key-manager profiles ppk-1 static key-id ascii-text "<PPK-KEY-ID>"
-set security key-manager profiles ppk-1 static key ascii-text "<PPK-KEY>"
-set security ike gateway gw-outer ppk-profile ppk-1
-set security ike gateway gw-inner ppk-profile ppk-1
+set security key-manager profiles ppk-outer static key-id ascii-text "<PPK-OUTER-KEY-ID>"
+set security key-manager profiles ppk-outer static key ascii-text "<PPK-OUTER-KEY>"
+set security key-manager profiles ppk-inner static key-id ascii-text "<PPK-INNER-KEY-ID>"
+set security key-manager profiles ppk-inner static key ascii-text "<PPK-INNER-KEY>"
+set security ike gateway gw-outer ppk-profile ppk-outer
+set security ike gateway gw-inner ppk-profile ppk-inner
 ```
 
 IPsec. `extended-sequence-number` and `anti-replay-window-size 4096` are the
@@ -168,22 +174,27 @@ set security ipsec vpn vpn-inner ike anti-replay-window-size 4096
 set security ipsec vpn vpn-inner establish-tunnels immediately
 ```
 
-Policies. The inner side passes enclave traffic. The outer side carries only
+Policies. The inner side passes only the enclave subnets and applications you name
+(replace the placeholders; see `srx-policy`), and logs. The outer side carries only
 IKE, ping and ESP between the two inner-untrust /32 addresses, then a global
 final deny closes everything else:
 
 ```
 set applications application ESP protocol 50
+set security address-book global address enclave-a <ENCLAVE-A-SUBNET>
+set security address-book global address enclave-b <ENCLAVE-B-SUBNET>
 set security address-book global address peer-a-inner-untrust 192.0.2.10/32
 set security address-book global address peer-b-inner-untrust 192.0.2.74/32
-set security policies from-zone inner-trust to-zone inner-vpn policy enclave-out match source-address any
-set security policies from-zone inner-trust to-zone inner-vpn policy enclave-out match destination-address any
-set security policies from-zone inner-trust to-zone inner-vpn policy enclave-out match application any
+set security policies from-zone inner-trust to-zone inner-vpn policy enclave-out match source-address enclave-a
+set security policies from-zone inner-trust to-zone inner-vpn policy enclave-out match destination-address enclave-b
+set security policies from-zone inner-trust to-zone inner-vpn policy enclave-out match application <ENCLAVE-APPS>
 set security policies from-zone inner-trust to-zone inner-vpn policy enclave-out then permit
-set security policies from-zone inner-vpn to-zone inner-trust policy enclave-in match source-address any
-set security policies from-zone inner-vpn to-zone inner-trust policy enclave-in match destination-address any
-set security policies from-zone inner-vpn to-zone inner-trust policy enclave-in match application any
+set security policies from-zone inner-trust to-zone inner-vpn policy enclave-out then log session-close
+set security policies from-zone inner-vpn to-zone inner-trust policy enclave-in match source-address enclave-b
+set security policies from-zone inner-vpn to-zone inner-trust policy enclave-in match destination-address enclave-a
+set security policies from-zone inner-vpn to-zone inner-trust policy enclave-in match application <ENCLAVE-APPS>
 set security policies from-zone inner-vpn to-zone inner-trust policy enclave-in then permit
+set security policies from-zone inner-vpn to-zone inner-trust policy enclave-in then log session-close
 set security policies from-zone outer-trust to-zone outer-vpn policy inner-peer-out match source-address peer-a-inner-untrust
 set security policies from-zone outer-trust to-zone outer-vpn policy inner-peer-out match destination-address peer-b-inner-untrust
 set security policies from-zone outer-trust to-zone outer-vpn policy inner-peer-out match application [ junos-ike junos-icmp-ping ESP ]
@@ -196,6 +207,7 @@ set security policies global policy final-deny match source-address any
 set security policies global policy final-deny match destination-address any
 set security policies global policy final-deny match application any
 set security policies global policy final-deny then deny
+set security policies global policy final-deny then log session-init
 ```
 
 Lab hardening choices from the source (review against your own policy):
@@ -219,7 +231,8 @@ Mirror the addressing plan. Specifically:
 - Swap the local and remote addresses in both IKE gateways and name each
   gateway after the peer it points at; the `external-interface` and
   `local-address` use Peer B's own units.
-- Swap source and destination in the two outer policies.
+- Swap source and destination in the two outer and the two enclave policies.
+- Use the same `<PSK-OUTER>` and `<PSK-INNER>` (and PPKs) as Peer A, layer for layer.
 - Use Peer B's VLAN units and addresses in the interfaces, virtual routers and
   zones, with the remote prefixes reversed in the static routes.
 - **Omit `establish-tunnels immediately`** from both VPNs. One initiator per

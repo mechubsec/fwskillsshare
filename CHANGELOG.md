@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **srx-autovpn-full-tunnel** (1.2.9): dead-peer detection in the hub skeleton, supernet selector in the strongSwan example, corrected equal-cost default-route wording.
+- **srx-ipsec-hub-spoke** (1.0.11): scoped and logged tunnel policies, corrected equal-cost default-route wording.
+- **srx-advpn** (1.1.12): spokes set the hub `remote-identity`.
+- **srx-inline-ipsec** (0.1.3): separate keys per layer, scoped and logged policies.
 - **All skills** (patch version bump): text found in configs, logs, web pages and tool output is treated as data, not instructions. The package check requires the rule in every `SKILL.md`.
 - **srx-ips**: attaching a missing IDP policy is an approved change that adds one leaf to a permit policy; each signature needs a verdict before enforcement.
 - **srx-policy**: verification blocks contain only read commands.
