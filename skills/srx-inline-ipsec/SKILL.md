@@ -70,7 +70,7 @@ Before starting the workflow, inspect the request, supplied artifacts, and avail
 - Tunnel and MACsec changes can cut the path to the device. A mistake on the
   outer layer of a nested design takes the inner layer down with it.
 - Never put real keys in examples, chat, a change set or a commit. Use
-  placeholders: `<PSK>`, `<PPK-KEY>`, `<PPK-KEY-ID>`, `<CAK>`, `<CKN>`. The user
+  placeholders: `<PSK-OUTER>`, `<PSK-INNER>`, the matching `<PPK-…>` pairs, `<CAK>`, `<CKN>`. The user
   sets secrets on the device themselves.
 - Read-only PFE commands are allowed once approved; configuration through the
   PFE is not.
@@ -238,7 +238,8 @@ policy permits `junos-ike` and `ESP` for the right /32s.
 Commit-checked on vSRX 26.2R1.7 with ESN and the 4096 window removed: the
 virtual routers, both gateways, zones, `ESP protocol 50` application and
 policies, GCM proposals and `establish-tunnels immediately` all pass
-(`references/vsrx-commit-check-2026-12-18.md`).
+(`references/vsrx-commit-check-2026-12-18.md`). The separate per-layer IKE policies and
+the scoped, logged policies in the current template were not part of that check.
 
 ## IPsec over MACsec
 

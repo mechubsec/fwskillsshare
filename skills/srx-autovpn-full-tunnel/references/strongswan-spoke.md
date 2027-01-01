@@ -88,7 +88,7 @@ NAT is in the path.
 ## Traffic selector and route-based interplay
 
 - The Linux side here is policy-based: it proposes its own `local_ts` and
-  `remote_ts`. The hub's configured `0.0.0.0/0` / `0.0.0.0/0` selector is
+  `remote_ts`. The hub's configured `local-ip 0.0.0.0/0` / `remote-ip 192.168.0.0/16` selector is
   **narrowed** to what the spoke proposes; `show security ipsec traffic-selector
   interface-name st0.0` shows the narrowed result per IKE ID.
 - The hub inserts ARI (`ARI-TS`) routes via `st0.0` for the spoke's `local_ts`

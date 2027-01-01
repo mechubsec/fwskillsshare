@@ -19,8 +19,9 @@ Contents:
 
 | Placeholder | Meaning |
 |---|---|
-| `<PSK>` | IKE pre-shared key, set by the user on each device |
-| `<PPK-KEY-ID>`, `<PPK-KEY>` | RFC 8784 static profile values, set by the user |
+| `<PSK-OUTER>`, `<PSK-INNER>` | IKE pre-shared key per layer, set by the user on each device |
+| `<PPK-OUTER-KEY-ID>`, `<PPK-OUTER-KEY>`, `<PPK-INNER-KEY-ID>`, `<PPK-INNER-KEY>` | RFC 8784 static profile values per layer, set by the user |
+| `<ENCLAVE-A-SUBNET>`, `<ENCLAVE-B-SUBNET>`, `<ENCLAVE-APPS>` | Enclave prefixes and the applications allowed between them |
 | `<CKN>`, `<CAK>` | MACsec connectivity association key name and key |
 | `<PORT-PROFILE>` | 400G port profile name valid for the installed release |
 | `<TRANSPORT-IF>`, `<ENCLAVE-IF>` | Physical interface names |

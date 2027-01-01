@@ -411,7 +411,7 @@ daemon; not yet verified on a device (the lab vSRX lacks `junos-ike`): read
 
 A Linux strongSwan spoke can join a PSK AutoVPN hub (seeded PSK, `group-ike-id`
 suffix match, IKED required, spoke-proposed traffic selectors narrowing the hub
-`0.0.0.0/0`). See `references/strongswan-spoke.md` for IKE-ID rules, selector
+selector). See `references/strongswan-spoke.md` for IKE-ID rules, selector
 interplay, and the seeded-PSK versus PKI trade-off.
 
 ## Applying Changes
