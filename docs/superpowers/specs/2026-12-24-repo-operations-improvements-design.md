@@ -142,8 +142,9 @@ failure that leaves the old skill intact.
 
 In this repository:
 
-- A release needs a recorded eval run for every skill whose instructions
-  changed. Record skill, scenario, model, with/without skill, and pass/fail in
+- A release needs a recorded eval run for every skill whose device steps or
+  verdict logic changed (narrowed by the owner on 2027-01-01). Record skill,
+  scenario, model, with/without skill, and pass/fail in
   `docs/skill-tests/evals/<version>.md`.
 - WP1 is exempt, so the current breakage is not held up.
 

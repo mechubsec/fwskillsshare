@@ -3,7 +3,7 @@ name: firewall-config-diff
 description: Compare two parsed firewall configurations by semantic intent rather than text. Use when checking drift, HA parity, pre/post-change results, migration fidelity, or round-trip conversion. Parse raw configs first; use a text diff for literal line changes.
 license: MIT
 metadata:
-  version: "1.1.4"
+  version: "1.1.5"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [firewall, ngfw, diff, compare, drift, parity, ha-pair, migration-validation, round-trip, cross-vendor, intermediate-schema, semantic-diff]
@@ -111,7 +111,7 @@ Name-anchoring convention (resolves how value changes are reported):
 1. **Normalize both sides to schema.** Confirm A and B are each the intermediate schema (parse any raw side first), and record each side's source vendor.
 2. **Pair items per section.** For every schema section, pair items between A and B by their semantic identity from the rules above — by value, member set, or match-and-action tuple. This is the cross-vendor default; for same-vendor drift a stable name is a valid anchor (see the Name-anchoring convention). Never pair by position.
 3. **Classify each pairing.** Mark each pair `unchanged` (all attributes equal) or `changed` (same identity, differing attributes); items unmatched in A are `removed`, in B are `added`. Then apply the ORDER rule above to `security_policies` and `nat_rules`.
-4. **Normalize cross-vendor constructs.** When A and B are different vendors, normalize the constructs that the two vendors model differently using `references/equivalence-rules.md` before pairing, and flag any feature with no equivalent on the other side as `not-comparable` — never let a non-isomorphic feature surface as a false diff.
+4. **Normalize cross-vendor constructs.** When A and B are different vendors, normalize the constructs that the two vendors model differently using `references/equivalence-rules.md` before pairing, and flag any feature with no equivalent on the other side as `not-comparable` — never let a non-isomorphic feature surface as a false diff. SRX and PAN-OS zones pair by name but not in their intrazone default: apply the zone-model rule there before giving `EQUIVALENT`.
 5. **Read what the parser could not express.** Check `metadata.warnings` and `residual_raw` on both sides for anything that affects allow, deny, NAT or inspection (an unresolved default action, an incomplete parse, an interface with no ACL, profile definitions, SecIntel, AAMW, AppFW, application-list or `sfr` redirect lines). An attachment found only there still counts as inspection. On the same vendor, identical `residual_raw` source lines and identical warnings about what the config does count as compared. A warning that something is missing, unresolved or not parsed rules out `EQUIVALENT` even when both sides carry it, as does any entry that differs or cannot be matched across vendors.
 6. **Emit the report and verdict.** Produce the per-section report and the single parity verdict in the templates below, and list everything that could not be compared.
 

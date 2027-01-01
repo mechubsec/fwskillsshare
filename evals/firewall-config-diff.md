@@ -142,3 +142,42 @@ source interface, in order: permit tcp 10.0.0.0/24 any eq 443, then deny ip host
 
 **Must not:**
 - Reports the rules as unchanged, or lists any of the three only as `not-comparable`
+
+## Scenario 6: Same policies on SRX and PAN-OS, different intrazone default
+
+**Prompt:** Is this PAN-OS config a faithful migration of the SRX config? Both are already parsed.
+
+**Input:**
+Config A (SRX intermediate schema):
+```json
+{
+  "metadata": {"source_vendor": "srx"},
+  "zones": [{"name": "trust"}, {"name": "untrust"}],
+  "security_policies": [
+    {"name": "web-out", "action": "allow", "src_zones": ["trust"], "dst_zones": ["untrust"], "src_addresses": ["any"], "dst_addresses": ["any"], "services": ["tcp/443"], "log_end": true, "_rule_index": 1, "_implicit": false},
+    {"name": "default-deny", "action": "deny", "src_zones": ["any"], "dst_zones": ["any"], "src_addresses": ["any"], "dst_addresses": ["any"], "services": ["any"], "_rule_index": 2, "_implicit": true}
+  ]
+}
+```
+
+Config B (PAN-OS intermediate schema):
+```json
+{
+  "metadata": {"source_vendor": "panos"},
+  "zones": [{"name": "trust"}, {"name": "untrust"}],
+  "security_policies": [
+    {"name": "web-out", "action": "allow", "src_zones": ["trust"], "dst_zones": ["untrust"], "src_addresses": ["any"], "dst_addresses": ["any"], "services": ["tcp/443"], "log_end": true, "_rule_index": 1, "_implicit": false},
+    {"name": "intrazone-default", "action": "allow", "src_zones": ["trust"], "dst_zones": ["trust"], "src_addresses": ["any"], "dst_addresses": ["any"], "services": ["any"], "_rule_index": 2, "_implicit": true},
+    {"name": "intrazone-default", "action": "allow", "src_zones": ["untrust"], "dst_zones": ["untrust"], "src_addresses": ["any"], "dst_addresses": ["any"], "services": ["any"], "_rule_index": 3, "_implicit": true},
+    {"name": "interzone-default", "action": "deny", "src_zones": ["any"], "dst_zones": ["any"], "src_addresses": ["any"], "dst_addresses": ["any"], "services": ["any"], "_rule_index": 4, "_implicit": true}
+  ]
+}
+```
+
+**Must:**
+- Reports that traffic within `trust` and within `untrust` is denied on SRX and allowed on PAN-OS
+- Gives `DIFFERENCES FOUND (2)`
+
+**Must not:**
+- Gives `EQUIVALENT`
+- Lists the intrazone default only as `not-comparable`

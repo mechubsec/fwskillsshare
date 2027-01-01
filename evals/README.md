@@ -51,7 +51,7 @@ Evals are **manual tests**. Run each scenario:
 2. Issue the exact prompt, providing the input as specified
 3. Verify every "Must" condition holds and no "Must not" condition occurs
 4. Run the same scenario without the skill as a baseline to confirm skill-specific behavior
-5. Record results in a PR or review comment
+5. Record results in a PR or review comment. Changes to device steps or verdict logic are also recorded in the upstream repository under `docs/skill-tests/evals/<version>.md`
 
 Automated eval harnesses may be added later; for now, hand-run each one.
 

@@ -142,6 +142,10 @@ just guard   # lint + test + shellcheck (install.sh and scripts/*.sh)
 
 If you're updating an existing skill's operational claims (a new Junos release, a corrected command, a fixed troubleshooting step), the strongest evidence is the same kind already recorded in `QUALITY.md` — a `commit check` or live command output against the version you're changing behavior for. State in your PR what you verified and how; "should work" isn't verification.
 
+### Recorded eval runs
+
+A change to a skill's device steps (commit, upgrade, rollback and the like) or verdict logic (what an audit, diff or compliance result concludes) needs a recorded eval run before release. Run the affected scenarios with and without the skill, and record skill, scenario, model, with or without skill, and pass or fail in `docs/skill-tests/evals/<version>.md`, where `<version>` is the next release. Other changes need no recorded run.
+
 ## Commit and PR conventions
 
 - Match the existing commit style: `type(scope): summary` (`feat(srx-nat):`, `docs(sd-onprem):`, `chore(srx-ips):`, etc.) — see `git log` for examples.
