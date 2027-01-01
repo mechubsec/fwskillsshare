@@ -95,11 +95,9 @@ cleanly with full-tunnel backhaul once two commit-blockers were worked around:
   (must be a real **PEM** file — the RPC returns "cannot read / corrupted" for
   the internal `/usr/share/ui/support/LAB-CA-ca1.cert` copy) + `restart
   ipsec-key-management`. Does not fix the dynamic-gateway path.
-- **Fix / recommendation:** terminate spokes with **per-spoke static-address
-  cert gateways** on the hub (loses zero-touch, one gateway/VPN/`st0` unit per
-  spoke, but the cert responder path works). Zero-touch dynamic-group ADVPN
-  needs a fixed Junos release or a JTAC knob — file with the paired
-  failing/working iked traces.
+- **Workaround (not ADVPN):** per-spoke static-address cert gateways on the hub bring
+  tunnels up, but no shortcuts form (static hub-and-spoke). Keeping ADVPN needs a fixed
+  Junos release or a JTAC knob — file with the paired failing/working iked traces.
 - **Lab left at documented broken baseline** after this session: all debug
   objects (`CDX-STATIC-BR07`, `CDX-ISO-*`, extra traceoptions/pki-trace,
   `peer-certificate-type`, the temporary `container` DN) reverted; the CA-cert

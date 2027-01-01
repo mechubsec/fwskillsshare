@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **srx-advpn** (1.1.10): per-spoke static gateways are described as static hub-and-spoke without shortcuts, not as an ADVPN fix.
+- **srx-cluster-to-mnha** (1.0.8): a redundancy group with a routed uplink and gateway LANs becomes one hybrid SRG; the worked example now includes the ICL zone and encryption it claims.
+- **deploy-vsrx-kvm** (0.1.3): the recovery job never deletes the stored host configuration.
 - **Confirming a pending commit** (srx-mnha-builder 0.2.12, srx-ips 0.1.12, srx-mnha-ipsec-builder 0.1.10, srx-syslog-logging 1.1.7, and the shared apply steps): use `confirm_commit` or `confirm_junos_change_set`, never a re-sent config; corrected how the server is identified.
 - **Undo files** (srx-mnha-builder, srx-mnha-ipsec-builder): restore changed values, and test an undo after its stage, not before.
 - **Impact warnings** (srx-advpn 1.1.9, srx-ipsec-hub-spoke 1.0.9, srx-autovpn-full-tunnel 1.2.6, srx-mnha 1.4.4, srx-mpls-in-flow 1.0.11): SA clears, restarts, the VRRP failover test, `peers-synchronize` and packet mode now state what they affect.

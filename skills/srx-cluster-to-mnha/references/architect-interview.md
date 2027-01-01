@@ -95,9 +95,11 @@ Ask, per candidate group:
 If the user wants SRG0 only but the inventory has an IKE gateway, do not accept it: state that IPsec cannot anchor on SRG0 (E2, E3), propose an SRG1+ for the IPsec anchor, and generate nothing for IPsec under SRG0.
 
 If one redundancy group owns reths whose segments got different modes in topic 1
-(for example routed upstream plus default-gateway hosts), propose splitting it
-into one SRG per mode, because `deployment-type` is per SRG, and say that the
-split lets ownership of the two SRGs diverge.
+(for example routed upstream plus default-gateway hosts), propose **one hybrid SRG**, so they
+fail over together as they did in the cluster. Split into one SRG per mode only if the user asks,
+and then require each SRG to monitor the other's links (cross-monitoring) or a validated ICD:
+otherwise an uplink failure moves one SRG and leaves the hosts' gateway on the node with no
+uplink, and traffic is lost.
 
 Changes in output: SRG ids, priorities and preempt, VIP-to-SRG ownership, IPsec
 anchor SRG, and RG priority translation rows.

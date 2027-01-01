@@ -3,7 +3,7 @@ name: deploy-vsrx-kvm
 description: Plan and validate a Juniper vSRX virtual firewall on a generic Linux KVM/libvirt host or an HPE hypervisor server, not Proxmox. Use when sizing vCPU, RAM and the RE/PFE core split, pinning and isolating CPUs, choosing Linux bridges versus SR-IOV or passthrough, mapping NICs to ge-0/0/x, scaling a vSRX on an HPE ProLiant with 100GE NICs, building a rugged fanless edge box with a watchdog, rescue-config redeploy, a 4G/5G modem and host firewall, finding licensing pointers, or running day-1 checks such as show chassis fpc pic-status. Throughput figures are lab results, not guarantees.
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [vsrx, juniper, kvm, libvirt, linux-bridge, sr-iov, cpu-pinning, hugepages, hpe-hypervisor, edge, wwan, watchdog, deployment]
@@ -206,7 +206,8 @@ M.2 4G/5G modem): the same KVM pattern plus resilience.
   Junos rescue config as an `apply-macro` the host reads. The suggested use is
   two IPsec tunnels (WAN and modem) with BGP and BFD inside them to fail over.
 - **Recovery (watchdog):** a periodic host job (every 10 minutes in the source)
-  does three things: it saves the vSRX rescue configuration when it changes;
+  does three things: it saves a new version of the vSRX rescue configuration when
+  it changes (never deleting stored copies; a failed fetch changes nothing);
   it redeploys if `fxp0` is unreachable over SSH after 5 tries 40 s apart; and
   it redeploys if `show chassis fpc pic-status` does not show the PIC online
   after 5 checks 30 s apart. No recovery run should exceed the period so runs

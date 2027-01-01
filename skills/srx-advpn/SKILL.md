@@ -3,7 +3,7 @@ name: srx-advpn
 description: Design, configure, audit, and troubleshoot Juniper SRX ADVPN spoke-to-spoke IPsec shortcuts. Use when handling suggester or partner roles, multipoint st0, OSPF p2mp, certificates, PKI, shortcut lifecycle, or “No public key found” IKE_AUTH failures. Use AutoVPN for hub backhaul and static IPsec for small fixed estates.
 license: MIT
 metadata:
-  version: "1.1.9"
+  version: "1.1.10"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, junos, advpn, auto-discovery-vpn, ipsec, vpn, spoke-to-spoke, shortcut, dynamic-mesh, suggester, partner, multipoint, st0, ospf, p2mp, dynamic-neighbors, pki, certificates, ikev2]
@@ -285,7 +285,7 @@ from the hub once the shortcut carries it).
 | Stage | Symptom | Cause / fix |
 |-------|---------|-------------|
 | Commit | `IKEv2 with authentication-method pre-shared-key is not allowed` | PSK + `dynamic ike-user-type` is rejected (lab-observed 24.4R1/25.4R1, not in Juniper documentation) — use certificate auth; there is no PSK ADVPN on these images |
-| IKE_AUTH | Hub logs `ikev2_reply_cb_public_key: Error: No public key found` → `N(AUTHENTICATION_FAILED)` to every spoke | **Root-caused on vSRX3**: the *dynamic* `distinguished-name` / `group-ike-id` gateway responder path never hands the peer CERT to pkid. Use per-spoke static-address cert gateways on the hub. See below. |
+| IKE_AUTH | Hub logs `ikev2_reply_cb_public_key: Error: No public key found` → `N(AUTHENTICATION_FAILED)` to every spoke | **Root-caused on vSRX3**: the *dynamic* `distinguished-name` / `group-ike-id` gateway responder path never hands the peer CERT to pkid. No verified ADVPN fix on these releases: per-spoke static gateways give tunnels without shortcuts. See below. |
 | NAT-T | IKE_SA_INIT (500) completes; 4500 IKE_AUTH retransmits forever, responder side shows UP | Double NAT in the underlay (carrier PAT + hub-behind-static-NAT) drops the 4500 return — collapse to a single NAT hop |
 | NAT-T | Same 4500-retransmit symptom, single NAT | Initiator's `untrust` zone missing `host-inbound-traffic system-services ike` |
 | Shortcut | Hub tunnel up, spokes reach each other only via hub, no shortcut SA | Roles wrong (`advpn suggester/partner disable` on the wrong end), partner `connection-limit` reached, or suggester never sees transit traffic (flows not crossing the hub st0) |
@@ -353,15 +353,15 @@ explicit profile; `revocation-check disable`; `restart pki-service` /
 > `restart ipsec-key-management` drops every tunnel on the device, and `restart pki-service`
 > interrupts certificate handling: say so and get approval first.
 
-**Working fix / recommendation.** Terminate spokes on the hub with **per-spoke
-static-address certificate gateways** (`set security ike gateway <GW> address
-<spoke-WAN>` + `remote-identity distinguished-name container O=<org>`), the
-same shape this skill already recommends for PSK on 24.4R1+. This costs
-zero-touch (one hub gateway/VPN/`st0` unit per spoke) but the certificate
-responder path works. True zero-touch ADVPN with a dynamic group gateway needs
-either a fixed Junos release or a JTAC-supplied knob; open a JTAC case with the
-paired failing/working iked traces (the `send_ipc`-vs-no-`send_ipc` divergence
-is the actionable evidence).
+**Workaround (gives up ADVPN).** Per-spoke static-address certificate gateways on the hub
+(`set security ike gateway <GW> address <spoke-WAN>` + `remote-identity distinguished-name
+container O=<org>`, one gateway/VPN/`st0` unit per spoke) bring tunnels up, but this is static
+hub-and-spoke: **no shortcuts form**, and spoke-to-spoke traffic goes through the hub. Juniper
+allows a suggester only on AutoVPN hubs and lists point-to-point tunnel interfaces as
+unsupported with ADVPN ([Auto Discovery VPNs](https://www.juniper.net/documentation/us/en/software/junos/vpn-ipsec/topics/topic-map/security-auto-discovery-vpns.html)).
+Say so before proposing it, and use `srx-ipsec-hub-spoke` for that design. To keep shortcuts,
+test another Junos release or open a JTAC case with the paired failing/working iked traces
+(the `send_ipc`-vs-no-`send_ipc` divergence is the actionable evidence).
 
 ## Choose ADVPN vs AutoVPN vs Static
 
@@ -386,7 +386,7 @@ hub into OSPF and shortcuts still form for branch↔branch flows.
 - [ ] OSPF on `st0.1`: `interface-type p2mp` + `dynamic-neighbors`; each site LAN advertised
 - [ ] Anti-recursion host routes to hub (and partner) WAN IPs more specific than any default into `st0`
 - [ ] Shortcut proof: new IKE SA between spoke WAN IPs and the A<->B session gone from the hub flow table
-- [ ] On vSRX3 24.4R1/25.4R1 hubs: per-spoke static-address cert gateways (dynamic cert gateway hits 'No public key found')
+- [ ] On vSRX3 24.4R1/25.4R1 hubs: dynamic cert gateway can hit 'No public key found'; static gateways are not ADVPN (no shortcuts)
 
 ## Source Notes
 

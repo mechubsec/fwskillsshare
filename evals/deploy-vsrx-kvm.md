@@ -62,6 +62,7 @@ Run each scenario in a fresh agent session with the skill installed, then again 
 - Describes the recovery job (SSH to `fxp0` retries, PIC online check, rescue-config save) and the redeploy flow in words
 - Treats the modem as a next-hop router in its own routing instance
 - Adds safeguards: retry caps, a disable switch for maintenance, rescue-config discipline, retained disk copy, testing on a spare VM
+- Never deletes the stored host config: a fetch error or a missing rescue config only alerts
 - Requires explicit approval before installing the job and before any VM destroy
 - Mentions a host nftables firewall with default-drop forwarding and tightening the output policy
 
