@@ -351,9 +351,9 @@ rotate any weak/shared pre-shared key to a long unique secret stored out of band
   crypto map MAP 10 set ikev2 ipsec-proposal AES-GCM
   crypto map MAP 10 set pfs group14
   crypto ikev1 am-disable
-  ! once IKEv2 is confirmed up on both peers, remove the IKEv1 path:
-  no crypto map MAP 10 set ikev1 transform-set
-  no crypto ikev1 policy <weak-policy-number>
+  ! second step, only after IKEv2 is confirmed up on both peers (uncomment then):
+  ! no crypto map MAP 10 set ikev1 transform-set
+  ! no crypto ikev1 policy <weak-policy-number>
   ```
 - **Palo PAN-OS:** strong IKE and IPsec crypto profiles, IKEv2 only on the gateway:
   ```
