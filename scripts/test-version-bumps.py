@@ -72,7 +72,12 @@ class VersionBumpTests(unittest.TestCase):
             subprocess.run(["git", "init", "-q", str(decoy)], env=GIT_ENV, check=True)
             result = subprocess.run(
                 ["python3", __file__, "VersionBumpTests.test_unchanged_passes"],
-                env={**GIT_ENV, "GIT_DIR": str(decoy / ".git")},
+                env={
+                    # Filtered here too, so a regression in GIT_ENV can only
+                    # reach the decoy.
+                    **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+                    "GIT_DIR": str(decoy / ".git"),
+                },
                 capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
