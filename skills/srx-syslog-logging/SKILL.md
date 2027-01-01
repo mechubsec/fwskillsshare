@@ -3,7 +3,7 @@ name: srx-syslog-logging
 description: Configure and troubleshoot Juniper SRX/vSRX logging to an external collector or SIEM. Use when system syslog or security logs are not arriving, when choosing between fxp0 and a revenue interface as the log source, when working with mgmt_junos, or when onboarding to Security Director Cloud. Covers the RE vs PFE logging split and why a non-default syslog port can silently fail.
 license: MIT
 metadata:
-  version: "1.1.8"
+  version: "1.1.9"
   author: "fastrevmd-lab, Claude, GPT"
   hermes:
     tags: [srx, vsrx, junos, syslog, logging, siem, fxp0, mgmt_junos, management-vrf, security-log, stream-mode, security-director-cloud, troubleshooting]
@@ -193,11 +193,16 @@ Security Director Cloud in the validation set:
 ```
 set security log stream sd-cloud-logs host <collector>
 set security log stream sd-cloud-logs host port 6514
+set services ssl initiation profile <profile> trusted-ca <ca-profile>
 set security log stream sd-cloud-logs transport protocol tls
 set security log stream sd-cloud-logs transport tls-profile <profile>
 set security log stream sd-cloud-logs transport division line-based
 set security log stream sd-cloud-logs format sd-syslog
 ```
+
+`<ca-profile>` is a `security pki ca-profile` with the collector's issuing CA loaded
+(`request security pki ca-certificate load`). Give the profile a trusted CA so the
+collector is authenticated; do not add `actions ignore-server-auth-failure`.
 
 `transport division line-based` controls how records are framed inside the
 stream. TLS collectors commonly expect 6514 rather than 514, and that port is

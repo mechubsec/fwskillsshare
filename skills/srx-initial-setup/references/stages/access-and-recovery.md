@@ -193,11 +193,13 @@ After this stage closes, verify:
 
    ```python
    from ncclient import manager
-   with manager.connect(host='<device-address>', port=830, username='admin', password='<password>', hostkey_verify=False) as m:
+   with manager.connect(host='<device-address>', port=830, username='admin', password='<password>') as m:
        print(m.connected)
    ```
 
-   Expect `True` (connection established).
+   Expect `True` (connection established). Host-key checking stays on: first add the
+   device key to `known_hosts`, comparing its fingerprint with one read on the console.
+   Never disable the check to make the test pass; it protects the password.
 
 4. **Out-of-band access confirmed:**
 
